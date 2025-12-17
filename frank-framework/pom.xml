@@ -17,6 +17,7 @@
         <module>frank-spring-boot-starter-mq</module>
         <module>frank-spring-boot-starter-mybatis</module>
         <module>frank-spring-boot-starter-protection</module>
+        <module>frank-spring-boot-starter-redis</module>
     </modules>
 
     <parent>
