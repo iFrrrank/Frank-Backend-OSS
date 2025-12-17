@@ -21,17 +21,12 @@
             <version>${revision}</version>
             <scope>compile</scope>
         </dependency>
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-ip</artifactId>-->
-        <!--    <version>${revision}</version>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-module-api</artifactId>-->
-        <!--    <version>${revision}</version>-->
-        <!--    <scope>compile</scope>-->
-        <!--</dependency>-->
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-ip</artifactId>
+            <version>${revision}</version>
+            <scope>compile</scope>
+        </dependency>
         <!-- Spring 核心 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

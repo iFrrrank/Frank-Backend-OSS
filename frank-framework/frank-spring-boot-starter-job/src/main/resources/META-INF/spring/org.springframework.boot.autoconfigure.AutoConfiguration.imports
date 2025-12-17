@@ -1,0 +1,2 @@
+com.frank.cloud.framework.job.quartz.config.FrankAsyncAutoConfiguration
+com.frank.cloud.framework.job.quartz.config.FrankXxlJobAutoConfiguration
