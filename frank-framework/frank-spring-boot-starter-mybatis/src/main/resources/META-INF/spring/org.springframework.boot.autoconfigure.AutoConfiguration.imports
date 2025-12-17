@@ -1,0 +1,3 @@
+com.frank.cloud.framework.datasource.config.FrankDataSourceAutoConfiguration
+com.frank.cloud.framework.mybatis.config.FrankMybatisAutoConfiguration
+com.frank.cloud.framework.translate.config.FrankTranslateAutoConfiguration
