@@ -6,6 +6,7 @@
 
     <artifactId>frank-framework</artifactId>
     <packaging>pom</packaging>
+
     <modules>
         <module>frank-common</module>
     </modules>

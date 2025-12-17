@@ -57,6 +57,8 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
+            <version>${revision}</version>
+            <scope>compile</scope>
         </dependency>
         <!--<dependency>-->
         <!--    <groupId>com.frank.cloud</groupId>-->
