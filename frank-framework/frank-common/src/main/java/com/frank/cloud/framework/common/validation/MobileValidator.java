@@ -1,7 +1,7 @@
-package com.frank.cloud.common.validation;
+package com.frank.cloud.framework.common.validation;
 
 import cn.hutool.core.util.StrUtil;
-import com.frank.framework.common.util.validation.ValidationUtils;
+import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;

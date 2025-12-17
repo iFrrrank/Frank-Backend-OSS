@@ -1,9 +1,9 @@
-package com.frank.cloud.common.pojo;
+package com.frank.cloud.framework.common.pojo;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.frank.cloud.common.exception.ErrorCode;
-import com.frank.cloud.common.exception.ServiceException;
-import com.frank.cloud.common.exception.enums.GlobalErrorCodeConstants;
+import com.frank.cloud.framework.common.exception.ErrorCode;
+import com.frank.cloud.framework.common.exception.ServiceException;
+import com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants;
 import lombok.Data;
 import org.springframework.util.Assert;
 

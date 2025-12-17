@@ -1,7 +1,7 @@
-package com.frank.cloud.common.exception;
+package com.frank.cloud.framework.common.exception;
 
-import com.frank.cloud.common.exception.enums.GlobalErrorCodeConstants;
-import com.frank.cloud.common.exception.enums.ServiceErrorCodeRange;
+import com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants;
+import com.frank.cloud.framework.common.exception.enums.ServiceErrorCodeRange;
 import lombok.Data;
 
 /**
