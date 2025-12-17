@@ -6,9 +6,6 @@ import com.frank.framework.common.util.validation.ValidationUtils;
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
-/**
- * @author Frank
- */
 public class MobileValidator implements ConstraintValidator<Mobile, String> {
 
     @Override

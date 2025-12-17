@@ -4,9 +4,6 @@ import javax.validation.Constraint;
 import javax.validation.Payload;
 import java.lang.annotation.*;
 
-/**
- * @author Frank
- */
 @Target({
         ElementType.METHOD,
         ElementType.FIELD,
