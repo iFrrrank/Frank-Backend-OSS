@@ -11,6 +11,7 @@
         <module>frank-common</module>
         <module>frank-spring-boot-starter-data-permission</module>
         <module>frank-spring-boot-starter-excel</module>
+        <module>frank-spring-boot-starter-ip</module>
     </modules>
 
     <parent>
