@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>frank-spring-boot-starter-data-permission</artifactId>
+
+    <parent>
+        <groupId>com.frank.cloud</groupId>
+        <artifactId>frank-framework</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <dependencies>
+        <!-- 业务依赖组件 -->
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-common</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <!--<dependency>-->
+        <!--    <groupId>com.frank.cloud</groupId>-->
+        <!--    <artifactId>frank-module-api</artifactId>-->
+        <!--    <version>${revision}</version>-->
+        <!--</dependency>-->
+        <!--<dependency>-->
+        <!--    <groupId>com.frank.cloud</groupId>-->
+        <!--    <artifactId>frank-spring-boot-starter-security</artifactId>-->
+        <!--    <optional>true</optional> &lt;!&ndash; 可选，如果使用 DeptDataPermissionRule 必须提供 &ndash;&gt;-->
+        <!--</dependency>-->
+        <!--<dependency>-->
+        <!--    <groupId>com.frank.cloud</groupId>-->
+        <!--    <artifactId>frank-spring-boot-starter-mybatis</artifactId>-->
+        <!--</dependency>-->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser-4.9</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

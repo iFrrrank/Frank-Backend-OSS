@@ -1,0 +1,2 @@
+com.frank.framework.cloud.datapermission.config.FrankDataPermissionAutoConfiguration
+com.frank.framework.cloud.datapermission.config.FrankDeptDataPermissionAutoConfiguration

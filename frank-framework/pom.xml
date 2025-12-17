@@ -9,6 +9,7 @@
 
     <modules>
         <module>frank-common</module>
+        <module>frank-spring-boot-starter-data-permission</module>
     </modules>
 
     <parent>
