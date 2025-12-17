@@ -1,8 +1,8 @@
 package com.frank.cloud.framework.mq.redis.config;
 
-import com.frank.cloud.framework.mq.redis.config.FrankRedisAutoConfiguration;
 import com.frank.cloud.framework.mq.redis.core.RedisMQTemplate;
 import com.frank.cloud.framework.mq.redis.core.interceptor.RedisMessageInterceptor;
+import com.frank.framework.redis.config.FrankRedisAutoConfiguration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;

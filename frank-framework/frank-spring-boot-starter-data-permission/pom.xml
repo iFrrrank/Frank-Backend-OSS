@@ -21,6 +21,18 @@
             <version>${revision}</version>
         </dependency>
         <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-mybatis</artifactId>
+            <version>${revision}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-security</artifactId>
+            <version>${revision}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-jsqlparser-4.9</artifactId>
         </dependency>

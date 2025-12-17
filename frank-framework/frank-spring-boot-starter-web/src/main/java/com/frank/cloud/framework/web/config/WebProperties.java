@@ -23,7 +23,7 @@ public class WebProperties {
     private Api adminApi = new Api("/admin-api", "**.controller.admin.**");
 
     @NotNull(message = "Admin UI 不能为空")
-    private Ui adminUi = new Ui("http://dashboard.yudao.iocoder.cn");
+    private Ui adminUi = new Ui("http://dashboard.frank.iocoder.cn");
 
     @Data
     @AllArgsConstructor
