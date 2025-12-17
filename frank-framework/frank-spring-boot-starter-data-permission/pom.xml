@@ -20,20 +20,6 @@
             <artifactId>frank-common</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-module-api</artifactId>-->
-        <!--    <version>${revision}</version>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-security</artifactId>-->
-        <!--    <optional>true</optional> &lt;!&ndash; 可选，如果使用 DeptDataPermissionRule 必须提供 &ndash;&gt;-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-mybatis</artifactId>-->
-        <!--</dependency>-->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-jsqlparser-4.9</artifactId>
