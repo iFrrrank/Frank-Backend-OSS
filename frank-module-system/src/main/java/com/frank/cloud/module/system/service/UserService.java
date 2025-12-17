@@ -1,0 +1,14 @@
+package com.frank.cloud.module.system.service;
+
+import javax.validation.Valid;
+
+public interface UserService {
+
+    /**
+     * 新增用户
+     *
+     * @param createReqVO 创建用户请求
+     * @return 用户 Id
+     */
+    Long createUser(@Valid UserSaveReqVO createReqVO);
+}

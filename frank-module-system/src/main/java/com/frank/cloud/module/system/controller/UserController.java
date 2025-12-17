@@ -1,0 +1,34 @@
+package com.frank.cloud.module.system.controller;
+
+import com.frank.cloud.module.system.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+@RestController
+@RequestMapping("/system/user")
+@Validated
+public class UserController {
+
+    @Resource
+    private UserService userService;
+
+    /**
+     * 新增用户
+     *
+     * @param reqVO 创建用户请求
+     * @return 用户 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "新增用户")
+    @PreAuthorize("@ss.hasPermission('system:user:create')")
+    public CommonResult<Long> createUser(@Valid @RequestBody UserSaveReqVO reqVO) {
+        Long id = userService.createUser(reqVO);
+        return success(id);
+    }
+}
