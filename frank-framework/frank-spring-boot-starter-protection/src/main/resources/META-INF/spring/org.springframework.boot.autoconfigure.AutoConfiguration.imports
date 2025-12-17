@@ -1,0 +1,3 @@
+com.frank.cloud.framework.protection.idempotent.config.FrankIdempotentConfiguration
+com.frank.cloud.framework.protection.lock4j.config.FrankLock4jConfiguration
+com.frank.cloud.framework.protection.ratelimiter.config.FrankRateLimiterConfiguration
