@@ -1,0 +1,3 @@
+com.frank.cloud.framework.mq.rabbitmq.config.FrankRabbitMQAutoConfiguration
+com.frank.cloud.framework.mq.redis.config.FrankRedisMQConsumerAutoConfiguration
+com.frank.cloud.framework.mq.redis.config.FrankRedisMQProducerAutoConfiguration
