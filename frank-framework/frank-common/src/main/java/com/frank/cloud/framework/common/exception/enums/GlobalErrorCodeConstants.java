@@ -1,6 +1,6 @@
-package com.frank.cloud.common.exception.enums;
+package com.frank.cloud.framework.common.exception.enums;
 
-import com.frank.cloud.common.exception.ErrorCode;
+import com.frank.cloud.framework.common.exception.ErrorCode;
 
 /**
  * 全局错误码枚举

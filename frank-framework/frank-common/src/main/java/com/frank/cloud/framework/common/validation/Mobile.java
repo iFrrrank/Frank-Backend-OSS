@@ -1,4 +1,4 @@
-package com.frank.cloud.common.validation;
+package com.frank.cloud.framework.common.validation;
 
 import javax.validation.Constraint;
 import javax.validation.Payload;

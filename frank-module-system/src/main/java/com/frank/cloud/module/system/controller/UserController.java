@@ -1,6 +1,6 @@
 package com.frank.cloud.module.system.controller;
 
-import com.frank.cloud.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.system.entity.UserSaveReqVO;
 import com.frank.cloud.module.system.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 
-import static com.frank.cloud.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
 @RestController
 @RequestMapping("/system/user")
