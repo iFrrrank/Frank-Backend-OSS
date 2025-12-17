@@ -1,0 +1,2 @@
+com.frank.cloud.framework.monitor.config.FrankMetricsAutoConfiguration
+com.frank.cloud.framework.monitor.config.FrankTracerAutoConfiguration
