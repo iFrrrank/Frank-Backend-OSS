@@ -4,15 +4,13 @@ import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.plugins.handler.MultiDataPermissionHandler;
 import com.frank.cloud.framework.datapermission.core.rule.DataPermissionRule;
 import com.frank.cloud.framework.datapermission.core.rule.DataPermissionRuleFactory;
-import com.frank.cloud.framework.mybatis.core.util.MyBatisUtils;
+import com.frank.framework.mybatis.core.util.MyBatisUtils;
 import lombok.RequiredArgsConstructor;
 import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
 import net.sf.jsqlparser.schema.Table;
 
 import java.util.List;
-
-import static com.frank.framework.security.core.util.SecurityFrameworkUtils.skipPermissionCheck;
 
 /**
  * 基于 {@link DataPermissionRule} 的数据权限处理器

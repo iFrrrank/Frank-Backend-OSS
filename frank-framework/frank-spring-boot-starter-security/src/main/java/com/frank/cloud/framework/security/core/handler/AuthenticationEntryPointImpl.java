@@ -1,8 +1,8 @@
 package com.frank.cloud.framework.security.core.handler;
 
 import com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants;
-import com.frank.framework.common.pojo.CommonResult;
-import com.frank.framework.common.util.servlet.ServletUtils;
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.servlet.ServletUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -12,7 +12,7 @@ import javax.servlet.FilterChain;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import static com.frank.framework.common.exception.enums.GlobalErrorCodeConstants.UNAUTHORIZED;
+import static com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants.UNAUTHORIZED;
 
 /**
  * 访问一个需要认证的 URL 资源，但是此时自己尚未认证（登录）的情况下，返回 {@link GlobalErrorCodeConstants#UNAUTHORIZED} 错误码，从而使前端重定向到登录页
