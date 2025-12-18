@@ -8,8 +8,8 @@ import com.frank.cloud.framework.security.core.handler.AuthenticationEntryPointI
 import com.frank.cloud.framework.security.core.service.SecurityFrameworkService;
 import com.frank.cloud.framework.security.core.service.SecurityFrameworkServiceImpl;
 import com.frank.cloud.framework.web.core.handler.GlobalExceptionHandler;
-import com.frank.module.api.OAuth2TokenApi;
-import com.frank.module.api.PermissionCommonApi;
+import com.frank.cloud.module.api.OAuth2TokenApi;
+import com.frank.cloud.module.api.PermissionCommonApi;
 import org.springframework.beans.factory.config.MethodInvokingFactoryBean;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;

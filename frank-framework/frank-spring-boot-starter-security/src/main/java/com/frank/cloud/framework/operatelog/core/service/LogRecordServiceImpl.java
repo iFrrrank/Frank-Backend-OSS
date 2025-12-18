@@ -1,5 +1,6 @@
 package com.frank.cloud.framework.operatelog.core.service;
 
+import com.frank.cloud.module.api.OperateLogApi;
 import com.mzt.logapi.beans.LogRecord;
 import com.mzt.logapi.service.ILogRecordService;
 import lombok.extern.slf4j.Slf4j;
@@ -69,7 +70,7 @@ public class LogRecordServiceImpl implements ILogRecordService {
     //     reqDTO.setSubType(logRecord.getSubType());
     //     // 业务编号，例如：客户编号
     //     reqDTO.setBizId(Long.parseLong(logRecord.getBizNo()));
-    //     // 操作内容，例如：修改编号为 1 的用户信息，将性别从男改成女，将姓名从芋道改成源码。
+    //     // 操作内容，例如：修改编号为 1 的用户信息，将性别从男改成女，将姓名从Frank改成Steven。
     //     reqDTO.setAction(logRecord.getAction());
     //     // 拓展字段，有些复杂的业务，需要记录一些字段（JSON 格式），例如说，记录订单编号，{ orderId: "1"}
     //     reqDTO.setExtra(logRecord.getExtra());

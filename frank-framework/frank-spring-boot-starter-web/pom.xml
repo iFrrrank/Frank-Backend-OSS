@@ -17,14 +17,12 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope>
         </dependency>
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-module-api</artifactId>-->
-        <!--    <version>${revision}</version>-->
-        <!--</dependency>-->
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-module-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- Spring Boot 配置所需依赖 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

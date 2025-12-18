@@ -7,7 +7,7 @@ import com.frank.cloud.framework.datapermission.core.db.DataPermissionRuleHandle
 import com.frank.cloud.framework.datapermission.core.rule.DataPermissionRule;
 import com.frank.cloud.framework.datapermission.core.rule.DataPermissionRuleFactory;
 import com.frank.cloud.framework.datapermission.core.rule.DataPermissionRuleFactoryImpl;
-import com.frank.framework.mybatis.core.util.MyBatisUtils;
+import com.frank.cloud.framework.mybatis.core.util.MyBatisUtils;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 

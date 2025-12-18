@@ -17,14 +17,10 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
-            <version>${revision}</version>
-            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-redis</artifactId>
-            <version>${revision}</version>
-            <scope>compile</scope>
         </dependency>
         <!-- 消息队列相关 -->
         <dependency>

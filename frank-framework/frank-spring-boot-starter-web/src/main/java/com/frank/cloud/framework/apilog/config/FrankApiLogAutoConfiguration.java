@@ -9,8 +9,8 @@ import com.frank.cloud.framework.apilog.core.service.impl.ApiErrorLogFrameworkSe
 import com.frank.cloud.framework.common.enums.WebFilterOrderEnum;
 import com.frank.cloud.framework.web.config.FrankWebAutoConfiguration;
 import com.frank.cloud.framework.web.config.WebProperties;
-import com.frank.module.api.ApiAccessLogApi;
-import com.frank.module.api.ApiErrorLogApi;
+import com.frank.cloud.module.api.ApiAccessLogApi;
+import com.frank.cloud.module.api.ApiErrorLogApi;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

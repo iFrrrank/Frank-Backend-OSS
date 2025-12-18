@@ -1,11 +1,13 @@
 package com.frank.cloud.framework.websocket.core.sender.rocketmq;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /**
  * RocketMQ 广播 WebSocket 的消息
  */
 @Data
+@Accessors(chain = true)
 public class RocketMQWebSocketMessage {
 
     /**

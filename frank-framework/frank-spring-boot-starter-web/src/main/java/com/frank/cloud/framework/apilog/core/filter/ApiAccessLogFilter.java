@@ -19,7 +19,7 @@ import com.frank.cloud.framework.common.util.servlet.ServletUtils;
 import com.frank.cloud.framework.web.config.WebProperties;
 import com.frank.cloud.framework.web.core.filter.ApiRequestFilter;
 import com.frank.cloud.framework.web.core.util.WebFrameworkUtils;
-import com.frank.module.api.dto.ApiAccessLogCreateReqDTO;
+import com.frank.cloud.module.api.dto.ApiAccessLogCreateReqDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;

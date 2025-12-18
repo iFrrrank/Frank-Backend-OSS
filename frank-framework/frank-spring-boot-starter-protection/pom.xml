@@ -17,20 +17,14 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-web</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope> <!-- 设置为 provided，只有限流、幂等使用到 -->
         </dependency>
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-redis</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope>
         </dependency>
         <!-- 服务保障相关 -->
         <dependency>

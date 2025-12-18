@@ -17,8 +17,6 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope>
         </dependency>
         <!-- Web 相关 -->
         <dependency>
@@ -27,14 +25,10 @@
                  如果让 security 拓展 websocket 的话，会导致 websocket 组件的封装很散，进而增大理解成本 -->
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-security</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-mq</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

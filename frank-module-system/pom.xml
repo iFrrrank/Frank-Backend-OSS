@@ -57,53 +57,52 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
-            <version>${revision}</version>
-            <scope>compile</scope>
         </dependency>
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-module-api</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-data-permission</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-ip</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-security</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-mybatis</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-redis</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-job</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-mq</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-protection</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-excel</artifactId>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--    <groupId>com.frank.cloud</groupId>-->
-        <!--    <artifactId>frank-spring-boot-starter-monitor</artifactId>-->
-        <!--</dependency>-->
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-data-permission</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-excel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-ip</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-job</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-monitor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-mq</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-mybatis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-protection</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-module-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- 工具类相关 -->
         <dependency>
             <groupId>org.projectlombok</groupId>

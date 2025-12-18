@@ -1,6 +1,6 @@
 package com.frank.cloud.module.system.service;
 
-import com.frank.cloud.module.system.entity.UserSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 
 import javax.validation.Valid;
 

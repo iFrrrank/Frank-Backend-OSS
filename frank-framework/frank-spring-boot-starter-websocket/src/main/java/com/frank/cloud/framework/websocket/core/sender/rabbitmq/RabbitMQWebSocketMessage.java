@@ -1,6 +1,7 @@
 package com.frank.cloud.framework.websocket.core.sender.rabbitmq;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 
@@ -8,6 +9,7 @@ import java.io.Serializable;
  * RabbitMQ 广播 WebSocket 的消息
  */
 @Data
+@Accessors(chain = true)
 public class RabbitMQWebSocketMessage implements Serializable {
 
     /**

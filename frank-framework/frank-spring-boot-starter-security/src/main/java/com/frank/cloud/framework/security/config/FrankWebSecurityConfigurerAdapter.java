@@ -5,6 +5,7 @@ import com.frank.cloud.framework.security.core.filter.TokenAuthenticationFilter;
 import com.frank.cloud.framework.web.config.WebProperties;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.context.ApplicationContext;
@@ -31,7 +32,6 @@ import org.springframework.web.util.pattern.PathPattern;
 import javax.annotation.Resource;
 import javax.annotation.security.PermitAll;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -75,7 +75,7 @@ public class FrankWebSecurityConfigurerAdapter {
      * @see #filterChain(HttpSecurity)
      */
     @Resource
-    private List<AuthorizeRequestsCustomizer> authorizeRequestsCustomizers;
+    private ObjectProvider<AuthorizeRequestsCustomizer> authorizeRequestsCustomizers;
 
     @Resource
     private ApplicationContext applicationContext;

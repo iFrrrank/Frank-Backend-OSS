@@ -1,6 +1,6 @@
 package com.frank.cloud.framework.excel.dict.config;
 
-import com.frank.module.api.DictDataApi;
+import com.frank.cloud.module.api.DictDataApi;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 

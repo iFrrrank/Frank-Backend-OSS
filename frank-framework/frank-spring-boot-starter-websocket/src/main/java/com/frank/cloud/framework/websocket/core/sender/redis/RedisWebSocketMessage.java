@@ -2,11 +2,15 @@ package com.frank.cloud.framework.websocket.core.sender.redis;
 
 import com.frank.cloud.framework.mq.redis.core.pubsub.AbstractRedisChannelMessage;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
 /**
  * Redis 广播 WebSocket 的消息
  */
 @Data
+@Accessors(chain = true)
+@EqualsAndHashCode(callSuper = true)
 public class RedisWebSocketMessage extends AbstractRedisChannelMessage {
 
     /**

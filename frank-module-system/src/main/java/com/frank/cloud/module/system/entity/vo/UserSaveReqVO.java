@@ -1,7 +1,8 @@
-package com.frank.cloud.module.system.entity;
+package com.frank.cloud.module.system.entity.vo;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.frank.cloud.framework.common.validation.Mobile;
 import com.frank.cloud.module.system.framework.operatelog.core.DeptParseFunction;
 import com.frank.cloud.module.system.framework.operatelog.core.PostParseFunction;
 import com.frank.cloud.module.system.framework.operatelog.core.SexParseFunction;

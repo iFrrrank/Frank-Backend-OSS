@@ -2,6 +2,7 @@ package com.frank.cloud.framework.websocket.core.message;
 
 import com.frank.cloud.framework.websocket.core.listener.WebSocketMessageListener;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 
@@ -9,6 +10,7 @@ import java.io.Serializable;
  * JSON 格式的 WebSocket 消息帧
  */
 @Data
+@Accessors(chain = true)
 public class JsonWebSocketMessage implements Serializable {
 
     /**

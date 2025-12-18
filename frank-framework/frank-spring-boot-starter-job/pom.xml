@@ -17,8 +17,6 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
-            <version>${revision}</version>
-            <scope>compile</scope>
         </dependency>
         <!-- Spring 核心 -->
         <dependency>
