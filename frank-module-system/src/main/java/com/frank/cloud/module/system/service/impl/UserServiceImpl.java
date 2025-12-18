@@ -1,14 +1,208 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.datapermission.core.util.DataPermissionUtils;
+import com.frank.cloud.module.system.entity.UserDO;
+import com.frank.cloud.module.system.entity.UserPostDO;
+import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
+import com.frank.cloud.module.system.mapper.UserMapper;
+import com.frank.cloud.module.system.mapper.UserPostMapper;
+import com.frank.cloud.module.system.service.DeptService;
+import com.frank.cloud.module.system.service.PostService;
 import com.frank.cloud.module.system.service.UserService;
+import com.google.common.annotations.VisibleForTesting;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.starter.annotation.LogRecord;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.*;
 
 @Service
 public class UserServiceImpl implements UserService {
 
+    @Resource
+    private UserMapper userMapper;
 
+    @Resource
+    private UserPostMapper userPostMapper;
+
+    @Resource
+    private PasswordEncoder passwordEncoder;
+
+    @Resource
+    private DeptService deptService;
+
+    @Resource
+    private PostService postService;
+
+    /**
+     * 新增用户
+     *
+     * @param createReqVO 创建用户请求
+     * @return 用户 Id
+     */
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_CREATE_SUB_TYPE, bizNo = "{{#user.id}}", success = SYSTEM_USER_CREATE_SUCCESS)
     public Long createUser(UserSaveReqVO createReqVO) {
-        return 0L;
+        // 1. 校验正确性
+        validateUserForCreateOrUpdate(null, createReqVO.getUsername(), createReqVO.getMobile(), createReqVO.getEmail(),
+                createReqVO.getDeptId(), createReqVO.getPostIds());
+        // 2.1 插入用户
+        UserDO user = BeanUtils.toBean(createReqVO, UserDO.class);
+        user.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 用户状态默认开启
+        user.setPassword(encodePassword(createReqVO.getPassword())); // 加密密码
+        userMapper.insert(user);
+        // 2.2 插入关联岗位
+        if (CollectionUtil.isNotEmpty(user.getPostIds())) {
+            userPostMapper.insertBatch(convertList(user.getPostIds(),
+                    postId -> new UserPostDO().setUserId(user.getId()).setPostId(postId)));
+        }
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("user", user);
+        return user.getId();
+    }
+
+    /**
+     * 创建用户或者更新用户时校验正确性
+     *
+     * @param id       用户 Id
+     * @param username 用户名
+     * @param mobile   手机号码
+     * @param email    邮箱
+     * @param deptId   部门 Id
+     * @param postIds  岗位 Ids
+     */
+    private UserDO validateUserForCreateOrUpdate(Long id, String username, String mobile, String email, Long deptId,
+                                                 Set<Long> postIds) {
+        // 关闭数据权限，避免因为没有数据权限，查询不到数据，进而导致唯一校验不正确
+        return DataPermissionUtils.executeIgnore(() -> {
+            // 校验用户是否存在
+            UserDO user = validateUserExists(id);
+            // 校验用户名是否唯一
+            validateUsernameUnique(id, username);
+            // 校验手机号是否唯一
+            validateMobileUnique(id, mobile);
+            // 校验邮箱是否唯一
+            validateEmailUnique(id, email);
+            // 校验部门是否处于开启状态
+            deptService.validateDeptList(CollectionUtils.singleton(deptId));
+            // 校验岗位是否处于开启状态
+            postService.validatePostList(postIds);
+            return user;
+        });
+    }
+
+    /**
+     * 校验用户是否存在
+     *
+     * @param id 用户 Id
+     * @return 如果存在，返回该用户
+     */
+    @VisibleForTesting
+    UserDO validateUserExists(Long id) {
+        if (id == null) {
+            return null;
+        }
+        UserDO user = userMapper.selectById(id);
+        if (user == null) {
+            throw exception(USER_NOT_EXISTS);
+        }
+        return user;
+    }
+
+    /**
+     * 校验用户名是否唯一
+     *
+     * @param id       用户 Id
+     * @param username 用户名
+     */
+    @VisibleForTesting
+    void validateUsernameUnique(Long id, String username) {
+        if (StrUtil.isBlank(username)) {
+            return;
+        }
+        UserDO user = userMapper.selectByUsername(username);
+        if (user == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的用户
+        if (id == null) {
+            throw exception(USER_USERNAME_EXISTS);
+        }
+        if (!user.getId().equals(id)) {
+            throw exception(USER_USERNAME_EXISTS);
+        }
+    }
+
+    /**
+     * 校验手机号是否唯一
+     *
+     * @param id     用户 Id
+     * @param mobile 手机号码
+     */
+    @VisibleForTesting
+    void validateMobileUnique(Long id, String mobile) {
+        if (StrUtil.isBlank(mobile)) {
+            return;
+        }
+        UserDO user = userMapper.selectByMobile(mobile);
+        if (user == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的用户
+        if (id == null) {
+            throw exception(USER_MOBILE_EXISTS);
+        }
+        if (!user.getId().equals(id)) {
+            throw exception(USER_MOBILE_EXISTS);
+        }
+    }
+
+    /**
+     * 校验邮箱是否唯一
+     *
+     * @param id    用户 Id
+     * @param email 邮箱
+     */
+    @VisibleForTesting
+    void validateEmailUnique(Long id, String email) {
+        if (StrUtil.isBlank(email)) {
+            return;
+        }
+        UserDO user = userMapper.selectByEmail(email);
+        if (user == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的用户
+        if (id == null) {
+            throw exception(USER_EMAIL_EXISTS);
+        }
+        if (!user.getId().equals(id)) {
+            throw exception(USER_EMAIL_EXISTS);
+        }
+    }
+
+    /**
+     * 对密码进行加密
+     *
+     * @param password 密码
+     * @return 加密后的密码
+     */
+    private String encodePassword(String password) {
+        return passwordEncoder.encode(password);
     }
 }

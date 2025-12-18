@@ -10,7 +10,7 @@ import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.common.util.monitor.TracerUtils;
 import com.frank.cloud.framework.common.util.servlet.ServletUtils;
 import com.frank.cloud.framework.web.core.util.WebFrameworkUtils;
-import com.frank.module.api.dto.ApiErrorLogCreateReqDTO;
+import com.frank.cloud.module.api.dto.ApiErrorLogCreateReqDTO;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;

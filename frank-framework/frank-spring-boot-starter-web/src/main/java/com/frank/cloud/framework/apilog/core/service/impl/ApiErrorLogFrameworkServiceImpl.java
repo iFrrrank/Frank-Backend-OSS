@@ -1,8 +1,8 @@
 package com.frank.cloud.framework.apilog.core.service.impl;
 
 import com.frank.cloud.framework.apilog.core.service.ApiErrorLogFrameworkService;
-import com.frank.module.api.ApiErrorLogApi;
-import com.frank.module.api.dto.ApiErrorLogCreateReqDTO;
+import com.frank.cloud.module.api.ApiErrorLogApi;
+import com.frank.cloud.module.api.dto.ApiErrorLogCreateReqDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 
@@ -15,8 +15,8 @@ public class ApiErrorLogFrameworkServiceImpl implements ApiErrorLogFrameworkServ
 
     private final ApiErrorLogApi apiErrorLogApi;
 
-    @Override
     @Async
+    @Override
     public void createApiErrorLog(ApiErrorLogCreateReqDTO reqDTO) {
         apiErrorLogApi.createApiErrorLog(reqDTO);
     }

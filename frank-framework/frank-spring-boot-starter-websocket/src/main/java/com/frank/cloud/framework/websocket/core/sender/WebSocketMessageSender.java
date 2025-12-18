@@ -1,6 +1,5 @@
 package com.frank.cloud.framework.websocket.core.sender;
 
-
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 
 /**

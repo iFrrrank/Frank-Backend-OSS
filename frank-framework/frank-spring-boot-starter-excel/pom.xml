@@ -18,14 +18,15 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-module-api</artifactId>
             <version>${revision}</version>
-            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-ip</artifactId>
-            <version>${revision}</version>
-            <scope>compile</scope>
         </dependency>
         <!-- Spring 核心 -->
         <dependency>

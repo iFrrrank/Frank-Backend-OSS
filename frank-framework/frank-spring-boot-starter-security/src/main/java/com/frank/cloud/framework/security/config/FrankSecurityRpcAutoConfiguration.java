@@ -1,8 +1,8 @@
 package com.frank.cloud.framework.security.config;
 
 import com.frank.cloud.framework.security.core.rpc.LoginUserRequestInterceptor;
-import com.frank.module.api.OAuth2TokenApi;
-import com.frank.module.api.PermissionCommonApi;
+import com.frank.cloud.module.api.OAuth2TokenApi;
+import com.frank.cloud.module.api.PermissionCommonApi;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;

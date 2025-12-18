@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.core.KeyValue;
 import com.frank.cloud.framework.security.core.LoginUser;
 import com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils;
-import com.frank.module.api.PermissionCommonApi;
+import com.frank.cloud.module.api.PermissionCommonApi;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lombok.AllArgsConstructor;

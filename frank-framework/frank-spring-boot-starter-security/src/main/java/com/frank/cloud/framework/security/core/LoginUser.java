@@ -4,6 +4,7 @@ import cn.hutool.core.map.MapUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.Map;
  * 登录用户信息
  */
 @Data
+@Accessors(chain = true)
 public class LoginUser {
 
     public static final String INFO_KEY_NICKNAME = "nickname";

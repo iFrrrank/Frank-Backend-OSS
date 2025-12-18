@@ -17,14 +17,10 @@
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-common</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-web</artifactId>
-            <version>${revision}</version>
-            <scope>provided</scope>
         </dependency>
         <!-- Spring 核心 -->
         <dependency>

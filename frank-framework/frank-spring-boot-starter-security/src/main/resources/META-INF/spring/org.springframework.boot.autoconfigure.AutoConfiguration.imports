@@ -1,5 +1,5 @@
-com.frank.cloud.framework.config.FrankSecurityRpcAutoConfiguration
-com.frank.cloud.framework.config.FrankSecurityAutoConfiguration
-com.frank.cloud.framework.config.FrankWebSecurityConfigurerAdapter
-com.frank.cloud.framework.security.operatelog.config.FrankOperateLogConfiguration
-com.frank.cloud.framework.security.operatelog.config.FrankOperateLogRpcAutoConfiguration
+com.frank.cloud.framework.security.config.FrankSecurityRpcAutoConfiguration
+com.frank.cloud.framework.security.config.FrankSecurityAutoConfiguration
+com.frank.cloud.framework.security.config.FrankWebSecurityConfigurerAdapter
+com.frank.cloud.framework.operatelog.config.FrankOperateLogConfiguration
+com.frank.cloud.framework.operatelog.config.FrankOperateLogRpcAutoConfiguration

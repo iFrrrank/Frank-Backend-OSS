@@ -1,7 +1,7 @@
 package com.frank.cloud.framework.apilog.config;
 
-import com.frank.module.api.ApiAccessLogApi;
-import com.frank.module.api.ApiErrorLogApi;
+import com.frank.cloud.module.api.ApiAccessLogApi;
+import com.frank.cloud.module.api.ApiErrorLogApi;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 

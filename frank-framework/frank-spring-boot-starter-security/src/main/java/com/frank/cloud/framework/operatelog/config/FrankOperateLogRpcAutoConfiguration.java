@@ -1,6 +1,6 @@
 package com.frank.cloud.framework.operatelog.config;
 
-import com.frank.module.api.OperateLogApi;
+import com.frank.cloud.module.api.OperateLogApi;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 

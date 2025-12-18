@@ -1,7 +1,7 @@
 package com.frank.cloud.framework.apilog.core.service;
 
 
-import com.frank.module.api.dto.ApiAccessLogCreateReqDTO;
+import com.frank.cloud.module.api.dto.ApiAccessLogCreateReqDTO;
 
 /**
  * API 访问日志 Framework Service 接口

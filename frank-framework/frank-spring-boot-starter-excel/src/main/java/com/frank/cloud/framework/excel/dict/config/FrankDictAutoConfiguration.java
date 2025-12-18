@@ -1,7 +1,7 @@
 package com.frank.cloud.framework.excel.dict.config;
 
 import com.frank.cloud.framework.excel.dict.core.DictFrameworkUtils;
-import com.frank.module.api.DictDataApi;
+import com.frank.cloud.module.api.DictDataApi;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 

@@ -1,8 +1,8 @@
 package com.frank.cloud.framework.apilog.core.service.impl;
 
 import com.frank.cloud.framework.apilog.core.service.ApiAccessLogFrameworkService;
-import com.frank.module.api.ApiAccessLogApi;
-import com.frank.module.api.dto.ApiAccessLogCreateReqDTO;
+import com.frank.cloud.module.api.ApiAccessLogApi;
+import com.frank.cloud.module.api.dto.ApiAccessLogCreateReqDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 
@@ -15,8 +15,8 @@ public class ApiAccessLogFrameworkServiceImpl implements ApiAccessLogFrameworkSe
 
     private final ApiAccessLogApi apiAccessLogApi;
 
-    @Override
     @Async
+    @Override
     public void createApiAccessLog(ApiAccessLogCreateReqDTO reqDTO) {
         apiAccessLogApi.createApiAccessLog(reqDTO);
     }
