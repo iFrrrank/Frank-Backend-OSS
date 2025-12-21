@@ -208,8 +208,8 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
                 return;
             }
             apiAccessLogFrameworkService.createApiAccessLog(accessLog);
-        } catch (Throwable th) {
-            log.error("[createApiAccessLog][url({}) log({}) 发生异常]", request.getRequestURI(), toJsonString(accessLog), th);
+        } catch (Throwable throwable) {
+            log.error("[createApiAccessLog][url({}) log({}) 发生异常]", request.getRequestURI(), toJsonString(accessLog), throwable);
         }
     }
 
@@ -282,8 +282,8 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
                     tagAnnotation != null ? StrUtil.nullToDefault(tagAnnotation.name(), tagAnnotation.description()) : null;
             String operateName = accessLogAnnotation != null ? accessLogAnnotation.operateName() :
                     operationAnnotation != null ? operationAnnotation.summary() : null;
-            OperateTypeEnum operateType = accessLogAnnotation != null && accessLogAnnotation.operateType().length > 0 ?
-                    accessLogAnnotation.operateType()[0] : parseOperateLogType(request);
+            OperateTypeEnum operateType = accessLogAnnotation != null && accessLogAnnotation.operateType().length > 0
+                    ? accessLogAnnotation.operateType()[0] : parseOperateLogType(request);
             accessLog.setOperateModule(operateModule).setOperateName(operateName).setOperateType(operateType.getType());
         }
         return true;

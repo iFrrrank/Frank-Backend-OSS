@@ -1,6 +1,10 @@
 package com.frank.cloud.framework.monitor.core.annotation;
 
-import java.lang.annotation.*;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Inherited;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 
 /**
  * 打印业务编号 / 业务类型注解
@@ -23,17 +27,17 @@ public @interface BizTrace {
     String TYPE_TAG = "biz.type";
 
     /**
-     * @return 操作名
+     * 操作名
      */
     String operationName() default "";
 
     /**
-     * @return 业务编号
+     * 业务编号
      */
     String id();
 
     /**
-     * @return 业务类型
+     * 业务类型
      */
     String type();
 }

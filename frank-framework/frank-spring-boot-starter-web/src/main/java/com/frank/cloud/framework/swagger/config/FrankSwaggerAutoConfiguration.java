@@ -10,7 +10,11 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
-import org.springdoc.core.*;
+import org.springdoc.core.GroupedOpenApi;
+import org.springdoc.core.OpenAPIService;
+import org.springdoc.core.PropertyResolverUtils;
+import org.springdoc.core.SecurityService;
+import org.springdoc.core.SpringDocConfigProperties;
 import org.springdoc.core.customizers.OpenApiBuilderCustomizer;
 import org.springdoc.core.customizers.ServerBaseUrlCustomizer;
 import org.springdoc.core.providers.JavadocProvider;
@@ -142,15 +146,13 @@ public class FrankSwaggerAutoConfiguration {
      */
     @Bean
     @Primary // 目的：以我们创建的 OpenAPIService Bean 为主，避免一键改包后，启动报错！
-    public OpenAPIService openApiBuilder(Optional<OpenAPI> openAPI,
-                                         SecurityService securityParser,
-                                         SpringDocConfigProperties springDocConfigProperties,
-                                         PropertyResolverUtils propertyResolverUtils,
+    public OpenAPIService openApiBuilder(Optional<OpenAPI> openAPI, SecurityService securityParser,
+                                         SpringDocConfigProperties springDocConfigProperties, PropertyResolverUtils propertyResolverUtils,
                                          Optional<List<OpenApiBuilderCustomizer>> openApiBuilderCustomizers,
                                          Optional<List<ServerBaseUrlCustomizer>> serverBaseUrlCustomizers,
                                          Optional<JavadocProvider> javadocProvider) {
-        return new OpenAPIService(openAPI, securityParser, springDocConfigProperties,
-                propertyResolverUtils, openApiBuilderCustomizers, serverBaseUrlCustomizers, javadocProvider);
+        return new OpenAPIService(openAPI, securityParser, springDocConfigProperties, propertyResolverUtils,
+                openApiBuilderCustomizers, serverBaseUrlCustomizers, javadocProvider);
     }
 
     /**
@@ -161,4 +163,3 @@ public class FrankSwaggerAutoConfiguration {
         return buildGroupedOpenApi("all", "");
     }
 }
-

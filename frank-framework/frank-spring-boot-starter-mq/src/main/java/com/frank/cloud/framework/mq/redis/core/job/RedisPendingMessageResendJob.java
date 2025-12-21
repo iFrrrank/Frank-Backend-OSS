@@ -8,7 +8,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.domain.Range;
-import org.springframework.data.redis.connection.stream.*;
+import org.springframework.data.redis.connection.stream.Consumer;
+import org.springframework.data.redis.connection.stream.MapRecord;
+import org.springframework.data.redis.connection.stream.PendingMessages;
+import org.springframework.data.redis.connection.stream.PendingMessagesSummary;
+import org.springframework.data.redis.connection.stream.StreamRecords;
 import org.springframework.data.redis.core.StreamOperations;
 import org.springframework.scheduling.annotation.Scheduled;
 
@@ -33,8 +37,11 @@ public class RedisPendingMessageResendJob {
     private static final int EXPIRE_TIME = 5 * 60;
 
     private final List<AbstractRedisStreamMessageListener<?>> listeners;
+
     private final RedisMQTemplate redisTemplate;
+
     private final String groupName;
+
     private final RedissonClient redissonClient;
 
     /**

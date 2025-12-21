@@ -26,8 +26,13 @@ import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_TYPE;
 
 @Service
 public class UserServiceImpl implements UserService {

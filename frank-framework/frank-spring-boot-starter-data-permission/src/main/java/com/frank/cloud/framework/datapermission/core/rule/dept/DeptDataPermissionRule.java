@@ -16,7 +16,11 @@ import com.frank.cloud.module.api.PermissionCommonApi;
 import com.frank.cloud.module.api.dto.DeptDataPermissionRespDTO;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.sf.jsqlparser.expression.*;
+import net.sf.jsqlparser.expression.Alias;
+import net.sf.jsqlparser.expression.Expression;
+import net.sf.jsqlparser.expression.LongValue;
+import net.sf.jsqlparser.expression.NullValue;
+import net.sf.jsqlparser.expression.Parenthesis;
 import net.sf.jsqlparser.expression.operators.conditional.OrExpression;
 import net.sf.jsqlparser.expression.operators.relational.EqualsTo;
 import net.sf.jsqlparser.expression.operators.relational.ExpressionList;
@@ -48,9 +52,18 @@ public class DeptDataPermissionRule implements DataPermissionRule {
      * LoginUser 的 Context 缓存 Key
      */
     protected static final String CONTEXT_KEY = DeptDataPermissionRule.class.getSimpleName();
+
     static final Expression EXPRESSION_NULL = new NullValue();
+
     private static final String DEPT_COLUMN_NAME = "dept_id";
+
     private static final String USER_COLUMN_NAME = "user_id";
+
+    /**
+     * 所有表名，是 {@link #deptColumns} 和 {@link #userColumns} 的合集
+     */
+    private static final Set<String> TABLE_NAMES = new HashSet<>();
+
     private final PermissionCommonApi permissionApi;
 
     /**
@@ -68,11 +81,6 @@ public class DeptDataPermissionRule implements DataPermissionRule {
      * value：字段名
      */
     private final Map<String, String> userColumns = new HashMap<>();
-
-    /**
-     * 所有表名，是 {@link #deptColumns} 和 {@link #userColumns} 的合集
-     */
-    private final Set<String> TABLE_NAMES = new HashSet<>();
 
     @Override
     public Set<String> getTableNames() {
@@ -111,8 +119,7 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         }
 
         // 情况二，即不能查看部门，又不能查看自己，则说明 100% 无权限
-        if (CollUtil.isEmpty(deptDataPermission.getDeptIds())
-                && Boolean.FALSE.equals(deptDataPermission.getSelf())) {
+        if (CollUtil.isEmpty(deptDataPermission.getDeptIds()) && Boolean.FALSE.equals(deptDataPermission.getSelf())) {
             // WHERE null = null，可以保证返回的数据为空
             return new EqualsTo(null, null);
         }

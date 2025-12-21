@@ -6,7 +6,7 @@ package com.frank.cloud.framework.common.core;
 public interface ArrayValuable<T> {
 
     /**
-     * @return 数组
+     * 数组
      */
     T[] array();
 }

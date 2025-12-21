@@ -29,9 +29,9 @@ public abstract class AbstractSliderDesensitizationHandler<T extends Annotation>
 
         // 情况三：原始字符串长度大于前后缀保留字符串长度，则替换中间字符串
         int interval = length - prefixKeep - suffixKeep;
-        return origin.substring(0, prefixKeep) +
-                buildReplacerByLength(replacer, interval) +
-                origin.substring(prefixKeep + interval);
+        return origin.substring(0, prefixKeep)
+                + buildReplacerByLength(replacer, interval)
+                + origin.substring(prefixKeep + interval);
     }
 
     /**

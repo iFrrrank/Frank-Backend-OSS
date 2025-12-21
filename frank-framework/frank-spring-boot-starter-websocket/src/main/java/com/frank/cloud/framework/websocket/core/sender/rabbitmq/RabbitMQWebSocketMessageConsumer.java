@@ -2,7 +2,11 @@ package com.frank.cloud.framework.websocket.core.sender.rabbitmq;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.core.ExchangeTypes;
-import org.springframework.amqp.rabbit.annotation.*;
+import org.springframework.amqp.rabbit.annotation.Exchange;
+import org.springframework.amqp.rabbit.annotation.Queue;
+import org.springframework.amqp.rabbit.annotation.QueueBinding;
+import org.springframework.amqp.rabbit.annotation.RabbitHandler;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
 
 /**
  * {@link RabbitMQWebSocketMessage} 广播消息的消费者，真正把消息发送出去
@@ -29,8 +33,7 @@ public class RabbitMQWebSocketMessageConsumer {
 
     @RabbitHandler
     public void onMessage(RabbitMQWebSocketMessage message) {
-        rabbitMQWebSocketMessageSender.send(message.getSessionId(),
-                message.getUserType(), message.getUserId(),
+        rabbitMQWebSocketMessageSender.send(message.getSessionId(), message.getUserType(), message.getUserId(),
                 message.getMessageType(), message.getMessageContent());
     }
 }

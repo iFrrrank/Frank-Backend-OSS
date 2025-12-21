@@ -74,6 +74,11 @@ public class WebFrameworkUtils {
         return (Long) request.getAttribute(REQUEST_ATTRIBUTE_LOGIN_USER_ID);
     }
 
+    public static Long getLoginUserId() {
+        HttpServletRequest request = getRequest();
+        return getLoginUserId(request);
+    }
+
     /**
      * 获取当前用户的类型
      * 注意：该方法仅限于 web 相关的 framework 组件使用！！！
@@ -106,11 +111,6 @@ public class WebFrameworkUtils {
     public static Integer getLoginUserType() {
         HttpServletRequest request = getRequest();
         return getLoginUserType(request);
-    }
-
-    public static Long getLoginUserId() {
-        HttpServletRequest request = getRequest();
-        return getLoginUserId(request);
     }
 
     public static Integer getTerminal() {

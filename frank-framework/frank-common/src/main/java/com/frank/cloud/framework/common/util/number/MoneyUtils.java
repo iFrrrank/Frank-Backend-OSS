@@ -15,6 +15,7 @@ public class MoneyUtils {
      * 百分比对应的 BigDecimal 对象
      */
     public static final BigDecimal PERCENT_100 = BigDecimal.valueOf(100);
+
     /**
      * 金额的小数位数
      */
@@ -29,6 +30,20 @@ public class MoneyUtils {
      */
     public static Integer calculateRatePrice(Integer price, Double rate) {
         return calculateRatePrice(price, rate, 0, RoundingMode.HALF_UP).intValue();
+    }
+
+    /**
+     * 计算百分比金额
+     *
+     * @param price        金额
+     * @param rate         百分比，例如说 56.77% 则传入 56.77
+     * @param scale        保留小数位数
+     * @param roundingMode 舍入模式
+     */
+    public static BigDecimal calculateRatePrice(Number price, Number rate, int scale, RoundingMode roundingMode) {
+        return NumberUtil.toBigDecimal(price).multiply(NumberUtil.toBigDecimal(rate))
+                // 除以 100
+                .divide(BigDecimal.valueOf(100), scale, roundingMode);
     }
 
     /**
@@ -56,20 +71,6 @@ public class MoneyUtils {
             return price;
         }
         return MoneyUtils.calculateRatePriceFloor(price, (double) (percent / 100));
-    }
-
-    /**
-     * 计算百分比金额
-     *
-     * @param price        金额
-     * @param rate         百分比，例如说 56.77% 则传入 56.77
-     * @param scale        保留小数位数
-     * @param roundingMode 舍入模式
-     */
-    public static BigDecimal calculateRatePrice(Number price, Number rate, int scale, RoundingMode roundingMode) {
-        return NumberUtil.toBigDecimal(price).multiply(NumberUtil.toBigDecimal(rate))
-                // 除以 100
-                .divide(BigDecimal.valueOf(100), scale, roundingMode);
     }
 
     /**

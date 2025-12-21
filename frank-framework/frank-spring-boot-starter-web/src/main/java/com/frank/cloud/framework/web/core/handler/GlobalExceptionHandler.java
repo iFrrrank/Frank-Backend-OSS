@@ -33,7 +33,11 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
 
-import static com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants.*;
+import static com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
+import static com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants.FORBIDDEN;
+import static com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants.INTERNAL_SERVER_ERROR;
+import static com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants.METHOD_NOT_ALLOWED;
+import static com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants.NOT_FOUND;
 
 /**
  * 全局异常处理器，将 Exception 翻译成 CommonResult + 对应的异常编号
@@ -226,8 +230,8 @@ public class GlobalExceptionHandler {
             buildExceptionLog(errorLog, req, e);
             // 执行插入 errorLog
             apiErrorLogFrameworkService.createApiErrorLog(errorLog);
-        } catch (Throwable th) {
-            log.error("[createExceptionLog][url({}) log({}) 发生异常]", req.getRequestURI(), JsonUtils.toJsonString(errorLog), th);
+        } catch (Throwable throwable) {
+            log.error("[createExceptionLog][url({}) log({}) 发生异常]", req.getRequestURI(), JsonUtils.toJsonString(errorLog), throwable);
         }
     }
 

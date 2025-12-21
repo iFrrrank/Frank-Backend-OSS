@@ -106,22 +106,6 @@ public class JsonUtils {
     }
 
     /**
-     * 反序列化：将字符串解析成指定类型的对象
-     * 使用 {@link #parseObject(String, Class)} 时，在@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS) 的场景下，
-     * 如果 text 没有 class 属性，则会报错。此时，使用这个方法，可以解决。
-     *
-     * @param text  字符串
-     * @param clazz 类型
-     * @return 对象
-     */
-    public static <T> T parseObject2(String text, Class<T> clazz) {
-        if (StrUtil.isEmpty(text)) {
-            return null;
-        }
-        return JSONUtil.toBean(text, clazz);
-    }
-
-    /**
      * 反序列化：从 JSON 字符串中提取指定路径的子节点，并将其解析为指定类型的 Java 对象
      *
      * @param text  JSON 字符串
@@ -199,6 +183,21 @@ public class JsonUtils {
             log.error("json 解析失败，json:{}", text, e);
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * 反序列化：将字符串解析成指定类型的对象 使用 {@link #parseObject(String, Class)} 时，在@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS) 的场景下， 如果
+     * text 没有 class 属性，则会报错。此时，使用这个方法，可以解决。
+     *
+     * @param text  字符串
+     * @param clazz 类型
+     * @return 对象
+     */
+    public static <T> T parseObject2(String text, Class<T> clazz) {
+        if (StrUtil.isEmpty(text)) {
+            return null;
+        }
+        return JSONUtil.toBean(text, clazz);
     }
 
     /**

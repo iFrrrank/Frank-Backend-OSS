@@ -14,7 +14,6 @@ import java.util.List;
 @Slf4j
 public class LogRecordServiceImpl implements ILogRecordService {
 
-
     // @Resource
     // private OperateLogApi operateLogApi;
 
@@ -76,14 +75,6 @@ public class LogRecordServiceImpl implements ILogRecordService {
     //     reqDTO.setExtra(logRecord.getExtra());
     // }
 
-    /**
-     * 补全请求信息
-     *
-     * @param reqDTO    操作日志 DTO
-     * @param request   请求
-     * @param beginTime 开始时间
-     * @param ex        异常
-     */
     // private static void fillRequestFields(OperateLogCreateReqDTO reqDTO, HttpServletRequest request, LocalDateTime beginTime,
     //                                       Exception ex) {
     //     reqDTO.setRequestMethod(request.getMethod());

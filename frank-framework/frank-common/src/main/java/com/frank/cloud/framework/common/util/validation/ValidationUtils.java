@@ -33,13 +33,7 @@ public class ValidationUtils {
     }
 
     public static boolean isURL(String url) {
-        return StringUtils.hasText(url)
-                && PATTERN_URL.matcher(url).matches();
-    }
-
-    public static boolean isXmlNCName(String str) {
-        return StringUtils.hasText(str)
-                && PATTERN_XML_NCNAME.matcher(str).matches();
+        return StringUtils.hasText(url) && PATTERN_URL.matcher(url).matches();
     }
 
     public static void validate(Object object, Class<?>... groups) {

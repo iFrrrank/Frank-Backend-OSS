@@ -4,7 +4,11 @@ import com.frank.cloud.framework.common.core.ArrayValuable;
 
 import javax.validation.Constraint;
 import javax.validation.Payload;
-import java.lang.annotation.*;
+import java.lang.annotation.Documented;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 
 @Target({
         ElementType.METHOD,
@@ -16,13 +20,11 @@ import java.lang.annotation.*;
 })
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
-@Constraint(
-        validatedBy = {InEnumValidator.class, InEnumCollectionValidator.class}
-)
+@Constraint(validatedBy = {InEnumValidator.class, InEnumCollectionValidator.class})
 public @interface InEnum {
 
     /**
-     * @return 实现 EnumValuable 接口的
+     * 实现 EnumValuable 接口的
      */
     Class<? extends ArrayValuable<?>> value();
 
