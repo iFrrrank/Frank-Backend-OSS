@@ -27,4 +27,12 @@ public interface UserService {
      * @param id 用户 Id
      */
     void deleteUser(Long id);
+
+    /**
+     * 重置用户密码
+     *
+     * @param id       用户 Id
+     * @param password 密码
+     */
+    void updateUserPassword(Long id, String password);
 }

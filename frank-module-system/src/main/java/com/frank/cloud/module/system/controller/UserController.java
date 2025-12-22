@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.UserUpdatePasswordReqVO;
 import com.frank.cloud.module.system.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -68,6 +69,20 @@ public class UserController {
     @PreAuthorize("@ss.hasPermission('system:user:delete')")
     public CommonResult<Boolean> deleteUser(@RequestParam("id") Long id) {
         userService.deleteUser(id);
+        return success(true);
+    }
+
+    /**
+     * 重置用户密码
+     *
+     * @param reqVO 重置用户密码请求
+     * @return 重置用户密码是否成功
+     */
+    @PutMapping("/update-password")
+    @Operation(summary = "重置用户密码")
+    @PreAuthorize("@ss.hasPermission('system:user:update-password')")
+    public CommonResult<Boolean> updateUserPassword(@Valid @RequestBody UserUpdatePasswordReqVO reqVO) {
+        userService.updateUserPassword(reqVO.getId(), reqVO.getPassword());
         return success(true);
     }
 }

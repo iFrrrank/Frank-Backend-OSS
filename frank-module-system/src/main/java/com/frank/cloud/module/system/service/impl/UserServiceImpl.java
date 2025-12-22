@@ -40,6 +40,8 @@ import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CR
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_PASSWORD_SUCCESS;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUCCESS;
 
@@ -139,6 +141,29 @@ public class UserServiceImpl implements UserService {
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
+    }
+
+    /**
+     * 重置用户密码
+     *
+     * @param id       用户 Id
+     * @param password 密码
+     */
+    @Override
+    @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE, bizNo = "{{#id}}", success = SYSTEM_USER_UPDATE_PASSWORD_SUCCESS)
+    public void updateUserPassword(Long id, String password) {
+        // 1. 校验用户存在
+        UserDO user = validateUserExists(id);
+
+        // 2. 更新密码
+        UserDO updateObj = new UserDO();
+        updateObj.setId(id);
+        updateObj.setPassword(encodePassword(password)); // 加密密码
+        userMapper.updateById(updateObj);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("user", user);
+        LogRecordContext.putVariable("newPassword", updateObj.getPassword());
     }
 
     /**
