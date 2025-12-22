@@ -1,9 +1,12 @@
 package com.frank.cloud.module.system.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageParam;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.module.system.entity.DeptDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.convert.UserConvert;
@@ -29,10 +32,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
@@ -170,5 +176,24 @@ public class UserController {
         // 拼接数据
         DeptDO dept = deptService.getDept(user.getDeptId());
         return success(UserConvert.INSTANCE.convert(user, dept));
+    }
+
+    /**
+     * 导出用户
+     *
+     * @param exportReqVO 导出用户请求
+     * @param response    HttpServletResponse
+     * @throws IOException IOException
+     */
+    @GetMapping("/export")
+    @Operation(summary = "导出用户")
+    @PreAuthorize("@ss.hasPermission('system:user:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportUserList(@Validated UserPageReqVO exportReqVO, HttpServletResponse response) throws IOException {
+        exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        List<UserDO> list = userService.getUserPage(exportReqVO).getList();
+        // 输出 Excel
+        Map<Long, DeptDO> deptMap = deptService.getDeptMap(convertList(list, UserDO::getDeptId));
+        ExcelUtils.write(response, "用户数据.xlsx", "数据", UserRespVO.class, UserConvert.INSTANCE.convertList(list, deptMap));
     }
 }
