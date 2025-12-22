@@ -4,11 +4,14 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.datapermission.core.util.DataPermissionUtils;
+import com.frank.cloud.module.system.entity.DeptDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.UserPostDO;
+import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 import com.frank.cloud.module.system.mapper.UserMapper;
 import com.frank.cloud.module.system.mapper.UserPostMapper;
@@ -26,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -184,6 +188,17 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
+     * 获取用户分页列表
+     *
+     * @param pageReqVO 用户分页列表请求
+     * @return 用户分页列表
+     */
+    @Override
+    public PageResult<UserDO> getUserPage(UserPageReqVO pageReqVO) {
+        return userMapper.selectPage(pageReqVO, getDeptCondition(pageReqVO.getDeptId()));
+    }
+
+    /**
      * 创建用户或者更新用户时校验正确性
      *
      * @param id       用户 Id
@@ -334,5 +349,20 @@ public class UserServiceImpl implements UserService {
         if (!CollectionUtil.isEmpty(deletePostIds)) {
             userPostMapper.deleteByUserIdAndPostId(userId, deletePostIds);
         }
+    }
+
+    /**
+     * 获取部门条件：查询指定部门的子部门编号们，包括自身
+     *
+     * @param deptId 部门 Id
+     * @return 部门编号集合
+     */
+    private Set<Long> getDeptCondition(Long deptId) {
+        if (deptId == null) {
+            return Collections.emptySet();
+        }
+        Set<Long> deptIds = convertSet(deptService.getChildDeptList(deptId), DeptDO::getId);
+        deptIds.add(deptId); // 包括自身
+        return deptIds;
     }
 }

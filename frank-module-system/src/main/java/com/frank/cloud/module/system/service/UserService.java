@@ -1,5 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.system.entity.UserDO;
+import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 
 import javax.validation.Valid;
@@ -43,4 +46,12 @@ public interface UserService {
      * @param status 用户状态
      */
     void updateUserStatus(Long id, Integer status);
+
+    /**
+     * 获取用户分页列表
+     *
+     * @param pageReqVO 用户分页列表请求
+     * @return 用户分页列表
+     */
+    PageResult<UserDO> getUserPage(UserPageReqVO pageReqVO);
 }

@@ -1,15 +1,24 @@
 package com.frank.cloud.module.system.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.system.entity.DeptDO;
+import com.frank.cloud.module.system.entity.UserDO;
+import com.frank.cloud.module.system.entity.convert.UserConvert;
+import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
+import com.frank.cloud.module.system.entity.vo.UserRespVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 import com.frank.cloud.module.system.entity.vo.UserUpdatePasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.UserUpdateStatusReqVO;
+import com.frank.cloud.module.system.service.DeptService;
 import com.frank.cloud.module.system.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,8 +28,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @RestController
 @RequestMapping("/system/user")
@@ -29,6 +40,9 @@ public class UserController {
 
     @Resource
     private UserService userService;
+
+    @Resource
+    private DeptService deptService;
 
     /**
      * 新增用户
@@ -99,5 +113,25 @@ public class UserController {
     public CommonResult<Boolean> updateUserStatus(@Valid @RequestBody UserUpdateStatusReqVO reqVO) {
         userService.updateUserStatus(reqVO.getId(), reqVO.getStatus());
         return success(true);
+    }
+
+    /**
+     * 获取用户分页列表
+     *
+     * @param pageReqVO 用户分页列表请求
+     * @return 用户分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取用户分页列表")
+    @PreAuthorize("@ss.hasPermission('system:user:list')")
+    public CommonResult<PageResult<UserRespVO>> getUserPage(@Valid UserPageReqVO pageReqVO) {
+        // 获取用户分页列表
+        PageResult<UserDO> pageResult = userService.getUserPage(pageReqVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(new PageResult<>(pageResult.getTotal()));
+        }
+        // 拼接数据
+        Map<Long, DeptDO> deptMap = deptService.getDeptMap(convertList(pageResult.getList(), UserDO::getDeptId));
+        return success(new PageResult<>(UserConvert.INSTANCE.convertList(pageResult.getList(), deptMap), pageResult.getTotal()));
     }
 }
