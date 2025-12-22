@@ -20,4 +20,11 @@ public interface UserService {
      * @param updateReqVO 修改用户请求
      */
     void updateUser(@Valid UserSaveReqVO updateReqVO);
+
+    /**
+     * 删除用户
+     *
+     * @param id 用户 Id
+     */
+    void deleteUser(Long id);
 }

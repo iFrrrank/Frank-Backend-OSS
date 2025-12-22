@@ -13,6 +13,7 @@ import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 import com.frank.cloud.module.system.mapper.UserMapper;
 import com.frank.cloud.module.system.mapper.UserPostMapper;
 import com.frank.cloud.module.system.service.DeptService;
+import com.frank.cloud.module.system.service.PermissionService;
 import com.frank.cloud.module.system.service.PostService;
 import com.frank.cloud.module.system.service.UserService;
 import com.google.common.annotations.VisibleForTesting;
@@ -36,6 +37,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXIST
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_EXISTS;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUCCESS;
@@ -57,6 +60,9 @@ public class UserServiceImpl implements UserService {
 
     @Resource
     private PostService postService;
+
+    @Resource
+    private PermissionService permissionService;
 
     /**
      * 新增用户
@@ -110,6 +116,29 @@ public class UserServiceImpl implements UserService {
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldUser, UserSaveReqVO.class));
         LogRecordContext.putVariable("user", oldUser);
+    }
+
+    /**
+     * 删除用户
+     *
+     * @param id 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = SYSTEM_USER_DELETE_SUCCESS)
+    public void deleteUser(Long id) {
+        // 1. 校验用户存在
+        UserDO user = validateUserExists(id);
+
+        // 2.1 删除用户
+        userMapper.deleteById(id);
+        // 2.2 删除用户关联数据
+        permissionService.processUserDeleted(id);
+        // 2.3 删除用户岗位
+        userPostMapper.deleteByUserId(id);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("user", user);
     }
 
     /**

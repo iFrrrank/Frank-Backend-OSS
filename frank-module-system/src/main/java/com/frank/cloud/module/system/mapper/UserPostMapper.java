@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.mapper;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.system.entity.UserPostDO;
@@ -19,5 +20,9 @@ public interface UserPostMapper extends BaseMapperX<UserPostDO> {
         delete(new LambdaQueryWrapperX<UserPostDO>()
                 .eq(UserPostDO::getUserId, userId)
                 .in(UserPostDO::getPostId, postIds));
+    }
+
+    default void deleteByUserId(Long userId) {
+        delete(Wrappers.lambdaUpdate(UserPostDO.class).eq(UserPostDO::getUserId, userId));
     }
 }

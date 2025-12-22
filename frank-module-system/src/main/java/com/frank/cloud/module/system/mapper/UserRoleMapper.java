@@ -1,0 +1,14 @@
+package com.frank.cloud.module.system.mapper;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.module.system.entity.UserRoleDO;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface UserRoleMapper extends BaseMapperX<UserRoleDO> {
+
+    default void deleteListByUserId(Long userId) {
+        delete(new LambdaQueryWrapper<UserRoleDO>().eq(UserRoleDO::getUserId, userId));
+    }
+}
