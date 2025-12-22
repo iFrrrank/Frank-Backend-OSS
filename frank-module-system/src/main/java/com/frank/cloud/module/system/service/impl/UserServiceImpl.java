@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
@@ -16,16 +17,19 @@ import com.frank.cloud.module.system.service.PostService;
 import com.frank.cloud.module.system.service.UserService;
 import com.google.common.annotations.VisibleForTesting;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
@@ -33,6 +37,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUCCESS;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -79,6 +85,31 @@ public class UserServiceImpl implements UserService {
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
         return user.getId();
+    }
+
+    /**
+     * 修改用户
+     *
+     * @param updateReqVO 修改用户请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = SYSTEM_USER_UPDATE_SUCCESS)
+    public void updateUser(UserSaveReqVO updateReqVO) {
+        updateReqVO.setPassword(null); // 特殊：此处不更新密码
+        // 1. 校验正确性
+        UserDO oldUser = validateUserForCreateOrUpdate(updateReqVO.getId(), updateReqVO.getUsername(),
+                updateReqVO.getMobile(), updateReqVO.getEmail(), updateReqVO.getDeptId(), updateReqVO.getPostIds());
+
+        // 2.1 更新用户
+        UserDO updateObj = BeanUtils.toBean(updateReqVO, UserDO.class);
+        userMapper.updateById(updateObj);
+        // 2.2 更新岗位
+        updateUserPost(updateReqVO, updateObj);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldUser, UserSaveReqVO.class));
+        LogRecordContext.putVariable("user", oldUser);
     }
 
     /**
@@ -209,5 +240,28 @@ public class UserServiceImpl implements UserService {
      */
     private String encodePassword(String password) {
         return passwordEncoder.encode(password);
+    }
+
+    /**
+     * 更新岗位
+     *
+     * @param reqVO     修改用户请求
+     * @param updateObj 更新对象
+     */
+    private void updateUserPost(UserSaveReqVO reqVO, UserDO updateObj) {
+        Long userId = reqVO.getId();
+        Set<Long> dbPostIds = convertSet(userPostMapper.selectListByUserId(userId), UserPostDO::getPostId);
+        // 计算新增和删除的岗位编号
+        Set<Long> postIds = CollUtil.emptyIfNull(updateObj.getPostIds());
+        Collection<Long> createPostIds = CollUtil.subtract(postIds, dbPostIds);
+        Collection<Long> deletePostIds = CollUtil.subtract(dbPostIds, postIds);
+        // 执行新增和删除。对于已经授权的岗位，不用做任何处理
+        if (!CollectionUtil.isEmpty(createPostIds)) {
+            userPostMapper.insertBatch(
+                    convertList(createPostIds, postId -> new UserPostDO().setUserId(userId).setPostId(postId)));
+        }
+        if (!CollectionUtil.isEmpty(deletePostIds)) {
+            userPostMapper.deleteByUserIdAndPostId(userId, deletePostIds);
+        }
     }
 }

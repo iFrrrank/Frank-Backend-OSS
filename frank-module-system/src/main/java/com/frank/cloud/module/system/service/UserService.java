@@ -13,4 +13,11 @@ public interface UserService {
      * @return 用户 Id
      */
     Long createUser(@Valid UserSaveReqVO createReqVO);
+
+    /**
+     * 修改用户
+     *
+     * @param updateReqVO 修改用户请求
+     */
+    void updateUser(@Valid UserSaveReqVO updateReqVO);
 }
