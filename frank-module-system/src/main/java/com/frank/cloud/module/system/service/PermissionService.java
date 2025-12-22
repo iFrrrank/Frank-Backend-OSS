@@ -12,4 +12,11 @@ public interface PermissionService {
      * @param userId 用户 Id
      */
     void processUserDeleted(Long userId);
+
+    /**
+     * 处理角色删除时，删除关联授权数据
+     *
+     * @param roleId 角色 Id
+     */
+    void processRoleDeleted(Long roleId);
 }

@@ -11,4 +11,8 @@ public interface UserRoleMapper extends BaseMapperX<UserRoleDO> {
     default void deleteListByUserId(Long userId) {
         delete(new LambdaQueryWrapper<UserRoleDO>().eq(UserRoleDO::getUserId, userId));
     }
+
+    default void deleteListByRoleId(Long roleId) {
+        delete(new LambdaQueryWrapper<UserRoleDO>().eq(UserRoleDO::getRoleId, roleId));
+    }
 }
