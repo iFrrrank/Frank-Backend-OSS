@@ -211,6 +211,17 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
+     * 获取用户信息
+     *
+     * @param id 用户 Id
+     * @return 用户信息
+     */
+    @Override
+    public UserDO getUser(Long id) {
+        return userMapper.selectById(id);
+    }
+
+    /**
      * 创建用户或者更新用户时校验正确性
      *
      * @param id       用户 Id

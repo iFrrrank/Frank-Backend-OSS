@@ -151,4 +151,24 @@ public class UserController {
         Map<Long, DeptDO> deptMap = deptService.getDeptMap(convertList(list, UserDO::getDeptId));
         return success(UserConvert.INSTANCE.convertSimpleList(list, deptMap));
     }
+
+    /**
+     * 获取用户详情
+     *
+     * @param id 用户 Id
+     * @return 用户详情
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取用户详情")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('system:user:query')")
+    public CommonResult<UserRespVO> getUser(@RequestParam("id") Long id) {
+        UserDO user = userService.getUser(id);
+        if (user == null) {
+            return success(null);
+        }
+        // 拼接数据
+        DeptDO dept = deptService.getDept(user.getDeptId());
+        return success(UserConvert.INSTANCE.convert(user, dept));
+    }
 }
