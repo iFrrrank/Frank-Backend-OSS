@@ -7,9 +7,11 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageParam;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.excel.core.util.ExcelUtils;
+import com.frank.cloud.module.enums.SexEnum;
 import com.frank.cloud.module.system.entity.DeptDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.convert.UserConvert;
+import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.UserRespVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
@@ -35,6 +37,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -195,5 +198,25 @@ public class UserController {
         // 输出 Excel
         Map<Long, DeptDO> deptMap = deptService.getDeptMap(convertList(list, UserDO::getDeptId));
         ExcelUtils.write(response, "用户数据.xlsx", "数据", UserRespVO.class, UserConvert.INSTANCE.convertList(list, deptMap));
+    }
+
+    /**
+     * 获取导入用户模板
+     *
+     * @param response HttpServletResponse
+     * @throws IOException IOException
+     */
+    @GetMapping("/get-import-template")
+    @Operation(summary = "获取导入用户模板")
+    public void importTemplate(HttpServletResponse response) throws IOException {
+        // 手动创建导出
+        List<UserImportExcelVO> list = Arrays.asList(
+                UserImportExcelVO.builder().username("Frank").deptId(1L).email("frank@frank.tech.cn").mobile("18899997777")
+                        .nickname("Frank").status(CommonStatusEnum.ENABLE.getStatus()).sex(SexEnum.MALE.getSex()).build(),
+                UserImportExcelVO.builder().username("Frank").deptId(2L).email("frank@frank.tech.cn").mobile("18899997777")
+                        .nickname("Frank").status(CommonStatusEnum.DISABLE.getStatus()).sex(SexEnum.FEMALE.getSex()).build()
+        );
+        // 输出
+        ExcelUtils.write(response, "用户导入模板.xls", "用户列表", UserImportExcelVO.class, list);
     }
 }
