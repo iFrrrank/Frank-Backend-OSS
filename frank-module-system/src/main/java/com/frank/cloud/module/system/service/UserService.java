@@ -63,4 +63,12 @@ public interface UserService {
      * @return 用户列表
      */
     List<UserDO> getUserListByStatus(Integer status);
+
+    /**
+     * 获取用户信息
+     *
+     * @param id 用户 Id
+     * @return 用户信息
+     */
+    UserDO getUser(Long id);
 }
