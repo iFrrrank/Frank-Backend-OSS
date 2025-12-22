@@ -2,6 +2,8 @@ package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.UserDO;
+import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
+import com.frank.cloud.module.system.entity.vo.UserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 
@@ -71,4 +73,13 @@ public interface UserService {
      * @return 用户信息
      */
     UserDO getUser(Long id);
+
+    /**
+     * 批量导入用户
+     *
+     * @param importUsers     导入用户列表
+     * @param isUpdateSupport 是否支持更新
+     * @return 导入结果
+     */
+    UserImportRespVO importUserList(List<UserImportExcelVO> importUsers, Boolean isUpdateSupport);
 }

@@ -12,6 +12,7 @@ import com.frank.cloud.module.system.entity.DeptDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.convert.UserConvert;
 import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
+import com.frank.cloud.module.system.entity.vo.UserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.UserRespVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
@@ -22,6 +23,7 @@ import com.frank.cloud.module.system.service.DeptService;
 import com.frank.cloud.module.system.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -218,5 +221,26 @@ public class UserController {
         );
         // 输出
         ExcelUtils.write(response, "用户导入模板.xls", "用户列表", UserImportExcelVO.class, list);
+    }
+
+    /**
+     * 导入用户
+     *
+     * @param file          导入用户 Excel 文件
+     * @param updateSupport 是否支持更新
+     * @return 用户导入详情
+     * @throws Exception Exception
+     */
+    @PostMapping("/import")
+    @Operation(summary = "导入用户")
+    @Parameters({
+            @Parameter(name = "file", description = "Excel 文件", required = true),
+            @Parameter(name = "updateSupport", description = "是否支持更新，默认为 false", example = "true")
+    })
+    @PreAuthorize("@ss.hasPermission('system:user:import')")
+    public CommonResult<UserImportRespVO> importExcel(@RequestParam("file") MultipartFile file,
+                                                      @RequestParam(value = "updateSupport", required = false, defaultValue = "false") Boolean updateSupport) throws Exception {
+        List<UserImportExcelVO> list = ExcelUtils.read(file, UserImportExcelVO.class);
+        return success(userService.importUserList(list, updateSupport));
     }
 }

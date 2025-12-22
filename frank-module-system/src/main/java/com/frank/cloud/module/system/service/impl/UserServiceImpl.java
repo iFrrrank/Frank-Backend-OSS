@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -11,6 +12,8 @@ import com.frank.cloud.framework.datapermission.core.util.DataPermissionUtils;
 import com.frank.cloud.module.system.entity.DeptDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.UserPostDO;
+import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
+import com.frank.cloud.module.system.entity.vo.UserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 import com.frank.cloud.module.system.mapper.UserMapper;
@@ -23,13 +26,17 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -37,6 +44,7 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_LIST_IS_EMPTY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_EXISTS;
@@ -70,6 +78,9 @@ public class UserServiceImpl implements UserService {
 
     @Resource
     private PermissionService permissionService;
+
+    @Value("${sys.user.init-password:12345678}")
+    private String userInitPassword;
 
     /**
      * 新增用户
@@ -222,6 +233,49 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
+     * 批量导入用户
+     *
+     * @param importUsers     导入用户列表
+     * @param isUpdateSupport 是否支持更新
+     * @return 导入结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class) // 添加事务，异常则回滚所有导入
+    public UserImportRespVO importUserList(List<UserImportExcelVO> importUsers, Boolean isUpdateSupport) {
+        if (CollUtil.isEmpty(importUsers)) {
+            throw exception(USER_IMPORT_LIST_IS_EMPTY);
+        }
+        UserImportRespVO respVO = UserImportRespVO.builder().createUsernames(new ArrayList<>()).updateUsernames(new ArrayList<>()).failureUsernames(new LinkedHashMap<>()).build();
+        importUsers.forEach(importUser -> {
+            // 校验，判断是否有不符合的原因
+            try {
+                validateUserForCreateOrUpdate(null, null, importUser.getMobile(), importUser.getEmail(), importUser.getDeptId(), null);
+            } catch (ServiceException ex) {
+                respVO.getFailureUsernames().put(importUser.getUsername(), ex.getMessage());
+                return;
+            }
+            // 判断如果不存在，再进行插入
+            UserDO existUser = userMapper.selectByUsername(importUser.getUsername());
+            if (existUser == null) {
+                // 设置默认密码及空岗位编号数组
+                userMapper.insert(BeanUtils.toBean(importUser, UserDO.class).setPassword(encodePassword(userInitPassword)).setPostIds(new HashSet<>()));
+                respVO.getCreateUsernames().add(importUser.getUsername());
+                return;
+            }
+            // 如果存在，判断是否允许更新
+            if (!isUpdateSupport) {
+                respVO.getFailureUsernames().put(importUser.getUsername(), USER_USERNAME_EXISTS.getMsg());
+                return;
+            }
+            UserDO updateUser = BeanUtils.toBean(importUser, UserDO.class);
+            updateUser.setId(existUser.getId());
+            userMapper.updateById(updateUser);
+            respVO.getUpdateUsernames().add(importUser.getUsername());
+        });
+        return respVO;
+    }
+
+    /**
      * 创建用户或者更新用户时校验正确性
      *
      * @param id       用户 Id
@@ -231,8 +285,7 @@ public class UserServiceImpl implements UserService {
      * @param deptId   部门 Id
      * @param postIds  岗位 Ids
      */
-    private UserDO validateUserForCreateOrUpdate(Long id, String username, String mobile, String email, Long deptId,
-                                                 Set<Long> postIds) {
+    private UserDO validateUserForCreateOrUpdate(Long id, String username, String mobile, String email, Long deptId, Set<Long> postIds) {
         // 关闭数据权限，避免因为没有数据权限，查询不到数据，进而导致唯一校验不正确
         return DataPermissionUtils.executeIgnore(() -> {
             // 校验用户是否存在
@@ -366,8 +419,7 @@ public class UserServiceImpl implements UserService {
         Collection<Long> deletePostIds = CollUtil.subtract(dbPostIds, postIds);
         // 执行新增和删除。对于已经授权的岗位，不用做任何处理
         if (!CollectionUtil.isEmpty(createPostIds)) {
-            userPostMapper.insertBatch(
-                    convertList(createPostIds, postId -> new UserPostDO().setUserId(userId).setPostId(postId)));
+            userPostMapper.insertBatch(convertList(createPostIds, postId -> new UserPostDO().setUserId(userId).setPostId(postId)));
         }
         if (!CollectionUtil.isEmpty(deletePostIds)) {
             userPostMapper.deleteByUserIdAndPostId(userId, deletePostIds);
