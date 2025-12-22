@@ -44,4 +44,12 @@ public interface DeptService {
         List<DeptDO> list = getDeptList(ids);
         return CollectionUtils.convertMap(list, DeptDO::getId);
     }
+
+    /**
+     * 获取指定部门的所有子部门
+     *
+     * @param id 部门 Id
+     * @return 子部门列表
+     */
+    List<DeptDO> getChildDeptList(Long id);
 }
