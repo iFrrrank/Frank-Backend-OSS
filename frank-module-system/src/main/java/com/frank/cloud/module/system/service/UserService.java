@@ -35,4 +35,12 @@ public interface UserService {
      * @param password 密码
      */
     void updateUserPassword(Long id, String password);
+
+    /**
+     * 修改用户状态
+     *
+     * @param id     用户 Id
+     * @param status 用户状态
+     */
+    void updateUserStatus(Long id, Integer status);
 }

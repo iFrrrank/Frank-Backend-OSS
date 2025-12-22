@@ -3,6 +3,7 @@ package com.frank.cloud.module.system.controller;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 import com.frank.cloud.module.system.entity.vo.UserUpdatePasswordReqVO;
+import com.frank.cloud.module.system.entity.vo.UserUpdateStatusReqVO;
 import com.frank.cloud.module.system.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -83,6 +84,20 @@ public class UserController {
     @PreAuthorize("@ss.hasPermission('system:user:update-password')")
     public CommonResult<Boolean> updateUserPassword(@Valid @RequestBody UserUpdatePasswordReqVO reqVO) {
         userService.updateUserPassword(reqVO.getId(), reqVO.getPassword());
+        return success(true);
+    }
+
+    /**
+     * 修改用户状态
+     *
+     * @param reqVO 修改用户状态请求
+     * @return 修改用户状态是否成功
+     */
+    @PutMapping("/update-status")
+    @Operation(summary = "修改用户状态")
+    @PreAuthorize("@ss.hasPermission('system:user:update')")
+    public CommonResult<Boolean> updateUserStatus(@Valid @RequestBody UserUpdateStatusReqVO reqVO) {
+        userService.updateUserStatus(reqVO.getId(), reqVO.getStatus());
         return success(true);
     }
 }

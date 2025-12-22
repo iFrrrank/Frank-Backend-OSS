@@ -167,6 +167,23 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
+     * 修改用户状态
+     *
+     * @param id     用户 Id
+     * @param status 用户状态
+     */
+    @Override
+    public void updateUserStatus(Long id, Integer status) {
+        // 校验用户存在
+        validateUserExists(id);
+        // 更新状态
+        UserDO updateObj = new UserDO();
+        updateObj.setId(id);
+        updateObj.setStatus(status);
+        userMapper.updateById(updateObj);
+    }
+
+    /**
      * 创建用户或者更新用户时校验正确性
      *
      * @param id       用户 Id
