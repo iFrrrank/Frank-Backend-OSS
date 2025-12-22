@@ -1,6 +1,7 @@
 package com.frank.cloud.module.system.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.DeptDO;
@@ -9,6 +10,7 @@ import com.frank.cloud.module.system.entity.convert.UserConvert;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.UserRespVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.UserSimpleRespVO;
 import com.frank.cloud.module.system.entity.vo.UserUpdatePasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.UserUpdateStatusReqVO;
 import com.frank.cloud.module.system.service.DeptService;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
@@ -133,5 +136,19 @@ public class UserController {
         // 拼接数据
         Map<Long, DeptDO> deptMap = deptService.getDeptMap(convertList(pageResult.getList(), UserDO::getDeptId));
         return success(new PageResult<>(UserConvert.INSTANCE.convertList(pageResult.getList(), deptMap), pageResult.getTotal()));
+    }
+
+    /**
+     * 获取用户精简信息列表
+     *
+     * @return 用户精简信息列表
+     */
+    @GetMapping({"/list-all-simple", "/simple-list"})
+    @Operation(summary = "获取用户精简信息列表", description = "只包含被开启的用户，主要用于前端的下拉选项")
+    public CommonResult<List<UserSimpleRespVO>> getSimpleUserList() {
+        List<UserDO> list = userService.getUserListByStatus(CommonStatusEnum.ENABLE.getStatus());
+        // 拼接数据
+        Map<Long, DeptDO> deptMap = deptService.getDeptMap(convertList(list, UserDO::getDeptId));
+        return success(UserConvert.INSTANCE.convertSimpleList(list, deptMap));
     }
 }

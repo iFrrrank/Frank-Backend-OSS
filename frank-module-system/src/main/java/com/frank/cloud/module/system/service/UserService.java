@@ -6,6 +6,7 @@ import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface UserService {
 
@@ -54,4 +55,12 @@ public interface UserService {
      * @return 用户分页列表
      */
     PageResult<UserDO> getUserPage(UserPageReqVO pageReqVO);
+
+    /**
+     * 获取指定状态的用户
+     *
+     * @param status 用户状态
+     * @return 用户列表
+     */
+    List<UserDO> getUserListByStatus(Integer status);
 }

@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -196,6 +197,17 @@ public class UserServiceImpl implements UserService {
     @Override
     public PageResult<UserDO> getUserPage(UserPageReqVO pageReqVO) {
         return userMapper.selectPage(pageReqVO, getDeptCondition(pageReqVO.getDeptId()));
+    }
+
+    /**
+     * 获取指定状态的用户
+     *
+     * @param status 用户状态
+     * @return 用户列表
+     */
+    @Override
+    public List<UserDO> getUserListByStatus(Integer status) {
+        return userMapper.selectListByStatus(status);
     }
 
     /**
