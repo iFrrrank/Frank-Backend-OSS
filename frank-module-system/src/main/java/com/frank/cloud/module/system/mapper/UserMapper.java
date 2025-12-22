@@ -8,6 +8,7 @@ import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
+import java.util.List;
 
 @Mapper
 public interface UserMapper extends BaseMapperX<UserDO> {
@@ -32,5 +33,9 @@ public interface UserMapper extends BaseMapperX<UserDO> {
                 .betweenIfPresent(UserDO::getCreateTime, reqVO.getCreateTime())
                 .inIfPresent(UserDO::getDeptId, deptIds)
                 .orderByDesc(UserDO::getId));
+    }
+
+    default List<UserDO> selectListByStatus(Integer status) {
+        return selectList(UserDO::getStatus, status);
     }
 }
