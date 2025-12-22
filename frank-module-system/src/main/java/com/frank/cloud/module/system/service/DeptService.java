@@ -2,12 +2,36 @@ package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.system.entity.DeptDO;
+import com.frank.cloud.module.system.entity.vo.DeptListReqVO;
+import com.frank.cloud.module.system.entity.vo.DeptSaveReqVO;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
 public interface DeptService {
+
+    /**
+     * 创建部门
+     *
+     * @param createReqVO 创建部门请求
+     * @return 部门 Id
+     */
+    Long createDept(DeptSaveReqVO createReqVO);
+
+    /**
+     * 更新部门
+     *
+     * @param updateReqVO 更新部门请求
+     */
+    void updateDept(DeptSaveReqVO updateReqVO);
+
+    /**
+     * 删除部门
+     *
+     * @param id 部门 Id
+     */
+    void deleteDept(Long id);
 
     /**
      * 获取部门信息
@@ -33,6 +57,14 @@ public interface DeptService {
      * @return 部门信息数组
      */
     List<DeptDO> getDeptList(Collection<Long> ids);
+
+    /**
+     * 筛选部门列表
+     *
+     * @param reqVO 筛选条件请求
+     * @return 部门列表
+     */
+    List<DeptDO> getDeptList(DeptListReqVO reqVO);
 
     /**
      * 获取指定编号的部门 Map
