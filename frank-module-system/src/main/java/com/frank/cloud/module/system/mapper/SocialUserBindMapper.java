@@ -1,0 +1,23 @@
+package com.frank.cloud.module.system.mapper;
+
+import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.frank.cloud.module.system.entity.SocialUserBindDO;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface SocialUserBindMapper extends BaseMapperX<SocialUserBindDO> {
+
+    default void deleteByUserTypeAndSocialUserId(Integer userType, Long socialUserId) {
+        delete(new LambdaQueryWrapperX<SocialUserBindDO>()
+                .eq(SocialUserBindDO::getUserType, userType)
+                .eq(SocialUserBindDO::getSocialUserId, socialUserId));
+    }
+
+    default void deleteByUserTypeAndUserIdAndSocialType(Integer userType, Long userId, Integer socialType) {
+        delete(new LambdaQueryWrapperX<SocialUserBindDO>()
+                .eq(SocialUserBindDO::getUserType, userType)
+                .eq(SocialUserBindDO::getUserId, userId)
+                .eq(SocialUserBindDO::getSocialType, socialType));
+    }
+}

@@ -1,0 +1,141 @@
+package com.frank.cloud.module.system.service.impl;
+
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.enums.UserTypeEnum;
+import com.frank.cloud.framework.security.core.LoginUser;
+import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
+import com.frank.cloud.module.system.entity.OAuth2ClientDO;
+import com.frank.cloud.module.system.entity.OAuth2RefreshTokenDO;
+import com.frank.cloud.module.system.entity.UserDO;
+import com.frank.cloud.module.system.entity.dao.OAuth2AccessTokenRedisDAO;
+import com.frank.cloud.module.system.mapper.OAuth2AccessTokenMapper;
+import com.frank.cloud.module.system.mapper.OAuth2RefreshTokenMapper;
+import com.frank.cloud.module.system.service.OAuth2ClientService;
+import com.frank.cloud.module.system.service.OAuth2TokenService;
+import com.frank.cloud.module.system.service.UserService;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class OAuth2TokenServiceImpl implements OAuth2TokenService {
+
+    @Resource
+    private OAuth2ClientService oauth2ClientService;
+
+    @Resource
+    private OAuth2RefreshTokenMapper oauth2RefreshTokenMapper;
+
+    @Resource
+    private OAuth2AccessTokenMapper oauth2AccessTokenMapper;
+
+    @Resource
+    private OAuth2AccessTokenRedisDAO oauth2AccessTokenRedisDAO;
+
+    @Resource
+    @Lazy // 懒加载，避免循环依赖
+    private UserService userService;
+
+    /**
+     * 生成刷新令牌
+     *
+     * @return 刷新令牌
+     */
+    private static String generateRefreshToken() {
+        return IdUtil.fastSimpleUUID();
+    }
+
+    /**
+     * 生成访问令牌
+     *
+     * @return 访问令牌
+     */
+    private static String generateAccessToken() {
+        return IdUtil.fastSimpleUUID();
+    }
+
+    /**
+     * 创建访问令牌
+     * 注意：该流程中，会包含创建刷新令牌的创建
+     * 参考 DefaultTokenServices 的 createAccessToken 方法
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @param clientId 客户端 Id
+     * @param scopes   授权范围
+     * @return 访问令牌的信息
+     */
+    @Override
+    @Transactional
+    public OAuth2AccessTokenDO createAccessToken(Long userId, Integer userType, String clientId, List<String> scopes) {
+        OAuth2ClientDO clientDO = oauth2ClientService.validOAuthClientFromCache(clientId);
+        // 创建刷新令牌
+        OAuth2RefreshTokenDO refreshTokenDO = createOAuth2RefreshToken(userId, userType, clientDO, scopes);
+        // 创建访问令牌
+        return createOAuth2AccessToken(refreshTokenDO, clientDO);
+    }
+
+    /**
+     * 创建刷新令牌
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @param clientDO 客户端
+     * @param scopes   授权范围
+     * @return 刷新令牌
+     */
+    private OAuth2RefreshTokenDO createOAuth2RefreshToken(Long userId, Integer userType, OAuth2ClientDO clientDO, List<String> scopes) {
+        OAuth2RefreshTokenDO refreshToken = new OAuth2RefreshTokenDO().setRefreshToken(generateRefreshToken())
+                .setUserId(userId).setUserType(userType).setClientId(clientDO.getClientId()).setScopes(scopes)
+                .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getRefreshTokenValiditySeconds()));
+        oauth2RefreshTokenMapper.insert(refreshToken);
+        return refreshToken;
+    }
+
+    /**
+     * 创建访问令牌
+     *
+     * @param refreshTokenDO 刷新令牌
+     * @param clientDO       客户端
+     * @return 访问令牌
+     */
+    private OAuth2AccessTokenDO createOAuth2AccessToken(OAuth2RefreshTokenDO refreshTokenDO, OAuth2ClientDO clientDO) {
+        OAuth2AccessTokenDO accessTokenDO = new OAuth2AccessTokenDO().setAccessToken(generateAccessToken())
+                .setUserId(refreshTokenDO.getUserId()).setUserType(refreshTokenDO.getUserType())
+                .setUserInfo(buildUserInfo(refreshTokenDO.getUserId(), refreshTokenDO.getUserType()))
+                .setClientId(clientDO.getClientId()).setScopes(refreshTokenDO.getScopes())
+                .setRefreshToken(refreshTokenDO.getRefreshToken())
+                .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getAccessTokenValiditySeconds()));
+        // accessTokenDO.setTenantId(TenantContextHolder.getTenantId()); // 手动设置租户编号，避免缓存到 Redis 的时候，无对应的租户编号
+        oauth2AccessTokenMapper.insert(accessTokenDO);
+        // 记录到 Redis 中
+        oauth2AccessTokenRedisDAO.set(accessTokenDO);
+        return accessTokenDO;
+    }
+
+    /**
+     * 加载用户信息，方便 {@link com.frank.cloud.framework.security.core.LoginUser} 获取到昵称、部门等信息
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 用户信息
+     */
+    private Map<String, String> buildUserInfo(Long userId, Integer userType) {
+        if (userType.equals(UserTypeEnum.ADMIN.getValue())) {
+            UserDO user = userService.getUser(userId);
+            return MapUtil.builder(LoginUser.INFO_KEY_NICKNAME, user.getNickname()).put(LoginUser.INFO_KEY_DEPT_ID, StrUtil.toStringOrNull(user.getDeptId())).build();
+        } else if (userType.equals(UserTypeEnum.MEMBER.getValue())) {
+            // 注意：目前 Member 暂时不读取，可以按需实现
+            return Collections.emptyMap();
+        }
+        return null;
+    }
+}

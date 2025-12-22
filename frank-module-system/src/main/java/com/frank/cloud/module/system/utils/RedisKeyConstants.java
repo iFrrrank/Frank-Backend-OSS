@@ -32,4 +32,11 @@ public interface RedisKeyConstants {
      * VALUE 数据类型：String 角色编号集合
      */
     String MENU_ROLE_ID_LIST = "menu_role_ids";
+
+    /**
+     * OAuth2 客户端的缓存
+     * KEY 格式：oauth_client:{id}
+     * VALUE 数据类型：String 客户端信息
+     */
+    String OAUTH_CLIENT = "oauth_client";
 }

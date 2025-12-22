@@ -1,0 +1,93 @@
+package com.frank.cloud.module.system.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.util.string.StrUtils;
+import com.frank.cloud.module.system.entity.OAuth2ClientDO;
+import com.frank.cloud.module.system.mapper.OAuth2ClientMapper;
+import com.frank.cloud.module.system.service.OAuth2ClientService;
+import com.frank.cloud.module.system.utils.RedisKeyConstants;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.Collection;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_AUTHORIZED_GRANT_TYPE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_CLIENT_SECRET_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_DISABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_REDIRECT_URI_NOT_MATCH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_SCOPE_OVER;
+
+@Service
+public class OAuth2ClientServiceImpl implements OAuth2ClientService {
+
+    @Resource
+    private OAuth2ClientMapper oauth2ClientMapper;
+
+    /**
+     * 从缓存中，校验客户端是否合法
+     * 非空时，进行校验
+     *
+     * @param clientId            客户端 Id
+     * @param clientSecret        客户端密钥
+     * @param authorizedGrantType 授权方式
+     * @param scopes              授权范围
+     * @param redirectUri         重定向地址
+     * @return 客户端
+     */
+    @Override
+    public OAuth2ClientDO validOAuthClientFromCache(String clientId, String clientSecret, String authorizedGrantType, Collection<String> scopes, String redirectUri) {
+        // 校验客户端存在、且开启
+        OAuth2ClientDO client = getSelf().getOAuth2ClientFromCache(clientId);
+        if (client == null) {
+            throw exception(OAUTH2_CLIENT_NOT_EXISTS);
+        }
+        if (CommonStatusEnum.isDisable(client.getStatus())) {
+            throw exception(OAUTH2_CLIENT_DISABLE);
+        }
+        // 校验客户端密钥
+        if (StrUtil.isNotEmpty(clientSecret) && ObjectUtil.notEqual(client.getSecret(), clientSecret)) {
+            throw exception(OAUTH2_CLIENT_CLIENT_SECRET_ERROR);
+        }
+        // 校验授权方式
+        if (StrUtil.isNotEmpty(authorizedGrantType) && !CollUtil.contains(client.getAuthorizedGrantTypes(), authorizedGrantType)) {
+            throw exception(OAUTH2_CLIENT_AUTHORIZED_GRANT_TYPE_NOT_EXISTS);
+        }
+        // 校验授权范围
+        if (CollUtil.isNotEmpty(scopes) && !CollUtil.containsAll(client.getScopes(), scopes)) {
+            throw exception(OAUTH2_CLIENT_SCOPE_OVER);
+        }
+        // 校验回调地址
+        if (StrUtil.isNotEmpty(redirectUri) && !StrUtils.startWithAny(redirectUri, client.getRedirectUris())) {
+            throw exception(OAUTH2_CLIENT_REDIRECT_URI_NOT_MATCH, redirectUri);
+        }
+        return client;
+    }
+
+    /**
+     * 从缓存中获取 OAuth2 客户端
+     *
+     * @param clientId 客户端 Id
+     * @return OAuth2 客户端
+     */
+    @Override
+    @Cacheable(cacheNames = RedisKeyConstants.OAUTH_CLIENT, key = "#clientId", unless = "#result == null")
+    public OAuth2ClientDO getOAuth2ClientFromCache(String clientId) {
+        return oauth2ClientMapper.selectByClientId(clientId);
+    }
+
+    /**
+     * 获取自身的代理对象，解决 AOP 生效问题
+     *
+     * @return 自己
+     */
+    private OAuth2ClientServiceImpl getSelf() {
+        return SpringUtil.getBean(getClass());
+    }
+}
