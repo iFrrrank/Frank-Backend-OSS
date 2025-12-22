@@ -2,7 +2,11 @@ package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.PostDO;
+import com.frank.cloud.module.system.entity.vo.PostPageReqVO;
+import com.frank.cloud.module.system.entity.vo.PostSaveReqVO;
 import com.frank.cloud.module.system.mapper.PostMapper;
 import com.frank.cloud.module.system.service.PostService;
 import org.springframework.stereotype.Service;
@@ -14,6 +18,8 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.POST_CODE_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.POST_NAME_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.POST_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.POST_NOT_FOUND;
 
@@ -22,6 +28,72 @@ public class PostServiceImpl implements PostService {
 
     @Resource
     private PostMapper postMapper;
+
+    /**
+     * 创建岗位
+     *
+     * @param createReqVO 创建岗位请求
+     * @return 岗位 Id
+     */
+    @Override
+    public Long createPost(PostSaveReqVO createReqVO) {
+        // 校验正确性
+        validatePostForCreateOrUpdate(null, createReqVO.getName(), createReqVO.getCode());
+        // 插入岗位
+        PostDO post = BeanUtils.toBean(createReqVO, PostDO.class);
+        postMapper.insert(post);
+        return post.getId();
+    }
+
+    /**
+     * 修改岗位
+     *
+     * @param updateReqVO 修改岗位请求
+     */
+    @Override
+    public void updatePost(PostSaveReqVO updateReqVO) {
+        // 校验正确性
+        validatePostForCreateOrUpdate(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getCode());
+        // 更新岗位
+        PostDO updateObj = BeanUtils.toBean(updateReqVO, PostDO.class);
+        postMapper.updateById(updateObj);
+    }
+
+    /**
+     * 删除岗位
+     *
+     * @param id 岗位 Id
+     */
+    @Override
+    public void deletePost(Long id) {
+        // 校验是否存在
+        validatePostExists(id);
+        // 删除岗位
+        postMapper.deleteById(id);
+    }
+
+    /**
+     * 获取符合条件的岗位列表
+     *
+     * @param ids      岗位编号数组。如果为空，不进行筛选
+     * @param statuses 状态数组。如果为空，不进行筛选
+     * @return 部门列表
+     */
+    @Override
+    public List<PostDO> getPostList(Collection<Long> ids, Collection<Integer> statuses) {
+        return postMapper.selectList(ids, statuses);
+    }
+
+    /**
+     * 获取岗位分页列表
+     *
+     * @param pageReqVO 分页条件
+     * @return 岗位分页列表
+     */
+    @Override
+    public PageResult<PostDO> getPostPage(PostPageReqVO pageReqVO) {
+        return postMapper.selectPage(pageReqVO);
+    }
 
     /**
      * 获取岗位信息
@@ -59,5 +131,75 @@ public class PostServiceImpl implements PostService {
                 throw exception(POST_NOT_ENABLE, post.getName());
             }
         });
+    }
+
+    /**
+     * 校验正确性
+     *
+     * @param id   岗位 Id
+     * @param name 岗位名称
+     * @param code 岗位编码
+     */
+    private void validatePostForCreateOrUpdate(Long id, String name, String code) {
+        // 校验岗位是否存在
+        validatePostExists(id);
+        // 校验岗位名称是否唯一
+        validatePostNameUnique(id, name);
+        // 校验岗位编码是否唯一
+        validatePostCodeUnique(id, code);
+    }
+
+    /**
+     * 校验岗位是否存在
+     *
+     * @param id 岗位 Id
+     */
+    private void validatePostExists(Long id) {
+        if (id == null) {
+            return;
+        }
+        if (postMapper.selectById(id) == null) {
+            throw exception(POST_NOT_FOUND);
+        }
+    }
+
+    /**
+     * 校验岗位名称是否唯一
+     *
+     * @param id   岗位 Id
+     * @param name 岗位名称
+     */
+    private void validatePostNameUnique(Long id, String name) {
+        PostDO post = postMapper.selectByName(name);
+        if (post == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的岗位
+        if (id == null) {
+            throw exception(POST_NAME_DUPLICATE);
+        }
+        if (!post.getId().equals(id)) {
+            throw exception(POST_NAME_DUPLICATE);
+        }
+    }
+
+    /**
+     * 校验岗位编码是否唯一
+     *
+     * @param id   岗位 Id
+     * @param code 岗位编码
+     */
+    private void validatePostCodeUnique(Long id, String code) {
+        PostDO post = postMapper.selectByCode(code);
+        if (post == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的岗位
+        if (id == null) {
+            throw exception(POST_CODE_DUPLICATE);
+        }
+        if (!post.getId().equals(id)) {
+            throw exception(POST_CODE_DUPLICATE);
+        }
     }
 }
