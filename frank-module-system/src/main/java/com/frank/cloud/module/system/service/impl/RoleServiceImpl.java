@@ -1,0 +1,205 @@
+package com.frank.cloud.module.system.service.impl;
+
+import cn.hutool.core.util.ObjectUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.enums.DataScopeEnum;
+import com.frank.cloud.module.enums.RoleCodeEnum;
+import com.frank.cloud.module.enums.RoleTypeEnum;
+import com.frank.cloud.module.system.entity.RoleDO;
+import com.frank.cloud.module.system.entity.vo.RolePageReqVO;
+import com.frank.cloud.module.system.entity.vo.RoleSaveReqVO;
+import com.frank.cloud.module.system.mapper.RoleMapper;
+import com.frank.cloud.module.system.service.PermissionService;
+import com.frank.cloud.module.system.service.RoleService;
+import com.frank.cloud.module.system.utils.RedisKeyConstants;
+import com.google.common.annotations.VisibleForTesting;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
+import com.mzt.logapi.starter.annotation.LogRecord;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_ADMIN_CODE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_CAN_NOT_UPDATE_SYSTEM_TYPE_ROLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_CODE_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_UPDATE_SUCCESS;
+
+@Service
+public class RoleServiceImpl implements RoleService {
+
+    @Resource
+    private RoleMapper roleMapper;
+
+    @Resource
+    private PermissionService permissionService;
+
+    /**
+     * 创建角色
+     *
+     * @param createReqVO 创建角色请求
+     * @param type        角色类型
+     * @return 角色 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_CREATE_SUB_TYPE, bizNo = "{{#role.id}}", success = SYSTEM_ROLE_CREATE_SUCCESS)
+    public Long createRole(RoleSaveReqVO createReqVO, Integer type) {
+        // 1. 校验角色
+        validateRoleDuplicate(createReqVO.getName(), createReqVO.getCode(), null);
+
+        // 2. 插入到数据库
+        RoleDO role = BeanUtils.toBean(createReqVO, RoleDO.class)
+                .setType(ObjectUtil.defaultIfNull(type, RoleTypeEnum.CUSTOM.getType()))
+                .setStatus(CommonStatusEnum.ENABLE.getStatus())
+                .setDataScope(DataScopeEnum.ALL.getScope()); // 默认可查看所有数据。原因是，可能一些项目不需要项目权限
+        roleMapper.insert(role);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("role", role);
+        return role.getId();
+    }
+
+    /**
+     * 修改角色
+     *
+     * @param updateReqVO 修改角色请求
+     */
+    @Override
+    @CacheEvict(value = RedisKeyConstants.ROLE, key = "#updateReqVO.id")
+    @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = SYSTEM_ROLE_UPDATE_SUCCESS)
+    public void updateRole(RoleSaveReqVO updateReqVO) {
+        // 1.1 校验是否可以被更新
+        RoleDO role = validateRoleForUpdate(updateReqVO.getId());
+        // 1.2 校验角色的唯一字段是否重复
+        validateRoleDuplicate(updateReqVO.getName(), updateReqVO.getCode(), updateReqVO.getId());
+
+        // 2. 更新到数据库
+        RoleDO updateObj = BeanUtils.toBean(updateReqVO, RoleDO.class);
+        roleMapper.updateById(updateObj);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("role", role);
+    }
+
+    /**
+     * 删除角色
+     *
+     * @param id 角色 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = RedisKeyConstants.ROLE, key = "#id")
+    @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = SYSTEM_ROLE_DELETE_SUCCESS)
+    public void deleteRole(Long id) {
+        // 1. 校验是否可以更新
+        RoleDO role = validateRoleForUpdate(id);
+
+        // 2.1 标记删除
+        roleMapper.deleteById(id);
+        // 2.2 删除相关数据
+        permissionService.processRoleDeleted(id);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(role, RoleSaveReqVO.class));
+        LogRecordContext.putVariable("role", role);
+    }
+
+    /**
+     * 获取角色信息
+     *
+     * @param id 角色 Id
+     * @return 角色信息
+     */
+    @Override
+    public RoleDO getRole(Long id) {
+        return roleMapper.selectById(id);
+    }
+
+    /**
+     * 获取角色分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 角色分页列表
+     */
+    @Override
+    public PageResult<RoleDO> getRolePage(RolePageReqVO pageReqVO) {
+        return roleMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取角色列表
+     *
+     * @param statuses 筛选的状态
+     * @return 角色列表
+     */
+    @Override
+    public List<RoleDO> getRoleListByStatus(Collection<Integer> statuses) {
+        return roleMapper.selectListByStatus(statuses);
+    }
+
+    /**
+     * 校验角色的唯一字段是否重复
+     * 1. 是否存在相同名字的角色
+     * 2. 是否存在相同编码的角色
+     *
+     * @param name 角色名字
+     * @param code 角色编码
+     * @param id   角色 Id
+     */
+    @VisibleForTesting
+    void validateRoleDuplicate(String name, String code, Long id) {
+        // 0. 超级管理员，不允许创建
+        if (RoleCodeEnum.isSuperAdmin(code)) {
+            throw exception(ROLE_ADMIN_CODE_ERROR, code);
+        }
+        // 1. 该 name 名字被其它角色所使用
+        RoleDO role = roleMapper.selectByName(name);
+        if (role != null && !role.getId().equals(id)) {
+            throw exception(ROLE_NAME_DUPLICATE, name);
+        }
+        // 2. 是否存在相同编码的角色
+        if (!StringUtils.hasText(code)) {
+            return;
+        }
+        // 该 code 编码被其它角色所使用
+        role = roleMapper.selectByCode(code);
+        if (role != null && !role.getId().equals(id)) {
+            throw exception(ROLE_CODE_DUPLICATE, code);
+        }
+    }
+
+    /**
+     * 校验角色是否可以被更新
+     *
+     * @param id 角色 Id
+     */
+    @VisibleForTesting
+    RoleDO validateRoleForUpdate(Long id) {
+        RoleDO role = roleMapper.selectById(id);
+        if (role == null) {
+            throw exception(ROLE_NOT_EXISTS);
+        }
+        // 内置角色，不允许删除
+        if (RoleTypeEnum.SYSTEM.getType().equals(role.getType())) {
+            throw exception(ROLE_CAN_NOT_UPDATE_SYSTEM_TYPE_ROLE);
+        }
+        return role;
+    }
+}

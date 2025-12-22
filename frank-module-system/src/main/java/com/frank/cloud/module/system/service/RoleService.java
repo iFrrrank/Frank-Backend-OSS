@@ -1,0 +1,60 @@
+package com.frank.cloud.module.system.service;
+
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.system.entity.RoleDO;
+import com.frank.cloud.module.system.entity.vo.RolePageReqVO;
+import com.frank.cloud.module.system.entity.vo.RoleSaveReqVO;
+
+import javax.validation.Valid;
+import java.util.Collection;
+import java.util.List;
+
+public interface RoleService {
+
+    /**
+     * 创建角色
+     *
+     * @param createReqVO 创建角色请求
+     * @param type        角色类型
+     * @return 角色 Id
+     */
+    Long createRole(@Valid RoleSaveReqVO createReqVO, Integer type);
+
+    /**
+     * 修改角色
+     *
+     * @param updateReqVO 修改角色请求
+     */
+    void updateRole(@Valid RoleSaveReqVO updateReqVO);
+
+    /**
+     * 删除角色
+     *
+     * @param id 角色 Id
+     */
+    void deleteRole(Long id);
+
+    /**
+     * 获取角色信息
+     *
+     * @param id 角色 Id
+     * @return 角色信息
+     */
+    RoleDO getRole(Long id);
+
+    /**
+     * 获取角色分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 角色分页列表
+     */
+    PageResult<RoleDO> getRolePage(RolePageReqVO pageReqVO);
+
+    /**
+     * 获取角色列表
+     *
+     * @param statuses 筛选的状态
+     * @return 角色列表
+     */
+    List<RoleDO> getRoleListByStatus(Collection<Integer> statuses);
+}
