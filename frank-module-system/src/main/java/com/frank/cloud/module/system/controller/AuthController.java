@@ -1,17 +1,29 @@
 package com.frank.cloud.module.system.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.security.config.SecurityProperties;
 import com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils;
 import com.frank.cloud.module.enums.LoginLogTypeEnum;
+import com.frank.cloud.module.system.entity.MenuDO;
+import com.frank.cloud.module.system.entity.RoleDO;
+import com.frank.cloud.module.system.entity.UserDO;
+import com.frank.cloud.module.system.entity.convert.AuthConvert;
 import com.frank.cloud.module.system.entity.vo.AuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
+import com.frank.cloud.module.system.entity.vo.AuthPermissionInfoRespVO;
 import com.frank.cloud.module.system.service.AuthService;
+import com.frank.cloud.module.system.service.MenuService;
+import com.frank.cloud.module.system.service.PermissionService;
+import com.frank.cloud.module.system.service.RoleService;
+import com.frank.cloud.module.system.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,8 +34,13 @@ import javax.annotation.Resource;
 import javax.annotation.security.PermitAll;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @RestController
 @RequestMapping("/system/auth")
@@ -35,7 +52,19 @@ public class AuthController {
     private AuthService authService;
 
     @Resource
+    private UserService userService;
+
+    @Resource
+    private RoleService roleService;
+
+    @Resource
+    private MenuService menuService;
+
+    @Resource
     private SecurityProperties securityProperties;
+
+    @Resource
+    private PermissionService permissionService;
 
     /**
      * 账号密码登录
@@ -79,5 +108,36 @@ public class AuthController {
     @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
     public CommonResult<AuthLoginRespVO> refreshToken(@RequestParam("refreshToken") String refreshToken) {
         return success(authService.refreshToken(refreshToken));
+    }
+
+    /**
+     * 获取登录用户的权限信息
+     *
+     * @return 登录用户的权限信息
+     */
+    @GetMapping("/get-permission-info")
+    @Operation(summary = "获取登录用户的权限信息")
+    public CommonResult<AuthPermissionInfoRespVO> getPermissionInfo() {
+        // 1.1 获取用户信息
+        UserDO user = userService.getUser(getLoginUserId());
+        if (user == null) {
+            return success(null);
+        }
+
+        // 1.2 获取角色列表
+        Set<Long> roleIds = permissionService.getUserRoleIdListByUserId(getLoginUserId());
+        if (CollUtil.isEmpty(roleIds)) {
+            return success(AuthConvert.INSTANCE.convert(user, Collections.emptyList(), Collections.emptyList()));
+        }
+        List<RoleDO> roles = roleService.getRoleList(roleIds);
+        roles.removeIf(role -> !CommonStatusEnum.ENABLE.getStatus().equals(role.getStatus())); // 移除禁用的角色
+
+        // 1.3 获取菜单列表
+        Set<Long> menuIds = permissionService.getRoleMenuListByRoleId(convertSet(roles, RoleDO::getId));
+        List<MenuDO> menuList = menuService.getMenuList(menuIds);
+        menuList = menuService.filterDisableMenus(menuList);
+
+        // 2. 拼接结果返回
+        return success(AuthConvert.INSTANCE.convert(user, roles, menuList));
     }
 }

@@ -1,8 +1,14 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.module.system.entity.MenuDO;
+import com.frank.cloud.module.system.entity.RoleMenuDO;
+import com.frank.cloud.module.system.entity.UserRoleDO;
 import com.frank.cloud.module.system.mapper.RoleMenuMapper;
 import com.frank.cloud.module.system.mapper.UserRoleMapper;
+import com.frank.cloud.module.system.service.MenuService;
 import com.frank.cloud.module.system.service.PermissionService;
+import com.frank.cloud.module.system.service.RoleService;
 import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -11,6 +17,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 
 @Slf4j
 @Service
@@ -21,6 +32,12 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Resource
     private RoleMenuMapper roleMenuMapper;
+
+    @Resource
+    private RoleService roleService;
+
+    @Resource
+    private MenuService menuService;
 
     /**
      * 处理用户删除时，删除关联授权数据
@@ -50,5 +67,36 @@ public class PermissionServiceImpl implements PermissionService {
         userRoleMapper.deleteListByRoleId(roleId);
         // 标记删除 RoleMenu
         roleMenuMapper.deleteListByRoleId(roleId);
+    }
+
+    /**
+     * 获取用户拥有的角色编号集合
+     *
+     * @param userId 用户 Id
+     * @return 角色编号集合
+     */
+    @Override
+    public Set<Long> getUserRoleIdListByUserId(Long userId) {
+        return convertSet(userRoleMapper.selectListByUserId(userId), UserRoleDO::getRoleId);
+    }
+
+    /**
+     * 获取角色拥有的菜单编号集合
+     *
+     * @param roleIds 角色编号数组
+     * @return 菜单编号集合
+     */
+    @Override
+    public Set<Long> getRoleMenuListByRoleId(Collection<Long> roleIds) {
+        if (CollUtil.isEmpty(roleIds)) {
+            return Collections.emptySet();
+        }
+
+        // 如果是管理员的情况下，获取全部菜单编号
+        if (roleService.hasAnySuperAdmin(roleIds)) {
+            return convertSet(menuService.getMenuList(), MenuDO::getId);
+        }
+        // 如果是非管理员的情况下，获取拥有的菜单编号
+        return convertSet(roleMenuMapper.selectListByRoleId(roleIds), RoleMenuDO::getMenuId);
     }
 }
