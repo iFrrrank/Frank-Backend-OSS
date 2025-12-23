@@ -3,6 +3,7 @@ package com.frank.cloud.module.system.service;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
+import com.frank.cloud.module.system.entity.vo.AuthSmsLoginReqVO;
 
 import javax.validation.Valid;
 
@@ -40,4 +41,12 @@ public interface AuthService {
      * @return 登录结果
      */
     AuthLoginRespVO refreshToken(String refreshToken);
+
+    /**
+     * 短信登录
+     *
+     * @param reqVO 短信登录请求
+     * @return 登录结果
+     */
+    AuthLoginRespVO smsLogin(AuthSmsLoginReqVO reqVO);
 }

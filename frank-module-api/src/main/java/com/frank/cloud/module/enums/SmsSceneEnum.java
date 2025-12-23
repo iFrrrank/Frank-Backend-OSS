@@ -1,0 +1,68 @@
+package com.frank.cloud.module.enums;
+
+import cn.hutool.core.util.ArrayUtil;
+import com.frank.cloud.framework.common.core.ArrayValuable;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.util.Arrays;
+
+/**
+ * 短信验证码发送场景的枚举
+ */
+@Getter
+@AllArgsConstructor
+public enum SmsSceneEnum implements ArrayValuable<Integer> {
+
+    /**
+     * 会员用户 - 手机号登陆
+     */
+    MEMBER_LOGIN(1, "user-sms-login", "会员用户 - 手机号登陆"),
+
+    /**
+     * 会员用户 - 修改手机
+     */
+    MEMBER_UPDATE_MOBILE(2, "user-update-mobile", "会员用户 - 修改手机"),
+
+    /**
+     * 会员用户 - 修改密码
+     */
+    MEMBER_UPDATE_PASSWORD(3, "user-update-password", "会员用户 - 修改密码"),
+
+    /**
+     * 会员用户 - 忘记密码
+     */
+    MEMBER_RESET_PASSWORD(4, "user-reset-password", "会员用户 - 忘记密码"),
+
+    /**
+     * 后台用户 - 手机号登录
+     */
+    ADMIN_MEMBER_LOGIN(21, "admin-sms-login", "后台用户 - 手机号登录");
+
+    public static final Integer[] ARRAYS = Arrays.stream(values()).map(SmsSceneEnum::getScene).toArray(Integer[]::new);
+
+    /**
+     * 验证场景的编号
+     */
+    private final Integer scene;
+
+    /**
+     * 模版编码
+     */
+    private final String templateCode;
+
+    /**
+     * 描述
+     */
+    private final String description;
+
+    public static SmsSceneEnum getCodeByScene(Integer scene) {
+        return ArrayUtil.firstMatch(sceneEnum -> sceneEnum.getScene().equals(scene), values());
+    }
+
+    @Override
+    public Integer[] array() {
+        return ARRAYS;
+    }
+}
+

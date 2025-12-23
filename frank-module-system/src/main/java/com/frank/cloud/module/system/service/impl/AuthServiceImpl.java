@@ -6,16 +6,19 @@ import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.util.monitor.TracerUtils;
 import com.frank.cloud.framework.common.util.servlet.ServletUtils;
 import com.frank.cloud.framework.common.util.validation.ValidationUtils;
+import com.frank.cloud.module.api.SmsCodeApi;
 import com.frank.cloud.module.api.dto.LoginLogCreateReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
 import com.frank.cloud.module.constants.OAuth2ClientConstants;
 import com.frank.cloud.module.enums.LoginLogTypeEnum;
 import com.frank.cloud.module.enums.LoginResultEnum;
+import com.frank.cloud.module.enums.SmsSceneEnum;
 import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.convert.AuthConvert;
 import com.frank.cloud.module.system.entity.vo.AuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
+import com.frank.cloud.module.system.entity.vo.AuthSmsLoginReqVO;
 import com.frank.cloud.module.system.service.AuthService;
 import com.frank.cloud.module.system.service.LoginLogService;
 import com.frank.cloud.module.system.service.OAuth2TokenService;
@@ -34,9 +37,11 @@ import javax.validation.Validator;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.servlet.ServletUtils.getClientIP;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_BAD_CREDENTIALS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_CAPTCHA_CODE_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_USER_DISABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 
 @Service
 @Slf4j
@@ -56,6 +61,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Resource
     private OAuth2TokenService oauth2TokenService;
+
+    @Resource
+    private SmsCodeApi smsCodeApi;
 
     @Resource
     private Validator validator;
@@ -147,6 +155,27 @@ public class AuthServiceImpl implements AuthService {
     }
 
     /**
+     * 短信登录
+     *
+     * @param reqVO 短信登录请求
+     * @return 登录结果
+     */
+    @Override
+    public AuthLoginRespVO smsLogin(AuthSmsLoginReqVO reqVO) {
+        // 校验验证码
+        smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.ADMIN_MEMBER_LOGIN.getScene(), getClientIP())).getCheckedData();
+
+        // 获取用户信息
+        UserDO user = userService.getUserByMobile(reqVO.getMobile());
+        if (user == null) {
+            throw exception(USER_NOT_EXISTS);
+        }
+
+        // 创建 Token 令牌，记录登录日志
+        return createTokenAfterLoginSuccess(user.getId(), reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE);
+    }
+
+    /**
      * 校验验证码
      *
      * @param reqVO 登录请求
@@ -187,12 +216,12 @@ public class AuthServiceImpl implements AuthService {
         reqDTO.setUserType(getUserType().getValue());
         reqDTO.setUsername(username);
         reqDTO.setUserAgent(ServletUtils.getUserAgent());
-        reqDTO.setUserIp(ServletUtils.getClientIP());
+        reqDTO.setUserIp(getClientIP());
         reqDTO.setResult(loginResult.getResult());
         loginLogService.createLoginLog(reqDTO);
         // 更新最后登录时间
         if (userId != null && Objects.equals(LoginResultEnum.SUCCESS.getResult(), loginResult.getResult())) {
-            userService.updateUserLogin(userId, ServletUtils.getClientIP());
+            userService.updateUserLogin(userId, getClientIP());
         }
     }
 
@@ -243,7 +272,7 @@ public class AuthServiceImpl implements AuthService {
         // reqDTO.setUsername(memberService.getMemberUserMobile(userId));
         // }
         reqDTO.setUserAgent(ServletUtils.getUserAgent());
-        reqDTO.setUserIp(ServletUtils.getClientIP());
+        reqDTO.setUserIp(getClientIP());
         reqDTO.setResult(LoginResultEnum.SUCCESS.getResult());
         loginLogService.createLoginLog(reqDTO);
     }

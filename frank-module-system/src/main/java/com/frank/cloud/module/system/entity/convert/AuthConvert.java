@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.entity.convert;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.dto.SmsCodeUseReqDTO;
 import com.frank.cloud.module.enums.MenuTypeEnum;
 import com.frank.cloud.module.system.entity.MenuDO;
 import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
@@ -9,6 +10,7 @@ import com.frank.cloud.module.system.entity.RoleDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.AuthPermissionInfoRespVO;
+import com.frank.cloud.module.system.entity.vo.AuthSmsLoginReqVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 import org.slf4j.LoggerFactory;
@@ -41,6 +43,8 @@ public interface AuthConvert {
                 .menus(buildMenuTree(menuList))
                 .build();
     }
+
+    SmsCodeUseReqDTO convert(AuthSmsLoginReqVO reqVO, Integer scene, String usedIp);
 
     /**
      * 将菜单列表，构建成菜单树

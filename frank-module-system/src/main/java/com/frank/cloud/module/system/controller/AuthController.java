@@ -14,6 +14,7 @@ import com.frank.cloud.module.system.entity.convert.AuthConvert;
 import com.frank.cloud.module.system.entity.vo.AuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.AuthPermissionInfoRespVO;
+import com.frank.cloud.module.system.entity.vo.AuthSmsLoginReqVO;
 import com.frank.cloud.module.system.service.AuthService;
 import com.frank.cloud.module.system.service.MenuService;
 import com.frank.cloud.module.system.service.PermissionService;
@@ -139,5 +140,18 @@ public class AuthController {
 
         // 2. 拼接结果返回
         return success(AuthConvert.INSTANCE.convert(user, roles, menuList));
+    }
+
+    /**
+     * 短信验证码登录
+     *
+     * @param reqVO 短信验证码登录请求
+     * @return 登录结果
+     */
+    @PostMapping("/sms-login")
+    @PermitAll
+    @Operation(summary = "使用短信验证码登录")
+    public CommonResult<AuthLoginRespVO> smsLogin(@RequestBody @Valid AuthSmsLoginReqVO reqVO) {
+        return success(authService.smsLogin(reqVO));
     }
 }

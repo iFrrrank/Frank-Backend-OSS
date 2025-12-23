@@ -311,6 +311,17 @@ public class UserServiceImpl implements UserService {
     }
 
     /**
+     * 通过手机号获取用户
+     *
+     * @param mobile 手机号
+     * @return 用户对象信息
+     */
+    @Override
+    public UserDO getUserByMobile(String mobile) {
+        return userMapper.selectByMobile(mobile);
+    }
+
+    /**
      * 创建用户或者更新用户时校验正确性
      *
      * @param id       用户 Id
