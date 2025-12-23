@@ -77,4 +77,3 @@ public enum SocialTypeEnum implements ArrayValuable<Integer> {
         return ARRAYS;
     }
 }
-

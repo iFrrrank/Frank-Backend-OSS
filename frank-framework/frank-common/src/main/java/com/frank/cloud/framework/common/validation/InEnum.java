@@ -1,5 +1,7 @@
 package com.frank.cloud.framework.common.validation;
 
+import com.frank.cloud.framework.common.core.ArrayValuable;
+
 import javax.validation.Constraint;
 import javax.validation.Payload;
 import java.lang.annotation.Documented;
@@ -24,7 +26,7 @@ public @interface InEnum {
     /**
      * 实现 EnumValuable 接口的
      */
-    Class<com.frank.cloud.module.enums.SmsSceneEnum> value();
+    Class<? extends ArrayValuable<?>> value();
 
     String message() default "必须在指定范围 {value}";
 

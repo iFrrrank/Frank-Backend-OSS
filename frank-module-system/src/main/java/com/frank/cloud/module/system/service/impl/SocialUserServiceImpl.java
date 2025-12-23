@@ -3,6 +3,7 @@ package com.frank.cloud.module.system.service.impl;
 import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
+import com.frank.cloud.module.api.dto.SocialUserRespDTO;
 import com.frank.cloud.module.enums.SocialTypeEnum;
 import com.frank.cloud.module.system.entity.SocialUserBindDO;
 import com.frank.cloud.module.system.entity.SocialUserDO;
@@ -55,6 +56,27 @@ public class SocialUserServiceImpl implements SocialUserService {
                 .socialUserId(socialUser.getId()).socialType(socialUser.getType()).build();
         socialUserBindMapper.insert(socialUserBind);
         return socialUser.getOpenid();
+    }
+
+    /**
+     * 获取社交用户
+     * 在认证信息不正确的情况下，也会抛出 {@link ServiceException} 业务异常
+     *
+     * @param userType   用户类型
+     * @param socialType 社交平台类型
+     * @param code       授权码
+     * @param state      state
+     * @return 社交用户
+     */
+    @Override
+    public SocialUserRespDTO getSocialUserByCode(Integer userType, Integer socialType, String code, String state) {
+        // 获取社交用户
+        SocialUserDO socialUser = authSocialUser(socialType, userType, code, state);
+        Assert.notNull(socialUser, "社交用户不能为空");
+
+        // 获取绑定用户
+        SocialUserBindDO socialUserBind = socialUserBindMapper.selectByUserTypeAndSocialUserId(userType, socialUser.getId());
+        return new SocialUserRespDTO(socialUser.getOpenid(), socialUser.getNickname(), socialUser.getAvatar(), socialUserBind != null ? socialUserBind.getUserId() : null);
     }
 
     /**

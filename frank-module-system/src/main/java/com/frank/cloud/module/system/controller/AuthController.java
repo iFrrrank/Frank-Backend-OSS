@@ -16,6 +16,7 @@ import com.frank.cloud.module.system.entity.vo.AuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.AuthPermissionInfoRespVO;
 import com.frank.cloud.module.system.entity.vo.AuthSmsLoginReqVO;
+import com.frank.cloud.module.system.entity.vo.AuthSocialLoginReqVO;
 import com.frank.cloud.module.system.service.AuthService;
 import com.frank.cloud.module.system.service.MenuService;
 import com.frank.cloud.module.system.service.PermissionService;
@@ -177,5 +178,18 @@ public class AuthController {
     })
     public CommonResult<String> socialLogin(@RequestParam("type") Integer type, @RequestParam("redirectUri") String redirectUri) {
         return success(socialClientService.getAuthorizeUrl(type, UserTypeEnum.ADMIN.getValue(), redirectUri));
+    }
+
+    /**
+     * 社交快捷登录
+     *
+     * @param reqVO 社交快捷登录请求
+     * @return 登录结果
+     */
+    @PostMapping("/social-login")
+    @PermitAll
+    @Operation(summary = "社交快捷登录，使用 code 授权码", description = "适合未登录的用户，但是社交账号已绑定用户")
+    public CommonResult<AuthLoginRespVO> socialQuickLogin(@RequestBody @Valid AuthSocialLoginReqVO reqVO) {
+        return success(authService.socialLogin(reqVO));
     }
 }

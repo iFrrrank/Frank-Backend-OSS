@@ -9,6 +9,7 @@ import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 import com.frank.cloud.module.api.SmsCodeApi;
 import com.frank.cloud.module.api.dto.LoginLogCreateReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
+import com.frank.cloud.module.api.dto.SocialUserRespDTO;
 import com.frank.cloud.module.constants.OAuth2ClientConstants;
 import com.frank.cloud.module.enums.LoginLogTypeEnum;
 import com.frank.cloud.module.enums.LoginResultEnum;
@@ -19,6 +20,7 @@ import com.frank.cloud.module.system.entity.convert.AuthConvert;
 import com.frank.cloud.module.system.entity.vo.AuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.AuthSmsLoginReqVO;
+import com.frank.cloud.module.system.entity.vo.AuthSocialLoginReqVO;
 import com.frank.cloud.module.system.service.AuthService;
 import com.frank.cloud.module.system.service.LoginLogService;
 import com.frank.cloud.module.system.service.OAuth2TokenService;
@@ -41,6 +43,7 @@ import static com.frank.cloud.framework.common.util.servlet.ServletUtils.getClie
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_BAD_CREDENTIALS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_CAPTCHA_CODE_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_USER_DISABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_THIRD_LOGIN_NOT_BIND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 
 @Service
@@ -173,6 +176,30 @@ public class AuthServiceImpl implements AuthService {
 
         // 创建 Token 令牌，记录登录日志
         return createTokenAfterLoginSuccess(user.getId(), reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE);
+    }
+
+    /**
+     * 社交快捷登录，使用 code 授权码
+     *
+     * @param reqVO 社交快捷登录请求
+     * @return 登录结果
+     */
+    @Override
+    public AuthLoginRespVO socialLogin(AuthSocialLoginReqVO reqVO) {
+        // 使用 code 授权码，进行登录。然后，获取到绑定的用户编号
+        SocialUserRespDTO socialUser = socialUserService.getSocialUserByCode(UserTypeEnum.ADMIN.getValue(), reqVO.getType(), reqVO.getCode(), reqVO.getState());
+        if (socialUser == null || socialUser.getUserId() == null) {
+            throw exception(AUTH_THIRD_LOGIN_NOT_BIND);
+        }
+
+        // 获取用户
+        UserDO user = userService.getUser(socialUser.getUserId());
+        if (user == null) {
+            throw exception(USER_NOT_EXISTS);
+        }
+
+        // 创建 Token 令牌，记录登录日志
+        return createTokenAfterLoginSuccess(user.getId(), user.getUsername(), LoginLogTypeEnum.LOGIN_SOCIAL);
     }
 
     /**

@@ -4,6 +4,7 @@ import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.AuthSmsLoginReqVO;
+import com.frank.cloud.module.system.entity.vo.AuthSocialLoginReqVO;
 
 import javax.validation.Valid;
 
@@ -49,4 +50,12 @@ public interface AuthService {
      * @return 登录结果
      */
     AuthLoginRespVO smsLogin(AuthSmsLoginReqVO reqVO);
+
+    /**
+     * 社交快捷登录，使用 code 授权码
+     *
+     * @param reqVO 社交快捷登录请求
+     * @return 登录结果
+     */
+    AuthLoginRespVO socialLogin(@Valid AuthSocialLoginReqVO reqVO);
 }

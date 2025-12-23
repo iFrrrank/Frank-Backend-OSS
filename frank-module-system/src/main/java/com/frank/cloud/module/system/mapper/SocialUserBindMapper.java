@@ -20,4 +20,8 @@ public interface SocialUserBindMapper extends BaseMapperX<SocialUserBindDO> {
                 .eq(SocialUserBindDO::getUserId, userId)
                 .eq(SocialUserBindDO::getSocialType, socialType));
     }
+
+    default SocialUserBindDO selectByUserTypeAndSocialUserId(Integer userType, Long socialUserId) {
+        return selectOne(SocialUserBindDO::getUserType, userType, SocialUserBindDO::getSocialUserId, socialUserId);
+    }
 }
