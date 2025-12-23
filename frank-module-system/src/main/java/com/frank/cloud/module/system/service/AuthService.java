@@ -17,6 +17,14 @@ public interface AuthService {
     AuthLoginRespVO login(@Valid AuthLoginReqVO reqVO);
 
     /**
+     * 基于 token 退出登录
+     *
+     * @param token   token
+     * @param logType 登出类型
+     */
+    void logout(String token, Integer logType);
+
+    /**
      * 验证账号 + 密码。如果通过，则返回用户
      *
      * @param username 账号

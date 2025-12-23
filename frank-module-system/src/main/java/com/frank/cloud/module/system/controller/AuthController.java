@@ -1,6 +1,10 @@
 package com.frank.cloud.module.system.controller;
 
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.security.config.SecurityProperties;
+import com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils;
+import com.frank.cloud.module.enums.LoginLogTypeEnum;
 import com.frank.cloud.module.system.entity.vo.AuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.AuthLoginRespVO;
 import com.frank.cloud.module.system.service.AuthService;
@@ -14,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.annotation.security.PermitAll;
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
@@ -27,6 +32,9 @@ public class AuthController {
     @Resource
     private AuthService authService;
 
+    @Resource
+    private SecurityProperties securityProperties;
+
     /**
      * 账号密码登录
      *
@@ -38,5 +46,22 @@ public class AuthController {
     @Operation(summary = "使用账号密码登录")
     public CommonResult<AuthLoginRespVO> login(@RequestBody @Valid AuthLoginReqVO reqVO) {
         return success(authService.login(reqVO));
+    }
+
+    /**
+     * 登出系统
+     *
+     * @param request 登出系统请求
+     * @return 登出系统是否成功
+     */
+    @PostMapping("/logout")
+    @PermitAll
+    @Operation(summary = "登出系统")
+    public CommonResult<Boolean> logout(HttpServletRequest request) {
+        String token = SecurityFrameworkUtils.obtainAuthorization(request, securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
+        if (StrUtil.isNotBlank(token)) {
+            authService.logout(token, LoginLogTypeEnum.LOGOUT_SELF.getType());
+        }
+        return success(true);
     }
 }

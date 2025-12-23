@@ -45,24 +45,6 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     private UserService userService;
 
     /**
-     * 生成刷新令牌
-     *
-     * @return 刷新令牌
-     */
-    private static String generateRefreshToken() {
-        return IdUtil.fastSimpleUUID();
-    }
-
-    /**
-     * 生成访问令牌
-     *
-     * @return 访问令牌
-     */
-    private static String generateAccessToken() {
-        return IdUtil.fastSimpleUUID();
-    }
-
-    /**
      * 创建访问令牌
      * 注意：该流程中，会包含创建刷新令牌的创建
      * 参考 DefaultTokenServices 的 createAccessToken 方法
@@ -84,6 +66,15 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
+     * 生成刷新令牌
+     *
+     * @return 刷新令牌
+     */
+    private static String generateRefreshToken() {
+        return IdUtil.fastSimpleUUID();
+    }
+
+    /**
      * 创建刷新令牌
      *
      * @param userId   用户 Id
@@ -101,24 +92,12 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 创建访问令牌
+     * 生成访问令牌
      *
-     * @param refreshTokenDO 刷新令牌
-     * @param clientDO       客户端
      * @return 访问令牌
      */
-    private OAuth2AccessTokenDO createOAuth2AccessToken(OAuth2RefreshTokenDO refreshTokenDO, OAuth2ClientDO clientDO) {
-        OAuth2AccessTokenDO accessTokenDO = new OAuth2AccessTokenDO().setAccessToken(generateAccessToken())
-                .setUserId(refreshTokenDO.getUserId()).setUserType(refreshTokenDO.getUserType())
-                .setUserInfo(buildUserInfo(refreshTokenDO.getUserId(), refreshTokenDO.getUserType()))
-                .setClientId(clientDO.getClientId()).setScopes(refreshTokenDO.getScopes())
-                .setRefreshToken(refreshTokenDO.getRefreshToken())
-                .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getAccessTokenValiditySeconds()));
-        // accessTokenDO.setTenantId(TenantContextHolder.getTenantId()); // 手动设置租户编号，避免缓存到 Redis 的时候，无对应的租户编号
-        oauth2AccessTokenMapper.insert(accessTokenDO);
-        // 记录到 Redis 中
-        oauth2AccessTokenRedisDAO.set(accessTokenDO);
-        return accessTokenDO;
+    private static String generateAccessToken() {
+        return IdUtil.fastSimpleUUID();
     }
 
     /**
@@ -137,5 +116,48 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
             return Collections.emptyMap();
         }
         return null;
+    }
+
+    /**
+     * 删除访问令牌
+     * 注意：该流程中，会移除相关的刷新令牌
+     * 参考 DefaultTokenServices 的 revokeToken 方法
+     *
+     * @param accessToken 刷新令牌
+     * @return 访问令牌信息
+     */
+    @Override
+    public OAuth2AccessTokenDO removeAccessToken(String accessToken) {
+        // 删除访问令牌
+        OAuth2AccessTokenDO accessTokenDO = oauth2AccessTokenMapper.selectByAccessToken(accessToken);
+        if (accessTokenDO == null) {
+            return null;
+        }
+        oauth2AccessTokenMapper.deleteById(accessTokenDO.getId());
+        oauth2AccessTokenRedisDAO.delete(accessToken);
+        // 删除刷新令牌
+        oauth2RefreshTokenMapper.deleteByRefreshToken(accessTokenDO.getRefreshToken());
+        return accessTokenDO;
+    }
+
+    /**
+     * 创建访问令牌
+     *
+     * @param refreshTokenDO 刷新令牌
+     * @param clientDO       客户端
+     * @return 访问令牌
+     */
+    private OAuth2AccessTokenDO createOAuth2AccessToken(OAuth2RefreshTokenDO refreshTokenDO, OAuth2ClientDO clientDO) {
+        OAuth2AccessTokenDO accessTokenDO = new OAuth2AccessTokenDO().setAccessToken(generateAccessToken())
+                .setUserId(refreshTokenDO.getUserId()).setUserType(refreshTokenDO.getUserType())
+                .setUserInfo(buildUserInfo(refreshTokenDO.getUserId(), refreshTokenDO.getUserType()))
+                .setClientId(clientDO.getClientId()).setScopes(refreshTokenDO.getScopes())
+                .setRefreshToken(refreshTokenDO.getRefreshToken())
+                .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getAccessTokenValiditySeconds()));
+        // accessTokenDO.setTenantId(TenantContextHolder.getTenantId());
+        oauth2AccessTokenMapper.insert(accessTokenDO);
+        // 记录到 Redis 中
+        oauth2AccessTokenRedisDAO.set(accessTokenDO);
+        return accessTokenDO;
     }
 }
