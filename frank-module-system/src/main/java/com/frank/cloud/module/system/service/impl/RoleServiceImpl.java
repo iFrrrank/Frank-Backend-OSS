@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -19,12 +21,14 @@ import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.Resource;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -155,6 +159,51 @@ public class RoleServiceImpl implements RoleService {
     }
 
     /**
+     * 获取角色列表
+     *
+     * @param ids 角色编号数组
+     * @return 角色列表
+     */
+    @Override
+    public List<RoleDO> getRoleList(Collection<Long> ids) {
+        if (CollectionUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return roleMapper.selectByIds(ids);
+    }
+
+    /**
+     * 判断角色编号数组中，是否有管理员
+     *
+     * @param roleIds 角色编号数组
+     * @return 是否有管理员
+     */
+    @Override
+    public boolean hasAnySuperAdmin(Collection<Long> roleIds) {
+        if (CollectionUtil.isEmpty(roleIds)) {
+            return false;
+        }
+        RoleServiceImpl self = getSelf();
+        return roleIds.stream().anyMatch(id -> {
+            RoleDO role = self.getRoleFromCache(id);
+            return role != null && RoleCodeEnum.isSuperAdmin(role.getCode());
+        });
+    }
+
+    /**
+     * 从缓存中获取角色
+     *
+     * @param id 角色 Id
+     * @return 角色
+     */
+    @Override
+    @Cacheable(value = RedisKeyConstants.ROLE,
+            key = "#id", unless = "#result == null")
+    public RoleDO getRoleFromCache(Long id) {
+        return roleMapper.selectById(id);
+    }
+
+    /**
      * 校验角色的唯一字段是否重复
      * 1. 是否存在相同名字的角色
      * 2. 是否存在相同编码的角色
@@ -201,5 +250,14 @@ public class RoleServiceImpl implements RoleService {
             throw exception(ROLE_CAN_NOT_UPDATE_SYSTEM_TYPE_ROLE);
         }
         return role;
+    }
+
+    /**
+     * 获取自身的代理对象，解决 AOP 生效问题
+     *
+     * @return 自己
+     */
+    private RoleServiceImpl getSelf() {
+        return SpringUtil.getBean(getClass());
     }
 }

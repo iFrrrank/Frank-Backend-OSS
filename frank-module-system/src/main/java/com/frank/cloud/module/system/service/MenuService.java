@@ -1,0 +1,32 @@
+package com.frank.cloud.module.system.service;
+
+import com.frank.cloud.module.system.entity.MenuDO;
+
+import java.util.Collection;
+import java.util.List;
+
+public interface MenuService {
+
+    /**
+     * 获取所有菜单列表
+     *
+     * @return 菜单列表
+     */
+    List<MenuDO> getMenuList();
+
+    /**
+     * 获取菜单数组
+     *
+     * @param ids 菜单编号数组
+     * @return 菜单数组
+     */
+    List<MenuDO> getMenuList(Collection<Long> ids);
+
+    /**
+     * 过滤掉关闭的菜单及其子菜单
+     *
+     * @param menuList 菜单列表
+     * @return 过滤后的菜单列表
+     */
+    List<MenuDO> filterDisableMenus(List<MenuDO> menuList);
+}

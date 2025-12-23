@@ -82,4 +82,37 @@ public interface UserService {
      * @return 导入结果
      */
     UserImportRespVO importUserList(List<UserImportExcelVO> importUsers, Boolean isUpdateSupport);
+
+    /**
+     * 更新用户最后登录信息
+     *
+     * @param userId  用户 Id
+     * @param loginIp 登录 IP
+     */
+    void updateUserLogin(Long userId, String loginIp);
+
+    /**
+     * 通过用户名查询用户
+     *
+     * @param username 用户名
+     * @return 用户信息
+     */
+    UserDO getUserByUsername(String username);
+
+    /**
+     * 判断密码是否匹配
+     *
+     * @param rawPassword     未加密的密码
+     * @param encodedPassword 加密后的密码
+     * @return 是否匹配
+     */
+    boolean isPasswordMatch(String rawPassword, String encodedPassword);
+
+    /**
+     * 通过手机号获取用户
+     *
+     * @param mobile 手机号
+     * @return 用户对象信息
+     */
+    UserDO getUserByMobile(String mobile);
 }

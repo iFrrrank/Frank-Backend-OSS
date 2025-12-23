@@ -5,6 +5,8 @@ import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.module.system.entity.UserRoleDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 @Mapper
 public interface UserRoleMapper extends BaseMapperX<UserRoleDO> {
 
@@ -14,5 +16,9 @@ public interface UserRoleMapper extends BaseMapperX<UserRoleDO> {
 
     default void deleteListByRoleId(Long roleId) {
         delete(new LambdaQueryWrapper<UserRoleDO>().eq(UserRoleDO::getRoleId, roleId));
+    }
+
+    default List<UserRoleDO> selectListByUserId(Long userId) {
+        return selectList(UserRoleDO::getUserId, userId);
     }
 }

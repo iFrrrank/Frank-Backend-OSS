@@ -57,4 +57,28 @@ public interface RoleService {
      * @return 角色列表
      */
     List<RoleDO> getRoleListByStatus(Collection<Integer> statuses);
+
+    /**
+     * 获取角色列表
+     *
+     * @param ids 角色编号数组
+     * @return 角色列表
+     */
+    List<RoleDO> getRoleList(Collection<Long> ids);
+
+    /**
+     * 判断角色编号数组中，是否有管理员
+     *
+     * @param roleIds 角色编号数组
+     * @return 是否有管理员
+     */
+    boolean hasAnySuperAdmin(Collection<Long> roleIds);
+
+    /**
+     * 从缓存中获取角色
+     *
+     * @param id 角色 Id
+     * @return 角色
+     */
+    RoleDO getRoleFromCache(Long id);
 }
