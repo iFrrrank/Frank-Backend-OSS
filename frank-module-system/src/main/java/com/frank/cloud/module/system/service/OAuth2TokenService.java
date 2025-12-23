@@ -32,4 +32,14 @@ public interface OAuth2TokenService {
      * @return 访问令牌信息
      */
     OAuth2AccessTokenDO removeAccessToken(String accessToken);
+
+    /**
+     * 刷新访问令牌
+     * 参考 DefaultTokenServices 的 refreshAccessToken 方法
+     *
+     * @param refreshToken 刷新令牌
+     * @param clientId     客户端 Id
+     * @return 访问令牌信息
+     */
+    OAuth2AccessTokenDO refreshAccessToken(String refreshToken, String clientId);
 }

@@ -1,6 +1,7 @@
 package com.frank.cloud.module.system.entity.dao;
 
 import cn.hutool.core.date.LocalDateTimeUtil;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -9,9 +10,11 @@ import org.springframework.stereotype.Repository;
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import static com.baomidou.mybatisplus.core.toolkit.LambdaUtils.formatKey;
+import static com.frank.cloud.module.system.utils.RedisKeyConstants.OAUTH2_ACCESS_TOKEN;
 
 /**
  * {@link OAuth2AccessTokenDO} 的 RedisDAO
@@ -35,5 +38,14 @@ public class OAuth2AccessTokenRedisDAO {
     public void delete(String accessToken) {
         String redisKey = formatKey(accessToken);
         stringRedisTemplate.delete(redisKey);
+    }
+
+    private static String formatKey(String accessToken) {
+        return String.format(OAUTH2_ACCESS_TOKEN, accessToken);
+    }
+
+    public void deleteList(Collection<String> accessTokens) {
+        List<String> redisKeys = CollectionUtils.convertList(accessTokens, OAuth2AccessTokenRedisDAO::formatKey);
+        stringRedisTemplate.delete(redisKeys);
     }
 }

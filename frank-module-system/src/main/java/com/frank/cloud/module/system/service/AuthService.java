@@ -32,4 +32,12 @@ public interface AuthService {
      * @return 用户
      */
     UserDO authenticate(String username, String password);
+
+    /**
+     * 刷新访问令牌
+     *
+     * @param refreshToken 刷新令牌
+     * @return 登录结果
+     */
+    AuthLoginRespVO refreshToken(String refreshToken);
 }
