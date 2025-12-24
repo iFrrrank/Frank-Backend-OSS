@@ -1,0 +1,14 @@
+package com.frank.cloud.module.system.service;
+
+import com.frank.cloud.module.system.entity.vo.DictDataSaveReqVO;
+
+public interface DictDataService {
+
+    /**
+     * 创建字典数据
+     *
+     * @param createReqVO 字典数据信息
+     * @return 字典数据编号
+     */
+    Long createDictData(DictDataSaveReqVO createReqVO);
+}
