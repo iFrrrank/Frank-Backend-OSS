@@ -33,4 +33,3 @@ public enum RoleCodeEnum {
         return ObjectUtils.equalsAny(code, SUPER_ADMIN.getCode());
     }
 }
-

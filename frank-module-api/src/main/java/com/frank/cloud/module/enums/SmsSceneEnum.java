@@ -65,4 +65,3 @@ public enum SmsSceneEnum implements ArrayValuable<Integer> {
         return ARRAYS;
     }
 }
-
