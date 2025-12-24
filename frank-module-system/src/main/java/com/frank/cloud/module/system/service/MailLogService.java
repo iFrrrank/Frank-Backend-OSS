@@ -1,11 +1,22 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.MailAccountDO;
+import com.frank.cloud.module.system.entity.MailLogDO;
 import com.frank.cloud.module.system.entity.MailTemplateDO;
+import com.frank.cloud.module.system.entity.vo.MailLogPageReqVO;
 
 import java.util.Map;
 
 public interface MailLogService {
+
+    /**
+     * 获取邮箱日志分页列表
+     *
+     * @param pageVO 分页请求
+     * @return 邮箱日志分页列表
+     */
+    PageResult<MailLogDO> getMailLogPage(MailLogPageReqVO pageVO);
 
     /**
      * 创建邮件日志

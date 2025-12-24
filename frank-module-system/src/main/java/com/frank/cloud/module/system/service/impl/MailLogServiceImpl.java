@@ -1,9 +1,11 @@
 package com.frank.cloud.module.system.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.enums.MailSendStatusEnum;
 import com.frank.cloud.module.system.entity.MailAccountDO;
 import com.frank.cloud.module.system.entity.MailLogDO;
 import com.frank.cloud.module.system.entity.MailTemplateDO;
+import com.frank.cloud.module.system.entity.vo.MailLogPageReqVO;
 import com.frank.cloud.module.system.mapper.MailLogMapper;
 import com.frank.cloud.module.system.service.MailLogService;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,17 @@ public class MailLogServiceImpl implements MailLogService {
 
     @Resource
     private MailLogMapper mailLogMapper;
+
+    /**
+     * 获取邮箱日志分页列表
+     *
+     * @param pageVO 分页请求
+     * @return 邮箱日志分页列表
+     */
+    @Override
+    public PageResult<MailLogDO> getMailLogPage(MailLogPageReqVO pageVO) {
+        return mailLogMapper.selectPage(pageVO);
+    }
 
     /**
      * 创建邮件日志
