@@ -1,0 +1,40 @@
+package com.frank.cloud.module.system.controller;
+
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
+import com.frank.cloud.module.system.service.DictTypeService;
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@RestController
+@RequestMapping("/system/dict-type")
+@Validated
+public class DictTypeController {
+
+    @Resource
+    private DictTypeService dictTypeService;
+
+    /**
+     * 创建字典类型
+     *
+     * @param createReqVO 创建字典类型请求
+     * @return 字典类型 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建字典类型")
+    @PreAuthorize("@ss.hasPermission('system:dict:create')")
+    public CommonResult<Long> createDictType(@Valid @RequestBody DictTypeSaveReqVO createReqVO) {
+        Long dictTypeId = dictTypeService.createDictType(createReqVO);
+        return success(dictTypeId);
+    }
+}

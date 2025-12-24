@@ -1,8 +1,17 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.module.system.entity.DictTypeDO;
+import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
 
 public interface DictTypeService {
+
+    /**
+     * 创建字典类型
+     *
+     * @param createReqVO 创建字典类型请求
+     * @return 字典类型 Id
+     */
+    Long createDictType(DictTypeSaveReqVO createReqVO);
 
     /**
      * 获取字典类型详情

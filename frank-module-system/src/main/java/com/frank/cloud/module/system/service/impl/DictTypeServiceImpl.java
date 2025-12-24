@@ -1,17 +1,46 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.DictTypeDO;
+import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
 import com.frank.cloud.module.system.mapper.DictTypeMapper;
 import com.frank.cloud.module.system.service.DictTypeService;
+import com.google.common.annotations.VisibleForTesting;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_TYPE_DUPLICATE;
 
 @Service
 public class DictTypeServiceImpl implements DictTypeService {
 
     @Resource
     private DictTypeMapper dictTypeMapper;
+
+    /**
+     * 创建字典类型
+     *
+     * @param createReqVO 创建字典类型请求
+     * @return 字典类型 Id
+     */
+    @Override
+    public Long createDictType(DictTypeSaveReqVO createReqVO) {
+        // 校验字典类型的名字是否唯一
+        validateDictTypeNameUnique(null, createReqVO.getName());
+        // 校验字典类型的类型是否唯一
+        validateDictTypeUnique(null, createReqVO.getType());
+
+        // 插入字典类型
+        DictTypeDO dictType = BeanUtils.toBean(createReqVO, DictTypeDO.class);
+        dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
+        dictTypeMapper.insert(dictType);
+        return dictType.getId();
+    }
 
     /**
      * 获取字典类型详情
@@ -22,5 +51,50 @@ public class DictTypeServiceImpl implements DictTypeService {
     @Override
     public DictTypeDO getDictType(String type) {
         return dictTypeMapper.selectByType(type);
+    }
+
+    /**
+     * 校验字典类型的名字是否唯一
+     *
+     * @param id   字典类型 Id
+     * @param name 字典类型名字
+     */
+    @VisibleForTesting
+    void validateDictTypeNameUnique(Long id, String name) {
+        DictTypeDO dictType = dictTypeMapper.selectByName(name);
+        if (dictType == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的字典类型
+        if (id == null) {
+            throw exception(DICT_TYPE_NAME_DUPLICATE);
+        }
+        if (!dictType.getId().equals(id)) {
+            throw exception(DICT_TYPE_NAME_DUPLICATE);
+        }
+    }
+
+    /**
+     * 校验字典类型的类型是否唯一
+     *
+     * @param id   字典类型 Id
+     * @param type 字典类型的类型
+     */
+    @VisibleForTesting
+    void validateDictTypeUnique(Long id, String type) {
+        if (StrUtil.isEmpty(type)) {
+            return;
+        }
+        DictTypeDO dictType = dictTypeMapper.selectByType(type);
+        if (dictType == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的字典类型
+        if (id == null) {
+            throw exception(DICT_TYPE_TYPE_DUPLICATE);
+        }
+        if (!dictType.getId().equals(id)) {
+            throw exception(DICT_TYPE_TYPE_DUPLICATE);
+        }
     }
 }
