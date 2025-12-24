@@ -34,6 +34,17 @@ public class MailLogServiceImpl implements MailLogService {
     }
 
     /**
+     * 获取邮箱日志
+     *
+     * @param id 邮箱日志 Id
+     * @return 邮箱日志
+     */
+    @Override
+    public MailLogDO getMailLog(Long id) {
+        return mailLogMapper.selectById(id);
+    }
+
+    /**
      * 创建邮件日志
      *
      * @param userId          用户 Id

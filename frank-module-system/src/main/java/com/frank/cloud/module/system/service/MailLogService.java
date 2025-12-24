@@ -19,6 +19,14 @@ public interface MailLogService {
     PageResult<MailLogDO> getMailLogPage(MailLogPageReqVO pageVO);
 
     /**
+     * 获取邮箱日志
+     *
+     * @param id 邮箱日志 Id
+     * @return 邮箱日志
+     */
+    MailLogDO getMailLog(Long id);
+
+    /**
      * 创建邮件日志
      *
      * @param userId          用户 Id

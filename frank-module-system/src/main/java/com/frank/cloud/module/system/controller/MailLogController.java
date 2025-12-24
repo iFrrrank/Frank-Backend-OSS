@@ -8,10 +8,12 @@ import com.frank.cloud.module.system.entity.vo.MailLogPageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailLogRespVO;
 import com.frank.cloud.module.system.service.MailLogService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -39,5 +41,20 @@ public class MailLogController {
     public CommonResult<PageResult<MailLogRespVO>> getMailLogPage(@Valid MailLogPageReqVO pageVO) {
         PageResult<MailLogDO> pageResult = mailLogService.getMailLogPage(pageVO);
         return success(BeanUtils.toBean(pageResult, MailLogRespVO.class));
+    }
+
+    /**
+     * 获取邮箱日志
+     *
+     * @param id 邮箱日志 Id
+     * @return 邮箱日志
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取邮箱日志")
+    @Parameter(name = "id", description = "邮箱日志 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('system:mail-log:query')")
+    public CommonResult<MailLogRespVO> getMailLog(@RequestParam("id") Long id) {
+        MailLogDO log = mailLogService.getMailLog(id);
+        return success(BeanUtils.toBean(log, MailLogRespVO.class));
     }
 }
