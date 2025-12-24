@@ -3,11 +3,31 @@ package com.frank.cloud.module.system.service;
 import java.util.Collection;
 import java.util.Set;
 
+import static java.util.Collections.singleton;
+
 /**
  * 权限 Service 接口
  * 提供用户-角色、角色-菜单、角色-部门的关联权限处理
  */
 public interface PermissionService {
+
+    /**
+     * 获取角色拥有的菜单 Id
+     *
+     * @param roleId 角色 Id
+     * @return 菜单 Id
+     */
+    default Set<Long> getRoleMenuListByRoleId(Long roleId) {
+        return getRoleMenuListByRoleId(singleton(roleId));
+    }
+
+    /**
+     * 获取角色拥有的菜单编号集合
+     *
+     * @param roleIds 角色编号数组
+     * @return 菜单编号集合
+     */
+    Set<Long> getRoleMenuListByRoleId(Collection<Long> roleIds);
 
     /**
      * 处理用户删除时，删除关联授权数据
@@ -30,12 +50,4 @@ public interface PermissionService {
      * @return 角色编号集合
      */
     Set<Long> getUserRoleIdListByUserId(Long userId);
-
-    /**
-     * 获取角色拥有的菜单编号集合
-     *
-     * @param roleIds 角色编号数组
-     * @return 菜单编号集合
-     */
-    Set<Long> getRoleMenuListByRoleId(Collection<Long> roleIds);
 }
