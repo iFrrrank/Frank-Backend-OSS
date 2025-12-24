@@ -7,6 +7,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeConstants;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.DateUtils;
 import com.frank.cloud.framework.security.core.LoginUser;
 import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
@@ -14,6 +15,7 @@ import com.frank.cloud.module.system.entity.OAuth2ClientDO;
 import com.frank.cloud.module.system.entity.OAuth2RefreshTokenDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.dao.OAuth2AccessTokenRedisDAO;
+import com.frank.cloud.module.system.entity.vo.OAuth2AccessTokenPageReqVO;
 import com.frank.cloud.module.system.mapper.OAuth2AccessTokenMapper;
 import com.frank.cloud.module.system.mapper.OAuth2RefreshTokenMapper;
 import com.frank.cloud.module.system.service.OAuth2ClientService;
@@ -73,59 +75,6 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 生成刷新令牌
-     *
-     * @return 刷新令牌
-     */
-    private static String generateRefreshToken() {
-        return IdUtil.fastSimpleUUID();
-    }
-
-    /**
-     * 创建刷新令牌
-     *
-     * @param userId   用户 Id
-     * @param userType 用户类型
-     * @param clientDO 客户端
-     * @param scopes   授权范围
-     * @return 刷新令牌
-     */
-    private OAuth2RefreshTokenDO createOAuth2RefreshToken(Long userId, Integer userType, OAuth2ClientDO clientDO, List<String> scopes) {
-        OAuth2RefreshTokenDO refreshToken = new OAuth2RefreshTokenDO().setRefreshToken(generateRefreshToken())
-                .setUserId(userId).setUserType(userType).setClientId(clientDO.getClientId()).setScopes(scopes)
-                .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getRefreshTokenValiditySeconds()));
-        oauth2RefreshTokenMapper.insert(refreshToken);
-        return refreshToken;
-    }
-
-    /**
-     * 生成访问令牌
-     *
-     * @return 访问令牌
-     */
-    private static String generateAccessToken() {
-        return IdUtil.fastSimpleUUID();
-    }
-
-    /**
-     * 加载用户信息，方便 {@link com.frank.cloud.framework.security.core.LoginUser} 获取到昵称、部门等信息
-     *
-     * @param userId   用户 Id
-     * @param userType 用户类型
-     * @return 用户信息
-     */
-    private Map<String, String> buildUserInfo(Long userId, Integer userType) {
-        if (userType.equals(UserTypeEnum.ADMIN.getValue())) {
-            UserDO user = userService.getUser(userId);
-            return MapUtil.builder(LoginUser.INFO_KEY_NICKNAME, user.getNickname()).put(LoginUser.INFO_KEY_DEPT_ID, StrUtil.toStringOrNull(user.getDeptId())).build();
-        } else if (userType.equals(UserTypeEnum.MEMBER.getValue())) {
-            // 注意：目前 Member 暂时不读取，可以按需实现
-            return Collections.emptyMap();
-        }
-        return null;
-    }
-
-    /**
      * 删除访问令牌
      * 注意：该流程中，会移除相关的刷新令牌
      * 参考 DefaultTokenServices 的 revokeToken 方法
@@ -148,42 +97,12 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 刷新访问令牌
-     * 参考 DefaultTokenServices 的 refreshAccessToken 方法
+     * 生成刷新令牌
      *
-     * @param refreshToken 刷新令牌
-     * @param clientId     客户端 Id
-     * @return 访问令牌信息
+     * @return 刷新令牌
      */
-    @Override
-    public OAuth2AccessTokenDO refreshAccessToken(String refreshToken, String clientId) {
-        // 查询访问令牌
-        OAuth2RefreshTokenDO refreshTokenDO = oauth2RefreshTokenMapper.selectByRefreshToken(refreshToken);
-        if (refreshTokenDO == null) {
-            throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "无效的刷新令牌");
-        }
-
-        // 校验 Client 匹配
-        OAuth2ClientDO clientDO = oauth2ClientService.validOAuthClientFromCache(clientId);
-        if (ObjectUtil.notEqual(clientId, refreshTokenDO.getClientId())) {
-            throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "刷新令牌的客户端编号不正确");
-        }
-
-        // 移除相关的访问令牌
-        List<OAuth2AccessTokenDO> accessTokenDOs = oauth2AccessTokenMapper.selectListByRefreshToken(refreshToken);
-        if (CollUtil.isNotEmpty(accessTokenDOs)) {
-            oauth2AccessTokenMapper.deleteBatchIds(convertSet(accessTokenDOs, OAuth2AccessTokenDO::getId));
-            oauth2AccessTokenRedisDAO.deleteList(convertSet(accessTokenDOs, OAuth2AccessTokenDO::getAccessToken));
-        }
-
-        // 已过期的情况下，删除刷新令牌
-        if (DateUtils.isExpired(refreshTokenDO.getExpiresTime())) {
-            oauth2RefreshTokenMapper.deleteById(refreshTokenDO.getId());
-            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "刷新令牌已过期");
-        }
-
-        // 创建访问令牌
-        return createOAuth2AccessToken(refreshTokenDO, clientDO);
+    private static String generateRefreshToken() {
+        return IdUtil.fastSimpleUUID();
     }
 
     /**
@@ -228,6 +147,15 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
+     * 生成访问令牌
+     *
+     * @return 访问令牌
+     */
+    private static String generateAccessToken() {
+        return IdUtil.fastSimpleUUID();
+    }
+
+    /**
      * 创建访问令牌
      *
      * @param refreshTokenDO 刷新令牌
@@ -246,5 +174,90 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         // 记录到 Redis 中
         oauth2AccessTokenRedisDAO.set(accessTokenDO);
         return accessTokenDO;
+    }
+
+    /**
+     * 刷新访问令牌
+     * 参考 DefaultTokenServices 的 refreshAccessToken 方法
+     *
+     * @param refreshToken 刷新令牌
+     * @param clientId     客户端 Id
+     * @return 访问令牌信息
+     */
+    @Override
+    public OAuth2AccessTokenDO refreshAccessToken(String refreshToken, String clientId) {
+        // 查询访问令牌
+        OAuth2RefreshTokenDO refreshTokenDO = oauth2RefreshTokenMapper.selectByRefreshToken(refreshToken);
+        if (refreshTokenDO == null) {
+            throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "无效的刷新令牌");
+        }
+
+        // 校验 Client 匹配
+        OAuth2ClientDO clientDO = oauth2ClientService.validOAuthClientFromCache(clientId);
+        if (ObjectUtil.notEqual(clientId, refreshTokenDO.getClientId())) {
+            throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "刷新令牌的客户端编号不正确");
+        }
+
+        // 移除相关的访问令牌
+        List<OAuth2AccessTokenDO> accessTokenDOs = oauth2AccessTokenMapper.selectListByRefreshToken(refreshToken);
+        if (CollUtil.isNotEmpty(accessTokenDOs)) {
+            oauth2AccessTokenMapper.deleteByIds(convertSet(accessTokenDOs, OAuth2AccessTokenDO::getId));
+            oauth2AccessTokenRedisDAO.deleteList(convertSet(accessTokenDOs, OAuth2AccessTokenDO::getAccessToken));
+        }
+
+        // 已过期的情况下，删除刷新令牌
+        if (DateUtils.isExpired(refreshTokenDO.getExpiresTime())) {
+            oauth2RefreshTokenMapper.deleteById(refreshTokenDO.getId());
+            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "刷新令牌已过期");
+        }
+
+        // 创建访问令牌
+        return createOAuth2AccessToken(refreshTokenDO, clientDO);
+    }
+
+    /**
+     * 获取访问令牌分页列表
+     *
+     * @param reqVO 分页请求
+     * @return 访问令牌分页列表
+     */
+    @Override
+    public PageResult<OAuth2AccessTokenDO> getAccessTokenPage(OAuth2AccessTokenPageReqVO reqVO) {
+        return oauth2AccessTokenMapper.selectPage(reqVO);
+    }
+
+    /**
+     * 加载用户信息，方便 {@link com.frank.cloud.framework.security.core.LoginUser} 获取到昵称、部门等信息
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 用户信息
+     */
+    private Map<String, String> buildUserInfo(Long userId, Integer userType) {
+        if (userType.equals(UserTypeEnum.ADMIN.getValue())) {
+            UserDO user = userService.getUser(userId);
+            return MapUtil.builder(LoginUser.INFO_KEY_NICKNAME, user.getNickname()).put(LoginUser.INFO_KEY_DEPT_ID, StrUtil.toStringOrNull(user.getDeptId())).build();
+        } else if (userType.equals(UserTypeEnum.MEMBER.getValue())) {
+            // 注意：目前 Member 暂时不读取，可以按需实现
+            return Collections.emptyMap();
+        }
+        return null;
+    }
+
+    /**
+     * 创建刷新令牌
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @param clientDO 客户端
+     * @param scopes   授权范围
+     * @return 刷新令牌
+     */
+    private OAuth2RefreshTokenDO createOAuth2RefreshToken(Long userId, Integer userType, OAuth2ClientDO clientDO, List<String> scopes) {
+        OAuth2RefreshTokenDO refreshToken = new OAuth2RefreshTokenDO().setRefreshToken(generateRefreshToken())
+                .setUserId(userId).setUserType(userType).setClientId(clientDO.getClientId()).setScopes(scopes)
+                .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getRefreshTokenValiditySeconds()));
+        oauth2RefreshTokenMapper.insert(refreshToken);
+        return refreshToken;
     }
 }

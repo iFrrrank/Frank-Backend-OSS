@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
+import com.frank.cloud.module.system.entity.vo.OAuth2AccessTokenPageReqVO;
 
 import java.util.List;
 
@@ -59,4 +61,12 @@ public interface OAuth2TokenService {
      * @return 访问令牌信息
      */
     OAuth2AccessTokenDO checkAccessToken(String accessToken);
+
+    /**
+     * 获取访问令牌分页列表
+     *
+     * @param reqVO 分页请求
+     * @return 访问令牌分页列表
+     */
+    PageResult<OAuth2AccessTokenDO> getAccessTokenPage(OAuth2AccessTokenPageReqVO reqVO);
 }
