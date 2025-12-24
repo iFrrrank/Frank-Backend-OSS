@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.MailTemplateDO;
+import com.frank.cloud.module.system.entity.vo.MailTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,6 +38,14 @@ public interface MailTemplateService {
      * @return 邮件模版
      */
     MailTemplateDO getMailTemplate(Long id);
+
+    /**
+     * 获取邮件模版分页列表
+     *
+     * @param pageReqVO 邮件模版分页请求
+     * @return 邮件模版分页列表
+     */
+    PageResult<MailTemplateDO> getMailTemplatePage(MailTemplatePageReqVO pageReqVO);
 
     /**
      * 获取指定邮件账号下的邮件模板数量

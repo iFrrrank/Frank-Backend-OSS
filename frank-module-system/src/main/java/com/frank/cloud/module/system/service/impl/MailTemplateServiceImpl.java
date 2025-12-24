@@ -2,8 +2,10 @@ package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ReUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.MailTemplateDO;
+import com.frank.cloud.module.system.entity.vo.MailTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
 import com.frank.cloud.module.system.mapper.MailTemplateMapper;
 import com.frank.cloud.module.system.service.MailTemplateService;
@@ -94,6 +96,17 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @Override
     public MailTemplateDO getMailTemplate(Long id) {
         return mailTemplateMapper.selectById(id);
+    }
+
+    /**
+     * 获取邮件模版分页列表
+     *
+     * @param pageReqVO 邮件模版分页请求
+     * @return 邮件模版分页列表
+     */
+    @Override
+    public PageResult<MailTemplateDO> getMailTemplatePage(MailTemplatePageReqVO pageReqVO) {
+        return mailTemplateMapper.selectPage(pageReqVO);
     }
 
     /**

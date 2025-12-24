@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.MailTemplateDO;
+import com.frank.cloud.module.system.entity.vo.MailTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateRespVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
 import com.frank.cloud.module.system.service.MailTemplateService;
@@ -87,5 +89,19 @@ public class MailTemplateController {
     public CommonResult<MailTemplateRespVO> getMailTemplate(@RequestParam("id") Long id) {
         MailTemplateDO template = mailTempleService.getMailTemplate(id);
         return success(BeanUtils.toBean(template, MailTemplateRespVO.class));
+    }
+
+    /**
+     * 获取邮件模版分页列表
+     *
+     * @param pageReqVO 邮件模版分页请求
+     * @return 邮件模版分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取邮件模版分页列表")
+    @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
+    public CommonResult<PageResult<MailTemplateRespVO>> getMailTemplatePage(@Valid MailTemplatePageReqVO pageReqVO) {
+        PageResult<MailTemplateDO> pageResult = mailTempleService.getMailTemplatePage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, MailTemplateRespVO.class));
     }
 }
