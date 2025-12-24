@@ -92,6 +92,18 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     /**
+     * 赋予角色数据权限
+     *
+     * @param roleId           角色 Id
+     * @param dataScope        数据范围
+     * @param dataScopeDeptIds 部门编号数组
+     */
+    @Override
+    public void assignRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds) {
+        roleService.updateRoleDataScope(roleId, dataScope, dataScopeDeptIds);
+    }
+
+    /**
      * 处理用户删除时，删除关联授权数据
      *
      * @param userId 用户 Id
