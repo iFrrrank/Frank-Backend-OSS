@@ -1,0 +1,181 @@
+package com.frank.cloud.module.system.service.impl;
+
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.system.entity.DictDataDO;
+import com.frank.cloud.module.system.entity.DictTypeDO;
+import com.frank.cloud.module.system.entity.vo.DictDataPageReqVO;
+import com.frank.cloud.module.system.entity.vo.DictDataSaveReqVO;
+import com.frank.cloud.module.system.mapper.DictDataMapper;
+import com.frank.cloud.module.system.service.DictDataService;
+import com.frank.cloud.module.system.service.DictTypeService;
+import com.google.common.annotations.VisibleForTesting;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.Comparator;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_DATA_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_DATA_VALUE_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NOT_ENABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NOT_EXISTS;
+
+@Service
+public class DictDataServiceImpl implements DictDataService {
+
+    @Resource
+    private DictTypeService dictTypeService;
+
+    @Resource
+    private DictDataMapper dictDataMapper;
+
+    /**
+     * 排序 dictType > sort
+     */
+    private static final Comparator<DictDataDO> COMPARATOR_TYPE_AND_SORT = Comparator
+            .comparing(DictDataDO::getDictType).thenComparingInt(DictDataDO::getSort);
+
+    /**
+     * 创建字典数据
+     *
+     * @param createReqVO 字典数据信息
+     * @return 字典数据编号
+     */
+    @Override
+    public Long createDictData(DictDataSaveReqVO createReqVO) {
+        // 校验字典类型是否有效
+        validateDictTypeExists(createReqVO.getDictType());
+        // 校验字典数据的值是否唯一
+        validateDictDataValueUnique(null, createReqVO.getDictType(), createReqVO.getValue());
+
+        // 插入字典类型
+        DictDataDO dictData = BeanUtils.toBean(createReqVO, DictDataDO.class);
+        dictDataMapper.insert(dictData);
+        return dictData.getId();
+    }
+
+    /**
+     * 修改字典数据
+     *
+     * @param updateReqVO 修改字典数据请求
+     */
+    @Override
+    public void updateDictData(DictDataSaveReqVO updateReqVO) {
+        // 校验自己存在
+        validateDictDataExists(updateReqVO.getId());
+        // 校验字典类型有效
+        validateDictTypeExists(updateReqVO.getDictType());
+        // 校验字典数据的值的唯一性
+        validateDictDataValueUnique(updateReqVO.getId(), updateReqVO.getDictType(), updateReqVO.getValue());
+
+        // 更新字典类型
+        DictDataDO updateObj = BeanUtils.toBean(updateReqVO, DictDataDO.class);
+        dictDataMapper.updateById(updateObj);
+    }
+
+    /**
+     * 删除字典数据
+     *
+     * @param id 字典数据 Id
+     */
+    @Override
+    public void deleteDictData(Long id) {
+        // 校验是否存在
+        validateDictDataExists(id);
+        // 删除字典数据
+        dictDataMapper.deleteById(id);
+    }
+
+    /**
+     * 获取字典数据列表
+     *
+     * @param status   字典数据状态
+     * @param dictType 字典数据类型
+     * @return 字典数据列表
+     */
+    @Override
+    public List<DictDataDO> getDictDataList(Integer status, String dictType) {
+        List<DictDataDO> list = dictDataMapper.selectListByStatusAndDictType(status, dictType);
+        list.sort(COMPARATOR_TYPE_AND_SORT);
+        return list;
+    }
+
+    /**
+     * 获取字典数据分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 字典数据分页列表
+     */
+    @Override
+    public PageResult<DictDataDO> getDictDataPage(DictDataPageReqVO pageReqVO) {
+        return dictDataMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取字典数据详情
+     *
+     * @param id 字典数据 Id
+     * @return 字典数据详情
+     */
+    @Override
+    public DictDataDO getDictData(Long id) {
+        return dictDataMapper.selectById(id);
+    }
+
+    /**
+     * 校验字典类型是否有效
+     *
+     * @param type 字典类型
+     */
+    @VisibleForTesting
+    public void validateDictTypeExists(String type) {
+        DictTypeDO dictType = dictTypeService.getDictType(type);
+        if (dictType == null) {
+            throw exception(DICT_TYPE_NOT_EXISTS);
+        }
+        if (!CommonStatusEnum.ENABLE.getStatus().equals(dictType.getStatus())) {
+            throw exception(DICT_TYPE_NOT_ENABLE);
+        }
+    }
+
+    /**
+     * 校验字典数据的值是否唯一
+     *
+     * @param id       字典数据 Id
+     * @param dictType 字典数据类型
+     * @param value    字典数据的值
+     */
+    @VisibleForTesting
+    public void validateDictDataValueUnique(Long id, String dictType, String value) {
+        DictDataDO dictData = dictDataMapper.selectByDictTypeAndValue(dictType, value);
+        if (dictData == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的字典数据
+        if (id == null) {
+            throw exception(DICT_DATA_VALUE_DUPLICATE);
+        }
+        if (!dictData.getId().equals(id)) {
+            throw exception(DICT_DATA_VALUE_DUPLICATE);
+        }
+    }
+
+    /**
+     * 校验字典数据是否存在
+     *
+     * @param id 字典数据 Id
+     */
+    @VisibleForTesting
+    public void validateDictDataExists(Long id) {
+        if (id == null) {
+            return;
+        }
+        DictDataDO dictData = dictDataMapper.selectById(id);
+        if (dictData == null) {
+            throw exception(DICT_DATA_NOT_EXISTS);
+        }
+    }
+}
