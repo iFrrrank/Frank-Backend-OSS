@@ -5,11 +5,14 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.string.StrUtils;
 import com.frank.cloud.module.system.entity.OAuth2ClientDO;
+import com.frank.cloud.module.system.entity.vo.OAuth2ClientSaveReqVO;
 import com.frank.cloud.module.system.mapper.OAuth2ClientMapper;
 import com.frank.cloud.module.system.service.OAuth2ClientService;
 import com.frank.cloud.module.system.utils.RedisKeyConstants;
+import com.google.common.annotations.VisibleForTesting;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +23,7 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_AUTHORIZED_GRANT_TYPE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_CLIENT_SECRET_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_DISABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_REDIRECT_URI_NOT_MATCH;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_SCOPE_OVER;
@@ -29,6 +33,22 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
 
     @Resource
     private OAuth2ClientMapper oauth2ClientMapper;
+
+    /**
+     * 创建 OAuth2 客户端
+     *
+     * @param createReqVO 创建 OAuth2 客户端请求
+     * @return OAuth2 客户端 Id
+     */
+    @Override
+    public Long createOAuth2Client(OAuth2ClientSaveReqVO createReqVO) {
+        // 校验 OAuth2 客户端是否已经存在
+        validateClientIdExists(null, createReqVO.getClientId());
+        // 插入
+        OAuth2ClientDO client = BeanUtils.toBean(createReqVO, OAuth2ClientDO.class);
+        oauth2ClientMapper.insert(client);
+        return client.getId();
+    }
 
     /**
      * 从缓存中，校验客户端是否合法
@@ -80,6 +100,27 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     @Cacheable(cacheNames = RedisKeyConstants.OAUTH_CLIENT, key = "#clientId", unless = "#result == null")
     public OAuth2ClientDO getOAuth2ClientFromCache(String clientId) {
         return oauth2ClientMapper.selectByClientId(clientId);
+    }
+
+    /**
+     * 校验 OAuth2 客户端是否已经存在
+     *
+     * @param id       OAuth2 客户端 Id
+     * @param clientId OAuth2 客户端 Id
+     */
+    @VisibleForTesting
+    void validateClientIdExists(Long id, String clientId) {
+        OAuth2ClientDO client = oauth2ClientMapper.selectByClientId(clientId);
+        if (client == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的客户端
+        if (id == null) {
+            throw exception(OAUTH2_CLIENT_EXISTS);
+        }
+        if (!client.getId().equals(id)) {
+            throw exception(OAUTH2_CLIENT_EXISTS);
+        }
     }
 
     /**
