@@ -30,6 +30,14 @@ public interface PermissionService {
     Set<Long> getRoleMenuListByRoleId(Collection<Long> roleIds);
 
     /**
+     * 赋予角色菜单
+     *
+     * @param roleId  角色 Id
+     * @param menuIds 菜单 Ids
+     */
+    void assignRoleMenu(Long roleId, Set<Long> menuIds);
+
+    /**
      * 处理用户删除时，删除关联授权数据
      *
      * @param userId 用户 Id
