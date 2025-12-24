@@ -1,6 +1,7 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.module.system.entity.MenuDO;
+import com.frank.cloud.module.system.entity.vo.MenuListReqVO;
 import com.frank.cloud.module.system.entity.vo.MenuSaveVO;
 
 import java.util.Collection;
@@ -29,6 +30,14 @@ public interface MenuService {
      * @param id 菜单 Id
      */
     void deleteMenu(Long id);
+
+    /**
+     * 获取菜单列表
+     *
+     * @param reqVO 获取菜单列表请求
+     * @return 菜单列表
+     */
+    List<MenuDO> getMenuList(MenuListReqVO reqVO);
 
     /**
      * 获取所有菜单列表

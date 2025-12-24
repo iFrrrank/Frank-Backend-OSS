@@ -6,6 +6,7 @@ import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.enums.MenuTypeEnum;
 import com.frank.cloud.module.system.entity.MenuDO;
+import com.frank.cloud.module.system.entity.vo.MenuListReqVO;
 import com.frank.cloud.module.system.entity.vo.MenuSaveVO;
 import com.frank.cloud.module.system.mapper.MenuMapper;
 import com.frank.cloud.module.system.service.MenuService;
@@ -113,6 +114,17 @@ public class MenuServiceImpl implements MenuService {
         menuMapper.deleteById(id);
         // 删除授予给角色的权限
         permissionService.processMenuDeleted(id);
+    }
+
+    /**
+     * 获取菜单列表
+     *
+     * @param reqVO 获取菜单列表请求
+     * @return 菜单列表
+     */
+    @Override
+    public List<MenuDO> getMenuList(MenuListReqVO reqVO) {
+        return menuMapper.selectList(reqVO);
     }
 
     /**
