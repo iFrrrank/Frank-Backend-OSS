@@ -12,6 +12,8 @@ import com.google.common.annotations.VisibleForTesting;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Comparator;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_DATA_NOT_EXISTS;
@@ -27,6 +29,12 @@ public class DictDataServiceImpl implements DictDataService {
 
     @Resource
     private DictDataMapper dictDataMapper;
+
+    /**
+     * 排序 dictType > sort
+     */
+    private static final Comparator<DictDataDO> COMPARATOR_TYPE_AND_SORT = Comparator
+            .comparing(DictDataDO::getDictType).thenComparingInt(DictDataDO::getSort);
 
     /**
      * 创建字典数据
@@ -77,6 +85,20 @@ public class DictDataServiceImpl implements DictDataService {
         validateDictDataExists(id);
         // 删除字典数据
         dictDataMapper.deleteById(id);
+    }
+
+    /**
+     * 获取字典数据列表
+     *
+     * @param status   字典数据状态
+     * @param dictType 字典数据类型
+     * @return 字典数据列表
+     */
+    @Override
+    public List<DictDataDO> getDictDataList(Integer status, String dictType) {
+        List<DictDataDO> list = dictDataMapper.selectListByStatusAndDictType(status, dictType);
+        list.sort(COMPARATOR_TYPE_AND_SORT);
+        return list;
     }
 
     /**

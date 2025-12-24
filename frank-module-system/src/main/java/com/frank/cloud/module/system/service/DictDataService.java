@@ -1,6 +1,10 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.module.system.entity.DictDataDO;
 import com.frank.cloud.module.system.entity.vo.DictDataSaveReqVO;
+import org.springframework.lang.Nullable;
+
+import java.util.List;
 
 public interface DictDataService {
 
@@ -25,4 +29,13 @@ public interface DictDataService {
      * @param id 字典数据 Id
      */
     void deleteDictData(Long id);
+
+    /**
+     * 获取字典数据列表
+     *
+     * @param status   字典数据状态
+     * @param dictType 字典数据类型
+     * @return 字典数据列表
+     */
+    List<DictDataDO> getDictDataList(@Nullable Integer status, @Nullable String dictType);
 }
