@@ -1,6 +1,9 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.system.entity.MailTemplateDO;
+import com.frank.cloud.module.system.entity.vo.MailTemplateRespVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
 import com.frank.cloud.module.system.service.MailTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -8,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -68,5 +72,20 @@ public class MailTemplateController {
     public CommonResult<Boolean> deleteMailTemplate(@RequestParam("id") Long id) {
         mailTempleService.deleteMailTemplate(id);
         return success(true);
+    }
+
+    /**
+     * 获取邮件模版
+     *
+     * @param id 邮件模版 Id
+     * @return 邮件模版
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取邮件模版")
+    @Parameter(name = "id", description = "邮件模板 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
+    public CommonResult<MailTemplateRespVO> getMailTemplate(@RequestParam("id") Long id) {
+        MailTemplateDO template = mailTempleService.getMailTemplate(id);
+        return success(BeanUtils.toBean(template, MailTemplateRespVO.class));
     }
 }

@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.module.system.entity.MailTemplateDO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,6 +28,14 @@ public interface MailTemplateService {
      * @param id 邮件模板 Id
      */
     void deleteMailTemplate(Long id);
+
+    /**
+     * 获取邮件模版
+     *
+     * @param id 邮件模版 Id
+     * @return 邮件模版
+     */
+    MailTemplateDO getMailTemplate(Long id);
 
     /**
      * 获取指定邮件账号下的邮件模板数量

@@ -86,6 +86,17 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     }
 
     /**
+     * 获取邮件模版
+     *
+     * @param id 邮件模版 Id
+     * @return 邮件模版
+     */
+    @Override
+    public MailTemplateDO getMailTemplate(Long id) {
+        return mailTemplateMapper.selectById(id);
+    }
+
+    /**
      * 获取指定邮件账号下的邮件模板数量
      *
      * @param accountId 邮件账号 Id
