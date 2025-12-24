@@ -1,6 +1,18 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
+
+import javax.validation.Valid;
+
 public interface MailTemplateService {
+
+    /**
+     * 创建邮件模版
+     *
+     * @param createReqVO 创建邮件模版请求
+     * @return 邮件模版
+     */
+    Long createMailTemplate(@Valid MailTemplateSaveReqVO createReqVO);
 
     /**
      * 获取指定邮件账号下的邮件模板数量

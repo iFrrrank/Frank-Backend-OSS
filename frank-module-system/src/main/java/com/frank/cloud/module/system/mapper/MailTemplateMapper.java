@@ -10,4 +10,8 @@ public interface MailTemplateMapper extends BaseMapperX<MailTemplateDO> {
     default Long selectCountByAccountId(Long accountId) {
         return selectCount(MailTemplateDO::getAccountId, accountId);
     }
+
+    default MailTemplateDO selectByCode(String code) {
+        return selectOne(MailTemplateDO::getCode, code);
+    }
 }
