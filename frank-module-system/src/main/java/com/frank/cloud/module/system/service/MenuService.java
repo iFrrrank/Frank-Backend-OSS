@@ -17,6 +17,13 @@ public interface MenuService {
     Long createMenu(MenuSaveVO createReqVO);
 
     /**
+     * 修改菜单
+     *
+     * @param updateReqVO 修改菜单请求
+     */
+    void updateMenu(MenuSaveVO updateReqVO);
+
+    /**
      * 获取所有菜单列表
      *
      * @return 菜单列表

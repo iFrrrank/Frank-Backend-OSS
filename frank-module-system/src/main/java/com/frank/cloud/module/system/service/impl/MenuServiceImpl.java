@@ -27,6 +27,7 @@ import java.util.Set;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_PARENT_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_PARENT_NOT_DIR_OR_MENU;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_PARENT_NOT_EXISTS;
@@ -58,6 +59,30 @@ public class MenuServiceImpl implements MenuService {
         menuMapper.insert(menu);
         // 返回
         return menu.getId();
+    }
+
+    /**
+     * 修改菜单
+     *
+     * @param updateReqVO 修改菜单请求
+     */
+    @Override
+    @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, allEntries = true)
+    // allEntries 清空所有缓存，因为 permission 如果变更，涉及到新老两个 permission。直接清理，简单有效
+    public void updateMenu(MenuSaveVO updateReqVO) {
+        // 校验更新的菜单是否存在
+        if (menuMapper.selectById(updateReqVO.getId()) == null) {
+            throw exception(MENU_NOT_EXISTS);
+        }
+        // 校验父菜单存在
+        validateParentMenu(updateReqVO.getParentId(), updateReqVO.getId());
+        // 校验菜单（自己）
+        validateMenu(updateReqVO.getParentId(), updateReqVO.getName(), updateReqVO.getId());
+
+        // 更新到数据库
+        MenuDO updateObj = BeanUtils.toBean(updateReqVO, MenuDO.class);
+        initMenuProperty(updateObj);
+        menuMapper.updateById(updateObj);
     }
 
     /**
