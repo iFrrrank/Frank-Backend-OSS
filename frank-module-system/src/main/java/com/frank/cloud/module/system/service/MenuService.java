@@ -24,6 +24,13 @@ public interface MenuService {
     void updateMenu(MenuSaveVO updateReqVO);
 
     /**
+     * 删除菜单
+     *
+     * @param id 菜单 Id
+     */
+    void deleteMenu(Long id);
+
+    /**
      * 获取所有菜单列表
      *
      * @return 菜单列表

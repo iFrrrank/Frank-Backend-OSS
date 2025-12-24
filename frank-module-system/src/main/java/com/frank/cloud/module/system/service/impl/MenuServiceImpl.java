@@ -9,11 +9,13 @@ import com.frank.cloud.module.system.entity.MenuDO;
 import com.frank.cloud.module.system.entity.vo.MenuSaveVO;
 import com.frank.cloud.module.system.mapper.MenuMapper;
 import com.frank.cloud.module.system.service.MenuService;
+import com.frank.cloud.module.system.service.PermissionService;
 import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -26,6 +28,7 @@ import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_EXISTS_CHILDREN;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_NAME_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_PARENT_ERROR;
@@ -38,6 +41,9 @@ public class MenuServiceImpl implements MenuService {
 
     @Resource
     private MenuMapper menuMapper;
+
+    @Resource
+    private PermissionService permissionService;
 
     /**
      * 创建菜单
@@ -83,6 +89,30 @@ public class MenuServiceImpl implements MenuService {
         MenuDO updateObj = BeanUtils.toBean(updateReqVO, MenuDO.class);
         initMenuProperty(updateObj);
         menuMapper.updateById(updateObj);
+    }
+
+    /**
+     * 删除菜单
+     *
+     * @param id 菜单 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, allEntries = true)
+    // allEntries 清空所有缓存，因为此时不知道 id 对应的 permission 是多少。直接清理，简单有效
+    public void deleteMenu(Long id) {
+        // 校验是否还有子菜单
+        if (menuMapper.selectCountByParentId(id) > 0) {
+            throw exception(MENU_EXISTS_CHILDREN);
+        }
+        // 校验删除的菜单是否存在
+        if (menuMapper.selectById(id) == null) {
+            throw exception(MENU_NOT_EXISTS);
+        }
+        // 标记删除
+        menuMapper.deleteById(id);
+        // 删除授予给角色的权限
+        permissionService.processMenuDeleted(id);
     }
 
     /**

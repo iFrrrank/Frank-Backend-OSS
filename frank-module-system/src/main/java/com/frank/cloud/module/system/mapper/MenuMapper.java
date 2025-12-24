@@ -10,4 +10,8 @@ public interface MenuMapper extends BaseMapperX<MenuDO> {
     default MenuDO selectByParentIdAndName(Long parentId, String name) {
         return selectOne(MenuDO::getParentId, parentId, MenuDO::getName, name);
     }
+
+    default Long selectCountByParentId(Long parentId) {
+        return selectCount(MenuDO::getParentId, parentId);
+    }
 }

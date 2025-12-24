@@ -28,4 +28,8 @@ public interface RoleMenuMapper extends BaseMapperX<RoleMenuDO> {
                 .eq(RoleMenuDO::getRoleId, roleId)
                 .in(RoleMenuDO::getMenuId, menuIds));
     }
+
+    default void deleteListByMenuId(Long menuId) {
+        delete(new LambdaQueryWrapper<RoleMenuDO>().eq(RoleMenuDO::getMenuId, menuId));
+    }
 }
