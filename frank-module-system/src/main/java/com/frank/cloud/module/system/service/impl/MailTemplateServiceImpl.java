@@ -110,6 +110,16 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     }
 
     /**
+     * 获取邮件模板列表
+     *
+     * @return 邮件模板列表
+     */
+    @Override
+    public List<MailTemplateDO> getMailTemplateList() {
+        return mailTemplateMapper.selectList();
+    }
+
+    /**
      * 获取指定邮件账号下的邮件模板数量
      *
      * @param accountId 邮件账号 Id

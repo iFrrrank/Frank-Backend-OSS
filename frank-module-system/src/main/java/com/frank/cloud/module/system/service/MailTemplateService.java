@@ -6,6 +6,7 @@ import com.frank.cloud.module.system.entity.vo.MailTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface MailTemplateService {
 
@@ -46,6 +47,13 @@ public interface MailTemplateService {
      * @return 邮件模版分页列表
      */
     PageResult<MailTemplateDO> getMailTemplatePage(MailTemplatePageReqVO pageReqVO);
+
+    /**
+     * 获取邮件模板列表
+     *
+     * @return 邮件模板列表
+     */
+    List<MailTemplateDO> getMailTemplateList();
 
     /**
      * 获取指定邮件账号下的邮件模板数量

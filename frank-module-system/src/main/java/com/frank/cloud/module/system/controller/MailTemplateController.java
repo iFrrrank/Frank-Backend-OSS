@@ -7,6 +7,7 @@ import com.frank.cloud.module.system.entity.MailTemplateDO;
 import com.frank.cloud.module.system.entity.vo.MailTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateRespVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.MailTemplateSimpleRespVO;
 import com.frank.cloud.module.system.service.MailTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -103,5 +105,17 @@ public class MailTemplateController {
     public CommonResult<PageResult<MailTemplateRespVO>> getMailTemplatePage(@Valid MailTemplatePageReqVO pageReqVO) {
         PageResult<MailTemplateDO> pageResult = mailTempleService.getMailTemplatePage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, MailTemplateRespVO.class));
+    }
+
+    /**
+     * 获取邮件模版精简列表
+     *
+     * @return 邮件模版精简列表
+     */
+    @GetMapping({"/list-all-simple", "simple-list"})
+    @Operation(summary = "获取邮件模版精简列表")
+    public CommonResult<List<MailTemplateSimpleRespVO>> getSimpleTemplateList() {
+        List<MailTemplateDO> list = mailTempleService.getMailTemplateList();
+        return success(BeanUtils.toBean(list, MailTemplateSimpleRespVO.class));
     }
 }
