@@ -1,8 +1,11 @@
 package com.frank.cloud.module.system.controller;
 
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageParam;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.module.system.entity.DictTypeDO;
 import com.frank.cloud.module.system.entity.vo.DictTypePageReqVO;
 import com.frank.cloud.module.system.entity.vo.DictTypeRespVO;
@@ -23,9 +26,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
 @RestController
@@ -119,5 +125,23 @@ public class DictTypeController {
     public CommonResult<List<DictTypeSimpleRespVO>> getSimpleDictTypeList() {
         List<DictTypeDO> list = dictTypeService.getDictTypeList();
         return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class));
+    }
+
+    /**
+     * 导出字典类型
+     *
+     * @param response    HttpServletResponse
+     * @param exportReqVO 字典类型分页列表请求
+     * @throws IOException IOException
+     */
+    @Operation(summary = "导出字典类型")
+    @GetMapping("/export")
+    @PreAuthorize("@ss.hasPermission('system:dict:query')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void export(HttpServletResponse response, @Valid DictTypePageReqVO exportReqVO) throws IOException {
+        exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        List<DictTypeDO> list = dictTypeService.getDictTypePage(exportReqVO).getList();
+        // 导出
+        ExcelUtils.write(response, "字典类型.xls", "数据", DictTypeRespVO.class, BeanUtils.toBean(list, DictTypeRespVO.class));
     }
 }
