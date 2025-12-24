@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.OAuth2ClientDO;
+import com.frank.cloud.module.system.entity.vo.OAuth2ClientPageReqVO;
 import com.frank.cloud.module.system.entity.vo.OAuth2ClientSaveReqVO;
 
 import javax.validation.Valid;
@@ -37,6 +39,14 @@ public interface OAuth2ClientService {
      * @return OAuth2 客户端
      */
     OAuth2ClientDO getOAuth2Client(Long id);
+
+    /**
+     * 获取 OAuth2 客户端分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return OAuth2 客户端分页列表
+     */
+    PageResult<OAuth2ClientDO> getOAuth2ClientPage(OAuth2ClientPageReqVO pageReqVO);
 
     /**
      * 从缓存中，校验客户端是否合法

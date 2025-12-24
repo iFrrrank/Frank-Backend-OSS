@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.OAuth2ClientDO;
+import com.frank.cloud.module.system.entity.vo.OAuth2ClientPageReqVO;
 import com.frank.cloud.module.system.entity.vo.OAuth2ClientRespVO;
 import com.frank.cloud.module.system.entity.vo.OAuth2ClientSaveReqVO;
 import com.frank.cloud.module.system.service.OAuth2ClientService;
@@ -87,5 +89,19 @@ public class OAuth2ClientController {
     public CommonResult<OAuth2ClientRespVO> getOAuth2Client(@RequestParam("id") Long id) {
         OAuth2ClientDO client = oAuth2ClientService.getOAuth2Client(id);
         return success(BeanUtils.toBean(client, OAuth2ClientRespVO.class));
+    }
+
+    /**
+     * 获取 OAuth2 客户端分页列表
+     *
+     * @param pageVO 分页请求
+     * @return OAuth2 客户端分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取 OAuth2 客户端分页列表")
+    @PreAuthorize("@ss.hasPermission('system:oauth2-client:query')")
+    public CommonResult<PageResult<OAuth2ClientRespVO>> getOAuth2ClientPage(@Valid OAuth2ClientPageReqVO pageVO) {
+        PageResult<OAuth2ClientDO> pageResult = oAuth2ClientService.getOAuth2ClientPage(pageVO);
+        return success(BeanUtils.toBean(pageResult, OAuth2ClientRespVO.class));
     }
 }

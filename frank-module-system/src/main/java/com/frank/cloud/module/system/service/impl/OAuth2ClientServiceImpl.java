@@ -5,9 +5,11 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.string.StrUtils;
 import com.frank.cloud.module.system.entity.OAuth2ClientDO;
+import com.frank.cloud.module.system.entity.vo.OAuth2ClientPageReqVO;
 import com.frank.cloud.module.system.entity.vo.OAuth2ClientSaveReqVO;
 import com.frank.cloud.module.system.mapper.OAuth2ClientMapper;
 import com.frank.cloud.module.system.service.OAuth2ClientService;
@@ -93,6 +95,17 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     @Override
     public OAuth2ClientDO getOAuth2Client(Long id) {
         return oauth2ClientMapper.selectById(id);
+    }
+
+    /**
+     * 获取 OAuth2 客户端分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return OAuth2 客户端分页列表
+     */
+    @Override
+    public PageResult<OAuth2ClientDO> getOAuth2ClientPage(OAuth2ClientPageReqVO pageReqVO) {
+        return oauth2ClientMapper.selectPage(pageReqVO);
     }
 
     /**
