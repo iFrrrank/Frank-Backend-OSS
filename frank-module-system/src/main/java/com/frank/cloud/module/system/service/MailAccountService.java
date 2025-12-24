@@ -2,6 +2,8 @@ package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
 
+import javax.validation.Valid;
+
 public interface MailAccountService {
 
     /**
@@ -11,4 +13,11 @@ public interface MailAccountService {
      * @return 邮箱账号 Id
      */
     Long createMailAccount(MailAccountSaveReqVO createReqVO);
+
+    /**
+     * 修改邮箱账号
+     *
+     * @param updateReqVO 修改邮箱账号请求
+     */
+    void updateMailAccount(@Valid MailAccountSaveReqVO updateReqVO);
 }

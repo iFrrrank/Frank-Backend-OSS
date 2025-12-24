@@ -56,4 +56,11 @@ public interface RedisKeyConstants {
      * VALUE 数据类型：String 菜单编号数组
      */
     String PERMISSION_MENU_ID_LIST = "permission_menu_ids";
+
+    /**
+     * 邮件账号的缓存
+     * KEY 格式：mail_account:{id}
+     * VALUE 数据格式：String 账号信息
+     */
+    String MAIL_ACCOUNT = "mail_account";
 }
