@@ -37,19 +37,19 @@ public interface OAuth2TokenApi {
 
     @GetMapping(PREFIX + "/check")
     @Operation(summary = "校验访问令牌")
-    @Parameter(name = "accessToken", description = "访问令牌", required = true, example = "tudou")
+    @Parameter(name = "accessToken", description = "访问令牌", required = true, example = "3xBe8yPTemT4CokF")
     CommonResult<OAuth2AccessTokenCheckRespDTO> checkAccessToken(@RequestParam("accessToken") String accessToken);
 
     @DeleteMapping(PREFIX + "/remove")
     @Operation(summary = "移除访问令牌")
-    @Parameter(name = "accessToken", description = "访问令牌", required = true, example = "tudou")
+    @Parameter(name = "accessToken", description = "访问令牌", required = true, example = "3xBe8yPTemT4CokF")
     CommonResult<OAuth2AccessTokenRespDTO> removeAccessToken(@RequestParam("accessToken") String accessToken);
 
     @PutMapping(PREFIX + "/refresh")
     @Operation(summary = "刷新访问令牌")
     @Parameters({
-            @Parameter(name = "refreshToken", description = "刷新令牌", required = true, example = "haha"),
-            @Parameter(name = "clientId", description = "客户端编号", required = true, example = "Frank")
+            @Parameter(name = "refreshToken", description = "刷新令牌", required = true, example = "3xBe8yPTemT4CokF"),
+            @Parameter(name = "clientId", description = "客户端编号", required = true, example = "1024")
     })
     CommonResult<OAuth2AccessTokenRespDTO> refreshAccessToken(@RequestParam("refreshToken") String refreshToken,
                                                               @RequestParam("clientId") String clientId);

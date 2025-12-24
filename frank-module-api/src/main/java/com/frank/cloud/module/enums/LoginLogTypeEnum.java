@@ -45,4 +45,3 @@ public enum LoginLogTypeEnum {
      */
     private final Integer type;
 }
-

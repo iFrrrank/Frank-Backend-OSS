@@ -30,4 +30,3 @@ public enum MenuTypeEnum {
      */
     private final Integer type;
 }
-

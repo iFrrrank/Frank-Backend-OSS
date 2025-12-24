@@ -30,4 +30,3 @@ public enum SexEnum {
      */
     private final Integer sex;
 }
-
