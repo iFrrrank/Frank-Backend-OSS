@@ -1,6 +1,9 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.system.entity.MailAccountDO;
+import com.frank.cloud.module.system.entity.vo.MailAccountRespVO;
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
 import com.frank.cloud.module.system.service.MailAccountService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -8,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -68,5 +72,20 @@ public class MailAccountController {
     public CommonResult<Boolean> deleteMailAccount(@RequestParam Long id) {
         mailAccountService.deleteMailAccount(id);
         return success(true);
+    }
+
+    /**
+     * 获取邮箱账号
+     *
+     * @param id 邮箱账号 Id
+     * @return 邮箱账号
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取邮箱账号")
+    @Parameter(name = "id", description = "邮箱账号 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
+    public CommonResult<MailAccountRespVO> getMailAccount(@RequestParam("id") Long id) {
+        MailAccountDO account = mailAccountService.getMailAccount(id);
+        return success(BeanUtils.toBean(account, MailAccountRespVO.class));
     }
 }

@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.module.system.entity.MailAccountDO;
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface MailAccountService {
      * @param id 邮箱账号 Id
      */
     void deleteMailAccount(Long id);
+
+    /**
+     * 获取邮箱账号
+     *
+     * @param id 邮箱账号 Id
+     * @return 邮箱账号
+     */
+    MailAccountDO getMailAccount(Long id);
 }

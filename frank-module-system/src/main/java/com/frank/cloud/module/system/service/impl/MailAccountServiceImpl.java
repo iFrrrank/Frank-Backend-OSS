@@ -73,6 +73,17 @@ public class MailAccountServiceImpl implements MailAccountService {
     }
 
     /**
+     * 获取邮箱账号
+     *
+     * @param id 邮箱账号 Id
+     * @return 邮箱账号
+     */
+    @Override
+    public MailAccountDO getMailAccount(Long id) {
+        return mailAccountMapper.selectById(id);
+    }
+
+    /**
      * 校验邮箱账号是否存在
      *
      * @param id 邮箱账号 Id
