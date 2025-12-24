@@ -8,6 +8,7 @@ import com.frank.cloud.module.system.entity.vo.RoleSaveReqVO;
 import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public interface RoleService {
 
@@ -81,4 +82,13 @@ public interface RoleService {
      * @return 角色
      */
     RoleDO getRoleFromCache(Long id);
+
+    /**
+     * 设置角色的数据权限
+     *
+     * @param roleId           角色 Id
+     * @param dataScope        数据范围
+     * @param dataScopeDeptIds 部门编号数组
+     */
+    void updateRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds);
 }

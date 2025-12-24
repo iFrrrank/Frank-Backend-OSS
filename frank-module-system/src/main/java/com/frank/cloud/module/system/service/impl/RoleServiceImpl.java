@@ -30,6 +30,7 @@ import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_ADMIN_CODE_ERROR;
@@ -197,10 +198,28 @@ public class RoleServiceImpl implements RoleService {
      * @return 角色
      */
     @Override
-    @Cacheable(value = RedisKeyConstants.ROLE,
-            key = "#id", unless = "#result == null")
+    @Cacheable(value = RedisKeyConstants.ROLE, key = "#id", unless = "#result == null")
     public RoleDO getRoleFromCache(Long id) {
         return roleMapper.selectById(id);
+    }
+
+    /**
+     * 设置角色的数据权限
+     *
+     * @param roleId           角色 Id
+     * @param dataScope        数据范围
+     * @param dataScopeDeptIds 部门编号数组
+     */
+    @Override
+    @CacheEvict(value = RedisKeyConstants.ROLE, key = "#id")
+    public void updateRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds) {
+        // 校验角色是否可以被更新
+        validateRoleForUpdate(roleId);
+
+        // 更新数据范围
+        RoleDO updateObject = new RoleDO();
+        updateObject.setId(roleId).setDataScope(dataScope).setDataScopeDeptIds(dataScopeDeptIds);
+        roleMapper.updateById(updateObject);
     }
 
     /**
