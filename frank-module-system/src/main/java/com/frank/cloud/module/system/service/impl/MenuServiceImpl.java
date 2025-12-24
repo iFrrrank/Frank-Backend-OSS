@@ -178,6 +178,17 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
+     * 获取菜单信息
+     *
+     * @param id 菜单 Id
+     * @return 菜单信息
+     */
+    @Override
+    public MenuDO getMenu(Long id) {
+        return menuMapper.selectById(id);
+    }
+
+    /**
      * 校验父菜单是否存在
      * 1. 不能设置自己为父菜单
      * 2. 父菜单不存在

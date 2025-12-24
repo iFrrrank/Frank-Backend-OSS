@@ -110,4 +110,18 @@ public class MenuController {
         list.sort(Comparator.comparing(MenuDO::getSort));
         return success(BeanUtils.toBean(list, MenuSimpleRespVO.class));
     }
+
+    /**
+     * 获取菜单信息
+     *
+     * @param id 菜单 Id
+     * @return 菜单信息
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取菜单信息")
+    @PreAuthorize("@ss.hasPermission('system:menu:query')")
+    public CommonResult<MenuRespVO> getMenu(Long id) {
+        MenuDO menu = menuService.getMenu(id);
+        return success(BeanUtils.toBean(menu, MenuRespVO.class));
+    }
 }

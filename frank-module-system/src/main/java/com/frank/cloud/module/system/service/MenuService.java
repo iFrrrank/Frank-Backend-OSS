@@ -61,4 +61,12 @@ public interface MenuService {
      * @return 过滤后的菜单列表
      */
     List<MenuDO> filterDisableMenus(List<MenuDO> menuList);
+
+    /**
+     * 获取菜单信息
+     *
+     * @param id 菜单 Id
+     * @return 菜单信息
+     */
+    MenuDO getMenu(Long id);
 }
