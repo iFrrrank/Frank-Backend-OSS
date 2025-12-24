@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.DictDataDO;
+import com.frank.cloud.module.system.entity.vo.DictDataPageReqVO;
 import com.frank.cloud.module.system.entity.vo.DictDataSaveReqVO;
 import org.springframework.lang.Nullable;
 
@@ -38,4 +40,12 @@ public interface DictDataService {
      * @return 字典数据列表
      */
     List<DictDataDO> getDictDataList(@Nullable Integer status, @Nullable String dictType);
+
+    /**
+     * 获取字典数据分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 字典数据分页列表
+     */
+    PageResult<DictDataDO> getDictDataPage(DictDataPageReqVO pageReqVO);
 }

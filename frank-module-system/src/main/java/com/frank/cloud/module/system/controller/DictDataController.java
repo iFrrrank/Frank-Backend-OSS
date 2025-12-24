@@ -2,8 +2,11 @@ package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.DictDataDO;
+import com.frank.cloud.module.system.entity.vo.DictDataPageReqVO;
+import com.frank.cloud.module.system.entity.vo.DictDataRespVO;
 import com.frank.cloud.module.system.entity.vo.DictDataSaveReqVO;
 import com.frank.cloud.module.system.entity.vo.DictDataSimpleRespVO;
 import com.frank.cloud.module.system.service.DictDataService;
@@ -87,5 +90,19 @@ public class DictDataController {
     public CommonResult<List<DictDataSimpleRespVO>> getSimpleDictDataList() {
         List<DictDataDO> list = dictDataService.getDictDataList(CommonStatusEnum.ENABLE.getStatus(), null);
         return success(BeanUtils.toBean(list, DictDataSimpleRespVO.class));
+    }
+
+    /**
+     * 获取字典数据分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 字典数据分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取字典数据分页列表")
+    @PreAuthorize("@ss.hasPermission('system:dict:query')")
+    public CommonResult<PageResult<DictDataRespVO>> getDictTypePage(@Valid DictDataPageReqVO pageReqVO) {
+        PageResult<DictDataDO> pageResult = dictDataService.getDictDataPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, DictDataRespVO.class));
     }
 }

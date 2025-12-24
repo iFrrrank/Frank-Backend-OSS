@@ -1,9 +1,11 @@
 package com.frank.cloud.module.system.service.impl;
 
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.DictDataDO;
 import com.frank.cloud.module.system.entity.DictTypeDO;
+import com.frank.cloud.module.system.entity.vo.DictDataPageReqVO;
 import com.frank.cloud.module.system.entity.vo.DictDataSaveReqVO;
 import com.frank.cloud.module.system.mapper.DictDataMapper;
 import com.frank.cloud.module.system.service.DictDataService;
@@ -99,6 +101,17 @@ public class DictDataServiceImpl implements DictDataService {
         List<DictDataDO> list = dictDataMapper.selectListByStatusAndDictType(status, dictType);
         list.sort(COMPARATOR_TYPE_AND_SORT);
         return list;
+    }
+
+    /**
+     * 获取字典数据分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 字典数据分页列表
+     */
+    @Override
+    public PageResult<DictDataDO> getDictDataPage(DictDataPageReqVO pageReqVO) {
+        return dictDataMapper.selectPage(pageReqVO);
     }
 
     /**
