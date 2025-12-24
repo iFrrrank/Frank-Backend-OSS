@@ -1,11 +1,20 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.module.system.entity.MenuDO;
+import com.frank.cloud.module.system.entity.vo.MenuSaveVO;
 
 import java.util.Collection;
 import java.util.List;
 
 public interface MenuService {
+
+    /**
+     * 创建菜单
+     *
+     * @param createReqVO 创建菜单请求
+     * @return 菜单 Id
+     */
+    Long createMenu(MenuSaveVO createReqVO);
 
     /**
      * 获取所有菜单列表

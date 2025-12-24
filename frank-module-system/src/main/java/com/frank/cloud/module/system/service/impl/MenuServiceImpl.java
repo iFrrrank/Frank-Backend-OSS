@@ -3,10 +3,16 @@ package com.frank.cloud.module.system.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.enums.MenuTypeEnum;
 import com.frank.cloud.module.system.entity.MenuDO;
+import com.frank.cloud.module.system.entity.vo.MenuSaveVO;
 import com.frank.cloud.module.system.mapper.MenuMapper;
 import com.frank.cloud.module.system.service.MenuService;
+import com.frank.cloud.module.system.utils.RedisKeyConstants;
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -18,7 +24,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_PARENT_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_PARENT_NOT_DIR_OR_MENU;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_PARENT_NOT_EXISTS;
 import static com.frank.cloud.module.system.entity.MenuDO.ID_ROOT;
 
 @Service
@@ -26,6 +37,28 @@ public class MenuServiceImpl implements MenuService {
 
     @Resource
     private MenuMapper menuMapper;
+
+    /**
+     * 创建菜单
+     *
+     * @param createReqVO 创建菜单请求
+     * @return 菜单 Id
+     */
+    @Override
+    @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, key = "#createReqVO.permission", condition = "#createReqVO.permission != null")
+    public Long createMenu(MenuSaveVO createReqVO) {
+        // 校验父菜单是否存在
+        validateParentMenu(createReqVO.getParentId(), null);
+        // 校验菜单（自己）
+        validateMenu(createReqVO.getParentId(), createReqVO.getName(), null);
+
+        // 插入数据库
+        MenuDO menu = BeanUtils.toBean(createReqVO, MenuDO.class);
+        initMenuProperty(menu);
+        menuMapper.insert(menu);
+        // 返回
+        return menu.getId();
+    }
 
     /**
      * 获取所有菜单列表
@@ -75,6 +108,72 @@ public class MenuServiceImpl implements MenuService {
             enabledMenus.add(menu);
         }
         return enabledMenus;
+    }
+
+    /**
+     * 校验父菜单是否存在
+     * 1. 不能设置自己为父菜单
+     * 2. 父菜单不存在
+     * 3. 父菜单必须是 {@link MenuTypeEnum#MENU} 菜单类型
+     *
+     * @param parentId 父菜单 Id
+     * @param childId  当前菜单 Id
+     */
+    @VisibleForTesting
+    void validateParentMenu(Long parentId, Long childId) {
+        if (parentId == null || ID_ROOT.equals(parentId)) {
+            return;
+        }
+        // 不能设置自己为父菜单
+        if (parentId.equals(childId)) {
+            throw exception(MENU_PARENT_ERROR);
+        }
+        MenuDO menu = menuMapper.selectById(parentId);
+        // 父菜单不存在
+        if (menu == null) {
+            throw exception(MENU_PARENT_NOT_EXISTS);
+        }
+        // 父菜单必须是目录或者菜单类型
+        if (!MenuTypeEnum.DIR.getType().equals(menu.getType())
+                && !MenuTypeEnum.MENU.getType().equals(menu.getType())) {
+            throw exception(MENU_PARENT_NOT_DIR_OR_MENU);
+        }
+    }
+
+    /**
+     * 校验菜单是否合法
+     * 1. 校验相同父菜单编号下，是否存在相同的菜单名
+     *
+     * @param name     菜单名字
+     * @param parentId 父菜单 Id
+     * @param id       菜单 Id
+     */
+    @VisibleForTesting
+    void validateMenu(Long parentId, String name, Long id) {
+        MenuDO menu = menuMapper.selectByParentIdAndName(parentId, name);
+        if (menu == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的菜单
+        if (id == null) {
+            throw exception(MENU_NAME_DUPLICATE);
+        }
+        if (!menu.getId().equals(id)) {
+            throw exception(MENU_NAME_DUPLICATE);
+        }
+    }
+
+    /**
+     * 初始化菜单的通用属性
+     * 例如，只有目录或者菜单类型的菜单，才设置 icon
+     *
+     * @param menu 菜单
+     */
+    private void initMenuProperty(MenuDO menu) {
+        // 菜单为按钮类型时，无需 component、icon、path 属性，进行置空
+        if (MenuTypeEnum.BUTTON.getType().equals(menu.getType())) {
+            menu.setComponent("").setComponentName("").setIcon("").setPath("");
+        }
     }
 
     /**

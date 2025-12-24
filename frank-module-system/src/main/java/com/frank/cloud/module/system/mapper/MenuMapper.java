@@ -6,4 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
 public interface MenuMapper extends BaseMapperX<MenuDO> {
+
+    default MenuDO selectByParentIdAndName(Long parentId, String name) {
+        return selectOne(MenuDO::getParentId, parentId, MenuDO::getName, name);
+    }
 }
