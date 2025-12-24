@@ -67,6 +67,19 @@ public class DictDataServiceImpl implements DictDataService {
     }
 
     /**
+     * 删除字典数据
+     *
+     * @param id 字典数据 Id
+     */
+    @Override
+    public void deleteDictData(Long id) {
+        // 校验是否存在
+        validateDictDataExists(id);
+        // 删除字典数据
+        dictDataMapper.deleteById(id);
+    }
+
+    /**
      * 校验字典类型是否有效
      *
      * @param type 字典类型

@@ -18,4 +18,11 @@ public interface DictDataService {
      * @param updateReqVO 修改字典数据请求
      */
     void updateDictData(DictDataSaveReqVO updateReqVO);
+
+    /**
+     * 删除字典数据
+     *
+     * @param id 字典数据 Id
+     */
+    void deleteDictData(Long id);
 }
