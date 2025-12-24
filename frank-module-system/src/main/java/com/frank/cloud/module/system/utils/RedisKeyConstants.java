@@ -49,4 +49,11 @@ public interface RedisKeyConstants {
      * 由于动态过期时间，使用 RedisTemplate 操作
      */
     String OAUTH2_ACCESS_TOKEN = "oauth2_access_token:%s";
+
+    /**
+     * 拥有权限对应的菜单编号数组的缓存
+     * KEY 格式：permission_menu_ids:{permission}
+     * VALUE 数据类型：String 菜单编号数组
+     */
+    String PERMISSION_MENU_ID_LIST = "permission_menu_ids";
 }
