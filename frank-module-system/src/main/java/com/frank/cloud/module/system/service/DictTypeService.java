@@ -38,6 +38,14 @@ public interface DictTypeService {
     DictTypeDO getDictType(String type);
 
     /**
+     * 获取字典类型详情
+     *
+     * @param id 字典类型 Id
+     * @return 字典类型详情
+     */
+    DictTypeDO getDictType(Long id);
+
+    /**
      * 获取字典类型分页列表
      *
      * @param pageReqVO 分页请求

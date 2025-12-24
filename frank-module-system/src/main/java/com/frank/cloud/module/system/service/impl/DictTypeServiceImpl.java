@@ -99,6 +99,17 @@ public class DictTypeServiceImpl implements DictTypeService {
     }
 
     /**
+     * 获取字典类型详情
+     *
+     * @param id 字典类型 Id
+     * @return 字典类型详情
+     */
+    @Override
+    public DictTypeDO getDictType(Long id) {
+        return dictTypeMapper.selectById(id);
+    }
+
+    /**
      * 获取字典类型分页列表
      *
      * @param pageReqVO 分页请求
