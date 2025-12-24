@@ -24,6 +24,13 @@ public interface OAuth2ClientService {
     void updateOAuth2Client(OAuth2ClientSaveReqVO updateReqVO);
 
     /**
+     * 删除 OAuth2 客户端
+     *
+     * @param id OAuth2 客户端 Id
+     */
+    void deleteOAuth2Client(Long id);
+
+    /**
      * 从缓存中，校验客户端是否合法
      *
      * @return 客户端

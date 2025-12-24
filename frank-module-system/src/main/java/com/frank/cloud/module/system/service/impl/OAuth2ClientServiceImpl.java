@@ -70,6 +70,21 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     }
 
     /**
+     * 删除 OAuth2 客户端
+     *
+     * @param id OAuth2 客户端 Id
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.OAUTH_CLIENT, allEntries = true)
+    // allEntries 清空所有缓存，因为 id 不是直接的缓存 key，不好清理
+    public void deleteOAuth2Client(Long id) {
+        // 校验 OAuth2 客户端是否存在
+        validateOAuth2ClientExists(id);
+        // 删除
+        oauth2ClientMapper.deleteById(id);
+    }
+
+    /**
      * 从缓存中，校验客户端是否合法
      * 非空时，进行校验
      *
