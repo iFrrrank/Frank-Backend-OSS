@@ -7,6 +7,7 @@ import com.frank.cloud.module.system.entity.DictTypeDO;
 import com.frank.cloud.module.system.entity.vo.DictTypePageReqVO;
 import com.frank.cloud.module.system.entity.vo.DictTypeRespVO;
 import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.DictTypeSimpleRespVO;
 import com.frank.cloud.module.system.service.DictTypeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -104,5 +106,18 @@ public class DictTypeController {
     public CommonResult<DictTypeRespVO> getDictType(@RequestParam("id") Long id) {
         DictTypeDO dictType = dictTypeService.getDictType(id);
         return success(BeanUtils.toBean(dictType, DictTypeRespVO.class));
+    }
+
+    /**
+     * 获取全部字典类型列表
+     *
+     * @return 全部字典类型列表
+     */
+    @GetMapping(value = {"/list-all-simple", "simple-list"})
+    @Operation(summary = "获取全部字典类型列表", description = "包括开启 + 禁用的字典类型，主要用于前端的下拉选项")
+    // 无需添加权限认证，因为前端全局都需要
+    public CommonResult<List<DictTypeSimpleRespVO>> getSimpleDictTypeList() {
+        List<DictTypeDO> list = dictTypeService.getDictTypeList();
+        return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class));
     }
 }

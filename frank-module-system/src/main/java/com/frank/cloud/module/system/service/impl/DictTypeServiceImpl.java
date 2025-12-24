@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_HAS_CHILDREN;
@@ -118,6 +119,16 @@ public class DictTypeServiceImpl implements DictTypeService {
     @Override
     public PageResult<DictTypeDO> getDictTypePage(DictTypePageReqVO pageReqVO) {
         return dictTypeMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取全部字典类型列表
+     *
+     * @return 全部字典类型列表
+     */
+    @Override
+    public List<DictTypeDO> getDictTypeList() {
+        return dictTypeMapper.selectList();
     }
 
     /**

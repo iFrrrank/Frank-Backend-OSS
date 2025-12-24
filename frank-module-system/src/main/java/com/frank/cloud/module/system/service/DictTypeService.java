@@ -5,6 +5,8 @@ import com.frank.cloud.module.system.entity.DictTypeDO;
 import com.frank.cloud.module.system.entity.vo.DictTypePageReqVO;
 import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
 
+import java.util.List;
+
 public interface DictTypeService {
 
     /**
@@ -52,4 +54,11 @@ public interface DictTypeService {
      * @return 字典类型分页列表
      */
     PageResult<DictTypeDO> getDictTypePage(DictTypePageReqVO pageReqVO);
+
+    /**
+     * 获取全部字典类型列表
+     *
+     * @return 全部字典类型列表
+     */
+    List<DictTypeDO> getDictTypeList();
 }
