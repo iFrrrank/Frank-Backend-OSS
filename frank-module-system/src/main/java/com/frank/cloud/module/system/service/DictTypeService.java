@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.DictTypeDO;
+import com.frank.cloud.module.system.entity.vo.DictTypePageReqVO;
 import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
 
 public interface DictTypeService {
@@ -34,4 +36,12 @@ public interface DictTypeService {
      * @return 字典类型详情
      */
     DictTypeDO getDictType(String type);
+
+    /**
+     * 获取字典类型分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 字典类型分页列表
+     */
+    PageResult<DictTypeDO> getDictTypePage(DictTypePageReqVO pageReqVO);
 }

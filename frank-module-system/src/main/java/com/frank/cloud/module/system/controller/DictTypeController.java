@@ -1,6 +1,11 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.system.entity.DictTypeDO;
+import com.frank.cloud.module.system.entity.vo.DictTypePageReqVO;
+import com.frank.cloud.module.system.entity.vo.DictTypeRespVO;
 import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
 import com.frank.cloud.module.system.service.DictTypeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -8,6 +13,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -68,5 +74,19 @@ public class DictTypeController {
     public CommonResult<Boolean> deleteDictType(Long id) {
         dictTypeService.deleteDictType(id);
         return success(true);
+    }
+
+    /**
+     * 获取字典类型的分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 字典类型的分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取字典类型的分页列表")
+    @PreAuthorize("@ss.hasPermission('system:dict:query')")
+    public CommonResult<PageResult<DictTypeRespVO>> pageDictTypes(@Valid DictTypePageReqVO pageReqVO) {
+        PageResult<DictTypeDO> pageResult = dictTypeService.getDictTypePage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, DictTypeRespVO.class));
     }
 }

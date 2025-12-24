@@ -1,9 +1,11 @@
 package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.DictTypeDO;
+import com.frank.cloud.module.system.entity.vo.DictTypePageReqVO;
 import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
 import com.frank.cloud.module.system.mapper.DictTypeMapper;
 import com.frank.cloud.module.system.service.DictDataService;
@@ -94,6 +96,17 @@ public class DictTypeServiceImpl implements DictTypeService {
     @Override
     public DictTypeDO getDictType(String type) {
         return dictTypeMapper.selectByType(type);
+    }
+
+    /**
+     * 获取字典类型分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 字典类型分页列表
+     */
+    @Override
+    public PageResult<DictTypeDO> getDictTypePage(DictTypePageReqVO pageReqVO) {
+        return dictTypeMapper.selectPage(pageReqVO);
     }
 
     /**
