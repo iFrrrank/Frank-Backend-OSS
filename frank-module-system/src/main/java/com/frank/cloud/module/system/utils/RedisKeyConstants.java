@@ -63,4 +63,11 @@ public interface RedisKeyConstants {
      * VALUE 数据格式：String 账号信息
      */
     String MAIL_ACCOUNT = "mail_account";
+
+    /**
+     * 邮件模版的缓存
+     * KEY 格式：mail_template:{code}
+     * VALUE 数据格式：String 模版信息
+     */
+    String MAIL_TEMPLATE = "mail_template";
 }

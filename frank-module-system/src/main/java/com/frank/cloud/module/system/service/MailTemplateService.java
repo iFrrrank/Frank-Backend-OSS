@@ -15,6 +15,13 @@ public interface MailTemplateService {
     Long createMailTemplate(@Valid MailTemplateSaveReqVO createReqVO);
 
     /**
+     * 修改邮件模版
+     *
+     * @param updateReqVO 修改邮件模版请求
+     */
+    void updateMailTemplate(@Valid MailTemplateSaveReqVO updateReqVO);
+
+    /**
      * 获取指定邮件账号下的邮件模板数量
      *
      * @param accountId 邮件账号 Id

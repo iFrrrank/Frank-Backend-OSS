@@ -7,8 +7,10 @@ import com.frank.cloud.module.system.entity.MailTemplateDO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
 import com.frank.cloud.module.system.mapper.MailTemplateMapper;
 import com.frank.cloud.module.system.service.MailTemplateService;
+import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -18,6 +20,7 @@ import java.util.regex.Pattern;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MAIL_TEMPLATE_CODE_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MAIL_TEMPLATE_NOT_EXISTS;
 
 @Service
 @Validated
@@ -47,6 +50,25 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         MailTemplateDO template = BeanUtils.toBean(createReqVO, MailTemplateDO.class).setParams(parseTemplateContentParams(createReqVO.getContent()));
         mailTemplateMapper.insert(template);
         return template.getId();
+    }
+
+    /**
+     * 修改邮件模版
+     *
+     * @param updateReqVO 修改邮件模版请求
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE, allEntries = true)
+    // allEntries 清空所有缓存，因为可能修改到 code 字段，不好清理
+    public void updateMailTemplate(MailTemplateSaveReqVO updateReqVO) {
+        // 校验邮件模版是否存在
+        validateMailTemplateExists(updateReqVO.getId());
+        // 校验 code 是否唯一
+        validateCodeUnique(updateReqVO.getId(), updateReqVO.getCode());
+
+        // 更新
+        MailTemplateDO updateObj = BeanUtils.toBean(updateReqVO, MailTemplateDO.class).setParams(parseTemplateContentParams(updateReqVO.getContent()));
+        mailTemplateMapper.updateById(updateObj);
     }
 
     /**
@@ -87,5 +109,16 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @VisibleForTesting
     public List<String> parseTemplateContentParams(String content) {
         return ReUtil.findAllGroup1(PATTERN_PARAMS, content);
+    }
+
+    /**
+     * 校验邮件模版是否存在
+     *
+     * @param id 邮件模版 Id
+     */
+    private void validateMailTemplateExists(Long id) {
+        if (mailTemplateMapper.selectById(id) == null) {
+            throw exception(MAIL_TEMPLATE_NOT_EXISTS);
+        }
     }
 }
