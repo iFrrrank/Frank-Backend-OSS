@@ -5,6 +5,7 @@ import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
 import com.frank.cloud.module.system.entity.vo.UserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
+import com.frank.cloud.module.system.entity.vo.UserProfileUpdateReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 
 import javax.validation.Valid;
@@ -115,4 +116,12 @@ public interface UserService {
      * @return 用户对象信息
      */
     UserDO getUserByMobile(String mobile);
+
+    /**
+     * 修改用户个人信息
+     *
+     * @param id    用户 Id
+     * @param reqVO 用户个人信息
+     */
+    void updateUserProfile(Long id, @Valid UserProfileUpdateReqVO reqVO);
 }

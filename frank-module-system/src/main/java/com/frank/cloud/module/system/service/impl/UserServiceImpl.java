@@ -15,6 +15,7 @@ import com.frank.cloud.module.system.entity.UserPostDO;
 import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
 import com.frank.cloud.module.system.entity.vo.UserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
+import com.frank.cloud.module.system.entity.vo.UserProfileUpdateReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 import com.frank.cloud.module.system.mapper.UserMapper;
 import com.frank.cloud.module.system.mapper.UserPostMapper;
@@ -319,6 +320,22 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDO getUserByMobile(String mobile) {
         return userMapper.selectByMobile(mobile);
+    }
+
+    /**
+     * 修改用户个人信息
+     *
+     * @param id    用户 Id
+     * @param reqVO 用户个人信息
+     */
+    @Override
+    public void updateUserProfile(Long id, UserProfileUpdateReqVO reqVO) {
+        // 校验正确性
+        validateUserExists(id);
+        validateEmailUnique(id, reqVO.getEmail());
+        validateMobileUnique(id, reqVO.getMobile());
+        // 执行更新
+        userMapper.updateById(BeanUtils.toBean(reqVO, UserDO.class).setId(id));
     }
 
     /**

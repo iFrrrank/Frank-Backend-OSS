@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -70,6 +71,20 @@ public class PostServiceImpl implements PostService {
         validatePostExists(id);
         // 删除岗位
         postMapper.deleteById(id);
+    }
+
+    /**
+     * 获取岗位列表
+     *
+     * @param ids 岗位编号数组
+     * @return 部门列表
+     */
+    @Override
+    public List<PostDO> getPostList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return postMapper.selectByIds(ids);
     }
 
     /**
