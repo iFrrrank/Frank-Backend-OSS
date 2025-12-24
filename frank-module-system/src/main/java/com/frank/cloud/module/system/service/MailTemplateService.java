@@ -22,6 +22,13 @@ public interface MailTemplateService {
     void updateMailTemplate(@Valid MailTemplateSaveReqVO updateReqVO);
 
     /**
+     * 删除邮件模板
+     *
+     * @param id 邮件模板 Id
+     */
+    void deleteMailTemplate(Long id);
+
+    /**
      * 获取指定邮件账号下的邮件模板数量
      *
      * @param accountId 邮件账号 Id

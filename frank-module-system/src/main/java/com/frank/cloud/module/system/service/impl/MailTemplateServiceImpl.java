@@ -72,6 +72,20 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     }
 
     /**
+     * 删除邮件模板
+     *
+     * @param id 邮件模板 Id
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE, allEntries = true)
+    public void deleteMailTemplate(Long id) {
+        // 校验是否存在
+        validateMailTemplateExists(id);
+        // 删除
+        mailTemplateMapper.deleteById(id);
+    }
+
+    /**
      * 获取指定邮件账号下的邮件模板数量
      *
      * @param accountId 邮件账号 Id
