@@ -48,4 +48,12 @@ public interface DictDataService {
      * @return 字典数据分页列表
      */
     PageResult<DictDataDO> getDictDataPage(DictDataPageReqVO pageReqVO);
+
+    /**
+     * 获取字典数据详情
+     *
+     * @param id 字典数据 Id
+     * @return 字典数据详情
+     */
+    DictDataDO getDictData(Long id);
 }

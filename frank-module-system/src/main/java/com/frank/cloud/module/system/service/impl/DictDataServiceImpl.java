@@ -115,6 +115,17 @@ public class DictDataServiceImpl implements DictDataService {
     }
 
     /**
+     * 获取字典数据详情
+     *
+     * @param id 字典数据 Id
+     * @return 字典数据详情
+     */
+    @Override
+    public DictDataDO getDictData(Long id) {
+        return dictDataMapper.selectById(id);
+    }
+
+    /**
      * 校验字典类型是否有效
      *
      * @param type 字典类型
