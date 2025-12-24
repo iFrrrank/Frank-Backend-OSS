@@ -8,8 +8,10 @@ import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
 import com.frank.cloud.module.system.entity.OAuth2ClientDO;
 import com.frank.cloud.module.system.entity.convert.OAuth2OpenConvert;
 import com.frank.cloud.module.system.entity.vo.OAuth2OpenAccessTokenRespVO;
+import com.frank.cloud.module.system.entity.vo.OAuth2OpenCheckTokenRespVO;
 import com.frank.cloud.module.system.service.OAuth2ClientService;
 import com.frank.cloud.module.system.service.OAuth2GrantService;
+import com.frank.cloud.module.system.service.OAuth2TokenService;
 import com.frank.cloud.module.system.utils.OAuth2Utils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -51,6 +53,9 @@ public class OAuth2OpenController {
 
     @Resource
     private OAuth2ClientService oauth2ClientService;
+
+    @Resource
+    private OAuth2TokenService oauth2TokenService;
 
     /**
      * 获取访问令牌
@@ -107,6 +112,9 @@ public class OAuth2OpenController {
 
         // 1.2 校验客户端
         String[] clientIdAndSecret = obtainBasicAuthorization(request);
+        if (clientIdAndSecret == null) {
+            throw exception0(BAD_REQUEST.getCode(), "客户端认证失败");
+        }
         OAuth2ClientDO client = oauth2ClientService.validOAuthClientFromCache(clientIdAndSecret[0], clientIdAndSecret[1], grantType, scopes, redirectUri);
 
         // 2. 根据授权模式，获取访问令牌
@@ -145,8 +153,36 @@ public class OAuth2OpenController {
     public CommonResult<Boolean> revokeToken(HttpServletRequest request, @RequestParam("token") String token) {
         // 校验客户端
         String[] clientIdAndSecret = obtainBasicAuthorization(request);
+        if (clientIdAndSecret == null) {
+            throw exception0(BAD_REQUEST.getCode(), "客户端认证失败");
+        }
         OAuth2ClientDO client = oauth2ClientService.validOAuthClientFromCache(clientIdAndSecret[0], clientIdAndSecret[1], null, null, null);
         // 删除访问令牌
         return success(oauth2GrantService.revokeToken(client.getClientId(), token));
+    }
+
+    /**
+     * 校验访问令牌
+     * 对应 Spring Security OAuth 的 CheckTokenEndpoint 类的 checkToken 方法
+     *
+     * @param request HttpServletRequest
+     * @param token   访问令牌
+     * @return 校验访问令牌结果
+     */
+    @PostMapping("/check-token")
+    @PermitAll
+    @Operation(summary = "校验访问令牌")
+    @Parameter(name = "token", required = true, description = "访问令牌", example = "biu")
+    public CommonResult<OAuth2OpenCheckTokenRespVO> checkToken(HttpServletRequest request, @RequestParam("token") String token) {
+        // 校验客户端
+        String[] clientIdAndSecret = obtainBasicAuthorization(request);
+        if (clientIdAndSecret == null) {
+            throw exception0(BAD_REQUEST.getCode(), "客户端认证失败");
+        }
+        oauth2ClientService.validOAuthClientFromCache(clientIdAndSecret[0], clientIdAndSecret[1], null, null, null);
+        // 校验令牌
+        OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.checkAccessToken(token);
+        Assert.notNull(accessTokenDO, "访问令牌不能为空"); // 防御性检查
+        return success(OAuth2OpenConvert.INSTANCE.convert2(accessTokenDO));
     }
 }
