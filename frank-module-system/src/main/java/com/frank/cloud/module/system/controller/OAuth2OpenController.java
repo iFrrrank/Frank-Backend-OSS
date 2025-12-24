@@ -2,13 +2,17 @@ package com.frank.cloud.module.system.controller;
 
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.enums.OAuth2GrantTypeEnum;
 import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
+import com.frank.cloud.module.system.entity.OAuth2ApproveDO;
 import com.frank.cloud.module.system.entity.OAuth2ClientDO;
 import com.frank.cloud.module.system.entity.convert.OAuth2OpenConvert;
 import com.frank.cloud.module.system.entity.vo.OAuth2OpenAccessTokenRespVO;
+import com.frank.cloud.module.system.entity.vo.OAuth2OpenAuthorizeInfoRespVO;
 import com.frank.cloud.module.system.entity.vo.OAuth2OpenCheckTokenRespVO;
+import com.frank.cloud.module.system.service.OAuth2ApproveService;
 import com.frank.cloud.module.system.service.OAuth2ClientService;
 import com.frank.cloud.module.system.service.OAuth2GrantService;
 import com.frank.cloud.module.system.service.OAuth2TokenService;
@@ -19,6 +23,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -33,6 +38,7 @@ import static com.frank.cloud.framework.common.exception.enums.GlobalErrorCodeCo
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception0;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.http.HttpUtils.obtainBasicAuthorization;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 /**
  * 提供给外部应用调用为主
@@ -56,6 +62,9 @@ public class OAuth2OpenController {
 
     @Resource
     private OAuth2TokenService oauth2TokenService;
+
+    @Resource
+    private OAuth2ApproveService oauth2ApproveService;
 
     /**
      * 获取访问令牌
@@ -184,5 +193,26 @@ public class OAuth2OpenController {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.checkAccessToken(token);
         Assert.notNull(accessTokenDO, "访问令牌不能为空"); // 防御性检查
         return success(OAuth2OpenConvert.INSTANCE.convert2(accessTokenDO));
+    }
+
+    /**
+     * 获取授权信息
+     * 对应 Spring Security OAuth 的 AuthorizationEndpoint 类的 authorize 方法
+     *
+     * @param clientId OAuth2 客户端 Id
+     * @return 授权信息
+     */
+    @GetMapping("/authorize")
+    @Operation(summary = "获取授权信息", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【获取】调用")
+    @Parameter(name = "clientId", required = true, description = "客户端编号", example = "1024")
+    public CommonResult<OAuth2OpenAuthorizeInfoRespVO> authorize(@RequestParam("clientId") String clientId) {
+        // 0. 校验用户已经登录。通过 Spring Security 实现
+
+        // 1. 获取 Client 客户端的信息
+        OAuth2ClientDO client = oauth2ClientService.validOAuthClientFromCache(clientId);
+        // 2. 获取用户已经授权的信息
+        List<OAuth2ApproveDO> approves = oauth2ApproveService.getApproveList(getLoginUserId(), UserTypeEnum.ADMIN.getValue(), clientId);
+        // 拼接返回
+        return success(OAuth2OpenConvert.INSTANCE.convert(client, approves));
     }
 }
