@@ -13,6 +13,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MAIL_ACCOUNT_NOT_EXISTS;
@@ -94,6 +95,16 @@ public class MailAccountServiceImpl implements MailAccountService {
     @Override
     public PageResult<MailAccountDO> getMailAccountPage(MailAccountPageReqVO pageReqVO) {
         return mailAccountMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取邮箱账号精简列表
+     *
+     * @return 邮箱账号精简列表
+     */
+    @Override
+    public List<MailAccountDO> getMailAccountList() {
+        return mailAccountMapper.selectList();
     }
 
     /**

@@ -6,6 +6,7 @@ import com.frank.cloud.module.system.entity.vo.MailAccountPageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface MailAccountService {
 
@@ -46,4 +47,11 @@ public interface MailAccountService {
      * @return 邮箱账号分页列表
      */
     PageResult<MailAccountDO> getMailAccountPage(MailAccountPageReqVO pageReqVO);
+
+    /**
+     * 获取邮箱账号精简列表
+     *
+     * @return 邮箱账号精简列表
+     */
+    List<MailAccountDO> getMailAccountList();
 }

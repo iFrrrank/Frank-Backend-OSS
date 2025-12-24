@@ -7,6 +7,7 @@ import com.frank.cloud.module.system.entity.MailAccountDO;
 import com.frank.cloud.module.system.entity.vo.MailAccountPageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailAccountRespVO;
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.MailAccountSimpleRespVO;
 import com.frank.cloud.module.system.service.MailAccountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -103,5 +105,17 @@ public class MailAccountController {
     public CommonResult<PageResult<MailAccountRespVO>> getMailAccountPage(@Valid MailAccountPageReqVO pageReqVO) {
         PageResult<MailAccountDO> pageResult = mailAccountService.getMailAccountPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, MailAccountRespVO.class));
+    }
+
+    /**
+     * 获取邮箱账号精简列表
+     *
+     * @return 邮箱账号精简列表
+     */
+    @GetMapping({"/list-all-simple", "simple-list"})
+    @Operation(summary = "获取邮箱账号精简列表")
+    public CommonResult<List<MailAccountSimpleRespVO>> getSimpleMailAccountList() {
+        List<MailAccountDO> list = mailAccountService.getMailAccountList();
+        return success(BeanUtils.toBean(list, MailAccountSimpleRespVO.class));
     }
 }
