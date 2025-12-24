@@ -10,6 +10,7 @@ import com.frank.cloud.module.system.service.MailAccountService;
 import com.frank.cloud.module.system.service.MailTemplateService;
 import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -105,6 +106,18 @@ public class MailAccountServiceImpl implements MailAccountService {
     @Override
     public List<MailAccountDO> getMailAccountList() {
         return mailAccountMapper.selectList();
+    }
+
+    /**
+     * 从缓存中获取邮箱账号
+     *
+     * @param id 邮箱账号 Id
+     * @return 邮箱账号
+     */
+    @Override
+    @Cacheable(value = RedisKeyConstants.MAIL_ACCOUNT, key = "#id", unless = "#result == null")
+    public MailAccountDO getMailAccountFromCache(Long id) {
+        return getMailAccount(id);
     }
 
     /**

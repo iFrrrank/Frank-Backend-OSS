@@ -7,7 +7,9 @@ import com.frank.cloud.module.system.entity.MailTemplateDO;
 import com.frank.cloud.module.system.entity.vo.MailTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateRespVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.MailTemplateSendReqVO;
 import com.frank.cloud.module.system.entity.vo.MailTemplateSimpleRespVO;
+import com.frank.cloud.module.system.service.MailSendService;
 import com.frank.cloud.module.system.service.MailTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,6 +29,7 @@ import javax.validation.Valid;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @RestController
 @RequestMapping("/system/mail-template")
@@ -35,6 +38,9 @@ public class MailTemplateController {
 
     @Resource
     private MailTemplateService mailTempleService;
+
+    @Resource
+    private MailSendService mailSendService;
 
     /**
      * 创建邮件模版
@@ -117,5 +123,18 @@ public class MailTemplateController {
     public CommonResult<List<MailTemplateSimpleRespVO>> getSimpleTemplateList() {
         List<MailTemplateDO> list = mailTempleService.getMailTemplateList();
         return success(BeanUtils.toBean(list, MailTemplateSimpleRespVO.class));
+    }
+
+    /**
+     * 发送邮件
+     *
+     * @param sendReqVO 发送邮件请求
+     * @return 发送邮件日志 Id
+     */
+    @PostMapping("/send-mail")
+    @Operation(summary = "发送邮件")
+    @PreAuthorize("@ss.hasPermission('system:mail-template:send-mail')")
+    public CommonResult<Long> sendMail(@Valid @RequestBody MailTemplateSendReqVO sendReqVO) {
+        return success(mailSendService.sendSingleMailToAdmin(sendReqVO.getMail(), getLoginUserId(), sendReqVO.getTemplateCode(), sendReqVO.getTemplateParams()));
     }
 }

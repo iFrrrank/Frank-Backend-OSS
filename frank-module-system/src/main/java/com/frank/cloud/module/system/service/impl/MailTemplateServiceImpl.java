@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ReUtil;
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.MailTemplateDO;
@@ -13,11 +14,13 @@ import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -128,6 +131,30 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @Override
     public long getMailTemplateCountByAccountId(Long accountId) {
         return mailTemplateMapper.selectCountByAccountId(accountId);
+    }
+
+    /**
+     * 格式化邮件模版内容
+     *
+     * @param title          邮件模板标题
+     * @param templateParams 邮件模板参数
+     * @return 格式化后的邮件模版内容
+     */
+    @Override
+    public String formatMailTemplateContent(String title, Map<String, Object> templateParams) {
+        return StrUtil.format(title, templateParams);
+    }
+
+    /**
+     * 从缓存中获取邮件模版
+     *
+     * @param templateCode 模板模板编码
+     * @return 邮件模板
+     */
+    @Override
+    @Cacheable(value = RedisKeyConstants.MAIL_TEMPLATE, key = "#code", unless = "#result == null")
+    public MailTemplateDO getMailTemplateByCodeFromCache(String templateCode) {
+        return mailTemplateMapper.selectByCode(templateCode);
     }
 
     /**

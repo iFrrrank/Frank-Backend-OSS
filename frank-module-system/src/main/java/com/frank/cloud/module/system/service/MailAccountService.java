@@ -54,4 +54,12 @@ public interface MailAccountService {
      * @return 邮箱账号精简列表
      */
     List<MailAccountDO> getMailAccountList();
+
+    /**
+     * 从缓存中获取邮箱账号
+     *
+     * @param id 邮箱账号 Id
+     * @return 邮箱账号
+     */
+    MailAccountDO getMailAccountFromCache(Long id);
 }

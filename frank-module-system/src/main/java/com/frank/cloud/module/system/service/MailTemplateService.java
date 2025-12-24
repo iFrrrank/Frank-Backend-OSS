@@ -7,6 +7,7 @@ import com.frank.cloud.module.system.entity.vo.MailTemplateSaveReqVO;
 
 import javax.validation.Valid;
 import java.util.List;
+import java.util.Map;
 
 public interface MailTemplateService {
 
@@ -62,4 +63,21 @@ public interface MailTemplateService {
      * @return 邮件模板数量
      */
     long getMailTemplateCountByAccountId(Long accountId);
+
+    /**
+     * 格式化邮件模版内容
+     *
+     * @param title          邮件模板标题
+     * @param templateParams 邮件模板参数
+     * @return 格式化后的邮件模版内容
+     */
+    String formatMailTemplateContent(String title, Map<String, Object> templateParams);
+
+    /**
+     * 从缓存中获取邮件模版
+     *
+     * @param templateCode 模板模板编码
+     * @return 邮件模板
+     */
+    MailTemplateDO getMailTemplateByCodeFromCache(String templateCode);
 }
