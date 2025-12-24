@@ -56,4 +56,12 @@ public interface DictDataService {
      * @return 字典数据详情
      */
     DictDataDO getDictData(Long id);
+
+    /**
+     * 获取指定字典类型的数据数量
+     *
+     * @param dictType 字典类型
+     * @return 数据数量
+     */
+    long getDictDataCountByDictType(String dictType);
 }

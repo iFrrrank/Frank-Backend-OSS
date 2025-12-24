@@ -21,6 +21,13 @@ public interface DictTypeService {
     void updateDictType(DictTypeSaveReqVO updateReqVO);
 
     /**
+     * 删除字典类型
+     *
+     * @param id 字典类型 Id
+     */
+    void deleteDictType(Long id);
+
+    /**
      * 获取字典类型详情
      *
      * @param type 字典类型

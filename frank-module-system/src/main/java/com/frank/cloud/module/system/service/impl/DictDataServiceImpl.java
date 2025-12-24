@@ -126,6 +126,17 @@ public class DictDataServiceImpl implements DictDataService {
     }
 
     /**
+     * 获取指定字典类型的数据数量
+     *
+     * @param dictType 字典类型
+     * @return 数据数量
+     */
+    @Override
+    public long getDictDataCountByDictType(String dictType) {
+        return dictDataMapper.selectCountByDictType(dictType);
+    }
+
+    /**
      * 校验字典类型是否有效
      *
      * @param type 字典类型

@@ -6,13 +6,16 @@ import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.DictTypeDO;
 import com.frank.cloud.module.system.entity.vo.DictTypeSaveReqVO;
 import com.frank.cloud.module.system.mapper.DictTypeMapper;
+import com.frank.cloud.module.system.service.DictDataService;
 import com.frank.cloud.module.system.service.DictTypeService;
 import com.google.common.annotations.VisibleForTesting;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_HAS_CHILDREN;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NAME_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_TYPE_DUPLICATE;
@@ -22,6 +25,9 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @Resource
     private DictTypeMapper dictTypeMapper;
+
+    @Resource
+    private DictDataService dictDataService;
 
     /**
      * 创建字典类型
@@ -60,6 +66,23 @@ public class DictTypeServiceImpl implements DictTypeService {
         // 更新字典类型
         DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
         dictTypeMapper.updateById(updateObj);
+    }
+
+    /**
+     * 删除字典类型
+     *
+     * @param id 字典类型 Id
+     */
+    @Override
+    public void deleteDictType(Long id) {
+        // 校验是否存在
+        DictTypeDO dictType = validateDictTypeExists(id);
+        // 校验是否有字典数据
+        if (dictDataService.getDictDataCountByDictType(dictType.getType()) > 0) {
+            throw exception(DICT_TYPE_HAS_CHILDREN);
+        }
+        // 删除字典类型
+        dictTypeMapper.updateToDelete(id, LocalDateTime.now());
     }
 
     /**

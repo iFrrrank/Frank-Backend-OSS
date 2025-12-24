@@ -30,4 +30,8 @@ public interface DictDataMapper extends BaseMapperX<DictDataDO> {
                 .eqIfPresent(DictDataDO::getStatus, reqVO.getStatus())
                 .orderByDesc(Arrays.asList(DictDataDO::getDictType, DictDataDO::getSort)));
     }
+
+    default long selectCountByDictType(String dictType) {
+        return selectCount(DictDataDO::getDictType, dictType);
+    }
 }
