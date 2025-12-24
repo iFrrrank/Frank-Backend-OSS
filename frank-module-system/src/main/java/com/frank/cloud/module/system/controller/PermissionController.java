@@ -3,6 +3,7 @@ package com.frank.cloud.module.system.controller;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.system.entity.vo.PermissionAssignRoleDataScopeReqVO;
 import com.frank.cloud.module.system.entity.vo.PermissionAssignRoleMenuReqVO;
+import com.frank.cloud.module.system.entity.vo.PermissionAssignUserRoleReqVO;
 import com.frank.cloud.module.system.service.PermissionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -83,5 +84,19 @@ public class PermissionController {
     @PreAuthorize("@ss.hasPermission('system:permission:assign-user-role')")
     public CommonResult<Set<Long>> listAdminRoles(@RequestParam("userId") Long userId) {
         return success(permissionService.getUserRoleIdListByUserId(userId));
+    }
+
+    /**
+     * 赋予用户角色
+     *
+     * @param reqVO 赋予用户角色请求
+     * @return 赋予用户角色是否成功
+     */
+    @Operation(summary = "赋予用户角色")
+    @PostMapping("/assign-user-role")
+    @PreAuthorize("@ss.hasPermission('system:permission:assign-user-role')")
+    public CommonResult<Boolean> assignUserRole(@Validated @RequestBody PermissionAssignUserRoleReqVO reqVO) {
+        permissionService.assignUserRole(reqVO.getUserId(), reqVO.getRoleIds());
+        return success(true);
     }
 }

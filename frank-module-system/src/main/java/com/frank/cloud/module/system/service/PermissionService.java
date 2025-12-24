@@ -47,6 +47,14 @@ public interface PermissionService {
     void assignRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds);
 
     /**
+     * 设置用户角色
+     *
+     * @param userId  角色 Id
+     * @param roleIds 角色 Ids 集合
+     */
+    void assignUserRole(Long userId, Set<Long> roleIds);
+
+    /**
      * 处理用户删除时，删除关联授权数据
      *
      * @param userId 用户 Id
