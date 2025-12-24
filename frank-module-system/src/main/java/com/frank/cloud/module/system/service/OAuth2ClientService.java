@@ -17,6 +17,13 @@ public interface OAuth2ClientService {
     Long createOAuth2Client(@Valid OAuth2ClientSaveReqVO createReqVO);
 
     /**
+     * 更新 OAuth2 客户端
+     *
+     * @param updateReqVO 更新 OAuth2 客户端请求
+     */
+    void updateOAuth2Client(OAuth2ClientSaveReqVO updateReqVO);
+
+    /**
      * 从缓存中，校验客户端是否合法
      *
      * @return 客户端
