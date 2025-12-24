@@ -14,6 +14,13 @@ public interface DictTypeService {
     Long createDictType(DictTypeSaveReqVO createReqVO);
 
     /**
+     * 修改字典类型
+     *
+     * @param updateReqVO 修改字典类型请求
+     */
+    void updateDictType(DictTypeSaveReqVO updateReqVO);
+
+    /**
      * 获取字典类型详情
      *
      * @param type 字典类型

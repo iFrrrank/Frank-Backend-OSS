@@ -14,6 +14,7 @@ import javax.annotation.Resource;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_TYPE_DUPLICATE;
 
 @Service
@@ -40,6 +41,25 @@ public class DictTypeServiceImpl implements DictTypeService {
         dictType.setDeletedTime(LocalDateTimeUtils.EMPTY); // 唯一索引，避免 null 值
         dictTypeMapper.insert(dictType);
         return dictType.getId();
+    }
+
+    /**
+     * 修改字典类型
+     *
+     * @param updateReqVO 修改字典类型请求
+     */
+    @Override
+    public void updateDictType(DictTypeSaveReqVO updateReqVO) {
+        // 校验自己是否存在
+        validateDictTypeExists(updateReqVO.getId());
+        // 校验字典类型的名字是否唯一
+        validateDictTypeNameUnique(updateReqVO.getId(), updateReqVO.getName());
+        // 校验字典类型的类型是否唯一
+        validateDictTypeUnique(updateReqVO.getId(), updateReqVO.getType());
+
+        // 更新字典类型
+        DictTypeDO updateObj = BeanUtils.toBean(updateReqVO, DictTypeDO.class);
+        dictTypeMapper.updateById(updateObj);
     }
 
     /**
@@ -96,5 +116,23 @@ public class DictTypeServiceImpl implements DictTypeService {
         if (!dictType.getId().equals(id)) {
             throw exception(DICT_TYPE_TYPE_DUPLICATE);
         }
+    }
+
+    /**
+     * 校验自己是否存在
+     *
+     * @param id 字典类型 Id
+     * @return 如果存在，返回字典类型
+     */
+    @VisibleForTesting
+    DictTypeDO validateDictTypeExists(Long id) {
+        if (id == null) {
+            return null;
+        }
+        DictTypeDO dictType = dictTypeMapper.selectById(id);
+        if (dictType == null) {
+            throw exception(DICT_TYPE_NOT_EXISTS);
+        }
+        return dictType;
     }
 }
