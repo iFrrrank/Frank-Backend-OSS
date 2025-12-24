@@ -20,4 +20,11 @@ public interface MailAccountService {
      * @param updateReqVO 修改邮箱账号请求
      */
     void updateMailAccount(@Valid MailAccountSaveReqVO updateReqVO);
+
+    /**
+     * 删除邮箱账号
+     *
+     * @param id 邮箱账号 Id
+     */
+    void deleteMailAccount(Long id);
 }

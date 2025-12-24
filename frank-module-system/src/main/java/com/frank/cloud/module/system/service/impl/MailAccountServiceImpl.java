@@ -5,6 +5,7 @@ import com.frank.cloud.module.system.entity.MailAccountDO;
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
 import com.frank.cloud.module.system.mapper.MailAccountMapper;
 import com.frank.cloud.module.system.service.MailAccountService;
+import com.frank.cloud.module.system.service.MailTemplateService;
 import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -13,12 +14,16 @@ import javax.annotation.Resource;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MAIL_ACCOUNT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MAIL_ACCOUNT_RELATE_TEMPLATE_EXISTS;
 
 @Service
 public class MailAccountServiceImpl implements MailAccountService {
 
     @Resource
     private MailAccountMapper mailAccountMapper;
+
+    @Resource
+    private MailTemplateService mailTemplateService;
 
     /**
      * 创建邮箱账号
@@ -47,6 +52,24 @@ public class MailAccountServiceImpl implements MailAccountService {
         // 更新
         MailAccountDO updateObj = BeanUtils.toBean(updateReqVO, MailAccountDO.class);
         mailAccountMapper.updateById(updateObj);
+    }
+
+    /**
+     * 删除邮箱账号
+     *
+     * @param id 邮箱账号 Id
+     */
+    @Override
+    @CacheEvict(value = RedisKeyConstants.MAIL_ACCOUNT, key = "#id")
+    public void deleteMailAccount(Long id) {
+        // 校验是否存在账号
+        validateMailAccountExists(id);
+        // 校验是否存在关联模版
+        if (mailTemplateService.getMailTemplateCountByAccountId(id) > 0) {
+            throw exception(MAIL_ACCOUNT_RELATE_TEMPLATE_EXISTS);
+        }
+        // 删除
+        mailAccountMapper.deleteById(id);
     }
 
     /**
