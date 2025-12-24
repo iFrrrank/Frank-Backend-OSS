@@ -66,4 +66,30 @@ public interface OAuth2GrantService {
      * @return 删除访问令牌是否成功
      */
     Boolean revokeToken(String clientId, String accessToken);
+
+    /**
+     * 授权码模式，第一阶段，获取 code 授权码
+     * 对应 Spring Security OAuth2 的 AuthorizationEndpoint 的 generateCode 方法
+     *
+     * @param userId      用户 Id
+     * @param userType    用户类型
+     * @param clientId    OAuth2 客户端 Id
+     * @param scopes      授权范围
+     * @param redirectUri 重定向 URI
+     * @param state       状态
+     * @return 授权码
+     */
+    String grantAuthorizationCodeForCode(Long userId, Integer userType, String clientId, List<String> scopes, String redirectUri, String state);
+
+    /**
+     * 简化模式
+     * 对应 Spring Security OAuth2 的 ImplicitTokenGranter 功能
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @param clientId OAuth2 客户端 Id
+     * @param scopes   授权范围
+     * @return 访问令牌
+     */
+    OAuth2AccessTokenDO grantImplicit(Long userId, Integer userType, String clientId, List<String> scopes);
 }

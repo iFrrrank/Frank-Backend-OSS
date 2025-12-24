@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import com.frank.cloud.framework.common.util.date.DateUtils;
 import com.frank.cloud.module.system.entity.OAuth2CodeDO;
 import com.frank.cloud.module.system.mapper.OAuth2CodeMapper;
@@ -8,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CODE_EXPIRE;
@@ -19,6 +22,20 @@ public class OAuth2CodeServiceImpl implements OAuth2CodeService {
 
     @Resource
     private OAuth2CodeMapper oauth2CodeMapper;
+
+    /**
+     * 授权码的过期时间，默认 5 分钟
+     */
+    private static final Integer TIMEOUT = 5 * 60;
+
+    /**
+     * 生成授权码
+     *
+     * @return 授权码
+     */
+    private static String generateCode() {
+        return IdUtil.fastSimpleUUID();
+    }
 
     /**
      * 使用授权码
@@ -35,6 +52,29 @@ public class OAuth2CodeServiceImpl implements OAuth2CodeService {
             throw exception(OAUTH2_CODE_EXPIRE);
         }
         oauth2CodeMapper.deleteById(codeDO.getId());
+        return codeDO;
+    }
+
+    /**
+     * 创建授权码
+     * 参考 JdbcAuthorizationCodeServices 的 createAuthorizationCode 方法
+     *
+     * @param userId      用户 Id
+     * @param userType    用户类型
+     * @param clientId    OAuth2 客户端 Id
+     * @param scopes      授权范围
+     * @param redirectUri 重定向 URI
+     * @param state       状态
+     * @return 授权码信息
+     */
+    @Override
+    public OAuth2CodeDO createAuthorizationCode(Long userId, Integer userType, String clientId, List<String> scopes, String redirectUri, String state) {
+        OAuth2CodeDO codeDO = new OAuth2CodeDO().setCode(generateCode())
+                .setUserId(userId).setUserType(userType)
+                .setClientId(clientId).setScopes(scopes)
+                .setExpiresTime(LocalDateTime.now().plusSeconds(TIMEOUT))
+                .setRedirectUri(redirectUri).setState(state);
+        oauth2CodeMapper.insert(codeDO);
         return codeDO;
     }
 }
