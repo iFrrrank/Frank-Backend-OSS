@@ -11,4 +11,11 @@ public interface DictDataService {
      * @return 字典数据编号
      */
     Long createDictData(DictDataSaveReqVO createReqVO);
+
+    /**
+     * 修改字典数据
+     *
+     * @param updateReqVO 修改字典数据请求
+     */
+    void updateDictData(DictDataSaveReqVO updateReqVO);
 }

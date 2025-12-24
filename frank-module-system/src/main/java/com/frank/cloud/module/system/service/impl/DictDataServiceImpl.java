@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_DATA_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_DATA_VALUE_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NOT_EXISTS;
@@ -44,6 +45,25 @@ public class DictDataServiceImpl implements DictDataService {
         DictDataDO dictData = BeanUtils.toBean(createReqVO, DictDataDO.class);
         dictDataMapper.insert(dictData);
         return dictData.getId();
+    }
+
+    /**
+     * 修改字典数据
+     *
+     * @param updateReqVO 修改字典数据请求
+     */
+    @Override
+    public void updateDictData(DictDataSaveReqVO updateReqVO) {
+        // 校验自己存在
+        validateDictDataExists(updateReqVO.getId());
+        // 校验字典类型有效
+        validateDictTypeExists(updateReqVO.getDictType());
+        // 校验字典数据的值的唯一性
+        validateDictDataValueUnique(updateReqVO.getId(), updateReqVO.getDictType(), updateReqVO.getValue());
+
+        // 更新字典类型
+        DictDataDO updateObj = BeanUtils.toBean(updateReqVO, DictDataDO.class);
+        dictDataMapper.updateById(updateObj);
     }
 
     /**
@@ -81,6 +101,22 @@ public class DictDataServiceImpl implements DictDataService {
         }
         if (!dictData.getId().equals(id)) {
             throw exception(DICT_DATA_VALUE_DUPLICATE);
+        }
+    }
+
+    /**
+     * 校验字典数据是否存在
+     *
+     * @param id 字典数据 Id
+     */
+    @VisibleForTesting
+    public void validateDictDataExists(Long id) {
+        if (id == null) {
+            return;
+        }
+        DictDataDO dictData = dictDataMapper.selectById(id);
+        if (dictData == null) {
+            throw exception(DICT_DATA_NOT_EXISTS);
         }
     }
 }
