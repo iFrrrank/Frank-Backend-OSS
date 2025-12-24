@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.MailAccountDO;
+import com.frank.cloud.module.system.entity.vo.MailAccountPageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailAccountRespVO;
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
 import com.frank.cloud.module.system.service.MailAccountService;
@@ -87,5 +89,19 @@ public class MailAccountController {
     public CommonResult<MailAccountRespVO> getMailAccount(@RequestParam("id") Long id) {
         MailAccountDO account = mailAccountService.getMailAccount(id);
         return success(BeanUtils.toBean(account, MailAccountRespVO.class));
+    }
+
+    /**
+     * 获取邮箱账号分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 邮箱账号分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取邮箱账号分页列表")
+    @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
+    public CommonResult<PageResult<MailAccountRespVO>> getMailAccountPage(@Valid MailAccountPageReqVO pageReqVO) {
+        PageResult<MailAccountDO> pageResult = mailAccountService.getMailAccountPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, MailAccountRespVO.class));
     }
 }

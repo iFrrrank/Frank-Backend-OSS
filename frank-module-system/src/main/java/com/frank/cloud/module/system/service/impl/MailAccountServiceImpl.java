@@ -1,7 +1,9 @@
 package com.frank.cloud.module.system.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.MailAccountDO;
+import com.frank.cloud.module.system.entity.vo.MailAccountPageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
 import com.frank.cloud.module.system.mapper.MailAccountMapper;
 import com.frank.cloud.module.system.service.MailAccountService;
@@ -81,6 +83,17 @@ public class MailAccountServiceImpl implements MailAccountService {
     @Override
     public MailAccountDO getMailAccount(Long id) {
         return mailAccountMapper.selectById(id);
+    }
+
+    /**
+     * 获取邮箱账号分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 邮箱账号分页列表
+     */
+    @Override
+    public PageResult<MailAccountDO> getMailAccountPage(MailAccountPageReqVO pageReqVO) {
+        return mailAccountMapper.selectPage(pageReqVO);
     }
 
     /**

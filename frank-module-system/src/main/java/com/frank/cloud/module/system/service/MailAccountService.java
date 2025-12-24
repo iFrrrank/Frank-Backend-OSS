@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.MailAccountDO;
+import com.frank.cloud.module.system.entity.vo.MailAccountPageReqVO;
 import com.frank.cloud.module.system.entity.vo.MailAccountSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,4 +38,12 @@ public interface MailAccountService {
      * @return 邮箱账号
      */
     MailAccountDO getMailAccount(Long id);
+
+    /**
+     * 获取邮箱账号分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 邮箱账号分页列表
+     */
+    PageResult<MailAccountDO> getMailAccountPage(MailAccountPageReqVO pageReqVO);
 }
