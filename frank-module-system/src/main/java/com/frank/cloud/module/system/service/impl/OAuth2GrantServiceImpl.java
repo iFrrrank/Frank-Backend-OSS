@@ -1,6 +1,7 @@
 package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.module.constants.ErrorCodeConstants;
@@ -107,5 +108,24 @@ public class OAuth2GrantServiceImpl implements OAuth2GrantService {
     @Override
     public OAuth2AccessTokenDO grantRefreshToken(String refreshToken, String clientId) {
         return oauth2TokenService.refreshAccessToken(refreshToken, clientId);
+    }
+
+    /**
+     * 删除访问令牌
+     * 对应 Spring Security OAuth2 的 ConsumerTokenServices 的 revokeToken 方法
+     *
+     * @param accessToken 访问令牌
+     * @param clientId    OAuth2 客户端 Id
+     * @return 删除访问令牌是否成功
+     */
+    @Override
+    public Boolean revokeToken(String clientId, String accessToken) {
+        // 先查询，保证 clientId 时匹配的
+        OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.getAccessToken(accessToken);
+        if (accessTokenDO == null || ObjectUtil.notEqual(clientId, accessTokenDO.getClientId())) {
+            return false;
+        }
+        // 再删除
+        return oauth2TokenService.removeAccessToken(accessToken) != null;
     }
 }

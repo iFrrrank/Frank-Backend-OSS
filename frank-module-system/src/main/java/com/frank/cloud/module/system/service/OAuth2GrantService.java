@@ -56,4 +56,14 @@ public interface OAuth2GrantService {
      * @return 访问令牌
      */
     OAuth2AccessTokenDO grantRefreshToken(String refreshToken, String clientId);
+
+    /**
+     * 删除访问令牌
+     * 对应 Spring Security OAuth2 的 ConsumerTokenServices 的 revokeToken 方法
+     *
+     * @param accessToken 访问令牌
+     * @param clientId    OAuth2 客户端 Id
+     * @return 删除访问令牌是否成功
+     */
+    Boolean revokeToken(String clientId, String accessToken);
 }
