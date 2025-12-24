@@ -1,11 +1,13 @@
 package com.frank.cloud.module.system.controller;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.MenuDO;
 import com.frank.cloud.module.system.entity.vo.MenuListReqVO;
 import com.frank.cloud.module.system.entity.vo.MenuRespVO;
 import com.frank.cloud.module.system.entity.vo.MenuSaveVO;
+import com.frank.cloud.module.system.entity.vo.MenuSimpleRespVO;
 import com.frank.cloud.module.system.service.MenuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -91,5 +93,21 @@ public class MenuController {
         List<MenuDO> list = menuService.getMenuList(reqVO);
         list.sort(Comparator.comparing(MenuDO::getSort));
         return success(BeanUtils.toBean(list, MenuRespVO.class));
+    }
+
+    /**
+     * 获取菜单精简信息列表
+     *
+     * @return 菜单精简信息列表
+     */
+    @GetMapping({"/list-all-simple", "simple-list"})
+    @Operation(summary = "获取菜单精简信息列表", description = "只包含被开启的菜单，用于【角色分配菜单】功能的选项")
+    public CommonResult<List<MenuSimpleRespVO>> getSimpleMenuList() {
+        MenuListReqVO menuListReqVO = new MenuListReqVO();
+        menuListReqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
+        List<MenuDO> list = menuService.getMenuList(menuListReqVO);
+        list = menuService.filterDisableMenus(list);
+        list.sort(Comparator.comparing(MenuDO::getSort));
+        return success(BeanUtils.toBean(list, MenuSimpleRespVO.class));
     }
 }
