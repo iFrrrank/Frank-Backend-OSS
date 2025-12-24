@@ -1,8 +1,12 @@
 package com.frank.cloud.module.system.controller;
 
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageParam;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
+import com.frank.cloud.framework.translate.core.TranslateUtils;
 import com.frank.cloud.module.system.entity.OperateLogDO;
 import com.frank.cloud.module.system.entity.vo.OperateLogPageReqVO;
 import com.frank.cloud.module.system.entity.vo.OperateLogRespVO;
@@ -15,8 +19,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
+import java.util.List;
 
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
 @RestController
@@ -39,5 +47,22 @@ public class OperateLogController {
     public CommonResult<PageResult<OperateLogRespVO>> pageOperateLog(@Valid OperateLogPageReqVO pageReqVO) {
         PageResult<OperateLogDO> pageResult = operateLogService.getOperateLogPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, OperateLogRespVO.class));
+    }
+
+    /**
+     * 导出操作日志
+     *
+     * @param response    HttpServletResponse
+     * @param exportReqVO 操作日志分页列表
+     * @throws IOException IOException
+     */
+    @Operation(summary = "导出操作日志")
+    @GetMapping("/export")
+    @PreAuthorize("@ss.hasPermission('system:operate-log:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportOperateLog(HttpServletResponse response, @Valid OperateLogPageReqVO exportReqVO) throws IOException {
+        exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        List<OperateLogDO> list = operateLogService.getOperateLogPage(exportReqVO).getList();
+        ExcelUtils.write(response, "操作日志.xls", "数据列表", OperateLogRespVO.class, TranslateUtils.translate(BeanUtils.toBean(list, OperateLogRespVO.class)));
     }
 }
