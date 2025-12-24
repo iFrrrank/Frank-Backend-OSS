@@ -31,6 +31,14 @@ public interface OAuth2ClientService {
     void deleteOAuth2Client(Long id);
 
     /**
+     * 获取 OAuth2 客户端
+     *
+     * @param id OAuth2 客户端 Id
+     * @return OAuth2 客户端
+     */
+    OAuth2ClientDO getOAuth2Client(Long id);
+
+    /**
      * 从缓存中，校验客户端是否合法
      *
      * @return 客户端

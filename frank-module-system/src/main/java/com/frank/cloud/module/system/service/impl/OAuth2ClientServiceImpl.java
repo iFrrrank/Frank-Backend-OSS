@@ -85,6 +85,17 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     }
 
     /**
+     * 获取 OAuth2 客户端
+     *
+     * @param id OAuth2 客户端 Id
+     * @return OAuth2 客户端
+     */
+    @Override
+    public OAuth2ClientDO getOAuth2Client(Long id) {
+        return oauth2ClientMapper.selectById(id);
+    }
+
+    /**
      * 从缓存中，校验客户端是否合法
      * 非空时，进行校验
      *
