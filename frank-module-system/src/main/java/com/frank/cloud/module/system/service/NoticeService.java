@@ -36,4 +36,12 @@ public interface NoticeService {
      * @return 通知公告分页列表
      */
     PageResult<NoticeDO> getNoticePage(NoticePageReqVO pageReqVO);
+
+    /**
+     * 获取通知公告
+     *
+     * @param id 通知公告 Id
+     * @return 通知公告
+     */
+    NoticeDO getNotice(Long id);
 }

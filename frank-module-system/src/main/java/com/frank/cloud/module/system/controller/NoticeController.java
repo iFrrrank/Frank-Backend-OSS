@@ -90,4 +90,19 @@ public class NoticeController {
         PageResult<NoticeDO> pageResult = noticeService.getNoticePage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, NoticeRespVO.class));
     }
+
+    /**
+     * 获取通知公告
+     *
+     * @param id 通知公告 Id
+     * @return 通知公告
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取通知公告")
+    @Parameter(name = "id", description = "通知公告 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('system:notice:query')")
+    public CommonResult<NoticeRespVO> getNotice(@RequestParam("id") Long id) {
+        NoticeDO notice = noticeService.getNotice(id);
+        return success(BeanUtils.toBean(notice, NoticeRespVO.class));
+    }
 }

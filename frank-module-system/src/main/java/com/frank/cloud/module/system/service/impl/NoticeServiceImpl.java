@@ -73,6 +73,17 @@ public class NoticeServiceImpl implements NoticeService {
     }
 
     /**
+     * 获取通知公告
+     *
+     * @param id 通知公告 Id
+     * @return 通知公告
+     */
+    @Override
+    public NoticeDO getNotice(Long id) {
+        return noticeMapper.selectById(id);
+    }
+
+    /**
      * 校验通知公告是否存在
      *
      * @param id 通知公告 Id
