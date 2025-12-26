@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserRespDTO;
 import com.frank.cloud.module.enums.SocialTypeEnum;
+import com.frank.cloud.module.system.entity.SocialUserDO;
 
 import javax.validation.Valid;
 
@@ -25,6 +26,14 @@ public interface SocialUserService {
      * @param openid     社交平台的 openid
      */
     void unbindSocialUser(Long userId, Integer userType, Integer socialType, String openid);
+
+    /**
+     * 获取社交用户
+     *
+     * @param id 社交用户 Id
+     * @return 社交用户
+     */
+    SocialUserDO getSocialUser(Long id);
 
     /**
      * 获取社交用户

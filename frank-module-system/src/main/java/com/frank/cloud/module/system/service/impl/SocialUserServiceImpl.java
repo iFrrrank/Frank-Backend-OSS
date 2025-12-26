@@ -80,6 +80,17 @@ public class SocialUserServiceImpl implements SocialUserService {
 
     /**
      * 获取社交用户
+     *
+     * @param id 社交用户 Id
+     * @return 社交用户
+     */
+    @Override
+    public SocialUserDO getSocialUser(Long id) {
+        return socialUserMapper.selectById(id);
+    }
+
+    /**
+     * 获取社交用户
      * 在认证信息不正确的情况下，也会抛出 {@link ServiceException} 业务异常
      *
      * @param userType   用户类型
