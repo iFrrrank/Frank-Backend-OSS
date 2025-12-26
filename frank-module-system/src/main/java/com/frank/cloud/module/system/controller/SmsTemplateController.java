@@ -4,12 +4,15 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
 import com.frank.cloud.module.system.service.SmsTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -49,6 +52,21 @@ public class SmsTemplateController {
     @PreAuthorize("@ss.hasPermission('system:sms-template:update')")
     public CommonResult<Boolean> updateSmsTemplate(@Valid @RequestBody SmsTemplateSaveReqVO updateReqVO) {
         smsTemplateService.updateSmsTemplate(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除短信模板
+     *
+     * @param id 短信模板 Id
+     * @return 删除短信模板是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除短信模板")
+    @Parameter(name = "id", description = "短信模板 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('system:sms-template:delete')")
+    public CommonResult<Boolean> deleteSmsTemplate(@RequestParam("id") Long id) {
+        smsTemplateService.deleteSmsTemplate(id);
         return success(true);
     }
 }

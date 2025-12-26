@@ -20,4 +20,11 @@ public interface SmsTemplateService {
      * @param updateReqVO 更新信息
      */
     void updateSmsTemplate(@Valid SmsTemplateSaveReqVO updateReqVO);
+
+    /**
+     * 删除短信模板
+     *
+     * @param id 短信模板 Id
+     */
+    void deleteSmsTemplate(Long id);
 }

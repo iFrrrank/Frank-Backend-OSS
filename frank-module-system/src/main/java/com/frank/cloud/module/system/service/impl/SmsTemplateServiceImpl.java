@@ -95,6 +95,20 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     }
 
     /**
+     * 删除短信模板
+     *
+     * @param id 短信模板 Id
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.SMS_TEMPLATE, allEntries = true)
+    public void deleteSmsTemplate(Long id) {
+        // 校验短信模板是否存在
+        validateSmsTemplateExists(id);
+        // 更新
+        smsTemplateMapper.deleteById(id);
+    }
+
+    /**
      * 校验短信渠道
      *
      * @param channelId 短信渠道 Id
