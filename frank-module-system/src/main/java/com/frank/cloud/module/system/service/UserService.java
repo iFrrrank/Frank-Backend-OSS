@@ -5,6 +5,7 @@ import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
 import com.frank.cloud.module.system.entity.vo.UserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
+import com.frank.cloud.module.system.entity.vo.UserProfileUpdatePasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.UserProfileUpdateReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 
@@ -42,6 +43,14 @@ public interface UserService {
      * @param password 密码
      */
     void updateUserPassword(Long id, String password);
+
+    /**
+     * 修改用户个人密码
+     *
+     * @param id    用户 Id
+     * @param reqVO 个人密码更新请求
+     */
+    void updateUserPassword(Long id, @Valid UserProfileUpdatePasswordReqVO reqVO);
 
     /**
      * 修改用户状态

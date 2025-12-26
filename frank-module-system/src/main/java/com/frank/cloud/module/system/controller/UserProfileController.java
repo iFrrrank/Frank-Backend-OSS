@@ -11,6 +11,7 @@ import com.frank.cloud.module.system.entity.SocialUserDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.convert.UserConvert;
 import com.frank.cloud.module.system.entity.vo.UserProfileRespVO;
+import com.frank.cloud.module.system.entity.vo.UserProfileUpdatePasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.UserProfileUpdateReqVO;
 import com.frank.cloud.module.system.service.DeptService;
 import com.frank.cloud.module.system.service.PermissionService;
@@ -90,6 +91,19 @@ public class UserProfileController {
     @Operation(summary = "修改用户个人信息")
     public CommonResult<Boolean> updateUserProfile(@Valid @RequestBody UserProfileUpdateReqVO reqVO) {
         userService.updateUserProfile(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+    /**
+     * 修改用户个人密码
+     *
+     * @param reqVO 修改用户个人密码请求
+     * @return 修改用户个人密码请求是否成功
+     */
+    @PutMapping("/update-password")
+    @Operation(summary = "修改用户个人密码")
+    public CommonResult<Boolean> updateUserProfilePassword(@Valid @RequestBody UserProfileUpdatePasswordReqVO reqVO) {
+        userService.updateUserPassword(getLoginUserId(), reqVO);
         return success(true);
     }
 }

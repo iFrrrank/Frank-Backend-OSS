@@ -15,6 +15,7 @@ import com.frank.cloud.module.system.entity.UserPostDO;
 import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
 import com.frank.cloud.module.system.entity.vo.UserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
+import com.frank.cloud.module.system.entity.vo.UserProfileUpdatePasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.UserProfileUpdateReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 import com.frank.cloud.module.system.mapper.UserMapper;
@@ -49,6 +50,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXI
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_LIST_IS_EMPTY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_PASSWORD_FAILED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_EXISTS;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUCCESS;
@@ -182,6 +184,22 @@ public class UserServiceImpl implements UserService {
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
         LogRecordContext.putVariable("newPassword", updateObj.getPassword());
+    }
+
+    /**
+     * 修改用户个人密码
+     *
+     * @param id    用户 Id
+     * @param reqVO 个人密码更新请求
+     */
+    @Override
+    public void updateUserPassword(Long id, UserProfileUpdatePasswordReqVO reqVO) {
+        // 校验旧密码密码
+        validateOldPassword(id, reqVO.getOldPassword());
+        // 执行更新
+        UserDO updateObj = new UserDO().setId(id);
+        updateObj.setPassword(encodePassword(reqVO.getNewPassword())); // 加密密码
+        userMapper.updateById(updateObj);
     }
 
     /**
@@ -502,5 +520,22 @@ public class UserServiceImpl implements UserService {
         Set<Long> deptIds = convertSet(deptService.getChildDeptList(deptId), DeptDO::getId);
         deptIds.add(deptId); // 包括自身
         return deptIds;
+    }
+
+    /**
+     * 校验旧密码
+     *
+     * @param id          用户 Id
+     * @param oldPassword 旧密码
+     */
+    @VisibleForTesting
+    void validateOldPassword(Long id, String oldPassword) {
+        UserDO user = userMapper.selectById(id);
+        if (user == null) {
+            throw exception(USER_NOT_EXISTS);
+        }
+        if (!isPasswordMatch(oldPassword, user.getPassword())) {
+            throw exception(USER_PASSWORD_FAILED);
+        }
     }
 }
