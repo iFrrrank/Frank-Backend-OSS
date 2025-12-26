@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.exception.ServiceException;
@@ -9,6 +10,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.datapermission.core.util.DataPermissionUtils;
+import com.frank.cloud.module.api.FileApi;
 import com.frank.cloud.module.system.entity.DeptDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.UserPostDO;
@@ -34,6 +36,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -85,6 +88,9 @@ public class UserServiceImpl implements UserService {
 
     @Value("${sys.user.init-password:12345678}")
     private String userInitPassword;
+
+    @Resource
+    private FileApi fileApi;
 
     /**
      * 新增用户
@@ -354,6 +360,27 @@ public class UserServiceImpl implements UserService {
         validateMobileUnique(id, reqVO.getMobile());
         // 执行更新
         userMapper.updateById(BeanUtils.toBean(reqVO, UserDO.class).setId(id));
+    }
+
+    /**
+     * 更新用户头像
+     *
+     * @param id         用户 Id
+     * @param avatarFile 头像文件
+     * @return 用户头像 URL
+     * @throws Exception Exception
+     */
+    @Override
+    public String updateUserAvatar(Long id, InputStream avatarFile) throws Exception {
+        validateUserExists(id);
+        // 存储文件
+        String avatar = fileApi.createFile(IoUtil.readBytes(avatarFile));
+        // 更新路径
+        UserDO sysUserDO = new UserDO();
+        sysUserDO.setId(id);
+        sysUserDO.setAvatar(avatar);
+        userMapper.updateById(sysUserDO);
+        return avatar;
     }
 
     /**

@@ -10,6 +10,7 @@ import com.frank.cloud.module.system.entity.vo.UserProfileUpdateReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 
 import javax.validation.Valid;
+import java.io.InputStream;
 import java.util.List;
 
 public interface UserService {
@@ -133,4 +134,12 @@ public interface UserService {
      * @param reqVO 用户个人信息
      */
     void updateUserProfile(Long id, @Valid UserProfileUpdateReqVO reqVO);
+
+    /**
+     * 更新用户头像
+     *
+     * @param id         用户 Id
+     * @param avatarFile 头像文件
+     */
+    String updateUserAvatar(Long id, InputStream avatarFile) throws Exception;
 }
