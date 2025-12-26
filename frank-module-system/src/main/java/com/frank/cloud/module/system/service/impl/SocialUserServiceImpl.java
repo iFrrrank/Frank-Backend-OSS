@@ -18,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import javax.validation.constraints.NotNull;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_USER_NOT_FOUND;
 
 @Service
 public class SocialUserServiceImpl implements SocialUserService {
@@ -36,11 +38,10 @@ public class SocialUserServiceImpl implements SocialUserService {
      * 绑定社交用户
      *
      * @param reqDTO 绑定信息
-     * @return 社交用户 openid
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public String bindSocialUser(SocialUserBindReqDTO reqDTO) {
+    public void bindSocialUser(SocialUserBindReqDTO reqDTO) {
         // 获取社交用户
         SocialUserDO socialUser = authSocialUser(reqDTO.getSocialType(), reqDTO.getUserType(), reqDTO.getCode(), reqDTO.getState());
         Assert.notNull(socialUser, "社交用户不能为空");
@@ -55,7 +56,26 @@ public class SocialUserServiceImpl implements SocialUserService {
         SocialUserBindDO socialUserBind = SocialUserBindDO.builder().userId(reqDTO.getUserId()).userType(reqDTO.getUserType())
                 .socialUserId(socialUser.getId()).socialType(socialUser.getType()).build();
         socialUserBindMapper.insert(socialUserBind);
-        return socialUser.getOpenid();
+    }
+
+    /**
+     * 取消绑定社交用户
+     *
+     * @param userId     用户 Id
+     * @param userType   全局用户类型
+     * @param socialType 社交平台类型 {@link SocialTypeEnum}
+     * @param openid     社交平台的 openid
+     */
+    @Override
+    public void unbindSocialUser(Long userId, Integer userType, Integer socialType, String openid) {
+        // 获取 openid 对应的 SocialUserDO 社交用户
+        SocialUserDO socialUser = socialUserMapper.selectByTypeAndOpenid(socialType, openid);
+        if (socialUser == null) {
+            throw exception(SOCIAL_USER_NOT_FOUND);
+        }
+
+        // 获取对应的社交绑定关系
+        socialUserBindMapper.deleteByUserTypeAndUserIdAndSocialType(userType, userId, socialUser.getType());
     }
 
     /**
