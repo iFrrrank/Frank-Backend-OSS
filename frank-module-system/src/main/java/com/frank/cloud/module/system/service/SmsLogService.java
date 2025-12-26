@@ -2,11 +2,27 @@ package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.SmsLogDO;
+import com.frank.cloud.module.system.entity.SmsTemplateDO;
 import com.frank.cloud.module.system.entity.vo.SmsLogPageReqVO;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 public interface SmsLogService {
+
+    /**
+     * 创建短信日志
+     *
+     * @param mobile          手机号
+     * @param userId          用户 Id
+     * @param userType        用户类型
+     * @param isSend          是否发送
+     * @param template        短信模板
+     * @param templateContent 短信内容
+     * @param templateParams  短信参数
+     * @return 发送日志 Id
+     */
+    Long createSmsLog(String mobile, Long userId, Integer userType, Boolean isSend, SmsTemplateDO template, String templateContent, Map<String, Object> templateParams);
 
     /**
      * 更新日志的接收结果

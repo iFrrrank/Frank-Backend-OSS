@@ -6,6 +6,7 @@ import com.frank.cloud.module.system.entity.vo.SmsTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.Map;
 
 public interface SmsTemplateService {
 
@@ -54,4 +55,21 @@ public interface SmsTemplateService {
      * @return 短信模板数量
      */
     Long getSmsTemplateCountByChannelId(Long channelId);
+
+    /**
+     * 从缓存中获取短信模板
+     *
+     * @param templateCode 短信模板编码
+     * @return 短信模板
+     */
+    SmsTemplateDO getSmsTemplateByCodeFromCache(String templateCode);
+
+    /**
+     * 格式化短信内容
+     *
+     * @param content        短信模板内容
+     * @param templateParams 短信内容参数
+     * @return 格式化后的短信
+     */
+    String formatSmsTemplateContent(String content, Map<String, Object> templateParams);
 }

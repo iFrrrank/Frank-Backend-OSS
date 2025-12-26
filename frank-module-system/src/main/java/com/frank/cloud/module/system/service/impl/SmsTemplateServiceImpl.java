@@ -3,6 +3,7 @@ package com.frank.cloud.module.system.service.impl;
 import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ReUtil;
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -19,10 +20,12 @@ import com.frank.cloud.module.system.service.SmsTemplateService;
 import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
@@ -143,6 +146,30 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     @Override
     public Long getSmsTemplateCountByChannelId(Long channelId) {
         return smsTemplateMapper.selectCountByChannelId(channelId);
+    }
+
+    /**
+     * 从缓存中获取短信模板
+     *
+     * @param templateCode 短信模板编码
+     * @return 短信模板
+     */
+    @Override
+    @Cacheable(cacheNames = RedisKeyConstants.SMS_TEMPLATE, key = "#code", unless = "#result == null")
+    public SmsTemplateDO getSmsTemplateByCodeFromCache(String templateCode) {
+        return smsTemplateMapper.selectByCode(templateCode);
+    }
+
+    /**
+     * 格式化短信内容
+     *
+     * @param content        短信模板内容
+     * @param templateParams 短信内容参数
+     * @return 格式化后的短信
+     */
+    @Override
+    public String formatSmsTemplateContent(String content, Map<String, Object> templateParams) {
+        return StrUtil.format(content, templateParams);
     }
 
     /**

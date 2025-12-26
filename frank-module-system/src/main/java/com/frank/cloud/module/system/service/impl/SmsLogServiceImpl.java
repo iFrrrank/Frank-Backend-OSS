@@ -2,7 +2,9 @@ package com.frank.cloud.module.system.service.impl;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.enums.SmsReceiveStatusEnum;
+import com.frank.cloud.module.enums.SmsSendStatusEnum;
 import com.frank.cloud.module.system.entity.SmsLogDO;
+import com.frank.cloud.module.system.entity.SmsTemplateDO;
 import com.frank.cloud.module.system.entity.vo.SmsLogPageReqVO;
 import com.frank.cloud.module.system.mapper.SmsLogMapper;
 import com.frank.cloud.module.system.service.SmsLogService;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Objects;
 
 @Service
@@ -17,6 +20,39 @@ public class SmsLogServiceImpl implements SmsLogService {
 
     @Resource
     private SmsLogMapper smsLogMapper;
+
+    /**
+     * 创建短信日志
+     *
+     * @param mobile          手机号
+     * @param userId          用户 Id
+     * @param userType        用户类型
+     * @param isSend          是否发送
+     * @param template        短信模板
+     * @param templateContent 短信内容
+     * @param templateParams  短信参数
+     * @return 发送日志 Id
+     */
+    @Override
+    public Long createSmsLog(String mobile, Long userId, Integer userType, Boolean isSend, SmsTemplateDO template, String templateContent, Map<String, Object> templateParams) {
+        SmsLogDO.SmsLogDOBuilder logBuilder = SmsLogDO.builder();
+        // 根据是否要发送，设置状态
+        logBuilder.sendStatus(Objects.equals(isSend, true) ? SmsSendStatusEnum.INIT.getStatus() : SmsSendStatusEnum.IGNORE.getStatus());
+        // 设置手机相关字段
+        logBuilder.mobile(mobile).userId(userId).userType(userType);
+        // 设置模板相关字段
+        logBuilder.templateId(template.getId()).templateCode(template.getCode()).templateType(template.getType());
+        logBuilder.templateContent(templateContent).templateParams(templateParams).apiTemplateId(template.getApiTemplateId());
+        // 设置渠道相关字段
+        logBuilder.channelId(template.getChannelId()).channelCode(template.getChannelCode());
+        // 设置接收相关字段
+        logBuilder.receiveStatus(SmsReceiveStatusEnum.INIT.getStatus());
+
+        // 插入数据库
+        SmsLogDO logDO = logBuilder.build();
+        smsLogMapper.insert(logDO);
+        return logDO.getId();
+    }
 
     /**
      * 更新日志的接收结果

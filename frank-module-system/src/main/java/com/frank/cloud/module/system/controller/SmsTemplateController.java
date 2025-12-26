@@ -10,6 +10,8 @@ import com.frank.cloud.module.system.entity.SmsTemplateDO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateRespVO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.SmsTemplateSendReqVO;
+import com.frank.cloud.module.system.service.SmsSendService;
 import com.frank.cloud.module.system.service.SmsTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,6 +42,9 @@ public class SmsTemplateController {
 
     @Resource
     private SmsTemplateService smsTemplateService;
+
+    @Resource
+    private SmsSendService smsSendService;
 
     /**
      * 创建短信模板
@@ -128,5 +133,18 @@ public class SmsTemplateController {
         List<SmsTemplateDO> list = smsTemplateService.getSmsTemplatePage(exportReqVO).getList();
         // 导出 Excel
         ExcelUtils.write(response, "短信模板.xls", "数据", SmsTemplateRespVO.class, BeanUtils.toBean(list, SmsTemplateRespVO.class));
+    }
+
+    /**
+     * 发送短信
+     *
+     * @param sendReqVO 发送短信请求
+     * @return 短信 Id
+     */
+    @PostMapping("/send-sms")
+    @Operation(summary = "发送短信")
+    @PreAuthorize("@ss.hasPermission('system:sms-template:send-sms')")
+    public CommonResult<Long> sendSms(@Valid @RequestBody SmsTemplateSendReqVO sendReqVO) {
+        return success(smsSendService.sendSingleSmsToAdmin(sendReqVO.getMobile(), null, sendReqVO.getTemplateCode(), sendReqVO.getTemplateParams()));
     }
 }
