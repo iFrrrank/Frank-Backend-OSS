@@ -109,6 +109,17 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     }
 
     /**
+     * 获取短信模板
+     *
+     * @param id 短信模板 Id
+     * @return 短信模板
+     */
+    @Override
+    public SmsTemplateDO getSmsTemplate(Long id) {
+        return smsTemplateMapper.selectById(id);
+    }
+
+    /**
      * 校验短信渠道
      *
      * @param channelId 短信渠道 Id

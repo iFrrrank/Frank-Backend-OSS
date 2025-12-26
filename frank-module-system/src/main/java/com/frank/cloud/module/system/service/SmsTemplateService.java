@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.module.system.entity.SmsTemplateDO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface SmsTemplateService {
      * @param id 短信模板 Id
      */
     void deleteSmsTemplate(Long id);
+
+    /**
+     * 获取短信模板
+     *
+     * @param id 短信模板 Id
+     * @return 短信模板
+     */
+    SmsTemplateDO getSmsTemplate(Long id);
 }
