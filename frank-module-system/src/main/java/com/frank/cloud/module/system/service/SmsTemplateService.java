@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.SmsTemplateDO;
+import com.frank.cloud.module.system.entity.vo.SmsTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,4 +38,12 @@ public interface SmsTemplateService {
      * @return 短信模板
      */
     SmsTemplateDO getSmsTemplate(Long id);
+
+    /**
+     * 获取短信模板分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 短信模板分页列表
+     */
+    PageResult<SmsTemplateDO> getSmsTemplatePage(SmsTemplatePageReqVO pageReqVO);
 }

@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SmsTemplateDO;
+import com.frank.cloud.module.system.entity.vo.SmsTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateRespVO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
 import com.frank.cloud.module.system.service.SmsTemplateService;
@@ -87,5 +89,19 @@ public class SmsTemplateController {
     public CommonResult<SmsTemplateRespVO> getSmsTemplate(@RequestParam("id") Long id) {
         SmsTemplateDO template = smsTemplateService.getSmsTemplate(id);
         return success(BeanUtils.toBean(template, SmsTemplateRespVO.class));
+    }
+
+    /**
+     * 获取短信模板分页列表
+     *
+     * @param pageVO 分页请求
+     * @return 短信模板分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取短信模板分页列表")
+    @PreAuthorize("@ss.hasPermission('system:sms-template:query')")
+    public CommonResult<PageResult<SmsTemplateRespVO>> getSmsTemplatePage(@Valid SmsTemplatePageReqVO pageVO) {
+        PageResult<SmsTemplateDO> pageResult = smsTemplateService.getSmsTemplatePage(pageVO);
+        return success(BeanUtils.toBean(pageResult, SmsTemplateRespVO.class));
     }
 }

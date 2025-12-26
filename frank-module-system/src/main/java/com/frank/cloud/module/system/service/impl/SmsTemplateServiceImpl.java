@@ -4,9 +4,11 @@ import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ReUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SmsChannelDO;
 import com.frank.cloud.module.system.entity.SmsTemplateDO;
+import com.frank.cloud.module.system.entity.vo.SmsTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
 import com.frank.cloud.module.system.framework.sms.core.client.dto.SmsTemplateRespDTO;
 import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClient;
@@ -41,8 +43,10 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
      * 正则表达式，匹配 {} 中的变量
      */
     private static final Pattern PATTERN_PARAMS = Pattern.compile("\\{(.*?)}");
+
     @Resource
     private SmsTemplateMapper smsTemplateMapper;
+
     @Resource
     private SmsChannelService smsChannelService;
 
@@ -117,6 +121,17 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     @Override
     public SmsTemplateDO getSmsTemplate(Long id) {
         return smsTemplateMapper.selectById(id);
+    }
+
+    /**
+     * 获取短信模板分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 短信模板分页列表
+     */
+    @Override
+    public PageResult<SmsTemplateDO> getSmsTemplatePage(SmsTemplatePageReqVO pageReqVO) {
+        return smsTemplateMapper.selectPage(pageReqVO);
     }
 
     /**
