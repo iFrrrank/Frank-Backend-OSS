@@ -1,5 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.system.entity.NoticeDO;
+import com.frank.cloud.module.system.entity.vo.NoticePageReqVO;
 import com.frank.cloud.module.system.entity.vo.NoticeSaveReqVO;
 
 public interface NoticeService {
@@ -25,4 +28,12 @@ public interface NoticeService {
      * @param id 通知公告 Id
      */
     void deleteNotice(Long id);
+
+    /**
+     * 获取通知公告分页列表
+     *
+     * @param pageReqVO 通知公告分页请求
+     * @return 通知公告分页列表
+     */
+    PageResult<NoticeDO> getNoticePage(NoticePageReqVO pageReqVO);
 }

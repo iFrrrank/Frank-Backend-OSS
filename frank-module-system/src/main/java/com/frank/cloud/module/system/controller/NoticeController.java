@@ -1,6 +1,11 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.system.entity.NoticeDO;
+import com.frank.cloud.module.system.entity.vo.NoticePageReqVO;
+import com.frank.cloud.module.system.entity.vo.NoticeRespVO;
 import com.frank.cloud.module.system.entity.vo.NoticeSaveReqVO;
 import com.frank.cloud.module.system.service.NoticeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -8,6 +13,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -69,5 +75,19 @@ public class NoticeController {
     public CommonResult<Boolean> deleteNotice(@RequestParam("id") Long id) {
         noticeService.deleteNotice(id);
         return success(true);
+    }
+
+    /**
+     * 获取通知公告分页列表
+     *
+     * @param pageReqVO 通知公告分页请求
+     * @return 通知公告分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取通知公告分页列表")
+    @PreAuthorize("@ss.hasPermission('system:notice:query')")
+    public CommonResult<PageResult<NoticeRespVO>> getNoticePage(@Validated NoticePageReqVO pageReqVO) {
+        PageResult<NoticeDO> pageResult = noticeService.getNoticePage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, NoticeRespVO.class));
     }
 }
