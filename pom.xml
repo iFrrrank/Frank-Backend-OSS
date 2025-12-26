@@ -14,6 +14,7 @@
         <module>frank-module-system</module>
         <module>frank-framework</module>
         <module>frank-module-api</module>
+        <module>frank-module-pay</module>
     </modules>
 
     <properties>
