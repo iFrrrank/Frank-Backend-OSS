@@ -2,11 +2,13 @@ package com.frank.cloud.module.system.framework.sms.core.client.dto;
 
 import com.frank.cloud.module.system.framework.sms.core.enums.SmsTemplateAuditStatusEnum;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /**
  * 短信模板 Response DTO
  */
 @Data
+@Accessors(chain = true)
 public class SmsTemplateRespDTO {
 
     /**

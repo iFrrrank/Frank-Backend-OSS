@@ -4,7 +4,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.SmsChannelDO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
-import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClient;
+import com.frank.cloud.module.system.framework.sms.core.client.SmsClient;
 
 import javax.validation.Valid;
 import java.util.List;

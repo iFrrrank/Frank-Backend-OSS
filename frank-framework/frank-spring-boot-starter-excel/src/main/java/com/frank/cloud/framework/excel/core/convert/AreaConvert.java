@@ -33,7 +33,7 @@ public class AreaConvert implements Converter<Object> {
         String label = readCellData.getStringValue();
         Area area = AreaUtils.parseArea(label);
         if (area == null) {
-            log.error("[convertToJavaData][label({}) 解析不掉]", label);
+            log.error("[convertToJavaData][label({})解析不掉]", label);
             return null;
         }
         // 将 value 转换成对应的属性

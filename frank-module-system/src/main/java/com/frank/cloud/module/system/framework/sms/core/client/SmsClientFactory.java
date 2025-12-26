@@ -1,4 +1,4 @@
-package com.frank.cloud.module.system.framework.sms.core.client.service;
+package com.frank.cloud.module.system.framework.sms.core.client;
 
 import com.frank.cloud.module.system.framework.sms.core.property.SmsChannelProperties;
 

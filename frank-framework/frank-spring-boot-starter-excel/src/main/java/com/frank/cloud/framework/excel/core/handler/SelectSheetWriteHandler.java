@@ -125,7 +125,7 @@ public class SelectSheetWriteHandler implements SheetWriteHandler {
         String dictType = columnSelect.dictType();
         String functionName = columnSelect.functionName();
         Assert.isTrue(ObjectUtil.isNotEmpty(dictType) || ObjectUtil.isNotEmpty(functionName),
-                "Field({}) 的 @ExcelColumnSelect 注解，dictType 和 functionName 不能同时为空", field.getName());
+                "Field({})的 @ExcelColumnSelect 注解，dictType 和 functionName 不能同时为空", field.getName());
 
         // 情况一：使用 dictType 获取下拉数据
         // 情况一： 字典数据 （默认）

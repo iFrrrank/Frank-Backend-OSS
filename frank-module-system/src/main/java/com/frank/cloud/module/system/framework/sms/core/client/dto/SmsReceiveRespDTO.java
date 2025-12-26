@@ -1,6 +1,7 @@
 package com.frank.cloud.module.system.framework.sms.core.client.dto;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
@@ -8,6 +9,7 @@ import java.time.LocalDateTime;
  * 消息接收 Response DTO
  */
 @Data
+@Accessors(chain = true)
 public class SmsReceiveRespDTO {
 
     /**
