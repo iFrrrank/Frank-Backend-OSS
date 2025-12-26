@@ -1,8 +1,12 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.framework.common.exception.ServiceException;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserRespDTO;
+import com.frank.cloud.module.enums.SocialTypeEnum;
+import com.frank.cloud.module.system.entity.SocialUserDO;
+import com.frank.cloud.module.system.entity.vo.SocialUserPageReqVO;
 
 import javax.validation.Valid;
 
@@ -12,9 +16,34 @@ public interface SocialUserService {
      * 绑定社交用户
      *
      * @param reqDTO 绑定信息
-     * @return 社交用户 openid
      */
-    String bindSocialUser(@Valid SocialUserBindReqDTO reqDTO);
+    void bindSocialUser(@Valid SocialUserBindReqDTO reqDTO);
+
+    /**
+     * 取消绑定社交用户
+     *
+     * @param userId     用户 Id
+     * @param userType   全局用户类型
+     * @param socialType 社交平台类型 {@link SocialTypeEnum}
+     * @param openid     社交平台的 openid
+     */
+    void unbindSocialUser(Long userId, Integer userType, Integer socialType, String openid);
+
+    /**
+     * 获取社交用户
+     *
+     * @param id 社交用户 Id
+     * @return 社交用户
+     */
+    SocialUserDO getSocialUser(Long id);
+
+    /**
+     * 获取社交用户分页列表
+     *
+     * @param pageReqVO 社交用户分页请求
+     * @return 社交用户分页列表
+     */
+    PageResult<SocialUserDO> getSocialUserPage(SocialUserPageReqVO pageReqVO);
 
     /**
      * 获取社交用户
