@@ -39,4 +39,20 @@ public class SmsCallbackController {
         smsSendService.receiveSmsStatus(SmsChannelEnum.ALIYUN.getCode(), text);
         return success(true);
     }
+
+    /**
+     * 腾讯云短信回调
+     *
+     * @param request HttpServletRequest
+     * @return 腾讯云短信回调是否成功
+     * @throws Throwable 回调失败，抛出异常
+     */
+    @PostMapping("/tencent")
+    @PermitAll
+    @Operation(summary = "腾讯云短信回调", description = "参见 https://cloud.tencent.com/document/product/382/59178 文档")
+    public CommonResult<Boolean> receiveTencentSmsStatus(HttpServletRequest request) throws Throwable {
+        String text = ServletUtils.getBody(request);
+        smsSendService.receiveSmsStatus(SmsChannelEnum.TENCENT.getCode(), text);
+        return success(true);
+    }
 }
