@@ -6,6 +6,7 @@ import com.frank.cloud.module.system.entity.vo.NotifyMessageMyPageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessagePageReqVO;
 
 import java.util.Collection;
+import java.util.List;
 
 public interface NotifyMessageService {
 
@@ -51,4 +52,14 @@ public interface NotifyMessageService {
      * @param userType 用户类型
      */
     void updateAllNotifyMessageRead(Long userId, Integer userType);
+
+    /**
+     * 获取【我的】未读站内信列表
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @param size     站内信数量
+     * @return 站内信列表
+     */
+    List<NotifyMessageDO> getUnreadNotifyMessageList(Long userId, Integer userType, Integer size);
 }

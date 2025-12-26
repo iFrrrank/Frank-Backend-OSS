@@ -11,6 +11,7 @@ import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 import java.util.Collection;
+import java.util.List;
 
 @Service
 @Validated
@@ -75,5 +76,18 @@ public class NotifyMessageServiceImpl implements NotifyMessageService {
     @Override
     public void updateAllNotifyMessageRead(Long userId, Integer userType) {
         notifyMessageMapper.updateListRead(userId, userType);
+    }
+
+    /**
+     * 获取【我的】未读站内信列表
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @param size     站内信数量
+     * @return 站内信列表
+     */
+    @Override
+    public List<NotifyMessageDO> getUnreadNotifyMessageList(Long userId, Integer userType, Integer size) {
+        return notifyMessageMapper.selectUnreadListByUserIdAndUserType(userId, userType, size);
     }
 }
