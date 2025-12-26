@@ -89,6 +89,17 @@ public class SocialClientServiceImpl implements SocialClientService {
     }
 
     /**
+     * 获取社交客户端
+     *
+     * @param id 社交客户端 Id
+     * @return 社交客户端
+     */
+    @Override
+    public SocialClientDO getSocialClient(Long id) {
+        return socialClientMapper.selectById(id);
+    }
+
+    /**
      * 请求社交平台，获取授权的用户
      *
      * @param socialType 社交平台类型

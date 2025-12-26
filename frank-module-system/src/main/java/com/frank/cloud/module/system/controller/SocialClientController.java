@@ -1,6 +1,9 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.system.entity.SocialClientDO;
+import com.frank.cloud.module.system.entity.vo.SocialClientRespVO;
 import com.frank.cloud.module.system.entity.vo.SocialClientSaveReqVO;
 import com.frank.cloud.module.system.service.SocialClientService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -8,6 +11,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -68,5 +72,20 @@ public class SocialClientController {
     public CommonResult<Boolean> deleteSocialClient(@RequestParam("id") Long id) {
         socialClientService.deleteSocialClient(id);
         return success(true);
+    }
+
+    /**
+     * 获取社交客户端
+     *
+     * @param id 社交客户端 Id
+     * @return 社交客户端
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取社交客户端")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('system:social-client:query')")
+    public CommonResult<SocialClientRespVO> getSocialClient(@RequestParam("id") Long id) {
+        SocialClientDO client = socialClientService.getSocialClient(id);
+        return success(BeanUtils.toBean(client, SocialClientRespVO.class));
     }
 }

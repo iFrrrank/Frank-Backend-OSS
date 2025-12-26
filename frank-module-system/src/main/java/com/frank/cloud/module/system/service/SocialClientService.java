@@ -1,6 +1,7 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.module.enums.SocialTypeEnum;
+import com.frank.cloud.module.system.entity.SocialClientDO;
 import com.frank.cloud.module.system.entity.vo.SocialClientSaveReqVO;
 import com.xingyuv.jushauth.model.AuthUser;
 
@@ -29,6 +30,14 @@ public interface SocialClientService {
      * @param id 社交客户端 Id
      */
     void deleteSocialClient(Long id);
+
+    /**
+     * 获取社交客户端
+     *
+     * @param id 社交客户端 Id
+     * @return 社交客户端
+     */
+    SocialClientDO getSocialClient(Long id);
 
     /**
      * 请求社交平台，获取授权的用户
