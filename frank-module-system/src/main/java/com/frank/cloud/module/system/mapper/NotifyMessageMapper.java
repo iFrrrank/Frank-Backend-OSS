@@ -59,4 +59,11 @@ public interface NotifyMessageMapper extends BaseMapperX<NotifyMessageDO> {
                 .eq("read_status", false)
                 .orderByDesc("id").limitN(size));
     }
+
+    default Long selectUnreadCountByUserIdAndUserType(Long userId, Integer userType) {
+        return selectCount(new LambdaQueryWrapperX<NotifyMessageDO>()
+                .eq(NotifyMessageDO::getReadStatus, false)
+                .eq(NotifyMessageDO::getUserId, userId)
+                .eq(NotifyMessageDO::getUserType, userType));
+    }
 }

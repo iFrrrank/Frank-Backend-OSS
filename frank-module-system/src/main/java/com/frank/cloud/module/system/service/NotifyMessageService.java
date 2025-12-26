@@ -62,4 +62,13 @@ public interface NotifyMessageService {
      * @return 站内信列表
      */
     List<NotifyMessageDO> getUnreadNotifyMessageList(Long userId, Integer userType, Integer size);
+
+    /**
+     * 获取当前用户的未读站内信数量
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 未读站内信数量
+     */
+    Long getUnreadNotifyMessageCount(Long userId, Integer userType);
 }

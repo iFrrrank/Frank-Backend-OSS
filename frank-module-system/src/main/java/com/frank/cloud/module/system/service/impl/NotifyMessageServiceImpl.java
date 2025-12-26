@@ -90,4 +90,16 @@ public class NotifyMessageServiceImpl implements NotifyMessageService {
     public List<NotifyMessageDO> getUnreadNotifyMessageList(Long userId, Integer userType, Integer size) {
         return notifyMessageMapper.selectUnreadListByUserIdAndUserType(userId, userType, size);
     }
+
+    /**
+     * 获取当前用户的未读站内信数量
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 未读站内信数量
+     */
+    @Override
+    public Long getUnreadNotifyMessageCount(Long userId, Integer userType) {
+        return notifyMessageMapper.selectUnreadCountByUserIdAndUserType(userId, userType);
+    }
 }

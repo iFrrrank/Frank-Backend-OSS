@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.controller;
 
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
@@ -114,5 +115,17 @@ public class NotifyMessageController {
     public CommonResult<List<NotifyMessageRespVO>> getUnreadNotifyMessageList(@RequestParam(name = "size", defaultValue = "10") Integer size) {
         List<NotifyMessageDO> list = notifyMessageService.getUnreadNotifyMessageList(getLoginUserId(), UserTypeEnum.ADMIN.getValue(), size);
         return success(BeanUtils.toBean(list, NotifyMessageRespVO.class));
+    }
+
+    /**
+     * 获取当前用户的未读站内信数量
+     *
+     * @return 当前用户的未读站内信数量
+     */
+    @GetMapping("/get-unread-count")
+    @Operation(summary = "获取当前用户的未读站内信数量")
+    @ApiAccessLog(enable = false) // 由于前端会不断轮询该接口，记录日志没有意义
+    public CommonResult<Long> getUnreadNotifyMessageCount() {
+        return success(notifyMessageService.getUnreadNotifyMessageCount(getLoginUserId(), UserTypeEnum.ADMIN.getValue()));
     }
 }
