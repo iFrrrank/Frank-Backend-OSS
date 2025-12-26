@@ -11,4 +11,11 @@ public interface NoticeService {
      * @return 通知公告 Id
      */
     Long createNotice(NoticeSaveReqVO createReqVO);
+
+    /**
+     * 修改通知公告
+     *
+     * @param updateReqVO 修改通知公告请求
+     */
+    void updateNotice(NoticeSaveReqVO updateReqVO);
 }
