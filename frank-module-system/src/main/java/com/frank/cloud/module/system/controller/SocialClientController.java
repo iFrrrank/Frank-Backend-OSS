@@ -82,7 +82,7 @@ public class SocialClientController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取社交客户端")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "社交客户端 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:social-client:query')")
     public CommonResult<SocialClientRespVO> getSocialClient(@RequestParam("id") Long id) {
         SocialClientDO client = socialClientService.getSocialClient(id);
