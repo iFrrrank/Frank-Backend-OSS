@@ -1,5 +1,9 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.system.entity.SmsLogDO;
+import com.frank.cloud.module.system.entity.vo.SmsLogPageReqVO;
+
 import java.time.LocalDateTime;
 
 public interface SmsLogService {
@@ -14,4 +18,12 @@ public interface SmsLogService {
      * @param apiReceiveMsg  API 接收结果的说明
      */
     void updateSmsReceiveResult(Long logId, Boolean success, LocalDateTime receiveTime, String apiReceiveCode, String apiReceiveMsg);
+
+    /**
+     * 获取短信日志分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 短信日志分页列表
+     */
+    PageResult<SmsLogDO> getSmsLogPage(SmsLogPageReqVO pageReqVO);
 }

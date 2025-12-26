@@ -1,7 +1,9 @@
 package com.frank.cloud.module.system.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.enums.SmsReceiveStatusEnum;
 import com.frank.cloud.module.system.entity.SmsLogDO;
+import com.frank.cloud.module.system.entity.vo.SmsLogPageReqVO;
 import com.frank.cloud.module.system.mapper.SmsLogMapper;
 import com.frank.cloud.module.system.service.SmsLogService;
 import org.springframework.stereotype.Service;
@@ -30,5 +32,16 @@ public class SmsLogServiceImpl implements SmsLogService {
         SmsReceiveStatusEnum receiveStatus = Objects.equals(success, true) ? SmsReceiveStatusEnum.SUCCESS : SmsReceiveStatusEnum.FAILURE;
         smsLogMapper.updateById(SmsLogDO.builder().id(logId).receiveStatus(receiveStatus.getStatus())
                 .receiveTime(receiveTime).apiReceiveCode(apiReceiveCode).apiReceiveMsg(apiReceiveMsg).build());
+    }
+
+    /**
+     * 获取短信日志分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 短信日志分页列表
+     */
+    @Override
+    public PageResult<SmsLogDO> getSmsLogPage(SmsLogPageReqVO pageReqVO) {
+        return smsLogMapper.selectPage(pageReqVO);
     }
 }
