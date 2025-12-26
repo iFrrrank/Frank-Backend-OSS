@@ -7,6 +7,7 @@ import com.frank.cloud.module.system.entity.SmsChannelDO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelRespVO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.SmsChannelSimpleRespVO;
 import com.frank.cloud.module.system.service.SmsChannelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,6 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Comparator;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -94,7 +97,7 @@ public class SmsChannelController {
     /**
      * 获取短信渠道分页列表
      *
-     * @param pageVO 分页请求
+     * @param pageVO 短信渠道分页请求
      * @return 短信渠道分页列表
      */
     @GetMapping("/page")
@@ -103,5 +106,18 @@ public class SmsChannelController {
     public CommonResult<PageResult<SmsChannelRespVO>> getSmsChannelPage(@Valid SmsChannelPageReqVO pageVO) {
         PageResult<SmsChannelDO> pageResult = smsChannelService.getSmsChannelPage(pageVO);
         return success(BeanUtils.toBean(pageResult, SmsChannelRespVO.class));
+    }
+
+    /**
+     * 获取短信渠道精简列表
+     *
+     * @return 短信渠道精简列表
+     */
+    @GetMapping({"/list-all-simple", "/simple-list"})
+    @Operation(summary = "获取短信渠道精简列表", description = "包含被禁用的短信渠道")
+    public CommonResult<List<SmsChannelSimpleRespVO>> getSimpleSmsChannelList() {
+        List<SmsChannelDO> list = smsChannelService.getSmsChannelList();
+        list.sort(Comparator.comparing(SmsChannelDO::getId));
+        return success(BeanUtils.toBean(list, SmsChannelSimpleRespVO.class));
     }
 }

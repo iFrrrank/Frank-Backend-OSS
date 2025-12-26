@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.Duration;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.cache.CacheUtils.buildAsyncReloadingCache;
@@ -67,40 +68,6 @@ public class SmsChannelServiceImpl implements SmsChannelService {
                     return smsClientFactory.getSmsClient(id);
                 }
             });
-
-    /**
-     * 获取短信渠道
-     *
-     * @param id 短信渠道 Id
-     * @return 短信渠道
-     */
-    @Override
-    public SmsChannelDO getSmsChannel(Long id) {
-        return smsChannelMapper.selectById(id);
-    }
-
-    /**
-     * 获取短信渠道分页列表
-     *
-     * @param pageReqVO 分页请求
-     * @return 短信渠道分页列表
-     */
-    @Override
-    public PageResult<SmsChannelDO> getSmsChannelPage(SmsChannelPageReqVO pageReqVO) {
-        return smsChannelMapper.selectPage(pageReqVO);
-    }
-
-    /**
-     * 获取短信客户端
-     *
-     * @param id 短信客户端 Id
-     * @return 短信客户端
-     */
-    @Override
-    public SmsClient getSmsClient(Long id) {
-        return idClientCache.getUnchecked(id);
-    }
-
     /**
      * {@link SmsClient} 缓存，通过它异步刷新 smsClientFactory
      */
@@ -118,6 +85,17 @@ public class SmsChannelServiceImpl implements SmsChannelService {
                     return smsClientFactory.getSmsClient(code);
                 }
             });
+
+    /**
+     * 获取短信渠道
+     *
+     * @param id 短信渠道 Id
+     * @return 短信渠道
+     */
+    @Override
+    public SmsChannelDO getSmsChannel(Long id) {
+        return smsChannelMapper.selectById(id);
+    }
 
     /**
      * 更新短信渠道
@@ -157,6 +135,17 @@ public class SmsChannelServiceImpl implements SmsChannelService {
     }
 
     /**
+     * 获取短信客户端
+     *
+     * @param id 短信客户端 Id
+     * @return 短信客户端
+     */
+    @Override
+    public SmsClient getSmsClient(Long id) {
+        return idClientCache.getUnchecked(id);
+    }
+
+    /**
      * 校验短信渠道是否存在
      *
      * @param id 短信渠道 Id
@@ -181,5 +170,26 @@ public class SmsChannelServiceImpl implements SmsChannelService {
         if (StrUtil.isNotEmpty(code)) {
             codeClientCache.invalidate(code);
         }
+    }
+
+    /**
+     * 获取短信渠道分页列表
+     *
+     * @param pageReqVO 短信渠道分页请求
+     * @return 短信渠道分页列表
+     */
+    @Override
+    public PageResult<SmsChannelDO> getSmsChannelPage(SmsChannelPageReqVO pageReqVO) {
+        return smsChannelMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取短信渠道精简列表
+     *
+     * @return 短信渠道精简列表
+     */
+    @Override
+    public List<SmsChannelDO> getSmsChannelList() {
+        return smsChannelMapper.selectList();
     }
 }

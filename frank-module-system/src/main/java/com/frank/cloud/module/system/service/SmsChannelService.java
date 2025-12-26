@@ -7,6 +7,7 @@ import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
 import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClient;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface SmsChannelService {
 
@@ -47,6 +48,13 @@ public interface SmsChannelService {
      * @return 短信渠道分页列表
      */
     PageResult<SmsChannelDO> getSmsChannelPage(SmsChannelPageReqVO pageReqVO);
+
+    /**
+     * 获取短信渠道精简列表
+     *
+     * @return 短信渠道精简列表
+     */
+    List<SmsChannelDO> getSmsChannelList();
 
     /**
      * 获取短信客户端
