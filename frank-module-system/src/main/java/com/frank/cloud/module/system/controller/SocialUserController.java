@@ -2,10 +2,12 @@ package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SocialUserDO;
 import com.frank.cloud.module.system.entity.convert.SocialUserConvert;
 import com.frank.cloud.module.system.entity.vo.SocialUserBindReqVO;
+import com.frank.cloud.module.system.entity.vo.SocialUserPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SocialUserRespVO;
 import com.frank.cloud.module.system.entity.vo.SocialUserUnbindReqVO;
 import com.frank.cloud.module.system.service.SocialUserService;
@@ -69,10 +71,24 @@ public class SocialUserController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取社交用户")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "社交用户 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:social-user:query')")
     public CommonResult<SocialUserRespVO> getSocialUser(@RequestParam("id") Long id) {
         SocialUserDO socialUser = socialUserService.getSocialUser(id);
         return success(BeanUtils.toBean(socialUser, SocialUserRespVO.class));
+    }
+
+    /**
+     * 获取社交用户分页列表
+     *
+     * @param pageVO 社交用户分页请求
+     * @return 社交用户分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取社交用户分页列表")
+    @PreAuthorize("@ss.hasPermission('system:social-user:query')")
+    public CommonResult<PageResult<SocialUserRespVO>> getSocialUserPage(@Valid SocialUserPageReqVO pageVO) {
+        PageResult<SocialUserDO> pageResult = socialUserService.getSocialUserPage(pageVO);
+        return success(BeanUtils.toBean(pageResult, SocialUserRespVO.class));
     }
 }

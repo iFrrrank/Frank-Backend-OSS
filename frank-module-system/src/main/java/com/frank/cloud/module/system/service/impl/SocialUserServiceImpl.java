@@ -2,11 +2,13 @@ package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.exception.ServiceException;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserRespDTO;
 import com.frank.cloud.module.enums.SocialTypeEnum;
 import com.frank.cloud.module.system.entity.SocialUserBindDO;
 import com.frank.cloud.module.system.entity.SocialUserDO;
+import com.frank.cloud.module.system.entity.vo.SocialUserPageReqVO;
 import com.frank.cloud.module.system.mapper.SocialUserBindMapper;
 import com.frank.cloud.module.system.mapper.SocialUserMapper;
 import com.frank.cloud.module.system.service.SocialClientService;
@@ -87,6 +89,17 @@ public class SocialUserServiceImpl implements SocialUserService {
     @Override
     public SocialUserDO getSocialUser(Long id) {
         return socialUserMapper.selectById(id);
+    }
+
+    /**
+     * 获取社交用户分页列表
+     *
+     * @param pageReqVO 社交用户分页请求
+     * @return 社交用户分页列表
+     */
+    @Override
+    public PageResult<SocialUserDO> getSocialUserPage(SocialUserPageReqVO pageReqVO) {
+        return socialUserMapper.selectPage(pageReqVO);
     }
 
     /**

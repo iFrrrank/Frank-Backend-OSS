@@ -1,10 +1,12 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.framework.common.exception.ServiceException;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserRespDTO;
 import com.frank.cloud.module.enums.SocialTypeEnum;
 import com.frank.cloud.module.system.entity.SocialUserDO;
+import com.frank.cloud.module.system.entity.vo.SocialUserPageReqVO;
 
 import javax.validation.Valid;
 
@@ -34,6 +36,14 @@ public interface SocialUserService {
      * @return 社交用户
      */
     SocialUserDO getSocialUser(Long id);
+
+    /**
+     * 获取社交用户分页列表
+     *
+     * @param pageReqVO 社交用户分页请求
+     * @return 社交用户分页列表
+     */
+    PageResult<SocialUserDO> getSocialUserPage(SocialUserPageReqVO pageReqVO);
 
     /**
      * 获取社交用户
