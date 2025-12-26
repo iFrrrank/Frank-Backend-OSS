@@ -1,9 +1,20 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.module.system.entity.SmsChannelDO;
+import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
 import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClient;
 
+import javax.validation.Valid;
+
 public interface SmsChannelService {
+
+    /**
+     * 创建短信渠道
+     *
+     * @param createReqVO 创建短信渠道请求
+     * @return 短信渠道 Id
+     */
+    Long createSmsChannel(@Valid SmsChannelSaveReqVO createReqVO);
 
     /**
      * 获取短信渠道

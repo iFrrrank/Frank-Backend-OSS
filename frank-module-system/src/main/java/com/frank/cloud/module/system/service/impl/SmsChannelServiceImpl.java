@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service.impl;
 
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SmsChannelDO;
+import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
 import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClient;
 import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClientFactory;
 import com.frank.cloud.module.system.framework.sms.core.property.SmsChannelProperties;
@@ -25,6 +26,7 @@ public class SmsChannelServiceImpl implements SmsChannelService {
 
     @Resource
     private SmsClientFactory smsClientFactory;
+
     /**
      * {@link SmsClient} 缓存，通过它异步刷新 smsClientFactory
      */
@@ -42,6 +44,19 @@ public class SmsChannelServiceImpl implements SmsChannelService {
                     return smsClientFactory.getSmsClient(id);
                 }
             });
+
+    /**
+     * 创建短信渠道
+     *
+     * @param createReqVO 创建短信渠道请求
+     * @return 短信渠道 Id
+     */
+    @Override
+    public Long createSmsChannel(SmsChannelSaveReqVO createReqVO) {
+        SmsChannelDO channel = BeanUtils.toBean(createReqVO, SmsChannelDO.class);
+        smsChannelMapper.insert(channel);
+        return channel.getId();
+    }
 
     /**
      * 获取短信渠道
