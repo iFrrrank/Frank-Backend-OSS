@@ -135,6 +135,17 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     }
 
     /**
+     * 获取指定短信渠道下的短信模板数量
+     *
+     * @param channelId 短信渠道 Id
+     * @return 短信模板数量
+     */
+    @Override
+    public Long getSmsTemplateCountByChannelId(Long channelId) {
+        return smsTemplateMapper.selectCountByChannelId(channelId);
+    }
+
+    /**
      * 校验短信渠道
      *
      * @param channelId 短信渠道 Id

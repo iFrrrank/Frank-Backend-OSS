@@ -24,6 +24,13 @@ public interface SmsChannelService {
     void updateSmsChannel(@Valid SmsChannelSaveReqVO updateReqVO);
 
     /**
+     * 删除短信渠道
+     *
+     * @param id 短信渠道 Id
+     */
+    void deleteSmsChannel(Long id);
+
+    /**
      * 获取短信渠道
      *
      * @param id 短信渠道 Id

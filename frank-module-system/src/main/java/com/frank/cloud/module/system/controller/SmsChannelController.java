@@ -4,12 +4,15 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
 import com.frank.cloud.module.system.service.SmsChannelService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -49,6 +52,21 @@ public class SmsChannelController {
     @PreAuthorize("@ss.hasPermission('system:sms-channel:update')")
     public CommonResult<Boolean> updateSmsChannel(@Valid @RequestBody SmsChannelSaveReqVO updateReqVO) {
         smsChannelService.updateSmsChannel(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除短信渠道
+     *
+     * @param id 短信渠道 Id
+     * @return 删除短信渠道是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除短信渠道")
+    @Parameter(name = "id", description = "短信渠道 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('system:sms-channel:delete')")
+    public CommonResult<Boolean> deleteSmsChannel(@RequestParam("id") Long id) {
+        smsChannelService.deleteSmsChannel(id);
         return success(true);
     }
 }

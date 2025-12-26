@@ -14,6 +14,10 @@ public interface SmsTemplateMapper extends BaseMapperX<SmsTemplateDO> {
         return selectOne(SmsTemplateDO::getCode, code);
     }
 
+    default Long selectCountByChannelId(Long channelId) {
+        return selectCount(SmsTemplateDO::getChannelId, channelId);
+    }
+
     default PageResult<SmsTemplateDO> selectPage(SmsTemplatePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SmsTemplateDO>()
                 .eqIfPresent(SmsTemplateDO::getType, reqVO.getType())

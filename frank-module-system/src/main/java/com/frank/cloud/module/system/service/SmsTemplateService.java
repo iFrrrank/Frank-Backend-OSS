@@ -46,4 +46,12 @@ public interface SmsTemplateService {
      * @return 短信模板分页列表
      */
     PageResult<SmsTemplateDO> getSmsTemplatePage(SmsTemplatePageReqVO pageReqVO);
+
+    /**
+     * 获取指定短信渠道下的短信模板数量
+     *
+     * @param channelId 短信渠道 Id
+     * @return 短信模板数量
+     */
+    Long getSmsTemplateCountByChannelId(Long channelId);
 }

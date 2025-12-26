@@ -9,6 +9,7 @@ import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClient
 import com.frank.cloud.module.system.framework.sms.core.property.SmsChannelProperties;
 import com.frank.cloud.module.system.mapper.SmsChannelMapper;
 import com.frank.cloud.module.system.service.SmsChannelService;
+import com.frank.cloud.module.system.service.SmsTemplateService;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lombok.Getter;
@@ -19,6 +20,7 @@ import java.time.Duration;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.cache.CacheUtils.buildAsyncReloadingCache;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_CHANNEL_HAS_CHILDREN;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_CHANNEL_NOT_EXISTS;
 
 @Service
@@ -29,6 +31,9 @@ public class SmsChannelServiceImpl implements SmsChannelService {
 
     @Resource
     private SmsClientFactory smsClientFactory;
+
+    @Resource
+    private SmsTemplateService smsTemplateService;
 
     /**
      * 创建短信渠道
@@ -116,6 +121,26 @@ public class SmsChannelServiceImpl implements SmsChannelService {
 
         // 清空缓存
         clearCache(updateReqVO.getId(), channel.getCode());
+    }
+
+    /**
+     * 删除短信渠道
+     *
+     * @param id 短信渠道 Id
+     */
+    @Override
+    public void deleteSmsChannel(Long id) {
+        // 校验短信渠道是否存在
+        SmsChannelDO channel = validateSmsChannelExists(id);
+        // 校验是否有在使用该账号的模版
+        if (smsTemplateService.getSmsTemplateCountByChannelId(id) > 0) {
+            throw exception(SMS_CHANNEL_HAS_CHILDREN);
+        }
+        // 删除
+        smsChannelMapper.deleteById(id);
+
+        // 清空缓存
+        clearCache(id, channel.getCode());
     }
 
     /**
