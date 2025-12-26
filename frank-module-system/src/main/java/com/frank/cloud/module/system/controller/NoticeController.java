@@ -1,8 +1,11 @@
 package com.frank.cloud.module.system.controller;
 
+import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.WebSocketSenderApi;
 import com.frank.cloud.module.system.entity.NoticeDO;
 import com.frank.cloud.module.system.entity.vo.NoticePageReqVO;
 import com.frank.cloud.module.system.entity.vo.NoticeRespVO;
@@ -33,6 +36,9 @@ public class NoticeController {
 
     @Resource
     private NoticeService noticeService;
+
+    @Resource
+    private WebSocketSenderApi webSocketSenderApi;
 
     /**
      * 创建通知公告
@@ -104,5 +110,23 @@ public class NoticeController {
     public CommonResult<NoticeRespVO> getNotice(@RequestParam("id") Long id) {
         NoticeDO notice = noticeService.getNotice(id);
         return success(BeanUtils.toBean(notice, NoticeRespVO.class));
+    }
+
+    /**
+     * 推送通知公告
+     *
+     * @param id 通知公告 Id
+     * @return 推送通知公告是否成功
+     */
+    @PostMapping("/push")
+    @Operation(summary = "推送通知公告", description = "只发送给 websocket 连接在线的用户")
+    @Parameter(name = "id", description = "通知公告 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('system:notice:update')")
+    public CommonResult<Boolean> push(@RequestParam("id") Long id) {
+        NoticeDO notice = noticeService.getNotice(id);
+        Assert.notNull(notice, "通知公告不能为空");
+        // 通过 websocket 推送给在线的用户
+        webSocketSenderApi.sendObject(UserTypeEnum.ADMIN.getValue(), "notice-push", notice);
+        return success(true);
     }
 }
