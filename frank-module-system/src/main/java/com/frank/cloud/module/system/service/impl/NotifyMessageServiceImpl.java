@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 
 @Service
 @Validated
@@ -51,5 +52,18 @@ public class NotifyMessageServiceImpl implements NotifyMessageService {
     @Override
     public PageResult<NotifyMessageDO> getMyMyNotifyMessagePage(NotifyMessageMyPageReqVO pageReqVO, Long userId, Integer userType) {
         return notifyMessageMapper.selectPage(pageReqVO, userId, userType);
+    }
+
+    /**
+     * 标记站内信为已读
+     *
+     * @param ids      站内信 Id 集合
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 更新到的条数
+     */
+    @Override
+    public int updateNotifyMessageRead(Collection<Long> ids, Long userId, Integer userType) {
+        return notifyMessageMapper.updateListRead(ids, userId, userType);
     }
 }

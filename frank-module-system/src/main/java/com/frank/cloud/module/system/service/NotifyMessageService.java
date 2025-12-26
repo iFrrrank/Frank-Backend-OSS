@@ -5,6 +5,8 @@ import com.frank.cloud.module.system.entity.NotifyMessageDO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessageMyPageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessagePageReqVO;
 
+import java.util.Collection;
+
 public interface NotifyMessageService {
 
     /**
@@ -32,4 +34,14 @@ public interface NotifyMessageService {
      * @return 【我的】站内信分页列表
      */
     PageResult<NotifyMessageDO> getMyMyNotifyMessagePage(NotifyMessageMyPageReqVO pageReqVO, Long userId, Integer userType);
+
+    /**
+     * 标记站内信为已读
+     *
+     * @param ids      站内信 Id 集合
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 更新到的条数
+     */
+    int updateNotifyMessageRead(Collection<Long> ids, Long userId, Integer userType);
 }
