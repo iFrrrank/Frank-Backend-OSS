@@ -5,6 +5,7 @@ import com.frank.cloud.module.pay.entity.vo.PayChannelCreateReqVO;
 import com.frank.cloud.module.pay.entity.vo.PayChannelUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 
 public interface PayChannelService {
@@ -55,4 +56,12 @@ public interface PayChannelService {
      * @return 支付渠道
      */
     PayChannelDO getChannelByAppIdAndCode(Long appId, String code);
+
+    /**
+     * 根据支付应用 ID 集合，获得支付渠道列表
+     *
+     * @param appIds 支付应用 Id 集合
+     * @return 支付渠道列表
+     */
+    List<PayChannelDO> getChannelListByAppIds(Collection<Long> appIds);
 }

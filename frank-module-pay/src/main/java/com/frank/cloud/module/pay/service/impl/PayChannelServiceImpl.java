@@ -21,6 +21,7 @@ import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 import javax.validation.Validator;
+import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -118,6 +119,17 @@ public class PayChannelServiceImpl implements PayChannelService {
     @Override
     public PayChannelDO getChannelByAppIdAndCode(Long appId, String code) {
         return payChannelMapper.selectByAppIdAndCode(appId, code);
+    }
+
+    /**
+     * 根据支付应用 ID 集合，获得支付渠道列表
+     *
+     * @param appIds 支付应用 Id 集合
+     * @return 支付渠道列表
+     */
+    @Override
+    public List<PayChannelDO> getChannelListByAppIds(Collection<Long> appIds) {
+        return payChannelMapper.selectListByAppIds(appIds);
     }
 
     /**

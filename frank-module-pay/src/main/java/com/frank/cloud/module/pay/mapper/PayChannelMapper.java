@@ -5,6 +5,7 @@ import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.pay.entity.PayChannelDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
 import java.util.List;
 
 @Mapper
@@ -12,6 +13,10 @@ public interface PayChannelMapper extends BaseMapperX<PayChannelDO> {
 
     default PayChannelDO selectByAppIdAndCode(Long appId, String code) {
         return selectOne(PayChannelDO::getAppId, appId, PayChannelDO::getCode, code);
+    }
+
+    default List<PayChannelDO> selectListByAppIds(Collection<Long> appIds) {
+        return selectList(PayChannelDO::getAppId, appIds);
     }
 
     default List<PayChannelDO> selectListByAppId(Long appId, Integer status) {
