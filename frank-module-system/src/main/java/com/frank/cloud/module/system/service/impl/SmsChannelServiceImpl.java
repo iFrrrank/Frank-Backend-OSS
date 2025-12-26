@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SmsChannelDO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
@@ -16,7 +17,9 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.time.Duration;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.cache.CacheUtils.buildAsyncReloadingCache;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_CHANNEL_NOT_EXISTS;
 
 @Service
 public class SmsChannelServiceImpl implements SmsChannelService {
@@ -26,6 +29,19 @@ public class SmsChannelServiceImpl implements SmsChannelService {
 
     @Resource
     private SmsClientFactory smsClientFactory;
+
+    /**
+     * 创建短信渠道
+     *
+     * @param createReqVO 创建短信渠道请求
+     * @return 短信渠道 Id
+     */
+    @Override
+    public Long createSmsChannel(SmsChannelSaveReqVO createReqVO) {
+        SmsChannelDO channel = BeanUtils.toBean(createReqVO, SmsChannelDO.class);
+        smsChannelMapper.insert(channel);
+        return channel.getId();
+    }
 
     /**
      * {@link SmsClient} 缓存，通过它异步刷新 smsClientFactory
@@ -44,19 +60,6 @@ public class SmsChannelServiceImpl implements SmsChannelService {
                     return smsClientFactory.getSmsClient(id);
                 }
             });
-
-    /**
-     * 创建短信渠道
-     *
-     * @param createReqVO 创建短信渠道请求
-     * @return 短信渠道 Id
-     */
-    @Override
-    public Long createSmsChannel(SmsChannelSaveReqVO createReqVO) {
-        SmsChannelDO channel = BeanUtils.toBean(createReqVO, SmsChannelDO.class);
-        smsChannelMapper.insert(channel);
-        return channel.getId();
-    }
 
     /**
      * 获取短信渠道
@@ -78,5 +81,67 @@ public class SmsChannelServiceImpl implements SmsChannelService {
     @Override
     public SmsClient getSmsClient(Long id) {
         return idClientCache.getUnchecked(id);
+    }
+
+    /**
+     * {@link SmsClient} 缓存，通过它异步刷新 smsClientFactory
+     */
+    @Getter
+    private final LoadingCache<String, SmsClient> codeClientCache = buildAsyncReloadingCache(Duration.ofSeconds(60L),
+            new CacheLoader<String, SmsClient>() {
+                @Override
+                public SmsClient load(String code) {
+                    // 查询，然后尝试刷新
+                    SmsChannelDO channel = smsChannelMapper.selectByCode(code);
+                    if (channel != null) {
+                        SmsChannelProperties properties = BeanUtils.toBean(channel, SmsChannelProperties.class);
+                        smsClientFactory.createOrUpdateSmsClient(properties);
+                    }
+                    return smsClientFactory.getSmsClient(code);
+                }
+            });
+
+    /**
+     * 更新短信渠道
+     *
+     * @param updateReqVO 更新短信渠道请求
+     */
+    @Override
+    public void updateSmsChannel(SmsChannelSaveReqVO updateReqVO) {
+        // 校验存在
+        SmsChannelDO channel = validateSmsChannelExists(updateReqVO.getId());
+        // 更新
+        SmsChannelDO updateObj = BeanUtils.toBean(updateReqVO, SmsChannelDO.class);
+        smsChannelMapper.updateById(updateObj);
+
+        // 清空缓存
+        clearCache(updateReqVO.getId(), channel.getCode());
+    }
+
+    /**
+     * 校验短信渠道是否存在
+     *
+     * @param id 短信渠道 Id
+     * @return 短信渠道
+     */
+    private SmsChannelDO validateSmsChannelExists(Long id) {
+        SmsChannelDO channel = smsChannelMapper.selectById(id);
+        if (channel == null) {
+            throw exception(SMS_CHANNEL_NOT_EXISTS);
+        }
+        return channel;
+    }
+
+    /**
+     * 清空指定渠道 Id 的缓存
+     *
+     * @param id   短信渠道 Id
+     * @param code 短信渠道编码
+     */
+    private void clearCache(Long id, String code) {
+        idClientCache.invalidate(id);
+        if (StrUtil.isNotEmpty(code)) {
+            codeClientCache.invalidate(code);
+        }
     }
 }

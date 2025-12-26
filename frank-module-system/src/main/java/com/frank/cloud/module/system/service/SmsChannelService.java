@@ -17,6 +17,13 @@ public interface SmsChannelService {
     Long createSmsChannel(@Valid SmsChannelSaveReqVO createReqVO);
 
     /**
+     * 更新短信渠道
+     *
+     * @param updateReqVO 更新短信渠道请求
+     */
+    void updateSmsChannel(@Valid SmsChannelSaveReqVO updateReqVO);
+
+    /**
      * 获取短信渠道
      *
      * @param id 短信渠道 Id
