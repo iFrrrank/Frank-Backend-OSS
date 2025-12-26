@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.NotifyMessageDO;
+import com.frank.cloud.module.system.entity.vo.NotifyMessageMyPageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessagePageReqVO;
 
 public interface NotifyMessageService {
@@ -21,4 +22,14 @@ public interface NotifyMessageService {
      * @return 站内信分页列表
      */
     PageResult<NotifyMessageDO> getNotifyMessagePage(NotifyMessagePageReqVO pageVO);
+
+    /**
+     * 获取【我的】站内信分页列表
+     *
+     * @param pageReqVO 我的站内信分页请求
+     * @param userId    用户 Id
+     * @param userType  用户类型
+     * @return 【我的】站内信分页列表
+     */
+    PageResult<NotifyMessageDO> getMyMyNotifyMessagePage(NotifyMessageMyPageReqVO pageReqVO, Long userId, Integer userType);
 }

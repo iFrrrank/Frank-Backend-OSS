@@ -1,9 +1,11 @@
 package com.frank.cloud.module.system.controller;
 
+import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.NotifyMessageDO;
+import com.frank.cloud.module.system.entity.vo.NotifyMessageMyPageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessagePageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessageRespVO;
 import com.frank.cloud.module.system.service.NotifyMessageService;
@@ -20,6 +22,7 @@ import javax.annotation.Resource;
 import javax.validation.Valid;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @RestController
 @RequestMapping("/system/notify-message")
@@ -55,6 +58,19 @@ public class NotifyMessageController {
     @PreAuthorize("@ss.hasPermission('system:notify-message:query')")
     public CommonResult<PageResult<NotifyMessageRespVO>> getNotifyMessagePage(@Valid NotifyMessagePageReqVO pageVO) {
         PageResult<NotifyMessageDO> pageResult = notifyMessageService.getNotifyMessagePage(pageVO);
+        return success(BeanUtils.toBean(pageResult, NotifyMessageRespVO.class));
+    }
+
+    /**
+     * 获取我的站内信分页列表
+     *
+     * @param pageVO 我的站内信分页请求
+     * @return 我的站内信分页列表
+     */
+    @GetMapping("/my-page")
+    @Operation(summary = "获取我的站内信分页列表")
+    public CommonResult<PageResult<NotifyMessageRespVO>> getMyMyNotifyMessagePage(@Valid NotifyMessageMyPageReqVO pageVO) {
+        PageResult<NotifyMessageDO> pageResult = notifyMessageService.getMyMyNotifyMessagePage(pageVO, getLoginUserId(), UserTypeEnum.ADMIN.getValue());
         return success(BeanUtils.toBean(pageResult, NotifyMessageRespVO.class));
     }
 }

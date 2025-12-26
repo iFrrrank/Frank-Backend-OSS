@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service.impl;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.NotifyMessageDO;
+import com.frank.cloud.module.system.entity.vo.NotifyMessageMyPageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessagePageReqVO;
 import com.frank.cloud.module.system.mapper.NotifyMessageMapper;
 import com.frank.cloud.module.system.service.NotifyMessageService;
@@ -37,5 +38,18 @@ public class NotifyMessageServiceImpl implements NotifyMessageService {
     @Override
     public PageResult<NotifyMessageDO> getNotifyMessagePage(NotifyMessagePageReqVO pageVO) {
         return notifyMessageMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 获取【我的】站内信分页列表
+     *
+     * @param pageReqVO 我的站内信分页请求
+     * @param userId    用户 Id
+     * @param userType  用户类型
+     * @return 【我的】站内信分页列表
+     */
+    @Override
+    public PageResult<NotifyMessageDO> getMyMyNotifyMessagePage(NotifyMessageMyPageReqVO pageReqVO, Long userId, Integer userType) {
+        return notifyMessageMapper.selectPage(pageReqVO, userId, userType);
     }
 }
