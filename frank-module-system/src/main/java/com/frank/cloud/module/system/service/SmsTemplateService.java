@@ -13,4 +13,11 @@ public interface SmsTemplateService {
      * @return 短信模板 Id
      */
     Long createSmsTemplate(@Valid SmsTemplateSaveReqVO createReqVO);
+
+    /**
+     * 更新短信模板
+     *
+     * @param updateReqVO 更新信息
+     */
+    void updateSmsTemplate(@Valid SmsTemplateSaveReqVO updateReqVO);
 }

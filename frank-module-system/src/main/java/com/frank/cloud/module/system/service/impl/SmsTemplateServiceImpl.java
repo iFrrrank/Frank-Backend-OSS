@@ -14,7 +14,9 @@ import com.frank.cloud.module.system.framework.sms.core.enums.SmsTemplateAuditSt
 import com.frank.cloud.module.system.mapper.SmsTemplateMapper;
 import com.frank.cloud.module.system.service.SmsChannelService;
 import com.frank.cloud.module.system.service.SmsTemplateService;
+import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -30,6 +32,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_TEMPLATE_A
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_TEMPLATE_API_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_TEMPLATE_API_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_TEMPLATE_CODE_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_TEMPLATE_NOT_EXISTS;
 
 @Service
 public class SmsTemplateServiceImpl implements SmsTemplateService {
@@ -65,6 +68,30 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
         smsTemplateMapper.insert(template);
         // 返回
         return template.getId();
+    }
+
+    /**
+     * 更新短信模板
+     *
+     * @param updateReqVO 更新信息
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.SMS_TEMPLATE, allEntries = true)
+    public void updateSmsTemplate(SmsTemplateSaveReqVO updateReqVO) {
+        // 校验短信模板是否存在
+        validateSmsTemplateExists(updateReqVO.getId());
+        // 校验短信渠道
+        SmsChannelDO channelDO = validateSmsChannel(updateReqVO.getChannelId());
+        // 校验短信编码是否重复
+        validateSmsTemplateCodeDuplicate(updateReqVO.getId(), updateReqVO.getCode());
+        // 校验短信模板
+        validateApiTemplate(updateReqVO.getChannelId(), updateReqVO.getApiTemplateId());
+
+        // 更新
+        SmsTemplateDO updateObj = BeanUtils.toBean(updateReqVO, SmsTemplateDO.class);
+        updateObj.setParams(parseTemplateContentParams(updateObj.getContent()));
+        updateObj.setChannelCode(channelDO.getCode());
+        smsTemplateMapper.updateById(updateObj);
     }
 
     /**
@@ -145,5 +172,16 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     @VisibleForTesting
     List<String> parseTemplateContentParams(String content) {
         return ReUtil.findAllGroup1(PATTERN_PARAMS, content);
+    }
+
+    /**
+     * 校验短信模板是否存在
+     *
+     * @param id 短信模板 Id
+     */
+    private void validateSmsTemplateExists(Long id) {
+        if (smsTemplateMapper.selectById(id) == null) {
+            throw exception(SMS_TEMPLATE_NOT_EXISTS);
+        }
     }
 }
