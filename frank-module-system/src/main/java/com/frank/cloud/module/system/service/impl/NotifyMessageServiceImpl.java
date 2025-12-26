@@ -60,10 +60,20 @@ public class NotifyMessageServiceImpl implements NotifyMessageService {
      * @param ids      站内信 Id 集合
      * @param userId   用户 Id
      * @param userType 用户类型
-     * @return 更新到的条数
      */
     @Override
-    public int updateNotifyMessageRead(Collection<Long> ids, Long userId, Integer userType) {
-        return notifyMessageMapper.updateListRead(ids, userId, userType);
+    public void updateNotifyMessageRead(Collection<Long> ids, Long userId, Integer userType) {
+        notifyMessageMapper.updateListRead(ids, userId, userType);
+    }
+
+    /**
+     * 标记所有站内信为已读
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     */
+    @Override
+    public void updateAllNotifyMessageRead(Long userId, Integer userType) {
+        notifyMessageMapper.updateListRead(userId, userType);
     }
 }
