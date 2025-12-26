@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.enums.DataScopeEnum;
 import com.frank.cloud.module.enums.RoleCodeEnum;
@@ -220,6 +221,22 @@ public class RoleServiceImpl implements RoleService {
         RoleDO updateObject = new RoleDO();
         updateObject.setId(roleId).setDataScope(dataScope).setDataScopeDeptIds(dataScopeDeptIds);
         roleMapper.updateById(updateObject);
+    }
+
+    /**
+     * 从缓存中获取角色数组
+     *
+     * @param ids 角色编号数组
+     * @return 角色数组
+     */
+    @Override
+    public List<RoleDO> getRoleListFromCache(Collection<Long> ids) {
+        if (CollectionUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        // 这里采用 for 循环从缓存中获取，主要考虑 Spring CacheManager 无法批量操作的问题
+        RoleServiceImpl self = getSelf();
+        return CollectionUtils.convertList(ids, self::getRoleFromCache);
     }
 
     /**

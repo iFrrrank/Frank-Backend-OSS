@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
@@ -19,8 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import javax.validation.constraints.NotNull;
+import java.util.Collections;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_USER_NOT_FOUND;
 
@@ -100,6 +104,24 @@ public class SocialUserServiceImpl implements SocialUserService {
     @Override
     public PageResult<SocialUserDO> getSocialUserPage(SocialUserPageReqVO pageReqVO) {
         return socialUserMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取指定用户的社交用户列表
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 社交用户列表
+     */
+    @Override
+    public List<SocialUserDO> getSocialUserList(Long userId, Integer userType) {
+        // 获取绑定
+        List<SocialUserBindDO> socialUserBinds = socialUserBindMapper.selectListByUserIdAndUserType(userId, userType);
+        if (CollUtil.isEmpty(socialUserBinds)) {
+            return Collections.emptyList();
+        }
+        // 获取社交用户
+        return socialUserMapper.selectByIds(convertSet(socialUserBinds, SocialUserBindDO::getSocialUserId));
     }
 
     /**

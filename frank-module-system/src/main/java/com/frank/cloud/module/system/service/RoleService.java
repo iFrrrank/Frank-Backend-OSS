@@ -91,4 +91,12 @@ public interface RoleService {
      * @param dataScopeDeptIds 部门编号数组
      */
     void updateRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds);
+
+    /**
+     * 从缓存中获取角色数组
+     *
+     * @param ids 角色编号数组
+     * @return 角色数组
+     */
+    List<RoleDO> getRoleListFromCache(Collection<Long> ids);
 }

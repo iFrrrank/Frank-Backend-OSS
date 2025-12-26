@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.exception.ServiceException;
@@ -9,12 +10,14 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.datapermission.core.util.DataPermissionUtils;
+import com.frank.cloud.module.api.FileApi;
 import com.frank.cloud.module.system.entity.DeptDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.UserPostDO;
 import com.frank.cloud.module.system.entity.vo.UserImportExcelVO;
 import com.frank.cloud.module.system.entity.vo.UserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.UserPageReqVO;
+import com.frank.cloud.module.system.entity.vo.UserProfileUpdatePasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.UserProfileUpdateReqVO;
 import com.frank.cloud.module.system.entity.vo.UserSaveReqVO;
 import com.frank.cloud.module.system.mapper.UserMapper;
@@ -33,6 +36,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,6 +53,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXI
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_LIST_IS_EMPTY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_PASSWORD_FAILED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_EXISTS;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUCCESS;
@@ -83,6 +88,9 @@ public class UserServiceImpl implements UserService {
 
     @Value("${sys.user.init-password:12345678}")
     private String userInitPassword;
+
+    @Resource
+    private FileApi fileApi;
 
     /**
      * 新增用户
@@ -182,6 +190,22 @@ public class UserServiceImpl implements UserService {
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
         LogRecordContext.putVariable("newPassword", updateObj.getPassword());
+    }
+
+    /**
+     * 修改用户个人密码
+     *
+     * @param id    用户 Id
+     * @param reqVO 个人密码更新请求
+     */
+    @Override
+    public void updateUserPassword(Long id, UserProfileUpdatePasswordReqVO reqVO) {
+        // 校验旧密码密码
+        validateOldPassword(id, reqVO.getOldPassword());
+        // 执行更新
+        UserDO updateObj = new UserDO().setId(id);
+        updateObj.setPassword(encodePassword(reqVO.getNewPassword())); // 加密密码
+        userMapper.updateById(updateObj);
     }
 
     /**
@@ -336,6 +360,27 @@ public class UserServiceImpl implements UserService {
         validateMobileUnique(id, reqVO.getMobile());
         // 执行更新
         userMapper.updateById(BeanUtils.toBean(reqVO, UserDO.class).setId(id));
+    }
+
+    /**
+     * 更新用户头像
+     *
+     * @param id         用户 Id
+     * @param avatarFile 头像文件
+     * @return 用户头像 URL
+     * @throws Exception Exception
+     */
+    @Override
+    public String updateUserAvatar(Long id, InputStream avatarFile) throws Exception {
+        validateUserExists(id);
+        // 存储文件
+        String avatar = fileApi.createFile(IoUtil.readBytes(avatarFile));
+        // 更新路径
+        UserDO sysUserDO = new UserDO();
+        sysUserDO.setId(id);
+        sysUserDO.setAvatar(avatar);
+        userMapper.updateById(sysUserDO);
+        return avatar;
     }
 
     /**
@@ -502,5 +547,22 @@ public class UserServiceImpl implements UserService {
         Set<Long> deptIds = convertSet(deptService.getChildDeptList(deptId), DeptDO::getId);
         deptIds.add(deptId); // 包括自身
         return deptIds;
+    }
+
+    /**
+     * 校验旧密码
+     *
+     * @param id          用户 Id
+     * @param oldPassword 旧密码
+     */
+    @VisibleForTesting
+    void validateOldPassword(Long id, String oldPassword) {
+        UserDO user = userMapper.selectById(id);
+        if (user == null) {
+            throw exception(USER_NOT_EXISTS);
+        }
+        if (!isPasswordMatch(oldPassword, user.getPassword())) {
+            throw exception(USER_PASSWORD_FAILED);
+        }
     }
 }

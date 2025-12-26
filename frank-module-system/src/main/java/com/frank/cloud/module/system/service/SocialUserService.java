@@ -9,6 +9,7 @@ import com.frank.cloud.module.system.entity.SocialUserDO;
 import com.frank.cloud.module.system.entity.vo.SocialUserPageReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface SocialUserService {
 
@@ -44,6 +45,15 @@ public interface SocialUserService {
      * @return 社交用户分页列表
      */
     PageResult<SocialUserDO> getSocialUserPage(SocialUserPageReqVO pageReqVO);
+
+    /**
+     * 获取指定用户的社交用户列表
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 社交用户列表
+     */
+    List<SocialUserDO> getSocialUserList(Long userId, Integer userType);
 
     /**
      * 获取社交用户
