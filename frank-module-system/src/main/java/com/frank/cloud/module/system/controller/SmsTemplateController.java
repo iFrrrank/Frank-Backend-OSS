@@ -1,0 +1,39 @@
+package com.frank.cloud.module.system.controller;
+
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
+import com.frank.cloud.module.system.service.SmsTemplateService;
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@RestController
+@RequestMapping("/system/sms-template")
+@Validated
+public class SmsTemplateController {
+
+    @Resource
+    private SmsTemplateService smsTemplateService;
+
+    /**
+     * 创建短信模板
+     *
+     * @param createReqVO 创建短信模板请求
+     * @return 短信模板 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建短信模板")
+    @PreAuthorize("@ss.hasPermission('system:sms-template:create')")
+    public CommonResult<Long> createSmsTemplate(@Valid @RequestBody SmsTemplateSaveReqVO createReqVO) {
+        return success(smsTemplateService.createSmsTemplate(createReqVO));
+    }
+}

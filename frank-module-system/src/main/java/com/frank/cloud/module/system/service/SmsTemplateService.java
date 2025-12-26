@@ -1,0 +1,16 @@
+package com.frank.cloud.module.system.service;
+
+import com.frank.cloud.module.system.entity.vo.SmsTemplateSaveReqVO;
+
+import javax.validation.Valid;
+
+public interface SmsTemplateService {
+
+    /**
+     * 创建短信模板
+     *
+     * @param createReqVO 创建短信模板请求
+     * @return 短信模板 Id
+     */
+    Long createSmsTemplate(@Valid SmsTemplateSaveReqVO createReqVO);
+}
