@@ -2,11 +2,14 @@ package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ReflectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.util.http.HttpUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.enums.SocialTypeEnum;
 import com.frank.cloud.module.system.entity.SocialClientDO;
+import com.frank.cloud.module.system.entity.vo.SocialClientSaveReqVO;
 import com.frank.cloud.module.system.mapper.SocialClientMapper;
 import com.frank.cloud.module.system.service.SocialClientService;
 import com.google.common.annotations.VisibleForTesting;
@@ -25,6 +28,7 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_UNIQUE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_USER_AUTH_FAILURE;
 
 @Service
@@ -36,6 +40,22 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     @Resource
     private SocialClientMapper socialClientMapper;
+
+    /**
+     * 创建社交客户端
+     *
+     * @param createReqVO 创建社交客户端请求
+     * @return 社交客户端 Id
+     */
+    @Override
+    public Long createSocialClient(SocialClientSaveReqVO createReqVO) {
+        // 校验社交客户端是否重复
+        validateSocialClientUnique(null, createReqVO.getUserType(), createReqVO.getSocialType());
+        // 插入
+        SocialClientDO client = BeanUtils.toBean(createReqVO, SocialClientDO.class);
+        socialClientMapper.insert(client);
+        return client.getId();
+    }
 
     /**
      * 请求社交平台，获取授权的用户
@@ -78,6 +98,26 @@ public class SocialClientServiceImpl implements SocialClientService {
     }
 
     /**
+     * 校验社交应用是否重复，需要保证 userType + socialType 唯一
+     * 原因是，不同端（userType）选择某个社交登录（socialType）时，需要通过 {@link #buildAuthRequest(Integer, Integer)} 构建对应的请求
+     *
+     * @param id         Id
+     * @param userType   用户类型
+     * @param socialType 社交类型
+     */
+    private void validateSocialClientUnique(Long id, Integer userType, Integer socialType) {
+        SocialClientDO client = socialClientMapper.selectBySocialTypeAndUserType(
+                socialType, userType);
+        if (client == null) {
+            return;
+        }
+        // 新增时，说明重复
+        if (id == null || ObjUtil.notEqual(id, client.getId())) { // 更新时，如果 id 不一致，说明重复
+            throw exception(SOCIAL_CLIENT_UNIQUE);
+        }
+    }
+
+    /**
      * 构建 AuthRequest 对象
      *
      * @param socialType 社交类型
@@ -88,7 +128,7 @@ public class SocialClientServiceImpl implements SocialClientService {
     AuthRequest buildAuthRequest(Integer socialType, Integer userType) {
         // 1. 先查找默认的配置项，从 application-*.yaml 中读取
         AuthRequest request = authRequestFactory.get(SocialTypeEnum.valueOfType(socialType).getSource());
-        Assert.notNull(request, String.format("社交平台（%d）不存在", socialType));
+        Assert.notNull(request, String.format("社交平台(%d)不存在", socialType));
         // 2. 查询 DB 的配置项，如果存在则进行覆盖
         SocialClientDO client = socialClientMapper.selectBySocialTypeAndUserType(socialType, userType);
         if (client != null && Objects.equals(client.getStatus(), CommonStatusEnum.ENABLE.getStatus())) {

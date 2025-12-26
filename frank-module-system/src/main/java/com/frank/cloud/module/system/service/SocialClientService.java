@@ -1,9 +1,20 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.module.enums.SocialTypeEnum;
+import com.frank.cloud.module.system.entity.vo.SocialClientSaveReqVO;
 import com.xingyuv.jushauth.model.AuthUser;
 
+import javax.validation.Valid;
+
 public interface SocialClientService {
+
+    /**
+     * 创建社交客户端
+     *
+     * @param createReqVO 创建社交客户端请求
+     * @return 社交客户端 Id
+     */
+    Long createSocialClient(@Valid SocialClientSaveReqVO createReqVO);
 
     /**
      * 请求社交平台，获取授权的用户
