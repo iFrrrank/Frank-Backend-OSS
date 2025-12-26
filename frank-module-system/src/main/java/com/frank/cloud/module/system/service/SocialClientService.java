@@ -24,6 +24,13 @@ public interface SocialClientService {
     void updateSocialClient(@Valid SocialClientSaveReqVO updateReqVO);
 
     /**
+     * 删除社交客户端
+     *
+     * @param id 社交客户端 Id
+     */
+    void deleteSocialClient(Long id);
+
+    /**
      * 请求社交平台，获取授权的用户
      *
      * @param socialType 社交平台类型

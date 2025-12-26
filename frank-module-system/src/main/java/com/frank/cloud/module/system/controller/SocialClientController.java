@@ -4,12 +4,15 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.system.entity.vo.SocialClientSaveReqVO;
 import com.frank.cloud.module.system.service.SocialClientService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -49,6 +52,21 @@ public class SocialClientController {
     @PreAuthorize("@ss.hasPermission('system:social-client:update')")
     public CommonResult<Boolean> updateSocialClient(@Valid @RequestBody SocialClientSaveReqVO updateReqVO) {
         socialClientService.updateSocialClient(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除社交客户端
+     *
+     * @param id 社交客户端 Id
+     * @return 删除社交客户端是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除社交客户端")
+    @Parameter(name = "id", description = "社交客户端 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('system:social-client:delete')")
+    public CommonResult<Boolean> deleteSocialClient(@RequestParam("id") Long id) {
+        socialClientService.deleteSocialClient(id);
         return success(true);
     }
 }

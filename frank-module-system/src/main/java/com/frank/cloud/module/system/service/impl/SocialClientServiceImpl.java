@@ -76,6 +76,19 @@ public class SocialClientServiceImpl implements SocialClientService {
     }
 
     /**
+     * 删除社交客户端
+     *
+     * @param id 社交客户端 Id
+     */
+    @Override
+    public void deleteSocialClient(Long id) {
+        // 校验存在
+        validateSocialClientExists(id);
+        // 删除
+        socialClientMapper.deleteById(id);
+    }
+
+    /**
      * 请求社交平台，获取授权的用户
      *
      * @param socialType 社交平台类型
