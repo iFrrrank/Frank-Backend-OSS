@@ -146,6 +146,17 @@ public class SmsChannelServiceImpl implements SmsChannelService {
     }
 
     /**
+     * 获取短信客户端
+     *
+     * @param channelCode 短信渠道编码
+     * @return 短信客户端
+     */
+    @Override
+    public SmsClient getSmsClient(String channelCode) {
+        return codeClientCache.getUnchecked(channelCode);
+    }
+
+    /**
      * 校验短信渠道是否存在
      *
      * @param id 短信渠道 Id

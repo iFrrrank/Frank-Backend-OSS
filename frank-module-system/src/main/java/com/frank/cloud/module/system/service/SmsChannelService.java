@@ -63,4 +63,12 @@ public interface SmsChannelService {
      * @return 短信客户端
      */
     SmsClient getSmsClient(Long id);
+
+    /**
+     * 获取短信客户端
+     *
+     * @param channelCode 短信渠道编码
+     * @return 短信客户端
+     */
+    SmsClient getSmsClient(String channelCode);
 }
