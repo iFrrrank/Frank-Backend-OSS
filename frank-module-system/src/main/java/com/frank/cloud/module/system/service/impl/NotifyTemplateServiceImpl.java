@@ -1,0 +1,82 @@
+package com.frank.cloud.module.system.service.impl;
+
+import cn.hutool.core.util.ReUtil;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.system.entity.NotifyTemplateDO;
+import com.frank.cloud.module.system.entity.vo.NotifyTemplateSaveReqVO;
+import com.frank.cloud.module.system.mapper.NotifyTemplateMapper;
+import com.frank.cloud.module.system.service.NotifyTemplateService;
+import com.google.common.annotations.VisibleForTesting;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.regex.Pattern;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.NOTIFY_TEMPLATE_CODE_DUPLICATE;
+
+@Service
+@Validated
+@Slf4j
+public class NotifyTemplateServiceImpl implements NotifyTemplateService {
+
+    /**
+     * 正则表达式，匹配 {} 中的变量
+     */
+    private static final Pattern PATTERN_PARAMS = Pattern.compile("\\{(.*?)}");
+    @Resource
+    private NotifyTemplateMapper notifyTemplateMapper;
+
+    /**
+     * 创建站内信模版
+     *
+     * @param createReqVO 创建站内信模版请求
+     * @return 站内信模版 Id
+     */
+    @Override
+    public Long createNotifyTemplate(NotifyTemplateSaveReqVO createReqVO) {
+        // 校验站内信模板编码是否重复
+        validateNotifyTemplateCodeDuplicate(null, createReqVO.getCode());
+
+        // 插入
+        NotifyTemplateDO notifyTemplate = BeanUtils.toBean(createReqVO, NotifyTemplateDO.class);
+        notifyTemplate.setParams(parseTemplateContentParams(notifyTemplate.getContent()));
+        notifyTemplateMapper.insert(notifyTemplate);
+        return notifyTemplate.getId();
+    }
+
+    /**
+     * 校验站内信模板编码是否重复
+     *
+     * @param id   站内信模板 Id
+     * @param code 站内信模板编码
+     */
+    @VisibleForTesting
+    void validateNotifyTemplateCodeDuplicate(Long id, String code) {
+        NotifyTemplateDO template = notifyTemplateMapper.selectByCode(code);
+        if (template == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的字典类型
+        if (id == null) {
+            throw exception(NOTIFY_TEMPLATE_CODE_DUPLICATE, code);
+        }
+        if (!template.getId().equals(id)) {
+            throw exception(NOTIFY_TEMPLATE_CODE_DUPLICATE, code);
+        }
+    }
+
+    /**
+     * 将站内信模板内容转换为站内信模板参数列表
+     *
+     * @param content 站内信模板内容
+     * @return 站内信模板参数列表
+     */
+    @VisibleForTesting
+    public List<String> parseTemplateContentParams(String content) {
+        return ReUtil.findAllGroup1(PATTERN_PARAMS, content);
+    }
+}
