@@ -6,8 +6,10 @@ import com.frank.cloud.module.system.entity.NotifyTemplateDO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplateSaveReqVO;
 import com.frank.cloud.module.system.mapper.NotifyTemplateMapper;
 import com.frank.cloud.module.system.service.NotifyTemplateService;
+import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -17,6 +19,7 @@ import java.util.regex.Pattern;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.NOTIFY_TEMPLATE_CODE_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.NOTIFY_TEMPLATE_NOT_EXISTS;
 
 @Service
 @Validated
@@ -49,6 +52,25 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     }
 
     /**
+     * 更新站内信模版
+     *
+     * @param updateReqVO 更新站内信模版请求
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE, allEntries = true)
+    public void updateNotifyTemplate(NotifyTemplateSaveReqVO updateReqVO) {
+        // 校验站内信模版是否存在
+        validateNotifyTemplateExists(updateReqVO.getId());
+        // 校验站内信编码是否重复
+        validateNotifyTemplateCodeDuplicate(updateReqVO.getId(), updateReqVO.getCode());
+
+        // 更新
+        NotifyTemplateDO updateObj = BeanUtils.toBean(updateReqVO, NotifyTemplateDO.class);
+        updateObj.setParams(parseTemplateContentParams(updateObj.getContent()));
+        notifyTemplateMapper.updateById(updateObj);
+    }
+
+    /**
      * 校验站内信模板编码是否重复
      *
      * @param id   站内信模板 Id
@@ -78,5 +100,16 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     @VisibleForTesting
     public List<String> parseTemplateContentParams(String content) {
         return ReUtil.findAllGroup1(PATTERN_PARAMS, content);
+    }
+
+    /**
+     * 校验站内信模版是否存在
+     *
+     * @param id 站内信模版 Id
+     */
+    private void validateNotifyTemplateExists(Long id) {
+        if (notifyTemplateMapper.selectById(id) == null) {
+            throw exception(NOTIFY_TEMPLATE_NOT_EXISTS);
+        }
     }
 }

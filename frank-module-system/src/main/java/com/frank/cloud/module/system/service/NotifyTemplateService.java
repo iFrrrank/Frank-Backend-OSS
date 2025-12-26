@@ -13,4 +13,11 @@ public interface NotifyTemplateService {
      * @return 站内信模版 Id
      */
     Long createNotifyTemplate(@Valid NotifyTemplateSaveReqVO createReqVO);
+
+    /**
+     * 更新站内信模版
+     *
+     * @param updateReqVO 更新站内信模版请求
+     */
+    void updateNotifyTemplate(@Valid NotifyTemplateSaveReqVO updateReqVO);
 }
