@@ -4,7 +4,14 @@ import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.DeptDO;
+import com.frank.cloud.module.system.entity.PostDO;
+import com.frank.cloud.module.system.entity.RoleDO;
+import com.frank.cloud.module.system.entity.SocialUserDO;
 import com.frank.cloud.module.system.entity.UserDO;
+import com.frank.cloud.module.system.entity.vo.DeptSimpleRespVO;
+import com.frank.cloud.module.system.entity.vo.PostSimpleRespVO;
+import com.frank.cloud.module.system.entity.vo.RoleSimpleRespVO;
+import com.frank.cloud.module.system.entity.vo.UserProfileRespVO;
 import com.frank.cloud.module.system.entity.vo.UserRespVO;
 import com.frank.cloud.module.system.entity.vo.UserSimpleRespVO;
 import org.mapstruct.Mapper;
@@ -27,6 +34,15 @@ public interface UserConvert {
         if (dept != null) {
             userVO.setDeptName(dept.getName());
         }
+        return userVO;
+    }
+
+    default UserProfileRespVO convert(UserDO user, List<RoleDO> userRoles, DeptDO dept, List<PostDO> posts, List<SocialUserDO> socialUsers) {
+        UserProfileRespVO userVO = BeanUtils.toBean(user, UserProfileRespVO.class);
+        userVO.setRoles(BeanUtils.toBean(userRoles, RoleSimpleRespVO.class));
+        userVO.setDept(BeanUtils.toBean(dept, DeptSimpleRespVO.class));
+        userVO.setPosts(BeanUtils.toBean(posts, PostSimpleRespVO.class));
+        userVO.setSocialUsers(BeanUtils.toBean(socialUsers, UserProfileRespVO.SocialUser.class));
         return userVO;
     }
 
