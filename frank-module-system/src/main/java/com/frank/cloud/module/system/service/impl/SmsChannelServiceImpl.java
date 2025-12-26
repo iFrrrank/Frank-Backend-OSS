@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SmsChannelDO;
+import com.frank.cloud.module.system.entity.vo.SmsChannelPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
 import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClient;
 import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClientFactory;
@@ -75,6 +77,17 @@ public class SmsChannelServiceImpl implements SmsChannelService {
     @Override
     public SmsChannelDO getSmsChannel(Long id) {
         return smsChannelMapper.selectById(id);
+    }
+
+    /**
+     * 获取短信渠道分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 短信渠道分页列表
+     */
+    @Override
+    public PageResult<SmsChannelDO> getSmsChannelPage(SmsChannelPageReqVO pageReqVO) {
+        return smsChannelMapper.selectPage(pageReqVO);
     }
 
     /**

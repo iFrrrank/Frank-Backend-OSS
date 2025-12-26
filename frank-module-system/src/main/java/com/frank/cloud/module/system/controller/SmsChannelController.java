@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SmsChannelDO;
+import com.frank.cloud.module.system.entity.vo.SmsChannelPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelRespVO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
 import com.frank.cloud.module.system.service.SmsChannelService;
@@ -87,5 +89,19 @@ public class SmsChannelController {
     public CommonResult<SmsChannelRespVO> getSmsChannel(@RequestParam("id") Long id) {
         SmsChannelDO channel = smsChannelService.getSmsChannel(id);
         return success(BeanUtils.toBean(channel, SmsChannelRespVO.class));
+    }
+
+    /**
+     * 获取短信渠道分页列表
+     *
+     * @param pageVO 分页请求
+     * @return 短信渠道分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取短信渠道分页列表")
+    @PreAuthorize("@ss.hasPermission('system:sms-channel:query')")
+    public CommonResult<PageResult<SmsChannelRespVO>> getSmsChannelPage(@Valid SmsChannelPageReqVO pageVO) {
+        PageResult<SmsChannelDO> pageResult = smsChannelService.getSmsChannelPage(pageVO);
+        return success(BeanUtils.toBean(pageResult, SmsChannelRespVO.class));
     }
 }

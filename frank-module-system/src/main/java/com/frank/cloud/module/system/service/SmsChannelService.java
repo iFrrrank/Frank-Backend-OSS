@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.SmsChannelDO;
+import com.frank.cloud.module.system.entity.vo.SmsChannelPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SmsChannelSaveReqVO;
 import com.frank.cloud.module.system.framework.sms.core.client.service.SmsClient;
 
@@ -37,6 +39,14 @@ public interface SmsChannelService {
      * @return 短信渠道
      */
     SmsChannelDO getSmsChannel(Long id);
+
+    /**
+     * 获取短信渠道分页列表
+     *
+     * @param pageReqVO 短信渠道分页请求
+     * @return 短信渠道分页列表
+     */
+    PageResult<SmsChannelDO> getSmsChannelPage(SmsChannelPageReqVO pageReqVO);
 
     /**
      * 获取短信客户端
