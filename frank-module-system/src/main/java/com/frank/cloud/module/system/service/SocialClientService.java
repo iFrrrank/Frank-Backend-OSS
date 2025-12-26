@@ -17,6 +17,13 @@ public interface SocialClientService {
     Long createSocialClient(@Valid SocialClientSaveReqVO createReqVO);
 
     /**
+     * 更新社交客户端
+     *
+     * @param updateReqVO 更新社交客户端请求
+     */
+    void updateSocialClient(@Valid SocialClientSaveReqVO updateReqVO);
+
+    /**
      * 请求社交平台，获取授权的用户
      *
      * @param socialType 社交平台类型

@@ -28,6 +28,7 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_UNIQUE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_USER_AUTH_FAILURE;
 
@@ -55,6 +56,23 @@ public class SocialClientServiceImpl implements SocialClientService {
         SocialClientDO client = BeanUtils.toBean(createReqVO, SocialClientDO.class);
         socialClientMapper.insert(client);
         return client.getId();
+    }
+
+    /**
+     * 更新社交客户端
+     *
+     * @param updateReqVO 更新社交客户端请求
+     */
+    @Override
+    public void updateSocialClient(SocialClientSaveReqVO updateReqVO) {
+        // 校验社交客户端是否存在
+        validateSocialClientExists(updateReqVO.getId());
+        // 校验重复
+        validateSocialClientUnique(updateReqVO.getId(), updateReqVO.getUserType(), updateReqVO.getSocialType());
+
+        // 更新
+        SocialClientDO updateObj = BeanUtils.toBean(updateReqVO, SocialClientDO.class);
+        socialClientMapper.updateById(updateObj);
     }
 
     /**
@@ -114,6 +132,17 @@ public class SocialClientServiceImpl implements SocialClientService {
         // 新增时，说明重复
         if (id == null || ObjUtil.notEqual(id, client.getId())) { // 更新时，如果 id 不一致，说明重复
             throw exception(SOCIAL_CLIENT_UNIQUE);
+        }
+    }
+
+    /**
+     * 校验社交客户端是否存在
+     *
+     * @param id 社交客户端 Id
+     */
+    private void validateSocialClientExists(Long id) {
+        if (socialClientMapper.selectById(id) == null) {
+            throw exception(SOCIAL_CLIENT_NOT_EXISTS);
         }
     }
 
