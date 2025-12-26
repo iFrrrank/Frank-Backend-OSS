@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.NotifyTemplateDO;
+import com.frank.cloud.module.system.entity.vo.NotifyTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplateSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,4 +38,12 @@ public interface NotifyTemplateService {
      * @return 站内信模版
      */
     NotifyTemplateDO getNotifyTemplate(Long id);
+
+    /**
+     * 获取站内信模版分页列表
+     *
+     * @param pageReqVO 站内信模版分页请求
+     * @return 站内信模版分页列表
+     */
+    PageResult<NotifyTemplateDO> getNotifyTemplatePage(NotifyTemplatePageReqVO pageReqVO);
 }

@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.NotifyTemplateDO;
+import com.frank.cloud.module.system.entity.vo.NotifyTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplateRespVO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplateSaveReqVO;
 import com.frank.cloud.module.system.service.NotifyTemplateService;
@@ -87,5 +89,19 @@ public class NotifyTemplateController {
     public CommonResult<NotifyTemplateRespVO> getNotifyTemplate(@RequestParam("id") Long id) {
         NotifyTemplateDO template = notifyTemplateService.getNotifyTemplate(id);
         return success(BeanUtils.toBean(template, NotifyTemplateRespVO.class));
+    }
+
+    /**
+     * 获取站内信模版分页列表
+     *
+     * @param pageVO 站内信模版分页请求
+     * @return 站内信模版分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取站内信模版分页列表")
+    @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
+    public CommonResult<PageResult<NotifyTemplateRespVO>> getNotifyTemplatePage(@Valid NotifyTemplatePageReqVO pageVO) {
+        PageResult<NotifyTemplateDO> pageResult = notifyTemplateService.getNotifyTemplatePage(pageVO);
+        return success(BeanUtils.toBean(pageResult, NotifyTemplateRespVO.class));
     }
 }

@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.util.ReUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.NotifyTemplateDO;
+import com.frank.cloud.module.system.entity.vo.NotifyTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplateSaveReqVO;
 import com.frank.cloud.module.system.mapper.NotifyTemplateMapper;
 import com.frank.cloud.module.system.service.NotifyTemplateService;
@@ -30,6 +32,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
      * 正则表达式，匹配 {} 中的变量
      */
     private static final Pattern PATTERN_PARAMS = Pattern.compile("\\{(.*?)}");
+
     @Resource
     private NotifyTemplateMapper notifyTemplateMapper;
 
@@ -93,6 +96,17 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     @Override
     public NotifyTemplateDO getNotifyTemplate(Long id) {
         return notifyTemplateMapper.selectById(id);
+    }
+
+    /**
+     * 获取站内信模版分页列表
+     *
+     * @param pageReqVO 站内信模版分页请求
+     * @return 站内信模版分页列表
+     */
+    @Override
+    public PageResult<NotifyTemplateDO> getNotifyTemplatePage(NotifyTemplatePageReqVO pageReqVO) {
+        return notifyTemplateMapper.selectPage(pageReqVO);
     }
 
     /**
