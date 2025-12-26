@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.module.system.entity.NotifyTemplateDO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplateSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface NotifyTemplateService {
      * @param id 站内信模版 Id
      */
     void deleteNotifyTemplate(Long id);
+
+    /**
+     * 获取站内信模版
+     *
+     * @param id 站内信模版 Id
+     * @return 站内信模版
+     */
+    NotifyTemplateDO getNotifyTemplate(Long id);
 }

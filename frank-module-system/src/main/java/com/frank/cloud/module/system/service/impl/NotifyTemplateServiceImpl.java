@@ -85,6 +85,17 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     }
 
     /**
+     * 获取站内信模版
+     *
+     * @param id 站内信模版 Id
+     * @return 站内信模版
+     */
+    @Override
+    public NotifyTemplateDO getNotifyTemplate(Long id) {
+        return notifyTemplateMapper.selectById(id);
+    }
+
+    /**
      * 校验站内信模板编码是否重复
      *
      * @param id   站内信模板 Id
