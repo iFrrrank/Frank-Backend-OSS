@@ -1,8 +1,10 @@
 package com.frank.cloud.module.system.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SocialClientDO;
+import com.frank.cloud.module.system.entity.vo.SocialClientPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SocialClientRespVO;
 import com.frank.cloud.module.system.entity.vo.SocialClientSaveReqVO;
 import com.frank.cloud.module.system.service.SocialClientService;
@@ -87,5 +89,19 @@ public class SocialClientController {
     public CommonResult<SocialClientRespVO> getSocialClient(@RequestParam("id") Long id) {
         SocialClientDO client = socialClientService.getSocialClient(id);
         return success(BeanUtils.toBean(client, SocialClientRespVO.class));
+    }
+
+    /**
+     * 获取社交客户端分页列表
+     *
+     * @param pageVO 社交客户端分页请求
+     * @return 社交客户端分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取社交客户端分页列表")
+    @PreAuthorize("@ss.hasPermission('system:social-client:query')")
+    public CommonResult<PageResult<SocialClientRespVO>> getSocialClientPage(@Valid SocialClientPageReqVO pageVO) {
+        PageResult<SocialClientDO> pageResult = socialClientService.getSocialClientPage(pageVO);
+        return success(BeanUtils.toBean(pageResult, SocialClientRespVO.class));
     }
 }

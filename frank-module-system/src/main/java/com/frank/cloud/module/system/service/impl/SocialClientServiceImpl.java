@@ -5,10 +5,12 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ReflectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.http.HttpUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.enums.SocialTypeEnum;
 import com.frank.cloud.module.system.entity.SocialClientDO;
+import com.frank.cloud.module.system.entity.vo.SocialClientPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SocialClientSaveReqVO;
 import com.frank.cloud.module.system.mapper.SocialClientMapper;
 import com.frank.cloud.module.system.service.SocialClientService;
@@ -97,6 +99,17 @@ public class SocialClientServiceImpl implements SocialClientService {
     @Override
     public SocialClientDO getSocialClient(Long id) {
         return socialClientMapper.selectById(id);
+    }
+
+    /**
+     * 获取社交客户端分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 社交客户端分页列表
+     */
+    @Override
+    public PageResult<SocialClientDO> getSocialClientPage(SocialClientPageReqVO pageReqVO) {
+        return socialClientMapper.selectPage(pageReqVO);
     }
 
     /**

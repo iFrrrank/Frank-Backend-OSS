@@ -1,7 +1,9 @@
 package com.frank.cloud.module.system.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.enums.SocialTypeEnum;
 import com.frank.cloud.module.system.entity.SocialClientDO;
+import com.frank.cloud.module.system.entity.vo.SocialClientPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SocialClientSaveReqVO;
 import com.xingyuv.jushauth.model.AuthUser;
 
@@ -38,6 +40,14 @@ public interface SocialClientService {
      * @return 社交客户端
      */
     SocialClientDO getSocialClient(Long id);
+
+    /**
+     * 获取社交客户端分页列表
+     *
+     * @param pageReqVO 分页请求
+     * @return 社交客户端分页列表
+     */
+    PageResult<SocialClientDO> getSocialClientPage(SocialClientPageReqVO pageReqVO);
 
     /**
      * 请求社交平台，获取授权的用户
