@@ -78,7 +78,7 @@ public class FrankRedisMQConsumerAutoConfiguration {
         listeners.forEach(listener -> {
             listener.setRedisMQTemplate(redisMQTemplate);
             container.addMessageListener(listener, new ChannelTopic(listener.getChannel()));
-            log.info("[redisMessageListenerContainer][注册 Channel({}) 对应的监听器({})]",
+            log.info("[redisMessageListenerContainer][注册 Channel({})对应的监听器({})]",
                     listener.getChannel(), listener.getClass().getName());
         });
         return container;
@@ -124,7 +124,7 @@ public class FrankRedisMQConsumerAutoConfiguration {
         // 第二步，注册监听器，消费对应的 Stream 主题
         String consumerName = buildConsumerName();
         listeners.parallelStream().forEach(listener -> {
-            log.info("[redisStreamMessageListenerContainer][开始注册 StreamKey({}) 对应的监听器({})]",
+            log.info("[redisStreamMessageListenerContainer][开始注册 StreamKey({})对应的监听器({})]",
                     listener.getStreamKey(), listener.getClass().getName());
             // 创建 listener 对应的消费者分组
             try {
@@ -143,7 +143,7 @@ public class FrankRedisMQConsumerAutoConfiguration {
                     .autoAcknowledge(false) // 不自动 ack
                     .cancelOnError(throwable -> false); // 默认配置，发生异常就取消消费，显然不符合预期；因此，我们设置为 false
             container.register(builder.build(), listener);
-            log.info("[redisStreamMessageListenerContainer][完成注册 StreamKey({}) 对应的监听器({})]",
+            log.info("[redisStreamMessageListenerContainer][完成注册 StreamKey({})对应的监听器({})]",
                     listener.getStreamKey(), listener.getClass().getName());
         });
         return container;

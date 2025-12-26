@@ -48,7 +48,7 @@ public class DictConvert implements Converter<Object> {
         String label = readCellData.getStringValue();
         String value = DictFrameworkUtils.parseDictDataValue(type, label);
         if (value == null) {
-            log.error("[convertToJavaData][type({}) 解析不掉 label({})]", type, label);
+            log.error("[convertToJavaData][type({})解析不掉 label({})]", type, label);
             return null;
         }
         // 将 String 的 value 转换成对应的属性
@@ -78,7 +78,7 @@ public class DictConvert implements Converter<Object> {
         String value = String.valueOf(object);
         String label = DictFrameworkUtils.getDictDataLabel(type, value);
         if (label == null) {
-            log.error("[convertToExcelData][type({}) 转换不了 label({})]", type, value);
+            log.error("[convertToExcelData][type({})转换不了 label({})]", type, value);
             return new WriteCellData<>("");
         }
         // 生成 Excel 小表格
