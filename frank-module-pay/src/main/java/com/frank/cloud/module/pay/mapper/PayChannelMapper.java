@@ -1,0 +1,22 @@
+package com.frank.cloud.module.pay.mapper;
+
+import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.frank.cloud.module.pay.entity.PayChannelDO;
+import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
+
+@Mapper
+public interface PayChannelMapper extends BaseMapperX<PayChannelDO> {
+
+    default PayChannelDO selectByAppIdAndCode(Long appId, String code) {
+        return selectOne(PayChannelDO::getAppId, appId, PayChannelDO::getCode, code);
+    }
+
+    default List<PayChannelDO> selectListByAppId(Long appId, Integer status) {
+        return selectList(new LambdaQueryWrapperX<PayChannelDO>()
+                .eq(PayChannelDO::getAppId, appId)
+                .eq(PayChannelDO::getStatus, status));
+    }
+}
