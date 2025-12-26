@@ -1,13 +1,16 @@
 package com.frank.cloud.module.pay.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.pay.entity.PayAppDO;
 import com.frank.cloud.module.pay.entity.vo.PayAppCreateReqVO;
 import com.frank.cloud.module.pay.entity.vo.PayAppPageReqVO;
 import com.frank.cloud.module.pay.entity.vo.PayAppUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface PayAppService {
 
@@ -63,4 +66,23 @@ public interface PayAppService {
      * @return 支付应用列表
      */
     List<PayAppDO> getAppList();
+
+    /**
+     * 获取支付应用列表
+     *
+     * @param ids 支付应用 Ids
+     * @return 支付应用列表
+     */
+    List<PayAppDO> getAppList(Collection<Long> ids);
+
+    /**
+     * 获取指定编号的商户 Map
+     *
+     * @param ids 应用编号集合
+     * @return 商户 Map
+     */
+    default Map<Long, PayAppDO> getAppMap(Collection<Long> ids) {
+        List<PayAppDO> list = getAppList(ids);
+        return CollectionUtils.convertMap(list, PayAppDO::getId);
+    }
 }

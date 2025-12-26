@@ -1,5 +1,7 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.module.pay.framework.pay.core.client.dto.refund.PayRefundRespDTO;
+
 public interface PayRefundService {
 
     /**
@@ -9,4 +11,12 @@ public interface PayRefundService {
      * @return 退款数量
      */
     Long getRefundCountByAppId(Long appId);
+
+    /**
+     * 支付渠道的退款通知
+     *
+     * @param channelId 支付渠道 Id
+     * @param notify    通知
+     */
+    void notifyRefund(Long channelId, PayRefundRespDTO notify);
 }

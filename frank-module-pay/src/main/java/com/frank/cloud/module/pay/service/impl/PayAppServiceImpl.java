@@ -1,5 +1,6 @@
 package com.frank.cloud.module.pay.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.pay.entity.PayAppDO;
 import com.frank.cloud.module.pay.entity.convert.PayAppConvert;
@@ -15,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -136,6 +139,20 @@ public class PayAppServiceImpl implements PayAppService {
     @Override
     public List<PayAppDO> getAppList() {
         return appMapper.selectList();
+    }
+
+    /**
+     * 获取支付应用列表
+     *
+     * @param ids 支付应用 Ids
+     * @return 支付应用列表
+     */
+    @Override
+    public List<PayAppDO> getAppList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return appMapper.selectByIds(ids);
     }
 
     /**

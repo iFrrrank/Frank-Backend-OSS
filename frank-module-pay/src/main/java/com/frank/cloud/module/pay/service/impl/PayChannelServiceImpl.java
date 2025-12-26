@@ -9,7 +9,9 @@ import com.frank.cloud.module.pay.entity.PayChannelDO;
 import com.frank.cloud.module.pay.entity.convert.PayChannelConvert;
 import com.frank.cloud.module.pay.entity.vo.PayChannelCreateReqVO;
 import com.frank.cloud.module.pay.entity.vo.PayChannelUpdateReqVO;
+import com.frank.cloud.module.pay.framework.pay.core.client.PayClient;
 import com.frank.cloud.module.pay.framework.pay.core.client.PayClientConfig;
+import com.frank.cloud.module.pay.framework.pay.core.client.PayClientFactory;
 import com.frank.cloud.module.pay.framework.pay.core.client.impl.AlipayPayClientConfig;
 import com.frank.cloud.module.pay.framework.pay.core.client.impl.NonePayClientConfig;
 import com.frank.cloud.module.pay.framework.pay.core.client.impl.WxPayClientConfig;
@@ -38,6 +40,9 @@ public class PayChannelServiceImpl implements PayChannelService {
 
     @Resource
     private Validator validator;
+
+    @Resource
+    private PayClientFactory payClientFactory;
 
     /**
      * 创建支付渠道
@@ -130,6 +135,23 @@ public class PayChannelServiceImpl implements PayChannelService {
     @Override
     public List<PayChannelDO> getChannelListByAppIds(Collection<Long> appIds) {
         return payChannelMapper.selectListByAppIds(appIds);
+    }
+
+    /**
+     * 获取指定支付渠道 Id 的支付客户端
+     *
+     * @param channelId 支付渠道 Id
+     * @return 支付客户端
+     */
+    @Override
+    public PayClient getPayClient(Long channelId) {
+        PayChannelDO channel = validPayChannel(channelId);
+        return payClientFactory.createOrUpdatePayClient(channelId, channel.getCode(), channel.getConfig());
+    }
+
+    @Override
+    public PayChannelDO validPayChannel(Long id) {
+        return null;
     }
 
     /**

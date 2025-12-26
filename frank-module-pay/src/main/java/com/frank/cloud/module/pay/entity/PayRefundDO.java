@@ -1,25 +1,26 @@
 package com.frank.cloud.module.pay.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.io.Serializable;
 import java.util.Date;
 
 /**
  * 退款订单
+ * 一个支付订单，可以拥有多个支付退款单
+ * 即 PayOrderDO : PayRefundDO = 1 : n
  */
 @Data
 @Accessors(chain = true)
 @TableName("pay_refund")
-public class PayRefundDO implements Serializable {
-
-    private static final long serialVersionUID = 1L;
+@EqualsAndHashCode(callSuper = true)
+public class PayRefundDO extends BaseDO {
 
     /**
      * 支付退款单 Id
@@ -29,6 +30,9 @@ public class PayRefundDO implements Serializable {
 
     /**
      * 外部退款号
+     * 调用支付渠道时，使用该字段作为对接的退款号：
+     * 1. 微信退款：对应 <a href="https://pay.weixin.qq.com/wiki/doc/api/micropay.php?chapter=9_4">申请退款</a> 的 out_refund_no 字段
+     * 2. 支付宝退款：对应 <a href="https://opendocs.alipay.com/open/02e7go"统一收单交易退款接口></a> 的 out_request_no 字段
      */
     @TableField("no")
     private String no;
@@ -119,6 +123,8 @@ public class PayRefundDO implements Serializable {
 
     /**
      * 支付渠道退款单号
+     * 1. 微信退款：对应 <a href="https://pay.weixin.qq.com/wiki/doc/api/micropay.php?chapter=9_4">申请退款</a> 的 refund_id 字段
+     * 2. 支付宝退款：没有字段
      */
     @TableField("channel_refund_no")
     private String channelRefundNo;
@@ -146,34 +152,4 @@ public class PayRefundDO implements Serializable {
      */
     @TableField("channel_notify_data")
     private String channelNotifyData;
-
-    /**
-     * 创建者
-     */
-    @TableField("creator")
-    private String creator;
-
-    /**
-     * 更新者
-     */
-    @TableField("updater")
-    private String updater;
-
-    /**
-     * 创建时间
-     */
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
-    private Date createTime;
-
-    /**
-     * 更新时间
-     */
-    @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE)
-    private Date updateTime;
-
-    /**
-     * 逻辑删除，0：否；1：是
-     */
-    @TableField("is_deleted")
-    private Boolean isDeleted;
 }
