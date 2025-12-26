@@ -11,6 +11,7 @@ import com.frank.cloud.module.system.entity.SocialUserDO;
 import com.frank.cloud.module.system.entity.UserDO;
 import com.frank.cloud.module.system.entity.convert.UserConvert;
 import com.frank.cloud.module.system.entity.vo.UserProfileRespVO;
+import com.frank.cloud.module.system.entity.vo.UserProfileUpdateReqVO;
 import com.frank.cloud.module.system.service.DeptService;
 import com.frank.cloud.module.system.service.PermissionService;
 import com.frank.cloud.module.system.service.PostService;
@@ -21,10 +22,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
@@ -74,5 +78,18 @@ public class UserProfileController {
         // 获取社交用户信息
         List<SocialUserDO> socialUsers = socialService.getSocialUserList(user.getId(), UserTypeEnum.ADMIN.getValue());
         return success(UserConvert.INSTANCE.convert(user, userRoles, dept, posts, socialUsers));
+    }
+
+    /**
+     * 修改用户个人信息
+     *
+     * @param reqVO 修改用户个人信息请求
+     * @return 修改用户个人信息是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "修改用户个人信息")
+    public CommonResult<Boolean> updateUserProfile(@Valid @RequestBody UserProfileUpdateReqVO reqVO) {
+        userService.updateUserProfile(getLoginUserId(), reqVO);
+        return success(true);
     }
 }
