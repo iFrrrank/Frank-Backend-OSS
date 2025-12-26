@@ -22,7 +22,7 @@ public interface SmsLogService {
     /**
      * 获取短信日志分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 短信日志分页请求
      * @return 短信日志分页列表
      */
     PageResult<SmsLogDO> getSmsLogPage(SmsLogPageReqVO pageReqVO);
