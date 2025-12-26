@@ -20,4 +20,11 @@ public interface NotifyTemplateService {
      * @param updateReqVO 更新站内信模版请求
      */
     void updateNotifyTemplate(@Valid NotifyTemplateSaveReqVO updateReqVO);
+
+    /**
+     * 删除站内信模版
+     *
+     * @param id 站内信模版 Id
+     */
+    void deleteNotifyTemplate(Long id);
 }

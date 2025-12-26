@@ -71,6 +71,20 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     }
 
     /**
+     * 删除站内信模版
+     *
+     * @param id 站内信模版 Id
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE, allEntries = true)
+    public void deleteNotifyTemplate(Long id) {
+        // 校验站内信模版是否存在
+        validateNotifyTemplateExists(id);
+        // 删除
+        notifyTemplateMapper.deleteById(id);
+    }
+
+    /**
      * 校验站内信模板编码是否重复
      *
      * @param id   站内信模板 Id
