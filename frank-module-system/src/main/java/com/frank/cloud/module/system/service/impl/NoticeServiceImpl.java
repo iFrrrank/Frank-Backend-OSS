@@ -47,6 +47,19 @@ public class NoticeServiceImpl implements NoticeService {
     }
 
     /**
+     * 删除通知公告
+     *
+     * @param id 通知公告 Id
+     */
+    @Override
+    public void deleteNotice(Long id) {
+        // 校验通知公告是否存在
+        validateNoticeExists(id);
+        // 删除通知公告
+        noticeMapper.deleteById(id);
+    }
+
+    /**
      * 校验通知公告是否存在
      *
      * @param id 通知公告 Id

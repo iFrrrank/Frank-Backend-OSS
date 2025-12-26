@@ -18,4 +18,11 @@ public interface NoticeService {
      * @param updateReqVO 修改通知公告请求
      */
     void updateNotice(NoticeSaveReqVO updateReqVO);
+
+    /**
+     * 删除通知公告
+     *
+     * @param id 通知公告 Id
+     */
+    void deleteNotice(Long id);
 }
