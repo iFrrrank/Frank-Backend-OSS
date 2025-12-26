@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.controller;
 
+import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -7,6 +8,8 @@ import com.frank.cloud.module.system.entity.NotifyTemplateDO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplateRespVO;
 import com.frank.cloud.module.system.entity.vo.NotifyTemplateSaveReqVO;
+import com.frank.cloud.module.system.entity.vo.NotifyTemplateSendReqVO;
+import com.frank.cloud.module.system.service.NotifySendService;
 import com.frank.cloud.module.system.service.NotifyTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,6 +36,9 @@ public class NotifyTemplateController {
 
     @Resource
     private NotifyTemplateService notifyTemplateService;
+
+    @Resource
+    private NotifySendService notifySendService;
 
     /**
      * 创建站内信模版
@@ -103,5 +109,22 @@ public class NotifyTemplateController {
     public CommonResult<PageResult<NotifyTemplateRespVO>> getNotifyTemplatePage(@Valid NotifyTemplatePageReqVO pageVO) {
         PageResult<NotifyTemplateDO> pageResult = notifyTemplateService.getNotifyTemplatePage(pageVO);
         return success(BeanUtils.toBean(pageResult, NotifyTemplateRespVO.class));
+    }
+
+    /**
+     * 发送站内信
+     *
+     * @param sendReqVO 发送站内信请求
+     * @return 发送日志 Id
+     */
+    @PostMapping("/send-notify")
+    @Operation(summary = "发送站内信")
+    @PreAuthorize("@ss.hasPermission('system:notify-template:send-notify')")
+    public CommonResult<Long> sendNotify(@Valid @RequestBody NotifyTemplateSendReqVO sendReqVO) {
+        if (UserTypeEnum.MEMBER.getValue().equals(sendReqVO.getUserType())) {
+            return success(notifySendService.sendSingleNotifyToMember(sendReqVO.getUserId(), sendReqVO.getTemplateCode(), sendReqVO.getTemplateParams()));
+        } else {
+            return success(notifySendService.sendSingleNotifyToAdmin(sendReqVO.getUserId(), sendReqVO.getTemplateCode(), sendReqVO.getTemplateParams()));
+        }
     }
 }

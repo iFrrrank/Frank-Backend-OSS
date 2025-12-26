@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service.impl;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.NotifyMessageDO;
+import com.frank.cloud.module.system.entity.NotifyTemplateDO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessageMyPageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessagePageReqVO;
 import com.frank.cloud.module.system.mapper.NotifyMessageMapper;
@@ -12,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Validated
@@ -101,5 +103,25 @@ public class NotifyMessageServiceImpl implements NotifyMessageService {
     @Override
     public Long getUnreadNotifyMessageCount(Long userId, Integer userType) {
         return notifyMessageMapper.selectUnreadCountByUserIdAndUserType(userId, userType);
+    }
+
+    /**
+     * 创建站内信
+     *
+     * @param userId          用户 Id
+     * @param userType        用户类型
+     * @param template        模版信息
+     * @param templateContent 模版内容
+     * @param templateParams  模版参数
+     * @return 站内信 Id
+     */
+    @Override
+    public Long createNotifyMessage(Long userId, Integer userType, NotifyTemplateDO template, String templateContent, Map<String, Object> templateParams) {
+        NotifyMessageDO message = new NotifyMessageDO().setUserId(userId).setUserType(userType)
+                .setTemplateId(template.getId()).setTemplateCode(template.getCode())
+                .setTemplateType(template.getType()).setTemplateNickname(template.getNickname())
+                .setTemplateContent(templateContent).setTemplateParams(templateParams).setReadStatus(false);
+        notifyMessageMapper.insert(message);
+        return message.getId();
     }
 }

@@ -1,6 +1,7 @@
 package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.util.ReUtil;
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.NotifyTemplateDO;
@@ -12,11 +13,13 @@ import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -107,6 +110,30 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     @Override
     public PageResult<NotifyTemplateDO> getNotifyTemplatePage(NotifyTemplatePageReqVO pageReqVO) {
         return notifyTemplateMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 格式化站内信模板内容
+     *
+     * @param content        站内信模板内容
+     * @param templateParams 站内信模板参数
+     * @return 格式化后的站内信模板
+     */
+    @Override
+    public String formatNotifyTemplateContent(String content, Map<String, Object> templateParams) {
+        return StrUtil.format(content, templateParams);
+    }
+
+    /**
+     * 从缓存中获取站内信模板
+     *
+     * @param templateCode 站内信模板编码
+     * @return 站内信模板
+     */
+    @Override
+    @Cacheable(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE, key = "#code", unless = "#result == null")
+    public NotifyTemplateDO getNotifyTemplateByCodeFromCache(String templateCode) {
+        return notifyTemplateMapper.selectByCode(templateCode);
     }
 
     /**

@@ -2,11 +2,13 @@ package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.NotifyMessageDO;
+import com.frank.cloud.module.system.entity.NotifyTemplateDO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessageMyPageReqVO;
 import com.frank.cloud.module.system.entity.vo.NotifyMessagePageReqVO;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface NotifyMessageService {
 
@@ -71,4 +73,16 @@ public interface NotifyMessageService {
      * @return 未读站内信数量
      */
     Long getUnreadNotifyMessageCount(Long userId, Integer userType);
+
+    /**
+     * 创建站内信
+     *
+     * @param userId          用户 Id
+     * @param userType        用户类型
+     * @param template        模版信息
+     * @param templateContent 模版内容
+     * @param templateParams  模版参数
+     * @return 站内信 Id
+     */
+    Long createNotifyMessage(Long userId, Integer userType, NotifyTemplateDO template, String templateContent, Map<String, Object> templateParams);
 }
