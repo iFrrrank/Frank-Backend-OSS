@@ -4,6 +4,7 @@ import com.frank.cloud.module.enums.PayOrderStatusEnum;
 import com.frank.cloud.module.pay.framework.pay.core.client.exception.PayClientException;
 import com.frank.cloud.module.pay.framework.pay.core.enums.PayOrderDisplayModeEnum;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
  * 渠道支付订单 Response DTO
  */
 @Data
+@Accessors(chain = true)
 public class PayOrderRespDTO {
 
     /**

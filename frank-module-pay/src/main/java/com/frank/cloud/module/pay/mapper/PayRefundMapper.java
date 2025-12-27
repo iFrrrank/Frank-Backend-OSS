@@ -10,4 +10,8 @@ public interface PayRefundMapper extends BaseMapperX<PayRefundDO> {
     default Long selectCountByAppId(Long appId) {
         return selectCount(PayRefundDO::getAppId, appId);
     }
+
+    default PayRefundDO selectByNo(String no) {
+        return selectOne(PayRefundDO::getNo, no);
+    }
 }

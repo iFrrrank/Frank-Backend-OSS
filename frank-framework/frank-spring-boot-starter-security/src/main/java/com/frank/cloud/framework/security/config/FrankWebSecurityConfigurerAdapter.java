@@ -125,7 +125,7 @@ public class FrankWebSecurityConfigurerAdapter {
         Multimap<HttpMethod, String> permitAllUrls = getPermitAllUrlsFromAnnotations();
         // 设置每个请求的权限
         httpSecurity
-                // ①：全局共享规则
+                // 1. 全局共享规则
                 .authorizeRequests()
                 // 1.1 静态资源，可匿名访问
                 .antMatchers(HttpMethod.GET, "/*.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()

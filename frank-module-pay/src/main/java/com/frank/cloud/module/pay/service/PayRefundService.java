@@ -28,4 +28,12 @@ public interface PayRefundService {
      * @return 退款订单
      */
     PayRefundDO getRefund(Long id);
+
+    /**
+     * 获取退款订单
+     *
+     * @param no 外部退款单号
+     * @return 退款订单
+     */
+    PayRefundDO getRefundByNo(String no);
 }

@@ -2,6 +2,7 @@ package com.frank.cloud.module.pay.framework.pay.core.client.dto.transfer;
 
 import com.frank.cloud.module.enums.PayTransferStatusEnum;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
@@ -9,6 +10,7 @@ import java.time.LocalDateTime;
  * 统一转账 Response DTO
  */
 @Data
+@Accessors(chain = true)
 public class PayTransferRespDTO {
 
     /**

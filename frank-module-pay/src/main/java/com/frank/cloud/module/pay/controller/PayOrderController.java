@@ -21,7 +21,7 @@ import com.frank.cloud.module.pay.entity.vo.PayOrderPageReqVO;
 import com.frank.cloud.module.pay.entity.vo.PayOrderRespVO;
 import com.frank.cloud.module.pay.entity.vo.PayOrderSubmitReqVO;
 import com.frank.cloud.module.pay.entity.vo.PayOrderSubmitRespVO;
-import com.frank.cloud.module.pay.framework.pay.core.client.impl.WalletPayClient;
+import com.frank.cloud.module.pay.framework.pay.core.client.impl.wallet.WalletPayClient;
 import com.frank.cloud.module.pay.service.PayAppService;
 import com.frank.cloud.module.pay.service.PayOrderService;
 import com.frank.cloud.module.pay.service.PayWalletService;

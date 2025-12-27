@@ -1,4 +1,4 @@
-package com.frank.cloud.module.pay.framework.pay.core.client.impl;
+package com.frank.cloud.module.pay.framework.pay.core.client.impl.alipay;
 
 import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 import com.frank.cloud.module.pay.framework.pay.core.client.PayClientConfig;

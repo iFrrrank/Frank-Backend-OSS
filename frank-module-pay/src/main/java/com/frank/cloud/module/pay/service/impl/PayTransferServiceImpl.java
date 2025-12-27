@@ -43,4 +43,15 @@ public class PayTransferServiceImpl implements PayTransferService {
     public PayTransferDO getTransfer(Long id) {
         return transferMapper.selectById(id);
     }
+
+    /**
+     * 根据转账单号获取转账单
+     *
+     * @param no 转账单号
+     * @return 转账单
+     */
+    @Override
+    public PayTransferDO getTransferByNo(String no) {
+        return transferMapper.selectByNo(no);
+    }
 }

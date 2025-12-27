@@ -1,4 +1,4 @@
-package com.frank.cloud.module.pay.framework.pay.core.client.impl;
+package com.frank.cloud.module.pay.framework.pay.core.client.impl.weixin;
 
 import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 import com.frank.cloud.module.pay.framework.pay.core.client.PayClientConfig;
@@ -27,10 +27,10 @@ public class WxPayClientConfig implements PayClientConfig {
     public static final String API_VERSION_V3 = "v3";
 
     /**
-     * 公众号或者小程序的 appId
+     * 公众号或者小程序的 appid
      * 只有公众号或小程序需要该字段
      */
-    @NotBlank(message = "appId 不能为空", groups = {V2.class, V3.class})
+    @NotBlank(message = "APPID 不能为空", groups = {V2.class, V3.class})
     private String appId;
 
     /**
@@ -80,7 +80,6 @@ public class WxPayClientConfig implements PayClientConfig {
      * pub_key.pem 证书文件的对应字符串
      */
     private String publicKeyContent;
-
     @NotBlank(message = "publicKeyId 不能为空", groups = V3.class)
     private String publicKeyId;
 
@@ -90,13 +89,13 @@ public class WxPayClientConfig implements PayClientConfig {
     }
 
     /**
-     * 分组校验 v2 版本
+     * 分组校验 v2版本
      */
     public interface V2 {
     }
 
     /**
-     * 分组校验 v3 版本
+     * 分组校验 v3版本
      */
     public interface V3 {
     }

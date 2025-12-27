@@ -238,6 +238,17 @@ public class PayOrderServiceImpl implements PayOrderService {
     }
 
     /**
+     * 获取支付订单
+     *
+     * @param no 支付订单号
+     * @return 支付订单
+     */
+    @Override
+    public PayOrderExtensionDO getOrderExtensionByNo(String no) {
+        return orderExtensionMapper.selectByNo(no);
+    }
+
+    /**
      * 更新 PayOrder 支付成功
      *
      * @param channel 支付渠道

@@ -6,9 +6,9 @@ package com.frank.cloud.module.pay.framework.pay.core.client;
 public interface PayClientFactory {
 
     /**
-     * 获得支付客户端
+     * 获取支付客户端
      *
-     * @param channelId 渠道编号
+     * @param channelId 支付渠道 Id
      * @return 支付客户端
      */
     PayClient getPayClient(Long channelId);
@@ -17,8 +17,9 @@ public interface PayClientFactory {
      * 创建支付客户端
      *
      * @param channelId   支付渠道 Id
-     * @param channelCode 渠道编码
+     * @param channelCode 支付渠道编码
      * @param config      支付配置
+     * @param <T>         PayClientConfig 配置
      * @return 支付客户端
      */
     <T extends PayClientConfig> PayClient createOrUpdatePayClient(Long channelId, String channelCode, T config);

@@ -54,4 +54,15 @@ public class PayRefundServiceImpl implements PayRefundService {
     public PayRefundDO getRefund(Long id) {
         return refundMapper.selectById(id);
     }
+
+    /**
+     * 获取退款订单
+     *
+     * @param no 外部退款单号
+     * @return 退款订单
+     */
+    @Override
+    public PayRefundDO getRefundByNo(String no) {
+        return refundMapper.selectByNo(no);
+    }
 }

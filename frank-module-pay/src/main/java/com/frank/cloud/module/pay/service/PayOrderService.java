@@ -81,4 +81,12 @@ public interface PayOrderService {
      * @return 支付订单列表
      */
     List<PayOrderDO> getOrderList(PayOrderExportReqVO exportReqVO);
+
+    /**
+     * 获取支付订单
+     *
+     * @param no 支付订单号
+     * @return 支付订单
+     */
+    PayOrderExtensionDO getOrderExtensionByNo(String no);
 }

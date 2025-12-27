@@ -71,11 +71,6 @@ public enum PayChannelEnum implements ArrayValuable<String> {
     ALIPAY_BAR("alipay_bar", "支付宝条码支付"),
 
     /**
-     * 模拟支付
-     */
-    MOCK("mock", "模拟支付"),
-
-    /**
      * 钱包支付
      */
     WALLET("wallet", "钱包支付");
