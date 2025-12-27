@@ -2,6 +2,7 @@ package com.frank.cloud.module.pay.framework.pay.core.client.dto.order;
 
 import com.frank.cloud.module.pay.framework.pay.core.enums.PayOrderDisplayModeEnum;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.URL;
 
@@ -15,6 +16,7 @@ import java.util.Map;
  * 统一下单 Request DTO
  */
 @Data
+@Accessors(chain = true)
 public class PayOrderUnifiedReqDTO {
 
     /**

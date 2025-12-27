@@ -15,8 +15,6 @@ public interface DictTypeConstants {
      */
     String COMMON_STATUS = "common_status";
 
-    // ========== SYSTEM 模块 ==========
-
     /**
      * 用户性别
      */
@@ -56,5 +54,30 @@ public interface DictTypeConstants {
      * 短信接收状态
      */
     String SMS_RECEIVE_STATUS = "system_sms_receive_status";
+
+    /**
+     * 支付渠道编码
+     */
+    String CHANNEL_CODE = "pay_channel_code";
+
+    /**
+     * 支付渠道
+     */
+    String ORDER_STATUS = "pay_order_status";
+
+    /**
+     * 退款状态
+     */
+    String REFUND_STATUS = "pay_order_status";
+
+    /**
+     * 回调状态
+     */
+    String NOTIFY_STATUS = "pay_notify_status";
+
+    /**
+     * 转账状态
+     */
+    String TRANSFER_STATUS = "pay_transfer_status";
 }
 

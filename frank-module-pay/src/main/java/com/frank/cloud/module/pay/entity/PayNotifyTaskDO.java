@@ -9,13 +9,19 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @Accessors(chain = true)
 @TableName("pay_notify_task")
 @EqualsAndHashCode(callSuper = true)
 public class PayNotifyTaskDO extends BaseDO {
+
+    /**
+     * 通知频率，单位为秒
+     * 算上首次的通知，实际是一共 1 + 8 = 9 次
+     */
+    public static final Integer[] NOTIFY_FREQUENCY = new Integer[]{15, 15, 30, 180, 1800, 1800, 1800, 3600};
 
     /**
      * 支付通知任务 Id
@@ -68,13 +74,13 @@ public class PayNotifyTaskDO extends BaseDO {
      * 下一次通知时间
      */
     @TableField("next_notify_time")
-    private Date nextNotifyTime;
+    private LocalDateTime nextNotifyTime;
 
     /**
      * 最后一次执行时间
      */
     @TableField("last_execute_time")
-    private Date lastExecuteTime;
+    private LocalDateTime lastExecuteTime;
 
     /**
      * 当前通知次数

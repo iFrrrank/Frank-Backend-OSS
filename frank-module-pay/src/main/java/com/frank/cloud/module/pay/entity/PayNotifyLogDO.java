@@ -5,11 +5,13 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 @Data
+@Builder
 @Accessors(chain = true)
 @TableName("pay_notify_log")
 @EqualsAndHashCode(callSuper = true)

@@ -5,13 +5,15 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
+@Builder
 @Accessors(chain = true)
 @TableName("pay_order")
 @EqualsAndHashCode(callSuper = true)
@@ -69,7 +71,7 @@ public class PayOrderDO extends BaseDO {
      * 支付金额，单位：分
      */
     @TableField("price")
-    private Long price;
+    private Integer price;
 
     /**
      * 支付渠道手续费，单位：百分比
@@ -81,7 +83,7 @@ public class PayOrderDO extends BaseDO {
      * 支付渠道手续金额，单位：分
      */
     @TableField("channel_fee_price")
-    private Long channelFeePrice;
+    private Integer channelFeePrice;
 
     /**
      * 支付状态
@@ -99,13 +101,13 @@ public class PayOrderDO extends BaseDO {
      * 订单失效时间
      */
     @TableField("expire_time")
-    private Date expireTime;
+    private LocalDateTime expireTime;
 
     /**
      * 订单支付成功时间
      */
     @TableField("success_time")
-    private Date successTime;
+    private LocalDateTime successTime;
 
     /**
      * 支付成功的订单拓展单编号

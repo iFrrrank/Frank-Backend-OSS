@@ -1,7 +1,10 @@
 package com.frank.cloud.module.pay.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.constants.ErrorCodeConstants;
 import com.frank.cloud.module.pay.entity.PayAppDO;
 import com.frank.cloud.module.pay.entity.convert.PayAppConvert;
 import com.frank.cloud.module.pay.entity.vo.PayAppCreateReqVO;
@@ -156,6 +159,19 @@ public class PayAppServiceImpl implements PayAppService {
     }
 
     /**
+     * 校验支付应用的合法性
+     * 如果不合法，抛出 {@link ServiceException} 业务异常
+     *
+     * @param id 支付应用 Id
+     * @return 支付应用
+     */
+    @Override
+    public PayAppDO validPayApp(Long id) {
+        PayAppDO app = appMapper.selectById(id);
+        return validatePayApp(app);
+    }
+
+    /**
      * 验证 appKey 是否重复
      *
      * @param id     支付应用 Id
@@ -184,5 +200,23 @@ public class PayAppServiceImpl implements PayAppService {
         if (appMapper.selectById(id) == null) {
             throw exception(APP_NOT_FOUND);
         }
+    }
+
+    /**
+     * 校验支付应用的有效性：存在 + 开启
+     *
+     * @param app 待校验的支付应用
+     * @return 校验通过的支付应用
+     */
+    private PayAppDO validatePayApp(PayAppDO app) {
+        // 校验是否存在
+        if (app == null) {
+            throw exception(ErrorCodeConstants.APP_NOT_FOUND);
+        }
+        // 校验是否禁用
+        if (CommonStatusEnum.isDisable(app.getStatus())) {
+            throw exception(ErrorCodeConstants.APP_IS_DISABLE);
+        }
+        return app;
     }
 }

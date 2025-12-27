@@ -32,4 +32,12 @@ public interface PayNotifyService {
      * @return 回调通知分页列表
      */
     PageResult<PayNotifyTaskDO> getNotifyTaskPage(PayNotifyTaskPageReqVO pageReqVO);
+
+    /**
+     * 创建回调通知任务
+     *
+     * @param type   类型
+     * @param dataId 数据编号
+     */
+    void createPayNotifyTask(Integer type, Long dataId);
 }

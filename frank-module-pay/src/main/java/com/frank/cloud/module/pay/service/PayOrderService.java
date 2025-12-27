@@ -1,8 +1,27 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.pay.entity.PayOrderDO;
+import com.frank.cloud.module.pay.entity.PayOrderExtensionDO;
+import com.frank.cloud.module.pay.entity.vo.PayOrderExportReqVO;
+import com.frank.cloud.module.pay.entity.vo.PayOrderPageReqVO;
+import com.frank.cloud.module.pay.entity.vo.PayOrderSubmitReqVO;
+import com.frank.cloud.module.pay.entity.vo.PayOrderSubmitRespVO;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.order.PayOrderRespDTO;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
+import java.util.List;
+
 public interface PayOrderService {
+
+    /**
+     * 获取支付订单
+     *
+     * @param id 支付订单号
+     * @return 支付订单
+     */
+    PayOrderDO getOrder(Long id);
 
     /**
      * 获取指定支付应用的订单数量
@@ -19,4 +38,47 @@ public interface PayOrderService {
      * @param notify    通知
      */
     void notifyOrder(Long channelId, PayOrderRespDTO notify);
+
+    /**
+     * 同步订单的支付状态
+     * 1. Quietly 表示，即使同步失败，也不会抛出异常
+     * 2. 什么时候回出现异常？因为是主动同步，可能和支付渠道的异步回调存在并发冲突，导致抛出异常
+     *
+     * @param id 订单号
+     */
+    void syncOrderQuietly(Long id);
+
+    /**
+     * 获取支付订单详情
+     *
+     * @param id 支付订单号
+     * @return 支付订单
+     */
+    PayOrderExtensionDO getOrderExtension(Long id);
+
+    /**
+     * 提交支付
+     * 此时，会发起支付渠道的调用
+     *
+     * @param reqVO  提交支付请求
+     * @param userIp 提交支付 IP
+     * @return 提交支付结果
+     */
+    PayOrderSubmitRespVO submitOrder(@Valid PayOrderSubmitReqVO reqVO, @NotEmpty(message = "提交 IP 不能为空") String userIp);
+
+    /**
+     * 获取支付订单分页列表
+     *
+     * @param pageReqVO 支付订单分页请求
+     * @return 支付订单分页列表
+     */
+    PageResult<PayOrderDO> getOrderPage(PayOrderPageReqVO pageReqVO);
+
+    /**
+     * 获取支付订单列表，用于 Excel 导出
+     *
+     * @param exportReqVO 导出支付订单请求
+     * @return 支付订单列表
+     */
+    List<PayOrderDO> getOrderList(PayOrderExportReqVO exportReqVO);
 }

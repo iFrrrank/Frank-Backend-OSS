@@ -76,11 +76,21 @@ public interface PayChannelService {
     PayClient getPayClient(Long channelId);
 
     /**
-     * 支付渠道的合法性
+     * 校验支付渠道的合法性
      * 如果不合法，抛出 {@link ServiceException} 业务异常
      *
      * @param id 支付渠道 Id
      * @return 支付渠道信息
      */
     PayChannelDO validPayChannel(Long id);
+
+    /**
+     * 校验支付渠道的合法性
+     * 如果不合法，抛出 {@link ServiceException} 业务异常
+     *
+     * @param appId 支付应用 Id
+     * @param code  支付渠道编码
+     * @return 支付渠道
+     */
+    PayChannelDO validPayChannel(Long appId, String code);
 }

@@ -1,5 +1,6 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.pay.entity.PayAppDO;
@@ -85,4 +86,13 @@ public interface PayAppService {
         List<PayAppDO> list = getAppList(ids);
         return CollectionUtils.convertMap(list, PayAppDO::getId);
     }
+
+    /**
+     * 校验支付应用的合法性
+     * 如果不合法，抛出 {@link ServiceException} 业务异常
+     *
+     * @param id 支付应用 Id
+     * @return 支付应用
+     */
+    PayAppDO validPayApp(Long id);
 }

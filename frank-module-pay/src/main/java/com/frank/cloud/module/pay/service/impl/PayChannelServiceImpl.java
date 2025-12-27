@@ -3,6 +3,7 @@ package com.frank.cloud.module.pay.service.impl;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.module.enums.PayChannelEnum;
 import com.frank.cloud.module.pay.entity.PayChannelDO;
@@ -28,6 +29,7 @@ import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_EXIST_SAME_CHANNEL_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_IS_DISABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_NOT_FOUND;
 
 @Service
@@ -149,9 +151,47 @@ public class PayChannelServiceImpl implements PayChannelService {
         return payClientFactory.createOrUpdatePayClient(channelId, channel.getCode(), channel.getConfig());
     }
 
+    /**
+     * 校验支付渠道的合法性
+     * 如果不合法，抛出 {@link ServiceException} 业务异常
+     *
+     * @param id 支付渠道 Id
+     * @return 支付渠道信息
+     */
     @Override
     public PayChannelDO validPayChannel(Long id) {
-        return null;
+        PayChannelDO channel = payChannelMapper.selectById(id);
+        validPayChannel(channel);
+        return channel;
+    }
+
+    /**
+     * 校验支付渠道的合法性
+     * 如果不合法，抛出 {@link ServiceException} 业务异常
+     *
+     * @param appId 支付应用 Id
+     * @param code  支付渠道编码
+     * @return 支付渠道
+     */
+    @Override
+    public PayChannelDO validPayChannel(Long appId, String code) {
+        PayChannelDO channel = payChannelMapper.selectByAppIdAndCode(appId, code);
+        validPayChannel(channel);
+        return channel;
+    }
+
+    /**
+     * 校验支付渠道
+     *
+     * @param channel 支付渠道
+     */
+    private void validPayChannel(PayChannelDO channel) {
+        if (channel == null) {
+            throw exception(CHANNEL_NOT_FOUND);
+        }
+        if (CommonStatusEnum.DISABLE.getStatus().equals(channel.getStatus())) {
+            throw exception(CHANNEL_IS_DISABLE);
+        }
     }
 
     /**

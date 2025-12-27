@@ -1,7 +1,9 @@
 package com.frank.cloud.module.pay.service.impl;
 
 import com.frank.cloud.module.pay.entity.PayChannelDO;
+import com.frank.cloud.module.pay.entity.PayTransferDO;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.transfer.PayTransferRespDTO;
+import com.frank.cloud.module.pay.mapper.PayTransferMapper;
 import com.frank.cloud.module.pay.service.PayChannelService;
 import com.frank.cloud.module.pay.service.PayTransferService;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,9 @@ public class PayTransferServiceImpl implements PayTransferService {
 
     @Resource
     private PayChannelService channelService;
+
+    @Resource
+    private PayTransferMapper transferMapper;
 
     /**
      * 支付渠道的转账通知
@@ -26,5 +31,16 @@ public class PayTransferServiceImpl implements PayTransferService {
         PayChannelDO channel = channelService.validPayChannel(channelId);
         // TODO: 通知转账结果给对应的业务
         // TenantUtils.execute(channel.getTenantId(), () -> getSelf().notifyTransfer(channel, notify));
+    }
+
+    /**
+     * 获取转账单
+     *
+     * @param id 转账单 Id
+     * @return 转账单
+     */
+    @Override
+    public PayTransferDO getTransfer(Long id) {
+        return transferMapper.selectById(id);
     }
 }

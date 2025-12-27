@@ -1,0 +1,28 @@
+package com.frank.cloud.module.pay.mapper;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.module.pay.entity.PayOrderExtensionDO;
+import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
+
+@Mapper
+public interface PayOrderExtensionMapper extends BaseMapperX<PayOrderExtensionDO> {
+
+    default PayOrderExtensionDO selectByNo(String no) {
+        return selectOne(PayOrderExtensionDO::getNo, no);
+    }
+
+    default List<PayOrderExtensionDO> selectListByOrderIdAndStatus(Long orderId, Integer status) {
+        return selectList(PayOrderExtensionDO::getOrderId, orderId, PayOrderExtensionDO::getStatus, status);
+    }
+
+    default List<PayOrderExtensionDO> selectListByOrderId(Long orderId) {
+        return selectList(PayOrderExtensionDO::getOrderId, orderId);
+    }
+
+    default int updateByIdAndStatus(Long id, Integer status, PayOrderExtensionDO update) {
+        return update(update, new LambdaQueryWrapper<PayOrderExtensionDO>().eq(PayOrderExtensionDO::getId, id).eq(PayOrderExtensionDO::getStatus, status));
+    }
+}

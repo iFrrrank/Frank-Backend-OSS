@@ -1,5 +1,6 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.module.pay.entity.PayTransferDO;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.transfer.PayTransferRespDTO;
 
 public interface PayTransferService {
@@ -11,4 +12,12 @@ public interface PayTransferService {
      * @param notify    通知
      */
     void notifyTransfer(Long channelId, PayTransferRespDTO notify);
+
+    /**
+     * 获取转账单
+     *
+     * @param id 转账单 Id
+     * @return 转账单
+     */
+    PayTransferDO getTransfer(Long id);
 }

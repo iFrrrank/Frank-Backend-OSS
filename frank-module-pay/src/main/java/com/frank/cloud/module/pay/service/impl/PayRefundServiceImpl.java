@@ -1,6 +1,7 @@
 package com.frank.cloud.module.pay.service.impl;
 
 import com.frank.cloud.module.pay.entity.PayChannelDO;
+import com.frank.cloud.module.pay.entity.PayRefundDO;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.refund.PayRefundRespDTO;
 import com.frank.cloud.module.pay.mapper.PayRefundMapper;
 import com.frank.cloud.module.pay.service.PayChannelService;
@@ -41,5 +42,16 @@ public class PayRefundServiceImpl implements PayRefundService {
         PayChannelDO channel = channelService.validPayChannel(channelId);
         // TODO: 更新退款订单
         // TenantUtils.execute(channel.getTenantId(), () -> getSelf().notifyRefund(channel, notify));
+    }
+
+    /**
+     * 获取退款订单
+     *
+     * @param id 订单号
+     * @return 退款订单
+     */
+    @Override
+    public PayRefundDO getRefund(Long id) {
+        return refundMapper.selectById(id);
     }
 }
