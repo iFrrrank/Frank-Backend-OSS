@@ -5,17 +5,24 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
+@Builder
 @Accessors(chain = true)
 @TableName("infra_api_error_log")
 @EqualsAndHashCode(callSuper = true)
 public class ApiErrorLogDO extends BaseDO {
+
+    /**
+     * {@link #requestParams} 的最大长度
+     */
+    public static final Integer REQUEST_PARAMS_MAX_LENGTH = 8000;
 
     /**
      * 错误日志 Id
@@ -39,7 +46,7 @@ public class ApiErrorLogDO extends BaseDO {
      * 用户类型
      */
     @TableField("user_type")
-    private Byte userType;
+    private Integer userType;
 
     /**
      * 应用名
@@ -81,7 +88,7 @@ public class ApiErrorLogDO extends BaseDO {
      * 异常发生时间
      */
     @TableField("exception_time")
-    private Date exceptionTime;
+    private LocalDateTime exceptionTime;
 
     /**
      * 异常名
@@ -135,17 +142,17 @@ public class ApiErrorLogDO extends BaseDO {
      * 处理状态
      */
     @TableField("process_status")
-    private Byte processStatus;
+    private Integer processStatus;
 
     /**
      * 处理时间
      */
     @TableField("process_time")
-    private Date processTime;
+    private LocalDateTime processTime;
 
     /**
      * 处理用户 Id
      */
     @TableField("process_user_id")
-    private Integer processUserId;
+    private Long processUserId;
 }

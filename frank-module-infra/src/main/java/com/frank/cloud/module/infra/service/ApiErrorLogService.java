@@ -1,5 +1,27 @@
 package com.frank.cloud.module.infra.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.infra.entity.ApiErrorLogDO;
+import com.frank.cloud.module.infra.entity.vo.ApiErrorLogPageReqVO;
+
+import javax.validation.Valid;
+
 public interface ApiErrorLogService {
 
+    /**
+     * 更新 API 错误日志的状态
+     *
+     * @param id            API 错误日志 Id
+     * @param processStatus 处理状态
+     * @param processUserId 处理人 Id
+     */
+    void updateApiErrorLogProcess(Long id, Integer processStatus, Long processUserId);
+
+    /**
+     * 获取 API 错误日志分页列表
+     *
+     * @param pageReqVO API 错误日志分页请求
+     * @return API 错误日志分页列表
+     */
+    PageResult<ApiErrorLogDO> getApiErrorLogPage(@Valid ApiErrorLogPageReqVO pageReqVO);
 }
