@@ -6,6 +6,7 @@ import com.frank.cloud.module.product.entity.vo.PropertyPageReqVO;
 import com.frank.cloud.module.product.entity.vo.PropertySaveReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 
 public interface PropertyService {
@@ -54,4 +55,12 @@ public interface PropertyService {
      * @return 属性项精简列表
      */
     List<PropertyDO> getPropertySimpleList();
+
+    /**
+     * 根据属性 Ids 获取属性数组
+     *
+     * @param ids 属性 Ids
+     * @return 属性数组
+     */
+    List<PropertyDO> getPropertyList(Collection<Long> ids);
 }

@@ -1,5 +1,6 @@
 package com.frank.cloud.module.product.service.impl;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.product.entity.BrandDO;
 import com.frank.cloud.module.product.entity.convert.BrandConvert;
@@ -16,6 +17,7 @@ import javax.annotation.Resource;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BRAND_DISABLED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BRAND_NAME_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BRAND_NOT_EXISTS;
 
@@ -113,6 +115,22 @@ public class BrandServiceImpl implements BrandService {
     @Override
     public List<BrandDO> getBrandList(BrandListReqVO listVO) {
         return brandMapper.selectList(listVO);
+    }
+
+    /**
+     * 校验商品品牌是否合法
+     *
+     * @param id 品牌 Id
+     */
+    @Override
+    public void validateProductBrand(Long id) {
+        BrandDO brand = brandMapper.selectById(id);
+        if (brand == null) {
+            throw exception(BRAND_NOT_EXISTS);
+        }
+        if (brand.getStatus().equals(CommonStatusEnum.DISABLE.getStatus())) {
+            throw exception(BRAND_DISABLED);
+        }
     }
 
     /**

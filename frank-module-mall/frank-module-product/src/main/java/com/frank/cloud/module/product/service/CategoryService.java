@@ -46,4 +46,19 @@ public interface CategoryService {
      * @return 商品分类列表
      */
     List<CategoryDO> getCategoryList(@Valid CategoryListReqVO listReqVO);
+
+    /**
+     * 校验商品分类
+     *
+     * @param id 商品分类 Id
+     */
+    void validateCategory(Long id);
+
+    /**
+     * 获取商品分类层级
+     *
+     * @param id 商品分类 Id
+     * @return 商品分类层级
+     */
+    Integer getCategoryLevel(Long id);
 }

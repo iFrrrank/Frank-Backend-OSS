@@ -83,7 +83,7 @@ public class SpuDO extends BaseDO {
      * 商品状态: 0：上架（开启）；1：下架（禁用）；-1：回收
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 规格类型，0：单规格；1：多规格

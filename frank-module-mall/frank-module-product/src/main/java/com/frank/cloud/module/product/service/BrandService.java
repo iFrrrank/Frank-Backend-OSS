@@ -65,4 +65,11 @@ public interface BrandService {
      * @return 品牌列表
      */
     List<BrandDO> getBrandList(@Valid BrandListReqVO listVO);
+
+    /**
+     * 校验商品品牌是否合法
+     *
+     * @param id 品牌 Id
+     */
+    void validateProductBrand(Long id);
 }

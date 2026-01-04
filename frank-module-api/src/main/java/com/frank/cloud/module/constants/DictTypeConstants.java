@@ -109,5 +109,10 @@ public interface DictTypeConstants {
      * 操作类型
      */
     String OPERATE_TYPE = "infra_operate_type";
+
+    /**
+     * 商品 SPU 状态
+     */
+    String PRODUCT_SPU_STATUS = "product_spu_status";
 }
 

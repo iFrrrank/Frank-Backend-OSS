@@ -18,6 +18,16 @@ import lombok.experimental.Accessors;
 public class PropertyValueDO extends BaseDO {
 
     /**
+     * SPU 单规格时，默认属性值 Id
+     */
+    public static final Long ID_DEFAULT = 0L;
+
+    /**
+     * SPU 单规格时，默认属性值名字
+     */
+    public static final String NAME_DEFAULT = "默认";
+
+    /**
      * 商品属性值 Id
      */
     @TableId(value = "id", type = IdType.AUTO)

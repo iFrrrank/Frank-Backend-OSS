@@ -1,5 +1,6 @@
 package com.frank.cloud.module.product.service.impl;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.product.entity.CategoryDO;
 import com.frank.cloud.module.product.entity.vo.CategoryListReqVO;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_DISABLED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_EXISTS_CHILDREN;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_HAVE_BIND_SPU;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_NOT_EXISTS;
@@ -109,6 +111,48 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public List<CategoryDO> getCategoryList(CategoryListReqVO listReqVO) {
         return categoryMapper.selectList(listReqVO);
+    }
+
+    /**
+     * 校验商品分类
+     *
+     * @param id 商品分类 Id
+     */
+    @Override
+    public void validateCategory(Long id) {
+        CategoryDO category = categoryMapper.selectById(id);
+        if (category == null) {
+            throw exception(CATEGORY_NOT_EXISTS);
+        }
+        if (Objects.equals(category.getStatus(), CommonStatusEnum.DISABLE.getStatus())) {
+            throw exception(CATEGORY_DISABLED, category.getName());
+        }
+    }
+
+    /**
+     * 获取商品分类层级
+     *
+     * @param id 商品分类 Id
+     * @return 商品分类层级
+     */
+    @Override
+    public Integer getCategoryLevel(Long id) {
+        if (Objects.equals(id, PARENT_ID_NULL)) {
+            return 0;
+        }
+        int level = 1;
+        // for 的原因，是因为避免脏数据，导致可能的死循环。一般不会超过 100 层哈
+        for (int i = 0; i < Byte.MAX_VALUE; i++) {
+            // 如果没有父节点，break 结束
+            CategoryDO category = categoryMapper.selectById(id);
+            if (category == null || Objects.equals(category.getParentId(), PARENT_ID_NULL)) {
+                break;
+            }
+            // 继续递归父节点
+            level++;
+            id = category.getParentId();
+        }
+        return level;
     }
 
     /**

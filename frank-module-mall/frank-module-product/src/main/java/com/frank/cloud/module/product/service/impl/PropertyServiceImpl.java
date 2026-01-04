@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -128,6 +129,17 @@ public class PropertyServiceImpl implements PropertyService {
     @Override
     public List<PropertyDO> getPropertySimpleList() {
         return propertyMapper.selectList();
+    }
+
+    /**
+     * 根据属性 Ids 获取属性数组
+     *
+     * @param ids 属性 Ids
+     * @return 属性数组
+     */
+    @Override
+    public List<PropertyDO> getPropertyList(Collection<Long> ids) {
+        return propertyMapper.selectByIds(ids);
     }
 
     /**
