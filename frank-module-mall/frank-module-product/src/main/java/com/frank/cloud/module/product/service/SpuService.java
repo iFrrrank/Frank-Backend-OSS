@@ -4,6 +4,7 @@ import com.frank.cloud.module.product.entity.SpuDO;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface SpuService {
 
@@ -39,4 +40,12 @@ public interface SpuService {
      * @return 商品 SPU 列表
      */
     List<SpuDO> getSpuList(Collection<Long> ids);
+
+    /**
+     * 获取商品 SPU Map
+     *
+     * @param ids SPU Ids
+     * @return 商品 SPU Map
+     */
+    Map<Long, SpuDO> getSpuMap(Collection<Long> ids);
 }

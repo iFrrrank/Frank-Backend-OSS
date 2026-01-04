@@ -1,6 +1,7 @@
 package com.frank.cloud.module.product.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.product.entity.SpuDO;
 import com.frank.cloud.module.product.mapper.SpuMapper;
 import com.frank.cloud.module.product.service.SpuService;
@@ -71,5 +72,17 @@ public class SpuServiceImpl implements SpuService {
         }
         Map<Long, SpuDO> spuMap = convertMap(spuMapper.selectByIds(ids), SpuDO::getId);
         return convertList(ids, spuMap::get);
+    }
+
+    /**
+     * 获取商品 SPU Map
+     *
+     * @param ids SPU Ids
+     * @return 商品 SPU Map
+     */
+    @Override
+    public Map<Long, SpuDO> getSpuMap(Collection<Long> ids) {
+        List<SpuDO> list = getSpuList(ids);
+        return CollectionUtils.convertMap(list, SpuDO::getId);
     }
 }
