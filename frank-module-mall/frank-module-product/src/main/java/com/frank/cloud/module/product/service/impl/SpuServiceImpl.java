@@ -1,11 +1,19 @@
 package com.frank.cloud.module.product.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.module.product.entity.SpuDO;
 import com.frank.cloud.module.product.mapper.SpuMapper;
 import com.frank.cloud.module.product.service.SpuService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 @Service
 public class SpuServiceImpl implements SpuService {
@@ -48,5 +56,20 @@ public class SpuServiceImpl implements SpuService {
     @Override
     public Long getSpuCountByCategoryId(Long categoryId) {
         return spuMapper.selectCount(SpuDO::getCategoryId, categoryId);
+    }
+
+    /**
+     * 获取商品 SPU 列表
+     *
+     * @param ids SPU Ids
+     * @return 商品 SPU 列表
+     */
+    @Override
+    public List<SpuDO> getSpuList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        Map<Long, SpuDO> spuMap = convertMap(spuMapper.selectByIds(ids), SpuDO::getId);
+        return convertList(ids, spuMap::get);
     }
 }

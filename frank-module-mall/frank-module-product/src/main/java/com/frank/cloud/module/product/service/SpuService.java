@@ -2,6 +2,9 @@ package com.frank.cloud.module.product.service;
 
 import com.frank.cloud.module.product.entity.SpuDO;
 
+import java.util.Collection;
+import java.util.List;
+
 public interface SpuService {
 
     /**
@@ -28,4 +31,12 @@ public interface SpuService {
      * @return SPU 数量
      */
     Long getSpuCountByCategoryId(Long categoryId);
+
+    /**
+     * 获取商品 SPU 列表
+     *
+     * @param ids SPU Ids
+     * @return 商品 SPU 列表
+     */
+    List<SpuDO> getSpuList(Collection<Long> ids);
 }
