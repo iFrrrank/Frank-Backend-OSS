@@ -101,19 +101,19 @@ public class CommentDO extends BaseDO {
      * 评分星级 1-5 分
      */
     @TableField("scores")
-    private Byte scores;
+    private Integer scores;
 
     /**
      * 描述星级 1-5 星
      */
     @TableField("description_scores")
-    private Byte descriptionScores;
+    private Integer descriptionScores;
 
     /**
      * 服务星级 1-5 星
      */
     @TableField("benefit_scores")
-    private Byte benefitScores;
+    private Integer benefitScores;
 
     /**
      * 评论内容

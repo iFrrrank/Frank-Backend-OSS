@@ -14,6 +14,32 @@ public class SpuServiceImpl implements SpuService {
     private SpuMapper spuMapper;
 
     /**
+     * 获取商品 SPU 详情
+     *
+     * @param id             SPU Id
+     * @param includeDeleted 是否包含已删除的
+     * @return 商品 SPU 详情
+     */
+    @Override
+    public SpuDO getSpu(Long id, boolean includeDeleted) {
+        if (includeDeleted) {
+            return spuMapper.selectByIdIncludeDeleted(id);
+        }
+        return getSpu(id);
+    }
+
+    /**
+     * 获取商品 SPU 详情
+     *
+     * @param id SPU Id
+     * @return 商品 SPU 详情
+     */
+    @Override
+    public SpuDO getSpu(Long id) {
+        return spuMapper.selectById(id);
+    }
+
+    /**
      * 通过商品分类 Id 查询 SPU 数量
      *
      * @param categoryId 商品分类 Id
