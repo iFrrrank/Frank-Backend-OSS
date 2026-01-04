@@ -4,11 +4,16 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Data
 @ToString
@@ -32,8 +37,8 @@ public class SkuDO extends BaseDO {
     /**
      * 属性数组，JSON 格式 [{propertId: , valueId: }, {propertId: , valueId: }]
      */
-    @TableField("properties")
-    private String properties;
+    @TableField(value = "properties", typeHandler = JacksonTypeHandler.class)
+    private List<Property> properties;
 
     /**
      * 商品价格，单位：分
@@ -100,4 +105,39 @@ public class SkuDO extends BaseDO {
      */
     @TableField("sales_count")
     private Integer salesCount;
+
+    /**
+     * 商品属性
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Property {
+
+        /**
+         * 属性 Id
+         * 关联 {@link PropertyDO#getId()}
+         */
+        private Long propertyId;
+
+        /**
+         * 属性名字
+         * 冗余 {@link PropertyDO#getName()}
+         * 注意：每次属性名字发生变化时，需要更新该冗余
+         */
+        private String propertyName;
+
+        /**
+         * 属性值 Id
+         * 关联 {@link PropertyValueDO#getId()}
+         */
+        private Long valueId;
+
+        /**
+         * 属性值名字
+         * 冗余 {@link PropertyValueDO#getName()}
+         * 注意：每次属性值名字发生变化时，需要更新该冗余
+         */
+        private String valueName;
+    }
 }

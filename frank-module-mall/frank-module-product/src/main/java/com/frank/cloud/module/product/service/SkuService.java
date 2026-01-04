@@ -20,4 +20,22 @@ public interface SkuService {
      * @return 商品 SKU 详情
      */
     SkuDO getSku(Long id);
+
+    /**
+     * 更新 SKU 属性
+     *
+     * @param propertyId   属性 Id
+     * @param propertyName 属性名
+     * @return 影响的行数
+     */
+    int updateSkuProperty(Long propertyId, String propertyName);
+
+    /**
+     * 更新 SKU 属性值
+     *
+     * @param propertyValueId   属性值 Id
+     * @param propertyValueName 属性值名
+     * @return 影响的行数
+     */
+    int updateSkuPropertyValue(Long propertyValueId, String propertyValueName);
 }
