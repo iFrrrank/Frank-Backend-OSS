@@ -18,6 +18,16 @@ import lombok.experimental.Accessors;
 public class CategoryDO extends BaseDO {
 
     /**
+     * 父分类 Id
+     */
+    public static final Long PARENT_ID_NULL = 0L;
+
+    /**
+     * 限定分类层级
+     */
+    public static final int CATEGORY_LEVEL = 2;
+
+    /**
      * 商品分类 Id
      */
     @TableId(value = "id", type = IdType.AUTO)
