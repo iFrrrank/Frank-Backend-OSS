@@ -18,7 +18,7 @@ import lombok.experimental.Accessors;
 public class ArticleDO extends BaseDO {
 
     /**
-     * 文章管理 Id
+     * 文章 Id
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
@@ -63,7 +63,7 @@ public class ArticleDO extends BaseDO {
      * 浏览次数
      */
     @TableField("browse_count")
-    private String browseCount;
+    private Integer browseCount;
 
     /**
      * 排序
@@ -75,7 +75,7 @@ public class ArticleDO extends BaseDO {
      * 状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 是否热门(小程序)
