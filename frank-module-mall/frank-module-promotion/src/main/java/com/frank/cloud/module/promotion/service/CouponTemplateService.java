@@ -32,6 +32,13 @@ public interface CouponTemplateService {
     void updateCouponTemplateStatus(Long id, Integer status);
 
     /**
+     * 删除优惠劵模板
+     *
+     * @param id 优惠劵模板 Id
+     */
+    void deleteCouponTemplate(Long id);
+
+    /**
      * 更新优惠劵模板数量
      *
      * @param id        优惠劵模板 Id

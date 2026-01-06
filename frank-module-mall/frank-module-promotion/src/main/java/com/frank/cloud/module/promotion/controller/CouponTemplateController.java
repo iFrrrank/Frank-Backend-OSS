@@ -6,13 +6,16 @@ import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateStatusReqVO;
 import com.frank.cloud.module.promotion.service.CouponTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -67,6 +70,21 @@ public class CouponTemplateController {
     @PreAuthorize("@ss.hasPermission('promotion:coupon-template:update')")
     public CommonResult<Boolean> updateCouponTemplateStatus(@Valid @RequestBody CouponTemplateUpdateStatusReqVO reqVO) {
         couponTemplateService.updateCouponTemplateStatus(reqVO.getId(), reqVO.getStatus());
+        return success(true);
+    }
+
+    /**
+     * 删除优惠劵模板
+     *
+     * @param id 优惠劵模板 Id
+     * @return 删除优惠劵模板是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除优惠劵模板")
+    @Parameter(name = "id", description = "优惠劵模板 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('promotion:coupon-template:delete')")
+    public CommonResult<Boolean> deleteCouponTemplate(@RequestParam("id") Long id) {
+        couponTemplateService.deleteCouponTemplate(id);
         return success(true);
     }
 }

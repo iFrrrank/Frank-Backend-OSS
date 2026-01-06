@@ -90,6 +90,19 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     }
 
     /**
+     * 删除优惠劵模板
+     *
+     * @param id 优惠劵模板 Id
+     */
+    @Override
+    public void deleteCouponTemplate(Long id) {
+        // 校验优惠券模板是否存在
+        validateCouponTemplateExists(id);
+        // 删除
+        couponTemplateMapper.deleteById(id);
+    }
+
+    /**
      * 更新优惠劵模板数量
      *
      * @param id        优惠劵模板 Id
