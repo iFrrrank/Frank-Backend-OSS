@@ -44,4 +44,28 @@ public interface CombinationRecordMapper extends BaseMapperX<CombinationRecordDO
         }
         return selectPage(pageVO, queryWrapper);
     }
+
+    /**
+     * 查询用户拼团记录（去重），即查询会员表中的用户有多少人参与过拼团活动，每个人只统计一次
+     *
+     * @return 参加过拼团的用户人数
+     */
+    default Long selectUserCount() {
+        return selectCount(new QueryWrapper<CombinationRecordDO>().select("DISTINCT (user_id)"));
+    }
+
+    /**
+     * 获取拼团记录数量
+     *
+     * @param status       拼团状态，允许为空
+     * @param virtualGroup 是否虚拟成团，允许为空
+     * @param headId       团长 Id，允许空。目的 headId 设置为 {@link CombinationRecordDO#HEAD_ID_GROUP} 时，可以设置为空
+     * @return 拼团记录数量
+     */
+    default Long selectCountByHeadAndStatusAndVirtualGroup(Integer status, Boolean virtualGroup, Long headId) {
+        return selectCount(new LambdaQueryWrapperX<CombinationRecordDO>()
+                .eqIfPresent(CombinationRecordDO::getStatus, status)
+                .eqIfPresent(CombinationRecordDO::getVirtualGroup, virtualGroup)
+                .eqIfPresent(CombinationRecordDO::getHeadId, headId));
+    }
 }

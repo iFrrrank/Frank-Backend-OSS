@@ -2,12 +2,14 @@ package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.enums.CombinationRecordStatusEnum;
 import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.CombinationProductDO;
 import com.frank.cloud.module.promotion.entity.CombinationRecordDO;
 import com.frank.cloud.module.promotion.entity.convert.CombinationActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.CombinationRecordPageItemRespVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationRecordReqPageVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationRecordSummaryVO;
 import com.frank.cloud.module.promotion.service.CombinationActivityService;
 import com.frank.cloud.module.promotion.service.CombinationRecordService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,5 +56,24 @@ public class CombinationRecordController {
         List<CombinationActivityDO> activities = combinationActivityService.getCombinationActivityListByIds(convertSet(recordPage.getList(), CombinationRecordDO::getActivityId));
         List<CombinationProductDO> products = combinationActivityService.getCombinationProductListByActivityIds(convertSet(recordPage.getList(), CombinationRecordDO::getActivityId));
         return success(CombinationActivityConvert.INSTANCE.convert(recordPage, activities, products));
+    }
+
+    /**
+     * 获取拼团记录详情
+     *
+     * @return 拼团记录详情
+     */
+    @GetMapping("/get-summary")
+    @Operation(summary = "获取拼团记录的概要信息", description = "用于拼团记录页面展示")
+    @PreAuthorize("@ss.hasPermission('promotion:combination-record:query')")
+    public CommonResult<CombinationRecordSummaryVO> getCombinationRecordSummary() {
+        CombinationRecordSummaryVO summaryVO = new CombinationRecordSummaryVO();
+        // 获取拼团用户参与数量
+        summaryVO.setUserCount(combinationRecordService.getCombinationUserCount());
+        // 获取成团记录
+        summaryVO.setSuccessCount(combinationRecordService.getCombinationRecordCount(CombinationRecordStatusEnum.SUCCESS.getStatus(), null, CombinationRecordDO.HEAD_ID_GROUP));
+        // 获取虚拟成团记录
+        summaryVO.setVirtualGroupCount(combinationRecordService.getCombinationRecordCount(null, Boolean.TRUE, CombinationRecordDO.HEAD_ID_GROUP));
+        return success(summaryVO);
     }
 }
