@@ -37,4 +37,11 @@ public interface CombinationActivityService {
      * @param id 拼团活动 Id
      */
     void closeCombinationActivityById(Long id);
+
+    /**
+     * 删除拼团活动
+     *
+     * @param id 拼团活动 Id
+     */
+    void deleteCombinationActivity(Long id);
 }

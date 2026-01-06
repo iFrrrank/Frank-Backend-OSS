@@ -27,6 +27,7 @@ import java.util.Map;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_SPU_CONFLICTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_STATUS_DISABLE_NOT_UPDATE;
@@ -129,6 +130,25 @@ public class CombinationActivityServiceImpl implements CombinationActivityServic
 
         // 关闭活动
         combinationActivityMapper.updateById(new CombinationActivityDO().setId(id).setStatus(CommonStatusEnum.DISABLE.getStatus()));
+    }
+
+    /**
+     * 删除拼团活动
+     *
+     * @param id 拼团活动 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteCombinationActivity(Long id) {
+        // 校验拼团活动是否存在
+        CombinationActivityDO activity = validateCombinationActivityExists(id);
+        // 校验拼团活动状态
+        if (CommonStatusEnum.isEnable(activity.getStatus())) {
+            throw exception(COMBINATION_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END);
+        }
+
+        // 删除
+        combinationActivityMapper.deleteById(id);
     }
 
     /**
