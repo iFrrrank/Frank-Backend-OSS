@@ -63,4 +63,12 @@ public interface CombinationActivityService {
      * @return 拼团活动商品列表
      */
     List<CombinationProductDO> getCombinationProductListByActivityIds(Collection<Long> activityIds);
+
+    /**
+     * 获取拼团活动列表
+     *
+     * @param ids 拼团活动 Ids
+     * @return 拼团活动列表
+     */
+    List<CombinationActivityDO> getCombinationActivityListByIds(List<Long> ids);
 }

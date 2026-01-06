@@ -1,6 +1,8 @@
 package com.frank.cloud.module.promotion.entity.convert;
 
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
 import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.CombinationProductDO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
@@ -12,6 +14,12 @@ import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getMinValue;
+import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
 
 @Mapper
 public interface CombinationActivityConvert {
@@ -34,5 +42,18 @@ public interface CombinationActivityConvert {
 
     default List<CombinationProductDO> convertList(List<? extends CombinationProductBaseVO> products, CombinationActivityDO activity) {
         return CollectionUtils.convertList(products, item -> convert(activity, item).setActivityStatus(activity.getStatus()));
+    }
+
+    default List<CombinationActivityRespVO> convertList(List<CombinationActivityDO> list, List<CombinationProductDO> productList, List<ProductSpuRespDTO> spuList) {
+        List<CombinationActivityRespVO> activityList = BeanUtils.toBean(list, CombinationActivityRespVO.class);
+        Map<Long, ProductSpuRespDTO> spuMap = convertMap(spuList, ProductSpuRespDTO::getId);
+        Map<Long, List<CombinationProductDO>> productMap = convertMultiMap(productList, CombinationProductDO::getActivityId);
+        return CollectionUtils.convertList(activityList, item -> {
+            // 设置 product 信息
+            item.setCombinationPrice(getMinValue(productMap.get(item.getId()), CombinationProductDO::getCombinationPrice));
+            // 设置 SPU 信息
+            findAndThen(spuMap, item.getSpuId(), spu -> item.setSpuName(spu.getName()).setPicUrl(spu.getPicUrl()).setMarketPrice(spu.getMarketPrice()));
+            return item;
+        });
     }
 }

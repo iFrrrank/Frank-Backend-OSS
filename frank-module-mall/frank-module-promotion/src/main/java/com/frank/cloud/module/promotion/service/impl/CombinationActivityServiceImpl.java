@@ -175,6 +175,17 @@ public class CombinationActivityServiceImpl implements CombinationActivityServic
     }
 
     /**
+     * 获取拼团活动列表
+     *
+     * @param ids 拼团活动 Ids
+     * @return 拼团活动列表
+     */
+    @Override
+    public List<CombinationActivityDO> getCombinationActivityListByIds(List<Long> ids) {
+        return combinationActivityMapper.selectList(CombinationActivityDO::getId, ids);
+    }
+
+    /**
      * 校验拼团商品参与的活动是否存在冲突
      *
      * @param spuId      商品 SPU Id

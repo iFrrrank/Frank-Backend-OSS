@@ -1,6 +1,10 @@
 package com.frank.cloud.module.promotion.controller;
 
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.api.ProductSpuApi;
+import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
 import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.CombinationProductDO;
 import com.frank.cloud.module.promotion.entity.convert.CombinationActivityConvert;
@@ -24,10 +28,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collections;
 import java.util.List;
 
 import static cn.hutool.core.collection.CollectionUtil.newArrayList;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "管理后台 - 拼团活动")
 @RestController
@@ -37,6 +43,9 @@ public class CombinationActivityController {
 
     @Resource
     private CombinationActivityService combinationActivityService;
+
+    @Resource
+    private ProductSpuApi productSpuApi;
 
     /**
      * 创建拼团活动
@@ -109,5 +118,27 @@ public class CombinationActivityController {
         CombinationActivityDO activity = combinationActivityService.getCombinationActivity(id);
         List<CombinationProductDO> products = combinationActivityService.getCombinationProductListByActivityIds(newArrayList(id));
         return success(CombinationActivityConvert.INSTANCE.convert(activity, products));
+    }
+
+    /**
+     * 获取拼团活动列表
+     *
+     * @param ids 拼团活动 Ids
+     * @return 拼团活动列表
+     */
+    @GetMapping("/list-by-ids")
+    @Operation(summary = "获取拼团活动列表，基于拼团活动 Ids")
+    @Parameter(name = "ids", description = "拼团活动 Ids", required = true, example = "[1024, 1025]")
+    public CommonResult<List<CombinationActivityRespVO>> getCombinationActivityListByIds(@RequestParam("ids") List<Long> ids) {
+        // 1. 获得开启的活动列表
+        List<CombinationActivityDO> activityList = combinationActivityService.getCombinationActivityListByIds(ids);
+        activityList.removeIf(activity -> CommonStatusEnum.isDisable(activity.getStatus()));
+        if (CollUtil.isEmpty(activityList)) {
+            return success(Collections.emptyList());
+        }
+        // 2. 拼接返回
+        List<CombinationProductDO> productList = combinationActivityService.getCombinationProductListByActivityIds(convertList(activityList, CombinationActivityDO::getId));
+        List<ProductSpuRespDTO> spuList = productSpuApi.getSpuList(convertList(activityList, CombinationActivityDO::getSpuId)).getCheckedData();
+        return success(CombinationActivityConvert.INSTANCE.convertList(activityList, productList, spuList));
     }
 }
