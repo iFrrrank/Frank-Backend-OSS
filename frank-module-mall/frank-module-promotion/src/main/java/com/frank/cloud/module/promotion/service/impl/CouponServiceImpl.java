@@ -1,7 +1,13 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.MemberUserApi;
+import com.frank.cloud.module.api.dto.MemberUserRespDTO;
 import com.frank.cloud.module.enums.CouponStatusEnum;
 import com.frank.cloud.module.promotion.entity.CouponDO;
+import com.frank.cloud.module.promotion.entity.vo.CouponPageReqVO;
 import com.frank.cloud.module.promotion.mapper.CouponMapper;
 import com.frank.cloud.module.promotion.service.CouponService;
 import com.frank.cloud.module.promotion.service.CouponTemplateService;
@@ -9,8 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_DELETE_FAIL_USED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_NOT_EXISTS;
 import static java.util.Arrays.asList;
@@ -23,6 +31,9 @@ public class CouponServiceImpl implements CouponService {
 
     @Resource
     private CouponMapper couponMapper;
+
+    @Resource
+    private MemberUserApi memberUserApi;
 
     /**
      * 删除优惠劵
@@ -43,6 +54,26 @@ public class CouponServiceImpl implements CouponService {
 
         // 减少优惠劵模板的领取数量 -1
         couponTemplateService.updateCouponTemplateTakeCount(coupon.getTemplateId(), -1);
+    }
+
+    /**
+     * 获取优惠劵分页列表
+     *
+     * @param pageVO 优惠劵分页请求
+     * @return 优惠劵分页列表
+     */
+    @Override
+    public PageResult<CouponDO> getCouponPage(CouponPageReqVO pageVO) {
+        // 获得用户 Id
+        if (StrUtil.isNotEmpty(pageVO.getNickname())) {
+            List<MemberUserRespDTO> users = memberUserApi.getUserListByNickname(pageVO.getNickname()).getCheckedData();
+            if (CollUtil.isEmpty(users)) {
+                return PageResult.empty();
+            }
+            pageVO.setUserIds(convertSet(users, MemberUserRespDTO::getId));
+        }
+        // 分页查询
+        return couponMapper.selectPage(pageVO);
     }
 
     /**
