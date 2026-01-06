@@ -8,6 +8,8 @@ import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
+import java.util.List;
+
 @Mapper
 public interface CouponTemplateConvert {
 
@@ -18,6 +20,8 @@ public interface CouponTemplateConvert {
     CouponTemplateDO convert(CouponTemplateUpdateReqVO bean);
 
     CouponTemplateRespVO convert(CouponTemplateDO bean);
+
+    List<CouponTemplateRespVO> convertList(List<CouponTemplateDO> list);
 
     PageResult<CouponTemplateRespVO> convertPage(PageResult<CouponTemplateDO> page);
 }

@@ -7,6 +7,8 @@ import com.frank.cloud.module.promotion.entity.vo.CouponTemplatePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
+import java.util.List;
 
 public interface CouponTemplateService {
 
@@ -63,4 +65,12 @@ public interface CouponTemplateService {
      * @return 优惠劵模板分页列表
      */
     PageResult<CouponTemplateDO> getCouponTemplatePage(@Valid CouponTemplatePageReqVO pageVO);
+
+    /**
+     * 获取优惠劵模板列表
+     *
+     * @param ids 优惠劵模板 Ids
+     * @return 优惠劵模板列表
+     */
+    List<CouponTemplateDO> getCouponTemplateList(Collection<Long> ids);
 }

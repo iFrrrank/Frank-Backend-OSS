@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collection;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -121,5 +123,20 @@ public class CouponTemplateController {
     public CommonResult<PageResult<CouponTemplateRespVO>> getCouponTemplatePage(@Valid CouponTemplatePageReqVO pageVO) {
         PageResult<CouponTemplateDO> pageResult = couponTemplateService.getCouponTemplatePage(pageVO);
         return success(CouponTemplateConvert.INSTANCE.convertPage(pageResult));
+    }
+
+    /**
+     * 获取优惠劵模板列表
+     *
+     * @param ids 优惠劵模板 Ids
+     * @return 优惠劵模板列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取优惠劵模板列表")
+    @Parameter(name = "ids", description = "优惠劵模板 Ids", required = true, example = "1024,2048")
+    @PreAuthorize("@ss.hasPermission('promotion:coupon-template:query')")
+    public CommonResult<List<CouponTemplateRespVO>> getCouponTemplateList(@RequestParam("ids") Collection<Long> ids) {
+        List<CouponTemplateDO> list = couponTemplateService.getCouponTemplateList(ids);
+        return success(CouponTemplateConvert.INSTANCE.convertList(list));
     }
 }

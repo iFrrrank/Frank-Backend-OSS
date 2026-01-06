@@ -17,6 +17,7 @@ import com.frank.cloud.module.promotion.service.CouponTemplateService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
@@ -138,6 +139,17 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     @Override
     public PageResult<CouponTemplateDO> getCouponTemplatePage(CouponTemplatePageReqVO pageVO) {
         return couponTemplateMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 获取优惠劵模板列表
+     *
+     * @param ids 优惠劵模板 Ids
+     * @return 优惠劵模板列表
+     */
+    @Override
+    public List<CouponTemplateDO> getCouponTemplateList(Collection<Long> ids) {
+        return couponTemplateMapper.selectByIds(ids);
     }
 
     /**
