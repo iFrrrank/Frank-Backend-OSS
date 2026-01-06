@@ -2,6 +2,7 @@ package com.frank.cloud.module.promotion.entity.convert;
 
 import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -11,4 +12,6 @@ public interface CouponTemplateConvert {
     CouponTemplateConvert INSTANCE = Mappers.getMapper(CouponTemplateConvert.class);
 
     CouponTemplateDO convert(CouponTemplateCreateReqVO bean);
+
+    CouponTemplateDO convert(CouponTemplateUpdateReqVO bean);
 }

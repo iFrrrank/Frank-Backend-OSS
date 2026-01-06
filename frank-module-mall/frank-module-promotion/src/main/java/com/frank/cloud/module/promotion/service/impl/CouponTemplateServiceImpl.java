@@ -1,12 +1,15 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.module.api.ProductCategoryApi;
 import com.frank.cloud.module.api.ProductSpuApi;
+import com.frank.cloud.module.enums.CouponTakeTypeEnum;
 import com.frank.cloud.module.enums.PromotionProductScopeEnum;
 import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
 import com.frank.cloud.module.promotion.entity.convert.CouponTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.CouponTemplateMapper;
 import com.frank.cloud.module.promotion.service.CouponTemplateService;
 import org.springframework.stereotype.Service;
@@ -17,6 +20,8 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_NOT_ENOUGH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_TOTAL_COUNT_TOO_SMALL;
 
 @Service
 public class CouponTemplateServiceImpl implements CouponTemplateService {
@@ -45,6 +50,29 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
         couponTemplateMapper.insert(couponTemplate);
         // 返回
         return couponTemplate.getId();
+    }
+
+    /**
+     * 更新优惠劵模板
+     *
+     * @param updateReqVO 更新优惠劵模板请求
+     */
+    @Override
+    public void updateCouponTemplate(CouponTemplateUpdateReqVO updateReqVO) {
+        // 校验存在
+        CouponTemplateDO couponTemplate = validateCouponTemplateExists(updateReqVO.getId());
+        // 校验发放数量不能过小（仅在 CouponTakeTypeEnum.USER 用户领取时）
+        if (CouponTakeTypeEnum.isUser(couponTemplate.getTakeType())
+                && ObjUtil.notEqual(couponTemplate.getTakeLimitCount(), CouponTemplateDO.TAKE_LIMIT_COUNT_MAX)
+                && updateReqVO.getTotalCount() < couponTemplate.getTakeCount()) {
+            throw exception(COUPON_TEMPLATE_TOTAL_COUNT_TOO_SMALL, couponTemplate.getTakeCount());
+        }
+        // 校验商品范围
+        validateProductScope(updateReqVO.getProductScope(), updateReqVO.getProductScopeValues());
+
+        // 更新
+        CouponTemplateDO updateObj = CouponTemplateConvert.INSTANCE.convert(updateReqVO);
+        couponTemplateMapper.updateById(updateObj);
     }
 
     /**
@@ -84,5 +112,19 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
         } else if (Objects.equals(PromotionProductScopeEnum.CATEGORY.getScope(), productScope)) {
             productCategoryApi.validateCategoryList(productScopeValues).checkError();
         }
+    }
+
+    /**
+     * 校验优惠券模板是否存在
+     *
+     * @param id 优惠券模板 Id
+     * @return 优惠券模板
+     */
+    private CouponTemplateDO validateCouponTemplateExists(Long id) {
+        CouponTemplateDO couponTemplate = couponTemplateMapper.selectById(id);
+        if (couponTemplate == null) {
+            throw exception(COUPON_TEMPLATE_NOT_EXISTS);
+        }
+        return couponTemplate;
     }
 }
