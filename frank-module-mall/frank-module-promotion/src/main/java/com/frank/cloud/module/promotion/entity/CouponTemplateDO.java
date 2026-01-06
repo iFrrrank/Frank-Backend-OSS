@@ -20,6 +20,16 @@ import java.time.LocalDateTime;
 public class CouponTemplateDO extends BaseDO {
 
     /**
+     * 领取数量 - 不限制
+     */
+    public static final Integer TAKE_LIMIT_COUNT_MAX = -1;
+
+    /**
+     * 发放数量 - 不限制
+     */
+    public static final Integer TOTAL_COUNT_MAX = -1;
+
+    /**
      * 模板 Id
      */
     @TableId(value = "id", type = IdType.AUTO)
@@ -35,7 +45,7 @@ public class CouponTemplateDO extends BaseDO {
      * 状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 发放数量，-1：不限制
@@ -44,16 +54,16 @@ public class CouponTemplateDO extends BaseDO {
     private Integer totalCount;
 
     /**
-     * 每人限领个数, -1：则表示不限制
+     * 每人限领个数，-1：则表示不限制
      */
     @TableField("take_limit_count")
-    private Byte takeLimitCount;
+    private Integer takeLimitCount;
 
     /**
      * 领取方式
      */
     @TableField("take_type")
-    private Byte takeType;
+    private Integer takeType;
 
     /**
      * 是否设置满多少金额可用，单位：分
@@ -65,7 +75,7 @@ public class CouponTemplateDO extends BaseDO {
      * 商品范围
      */
     @TableField("product_scope")
-    private Byte productScope;
+    private Integer productScope;
 
     /**
      * 商品范围 Id的数组
@@ -77,7 +87,7 @@ public class CouponTemplateDO extends BaseDO {
      * 生效日期类型
      */
     @TableField("validity_type")
-    private Byte validityType;
+    private Integer validityType;
 
     /**
      * 固定日期-生效开始时间
@@ -113,7 +123,7 @@ public class CouponTemplateDO extends BaseDO {
      * 折扣百分比
      */
     @TableField("discount_percent")
-    private Byte discountPercent;
+    private Integer discountPercent;
 
     /**
      * 优惠金额，单位：分

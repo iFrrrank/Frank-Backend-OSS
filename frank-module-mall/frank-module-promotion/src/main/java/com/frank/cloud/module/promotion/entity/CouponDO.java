@@ -41,7 +41,7 @@ public class CouponDO extends BaseDO {
      * 优惠码状态，1：未使用；2：已使用；3：已失效
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 用户 Id
@@ -53,7 +53,7 @@ public class CouponDO extends BaseDO {
      * 领取类型，1：用户主动领取；2：后台自动发放
      */
     @TableField("take_type")
-    private Byte takeType;
+    private Integer takeType;
 
     /**
      * 是否设置满多少金额可用，单位：分
@@ -77,7 +77,7 @@ public class CouponDO extends BaseDO {
      * 商品范围
      */
     @TableField("product_scope")
-    private Byte productScope;
+    private Integer productScope;
 
     /**
      * 商品范围 Id 的数组
@@ -89,13 +89,13 @@ public class CouponDO extends BaseDO {
      * 折扣类型
      */
     @TableField("discount_type")
-    private Byte discountType;
+    private Integer discountType;
 
     /**
      * 折扣百分比
      */
     @TableField("discount_percent")
-    private Byte discountPercent;
+    private Integer discountPercent;
 
     /**
      * 优惠金额，单位：分
