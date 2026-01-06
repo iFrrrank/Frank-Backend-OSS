@@ -1,9 +1,11 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
 import com.frank.cloud.module.promotion.entity.convert.CouponTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplatePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateRespVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateStatusReqVO;
@@ -105,5 +107,19 @@ public class CouponTemplateController {
     public CommonResult<CouponTemplateRespVO> getCouponTemplate(@RequestParam("id") Long id) {
         CouponTemplateDO couponTemplate = couponTemplateService.getCouponTemplate(id);
         return success(CouponTemplateConvert.INSTANCE.convert(couponTemplate));
+    }
+
+    /**
+     * 获取优惠劵模板分页列表
+     *
+     * @param pageVO 优惠劵模板分页请求
+     * @return 优惠劵模板分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取优惠劵模板分页列表")
+    @PreAuthorize("@ss.hasPermission('promotion:coupon-template:query')")
+    public CommonResult<PageResult<CouponTemplateRespVO>> getCouponTemplatePage(@Valid CouponTemplatePageReqVO pageVO) {
+        PageResult<CouponTemplateDO> pageResult = couponTemplateService.getCouponTemplatePage(pageVO);
+        return success(CouponTemplateConvert.INSTANCE.convertPage(pageResult));
     }
 }

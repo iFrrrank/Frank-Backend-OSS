@@ -1,7 +1,9 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplatePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 
 import javax.validation.Valid;
@@ -53,4 +55,12 @@ public interface CouponTemplateService {
      * @return 优惠劵模板
      */
     CouponTemplateDO getCouponTemplate(Long id);
+
+    /**
+     * 获取优惠劵模板分页列表
+     *
+     * @param pageVO 优惠劵模板分页请求
+     * @return 优惠劵模板分页列表
+     */
+    PageResult<CouponTemplateDO> getCouponTemplatePage(@Valid CouponTemplatePageReqVO pageVO);
 }

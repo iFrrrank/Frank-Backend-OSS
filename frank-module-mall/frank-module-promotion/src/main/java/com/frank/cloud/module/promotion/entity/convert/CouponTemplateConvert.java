@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.entity.convert;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateRespVO;
@@ -17,4 +18,6 @@ public interface CouponTemplateConvert {
     CouponTemplateDO convert(CouponTemplateUpdateReqVO bean);
 
     CouponTemplateRespVO convert(CouponTemplateDO bean);
+
+    PageResult<CouponTemplateRespVO> convertPage(PageResult<CouponTemplateDO> page);
 }

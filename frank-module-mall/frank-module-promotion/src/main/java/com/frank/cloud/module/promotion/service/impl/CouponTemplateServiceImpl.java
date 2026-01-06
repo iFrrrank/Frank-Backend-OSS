@@ -2,6 +2,7 @@ package com.frank.cloud.module.promotion.service.impl;
 
 import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.ProductCategoryApi;
 import com.frank.cloud.module.api.ProductSpuApi;
 import com.frank.cloud.module.enums.CouponTakeTypeEnum;
@@ -9,6 +10,7 @@ import com.frank.cloud.module.enums.PromotionProductScopeEnum;
 import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
 import com.frank.cloud.module.promotion.entity.convert.CouponTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplatePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.CouponTemplateMapper;
 import com.frank.cloud.module.promotion.service.CouponTemplateService;
@@ -125,6 +127,17 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     @Override
     public CouponTemplateDO getCouponTemplate(Long id) {
         return couponTemplateMapper.selectById(id);
+    }
+
+    /**
+     * 获取优惠劵模板分页列表
+     *
+     * @param pageVO 优惠劵模板分页请求
+     * @return 优惠劵模板分页列表
+     */
+    @Override
+    public PageResult<CouponTemplateDO> getCouponTemplatePage(CouponTemplatePageReqVO pageVO) {
+        return couponTemplateMapper.selectPage(pageVO);
     }
 
     /**
