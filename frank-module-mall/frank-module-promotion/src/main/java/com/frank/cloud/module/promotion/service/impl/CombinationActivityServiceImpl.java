@@ -1,9 +1,112 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.module.api.ProductSkuApi;
+import com.frank.cloud.module.api.ProductSpuApi;
+import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
+import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
+import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
+import com.frank.cloud.module.promotion.entity.CombinationProductDO;
+import com.frank.cloud.module.promotion.entity.convert.CombinationActivityConvert;
+import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationProductBaseVO;
+import com.frank.cloud.module.promotion.mapper.CombinationActivityMapper;
+import com.frank.cloud.module.promotion.mapper.CombinationProductMapper;
 import com.frank.cloud.module.promotion.service.CombinationActivityService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_SPU_CONFLICTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
+import static java.util.Collections.singletonList;
 
 @Service
 public class CombinationActivityServiceImpl implements CombinationActivityService {
 
+    @Resource
+    private CombinationActivityMapper combinationActivityMapper;
+
+    @Resource
+    private CombinationProductMapper combinationProductMapper;
+
+    @Resource
+    private ProductSpuApi productSpuApi;
+
+    @Resource
+    private ProductSkuApi productSkuApi;
+
+    /**
+     * 创建拼团活动
+     *
+     * @param createReqVO 创建拼团活动请求
+     * @return 拼团活动 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long createCombinationActivity(CombinationActivityCreateReqVO createReqVO) {
+        // 校验拼团商品参与的活动是否存在冲突
+        validateProductConflict(createReqVO.getSpuId(), null);
+        // 校验拼团商品是否存在
+        validateProductExists(createReqVO.getSpuId(), createReqVO.getProducts());
+
+        // 插入拼团活动
+        CombinationActivityDO activity = CombinationActivityConvert.INSTANCE.convert(createReqVO).setStatus(CommonStatusEnum.ENABLE.getStatus());
+        combinationActivityMapper.insert(activity);
+        // 插入商品
+        List<CombinationProductDO> products = CombinationActivityConvert.INSTANCE.convertList(createReqVO.getProducts(), activity);
+        combinationProductMapper.insertBatch(products);
+        return activity.getId();
+    }
+
+    /**
+     * 校验拼团商品参与的活动是否存在冲突
+     *
+     * @param spuId      商品 SPU Id
+     * @param activityId 拼团活动 Id
+     */
+    private void validateProductConflict(Long spuId, Long activityId) {
+        // 查询所有开启的拼团活动
+        List<CombinationActivityDO> activityList = combinationActivityMapper.selectListByStatus(CommonStatusEnum.ENABLE.getStatus());
+        if (activityId != null) {
+            activityList.removeIf(item -> ObjectUtil.equal(item.getId(), activityId));
+        }
+        // 查找是否有其它活动，选择了该产品
+        List<CombinationActivityDO> matchActivityList = filterList(activityList, activity -> ObjectUtil.equal(activity.getSpuId(), spuId));
+        if (CollUtil.isNotEmpty(matchActivityList)) {
+            throw exception(COMBINATION_ACTIVITY_SPU_CONFLICTS);
+        }
+    }
+
+    /**
+     * 校验拼团商品是否存在
+     *
+     * @param spuId    商品 SPU Id
+     * @param products 拼团商品
+     */
+    private void validateProductExists(Long spuId, List<CombinationProductBaseVO> products) {
+        // 1. 校验商品 SPU 是否存在
+        ProductSpuRespDTO spu = productSpuApi.getSpu(spuId).getCheckedData();
+        if (spu == null) {
+            throw exception(SPU_NOT_EXISTS);
+        }
+
+        // 2. 校验商品 SKU 都存在
+        List<ProductSkuRespDTO> skus = productSkuApi.getSkuListBySpuId(singletonList(spuId)).getCheckedData();
+        Map<Long, ProductSkuRespDTO> skuMap = convertMap(skus, ProductSkuRespDTO::getId);
+        products.forEach(product -> {
+            if (!skuMap.containsKey(product.getSkuId())) {
+                throw exception(SKU_NOT_EXISTS);
+            }
+        });
+    }
 }
