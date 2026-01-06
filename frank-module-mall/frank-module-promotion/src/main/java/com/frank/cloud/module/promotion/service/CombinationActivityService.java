@@ -1,6 +1,8 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationActivityUpdateReqVO;
 
 import javax.validation.Valid;
 
@@ -13,4 +15,19 @@ public interface CombinationActivityService {
      * @return 拼团活动 Id
      */
     Long createCombinationActivity(@Valid CombinationActivityCreateReqVO createReqVO);
+
+    /**
+     * 更新拼团活动
+     *
+     * @param updateReqVO 更新拼团活动请求
+     */
+    void updateCombinationActivity(@Valid CombinationActivityUpdateReqVO updateReqVO);
+
+    /**
+     * 校验拼团活动是否存在
+     *
+     * @param id 拼团活动 Id
+     * @return 拼团活动
+     */
+    CombinationActivityDO validateCombinationActivityExists(Long id);
 }

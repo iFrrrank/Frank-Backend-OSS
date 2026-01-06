@@ -3,6 +3,7 @@ package com.frank.cloud.module.promotion.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.api.ProductSkuApi;
 import com.frank.cloud.module.api.ProductSpuApi;
 import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
@@ -11,6 +12,7 @@ import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.CombinationProductDO;
 import com.frank.cloud.module.promotion.entity.convert.CombinationActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationProductBaseVO;
 import com.frank.cloud.module.promotion.mapper.CombinationActivityMapper;
 import com.frank.cloud.module.promotion.mapper.CombinationProductMapper;
@@ -25,7 +27,9 @@ import java.util.Map;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_SPU_CONFLICTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_STATUS_DISABLE_NOT_UPDATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
 import static java.util.Collections.singletonList;
@@ -69,6 +73,47 @@ public class CombinationActivityServiceImpl implements CombinationActivityServic
     }
 
     /**
+     * 更新拼团活动
+     *
+     * @param updateReqVO 更新拼团活动请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateCombinationActivity(CombinationActivityUpdateReqVO updateReqVO) {
+        // 校验存在
+        CombinationActivityDO activityDO = validateCombinationActivityExists(updateReqVO.getId());
+        // 校验状态
+        if (ObjectUtil.equal(activityDO.getStatus(), CommonStatusEnum.DISABLE.getStatus())) {
+            throw exception(COMBINATION_ACTIVITY_STATUS_DISABLE_NOT_UPDATE);
+        }
+        // 校验商品冲突
+        validateProductConflict(updateReqVO.getSpuId(), updateReqVO.getId());
+        // 校验商品是否存在
+        validateProductExists(updateReqVO.getSpuId(), updateReqVO.getProducts());
+
+        // 更新活动
+        CombinationActivityDO updateObj = CombinationActivityConvert.INSTANCE.convert(updateReqVO);
+        combinationActivityMapper.updateById(updateObj);
+        // 更新商品
+        updateCombinationProduct(updateObj, updateReqVO.getProducts());
+    }
+
+    /**
+     * 校验拼团活动是否存在
+     *
+     * @param id 拼团活动 Id
+     * @return 拼团活动
+     */
+    @Override
+    public CombinationActivityDO validateCombinationActivityExists(Long id) {
+        CombinationActivityDO activityDO = combinationActivityMapper.selectById(id);
+        if (activityDO == null) {
+            throw exception(COMBINATION_ACTIVITY_NOT_EXISTS);
+        }
+        return activityDO;
+    }
+
+    /**
      * 校验拼团商品参与的活动是否存在冲突
      *
      * @param spuId      商品 SPU Id
@@ -108,5 +153,35 @@ public class CombinationActivityServiceImpl implements CombinationActivityServic
                 throw exception(SKU_NOT_EXISTS);
             }
         });
+    }
+
+    /**
+     * 更新拼团商品
+     *
+     * @param activity 拼团活动
+     * @param products 拼团商品
+     */
+    private void updateCombinationProduct(CombinationActivityDO activity, List<CombinationProductBaseVO> products) {
+        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        List<CombinationProductDO> newList = CombinationActivityConvert.INSTANCE.convertList(products, activity);
+        List<CombinationProductDO> oldList = combinationProductMapper.selectListByActivityIds(CollUtil.newArrayList(activity.getId()));
+        List<List<CombinationProductDO>> diffList = CollectionUtils.diffList(oldList, newList, (oldVal, newVal) -> {
+            boolean same = ObjectUtil.equal(oldVal.getSkuId(), newVal.getSkuId());
+            if (same) {
+                newVal.setId(oldVal.getId());
+            }
+            return same;
+        });
+
+        // 第二步，批量添加、修改、删除
+        if (CollUtil.isNotEmpty(diffList.get(0))) {
+            combinationProductMapper.insertBatch(diffList.get(0));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(1))) {
+            combinationProductMapper.updateBatch(diffList.get(1));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(2))) {
+            combinationProductMapper.deleteByIds(CollectionUtils.convertList(diffList.get(2), CombinationProductDO::getId));
+        }
     }
 }
