@@ -1,6 +1,8 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.CombinationRecordDO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationRecordReqPageVO;
 import com.frank.cloud.module.promotion.mapper.CombinationRecordMapper;
 import com.frank.cloud.module.promotion.service.CombinationRecordService;
 import org.jetbrains.annotations.Nullable;
@@ -27,5 +29,16 @@ public class CombinationRecordServiceImpl implements CombinationRecordService {
     @Override
     public Map<Long, Integer> getCombinationRecordCountMapByActivity(Collection<Long> activityIds, @Nullable Integer status, @Nullable Long headId) {
         return combinationRecordMapper.selectCombinationRecordCountMapByActivityIdAndStatusAndHeadId(activityIds, status, headId);
+    }
+
+    /**
+     * 获取拼团记录分页列表
+     *
+     * @param pageVO 拼团记录分页请求
+     * @return 拼团记录分页列表
+     */
+    @Override
+    public PageResult<CombinationRecordDO> getCombinationRecordPage(CombinationRecordReqPageVO pageVO) {
+        return combinationRecordMapper.selectPage(pageVO);
     }
 }

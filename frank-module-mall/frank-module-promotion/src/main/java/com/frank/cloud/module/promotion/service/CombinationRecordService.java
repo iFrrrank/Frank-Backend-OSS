@@ -1,8 +1,11 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.CombinationRecordDO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationRecordReqPageVO;
 
 import javax.annotation.Nullable;
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.Map;
 
@@ -17,4 +20,12 @@ public interface CombinationRecordService {
      * @return 拼团记录数量 Map
      */
     Map<Long, Integer> getCombinationRecordCountMapByActivity(Collection<Long> activityIds, @Nullable Integer status, @Nullable Long headId);
+
+    /**
+     * 获取拼团记录分页列表
+     *
+     * @param pageVO 拼团记录分页请求
+     * @return 拼团记录分页列表
+     */
+    PageResult<CombinationRecordDO> getCombinationRecordPage(@Valid CombinationRecordReqPageVO pageVO);
 }

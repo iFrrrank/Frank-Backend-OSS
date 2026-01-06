@@ -183,7 +183,7 @@ public class CombinationActivityServiceImpl implements CombinationActivityServic
      * @return 拼团活动列表
      */
     @Override
-    public List<CombinationActivityDO> getCombinationActivityListByIds(List<Long> ids) {
+    public List<CombinationActivityDO> getCombinationActivityListByIds(Collection<Long> ids) {
         return combinationActivityMapper.selectList(CombinationActivityDO::getId, ids);
     }
 

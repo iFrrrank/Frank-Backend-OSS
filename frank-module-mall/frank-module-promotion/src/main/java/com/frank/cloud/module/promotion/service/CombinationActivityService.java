@@ -72,7 +72,7 @@ public interface CombinationActivityService {
      * @param ids 拼团活动 Ids
      * @return 拼团活动列表
      */
-    List<CombinationActivityDO> getCombinationActivityListByIds(List<Long> ids);
+    List<CombinationActivityDO> getCombinationActivityListByIds(Collection<Long> ids);
 
     /**
      * 获得拼团活动分页列表
