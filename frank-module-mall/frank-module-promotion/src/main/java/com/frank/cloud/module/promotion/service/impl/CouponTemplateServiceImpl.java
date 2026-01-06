@@ -1,11 +1,19 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.module.api.ProductCategoryApi;
+import com.frank.cloud.module.api.ProductSpuApi;
+import com.frank.cloud.module.enums.PromotionProductScopeEnum;
 import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
+import com.frank.cloud.module.promotion.entity.convert.CouponTemplateConvert;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.mapper.CouponTemplateMapper;
 import com.frank.cloud.module.promotion.service.CouponTemplateService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
+import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_NOT_ENOUGH;
@@ -15,6 +23,29 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
 
     @Resource
     private CouponTemplateMapper couponTemplateMapper;
+
+    @Resource
+    private ProductCategoryApi productCategoryApi;
+
+    @Resource
+    private ProductSpuApi productSpuApi;
+
+    /**
+     * 创建优惠劵模板
+     *
+     * @param createReqVO 创建优惠劵模板请求
+     * @return 优惠劵模板 Id
+     */
+    @Override
+    public Long createCouponTemplate(CouponTemplateCreateReqVO createReqVO) {
+        // 校验商品范围
+        validateProductScope(createReqVO.getProductScope(), createReqVO.getProductScopeValues());
+        // 插入
+        CouponTemplateDO couponTemplate = CouponTemplateConvert.INSTANCE.convert(createReqVO).setStatus(CommonStatusEnum.ENABLE.getStatus());
+        couponTemplateMapper.insert(couponTemplate);
+        // 返回
+        return couponTemplate.getId();
+    }
 
     /**
      * 更新优惠劵模板数量
@@ -39,5 +70,19 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     @Override
     public CouponTemplateDO getCouponTemplate(Long id) {
         return couponTemplateMapper.selectById(id);
+    }
+
+    /**
+     * 校验商品范围
+     *
+     * @param productScope       商品范围
+     * @param productScopeValues 商品范围值
+     */
+    private void validateProductScope(Integer productScope, List<Long> productScopeValues) {
+        if (Objects.equals(PromotionProductScopeEnum.SPU.getScope(), productScope)) {
+            productSpuApi.validateSpuList(productScopeValues).checkError();
+        } else if (Objects.equals(PromotionProductScopeEnum.CATEGORY.getScope(), productScope)) {
+            productCategoryApi.validateCategoryList(productScopeValues).checkError();
+        }
     }
 }

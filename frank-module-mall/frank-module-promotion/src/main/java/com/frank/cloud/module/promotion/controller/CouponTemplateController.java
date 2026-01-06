@@ -1,10 +1,41 @@
 package com.frank.cloud.module.promotion.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.service.CouponTemplateService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - 优惠劵模板")
 @RestController
-@RequestMapping("/module.promotion/coupon-template-do")
+@RequestMapping("/promotion/coupon-template")
+@Validated
 public class CouponTemplateController {
 
+    @Resource
+    private CouponTemplateService couponTemplateService;
+
+    /**
+     * 创建优惠劵模板
+     *
+     * @param createReqVO 创建优惠劵模板请求
+     * @return 优惠劵模板 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建优惠劵模板")
+    @PreAuthorize("@ss.hasPermission('promotion:coupon-template:create')")
+    public CommonResult<Long> createCouponTemplate(@Valid @RequestBody CouponTemplateCreateReqVO createReqVO) {
+        return success(couponTemplateService.createCouponTemplate(createReqVO));
+    }
 }

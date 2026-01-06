@@ -1,8 +1,19 @@
 package com.frank.cloud.module.promotion.service;
 
 import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
+
+import javax.validation.Valid;
 
 public interface CouponTemplateService {
+
+    /**
+     * 创建优惠劵模板
+     *
+     * @param createReqVO 创建优惠劵模板请求
+     * @return 优惠劵模板 Id
+     */
+    Long createCouponTemplate(@Valid CouponTemplateCreateReqVO createReqVO);
 
     /**
      * 更新优惠劵模板数量
