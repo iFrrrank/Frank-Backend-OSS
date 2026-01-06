@@ -3,15 +3,21 @@ package com.frank.cloud.module.promotion.controller;
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.ProductSpuApi;
 import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
+import com.frank.cloud.module.enums.CombinationRecordStatusEnum;
 import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.CombinationProductDO;
+import com.frank.cloud.module.promotion.entity.CombinationRecordDO;
 import com.frank.cloud.module.promotion.entity.convert.CombinationActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationActivityPageItemRespVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityRespVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.CombinationActivityService;
+import com.frank.cloud.module.promotion.service.CombinationRecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,10 +36,13 @@ import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static cn.hutool.core.collection.CollectionUtil.newArrayList;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 
 @Tag(name = "管理后台 - 拼团活动")
 @RestController
@@ -43,6 +52,9 @@ public class CombinationActivityController {
 
     @Resource
     private CombinationActivityService combinationActivityService;
+
+    @Resource
+    private CombinationRecordService combinationRecordService;
 
     @Resource
     private ProductSpuApi productSpuApi;
@@ -140,5 +152,33 @@ public class CombinationActivityController {
         List<CombinationProductDO> productList = combinationActivityService.getCombinationProductListByActivityIds(convertList(activityList, CombinationActivityDO::getId));
         List<ProductSpuRespDTO> spuList = productSpuApi.getSpuList(convertList(activityList, CombinationActivityDO::getSpuId)).getCheckedData();
         return success(CombinationActivityConvert.INSTANCE.convertList(activityList, productList, spuList));
+    }
+
+    /**
+     * 获得拼团活动分页列表
+     *
+     * @param pageVO 拼团活动分页请求
+     * @return 拼团活动分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获得拼团活动分页列表")
+    @PreAuthorize("@ss.hasPermission('promotion:combination-activity:query')")
+    public CommonResult<PageResult<CombinationActivityPageItemRespVO>> getCombinationActivityPage(@Valid CombinationActivityPageReqVO pageVO) {
+        // 查询拼团活动
+        PageResult<CombinationActivityDO> pageResult = combinationActivityService.getCombinationActivityPage(pageVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty(pageResult.getTotal()));
+        }
+
+        // 统计数据
+        Set<Long> activityIds = convertSet(pageResult.getList(), CombinationActivityDO::getId);
+        Map<Long, Integer> groupCountMap = combinationRecordService.getCombinationRecordCountMapByActivity(activityIds, null, CombinationRecordDO.HEAD_ID_GROUP);
+        Map<Long, Integer> groupSuccessCountMap = combinationRecordService.getCombinationRecordCountMapByActivity(activityIds,
+                CombinationRecordStatusEnum.SUCCESS.getStatus(), CombinationRecordDO.HEAD_ID_GROUP);
+        Map<Long, Integer> recordCountMap = combinationRecordService.getCombinationRecordCountMapByActivity(activityIds, null, null);
+        // 拼接数据
+        List<CombinationProductDO> products = combinationActivityService.getCombinationProductListByActivityIds(convertSet(pageResult.getList(), CombinationActivityDO::getId));
+        List<ProductSpuRespDTO> spus = productSpuApi.getSpuList(convertSet(pageResult.getList(), CombinationActivityDO::getSpuId)).getCheckedData();
+        return success(CombinationActivityConvert.INSTANCE.convertPage(pageResult, products, groupCountMap, groupSuccessCountMap, recordCountMap, spus));
     }
 }

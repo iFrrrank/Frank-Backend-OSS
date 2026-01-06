@@ -1,8 +1,10 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.CombinationProductDO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityUpdateReqVO;
 
 import javax.validation.Valid;
@@ -71,4 +73,12 @@ public interface CombinationActivityService {
      * @return 拼团活动列表
      */
     List<CombinationActivityDO> getCombinationActivityListByIds(List<Long> ids);
+
+    /**
+     * 获得拼团活动分页列表
+     *
+     * @param pageVO 拼团活动分页请求
+     * @return 拼团活动分页列表
+     */
+    PageResult<CombinationActivityDO> getCombinationActivityPage(@Valid CombinationActivityPageReqVO pageVO);
 }

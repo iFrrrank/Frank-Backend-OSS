@@ -3,6 +3,7 @@ package com.frank.cloud.module.promotion.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.api.ProductSkuApi;
 import com.frank.cloud.module.api.ProductSpuApi;
@@ -12,6 +13,7 @@ import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.CombinationProductDO;
 import com.frank.cloud.module.promotion.entity.convert.CombinationActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationProductBaseVO;
 import com.frank.cloud.module.promotion.mapper.CombinationActivityMapper;
@@ -183,6 +185,17 @@ public class CombinationActivityServiceImpl implements CombinationActivityServic
     @Override
     public List<CombinationActivityDO> getCombinationActivityListByIds(List<Long> ids) {
         return combinationActivityMapper.selectList(CombinationActivityDO::getId, ids);
+    }
+
+    /**
+     * 获得拼团活动分页列表
+     *
+     * @param pageVO 拼团活动分页请求
+     * @return 拼团活动分页列表
+     */
+    @Override
+    public PageResult<CombinationActivityDO> getCombinationActivityPage(CombinationActivityPageReqVO pageVO) {
+        return combinationActivityMapper.selectPage(pageVO);
     }
 
     /**
