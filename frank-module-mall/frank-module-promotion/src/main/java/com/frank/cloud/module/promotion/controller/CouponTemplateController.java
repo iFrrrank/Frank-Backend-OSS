@@ -1,7 +1,10 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
+import com.frank.cloud.module.promotion.entity.convert.CouponTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplateRespVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateStatusReqVO;
 import com.frank.cloud.module.promotion.service.CouponTemplateService;
@@ -11,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -86,5 +90,20 @@ public class CouponTemplateController {
     public CommonResult<Boolean> deleteCouponTemplate(@RequestParam("id") Long id) {
         couponTemplateService.deleteCouponTemplate(id);
         return success(true);
+    }
+
+    /**
+     * 获取优惠劵模板
+     *
+     * @param id 优惠劵模板 Id
+     * @return 优惠劵模板
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取优惠劵模板")
+    @Parameter(name = "id", description = "优惠劵模板 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('promotion:coupon-template:query')")
+    public CommonResult<CouponTemplateRespVO> getCouponTemplate(@RequestParam("id") Long id) {
+        CouponTemplateDO couponTemplate = couponTemplateService.getCouponTemplate(id);
+        return success(CouponTemplateConvert.INSTANCE.convert(couponTemplate));
     }
 }
