@@ -77,7 +77,7 @@ public class CombinationActivityDO extends BaseDO {
      * 活动状态，0：开启；1：关闭
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 限制时长(小时)

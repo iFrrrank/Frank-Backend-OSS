@@ -20,6 +20,11 @@ import java.time.LocalDateTime;
 public class CombinationRecordDO extends BaseDO {
 
     /**
+     * 拼团团长 Id
+     */
+    public static final Long HEAD_ID_GROUP = 0L;
+
+    /**
      * 拼团记录 Id
      */
     @TableId(value = "id", type = IdType.AUTO)
