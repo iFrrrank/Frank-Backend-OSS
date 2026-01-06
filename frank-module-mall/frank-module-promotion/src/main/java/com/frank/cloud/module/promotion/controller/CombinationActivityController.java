@@ -1,7 +1,11 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
+import com.frank.cloud.module.promotion.entity.CombinationProductDO;
+import com.frank.cloud.module.promotion.entity.convert.CombinationActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CombinationActivityRespVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.CombinationActivityService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,7 +24,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
+import static cn.hutool.core.collection.CollectionUtil.newArrayList;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
 @Tag(name = "管理后台 - 拼团活动")
@@ -86,5 +93,21 @@ public class CombinationActivityController {
     public CommonResult<Boolean> deleteCombinationActivity(@RequestParam("id") Long id) {
         combinationActivityService.deleteCombinationActivity(id);
         return success(true);
+    }
+
+    /**
+     * 获取拼团活动
+     *
+     * @param id 拼团活动 Id
+     * @return 拼团活动
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取拼团活动")
+    @Parameter(name = "id", description = "拼团活动 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('promotion:combination-activity:query')")
+    public CommonResult<CombinationActivityRespVO> getCombinationActivity(@RequestParam("id") Long id) {
+        CombinationActivityDO activity = combinationActivityService.getCombinationActivity(id);
+        List<CombinationProductDO> products = combinationActivityService.getCombinationProductListByActivityIds(newArrayList(id));
+        return success(CombinationActivityConvert.INSTANCE.convert(activity, products));
     }
 }

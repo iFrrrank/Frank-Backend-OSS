@@ -1,10 +1,13 @@
 package com.frank.cloud.module.promotion.service;
 
 import com.frank.cloud.module.promotion.entity.CombinationActivityDO;
+import com.frank.cloud.module.promotion.entity.CombinationProductDO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
+import java.util.List;
 
 public interface CombinationActivityService {
 
@@ -44,4 +47,20 @@ public interface CombinationActivityService {
      * @param id 拼团活动 Id
      */
     void deleteCombinationActivity(Long id);
+
+    /**
+     * 获取拼团活动
+     *
+     * @param id 拼团活动 Id
+     * @return 拼团活动
+     */
+    CombinationActivityDO getCombinationActivity(Long id);
+
+    /**
+     * 获取拼团活动商品列表
+     *
+     * @param activityIds 拼团活动 Ids
+     * @return 拼团活动商品列表
+     */
+    List<CombinationProductDO> getCombinationProductListByActivityIds(Collection<Long> activityIds);
 }

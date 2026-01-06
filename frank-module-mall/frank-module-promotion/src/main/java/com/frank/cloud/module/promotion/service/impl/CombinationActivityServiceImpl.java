@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -149,6 +150,28 @@ public class CombinationActivityServiceImpl implements CombinationActivityServic
 
         // 删除
         combinationActivityMapper.deleteById(id);
+    }
+
+    /**
+     * 获取拼团活动
+     *
+     * @param id 拼团活动 Id
+     * @return 拼团活动
+     */
+    @Override
+    public CombinationActivityDO getCombinationActivity(Long id) {
+        return validateCombinationActivityExists(id);
+    }
+
+    /**
+     * 获取拼团活动商品列表
+     *
+     * @param activityIds 拼团活动 Ids
+     * @return 拼团活动商品列表
+     */
+    @Override
+    public List<CombinationProductDO> getCombinationProductListByActivityIds(Collection<Long> activityIds) {
+        return combinationProductMapper.selectListByActivityIds(activityIds);
     }
 
     /**
