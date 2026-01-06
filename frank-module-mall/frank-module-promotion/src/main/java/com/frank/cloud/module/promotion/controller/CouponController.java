@@ -10,6 +10,7 @@ import com.frank.cloud.module.promotion.entity.CouponDO;
 import com.frank.cloud.module.promotion.entity.convert.CouponConvert;
 import com.frank.cloud.module.promotion.entity.vo.CouponPageItemRespVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponPageReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CouponSendReqVO;
 import com.frank.cloud.module.promotion.service.CouponService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,6 +19,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -77,5 +80,19 @@ public class CouponController {
         pageResulVO.getList().forEach(itemRespVO -> MapUtils.findAndThen(userMap, itemRespVO.getUserId(),
                 userRespDTO -> itemRespVO.setNickname(userRespDTO.getNickname())));
         return success(pageResulVO);
+    }
+
+    /**
+     * 发送优惠劵
+     *
+     * @param reqVO 发送优惠劵请求
+     * @return 发送优惠劵是否成功
+     */
+    @PostMapping("/send")
+    @Operation(summary = "发送优惠劵")
+    @PreAuthorize("@ss.hasPermission('promotion:coupon:send')")
+    public CommonResult<Boolean> sendCoupon(@Valid @RequestBody CouponSendReqVO reqVO) {
+        couponService.takeCouponByAdmin(reqVO.getTemplateId(), reqVO.getUserIds());
+        return success(true);
     }
 }

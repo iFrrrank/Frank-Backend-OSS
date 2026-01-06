@@ -1,5 +1,7 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
+
 public interface CouponTemplateService {
 
     /**
@@ -9,4 +11,12 @@ public interface CouponTemplateService {
      * @param incrCount 更新数量
      */
     void updateCouponTemplateTakeCount(Long id, int incrCount);
+
+    /**
+     * 获取优惠劵模板
+     *
+     * @param id 优惠劵模板 Id
+     * @return 优惠劵模板
+     */
+    CouponTemplateDO getCouponTemplate(Long id);
 }

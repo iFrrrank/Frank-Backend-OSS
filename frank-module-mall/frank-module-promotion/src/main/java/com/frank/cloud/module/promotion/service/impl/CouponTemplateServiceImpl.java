@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import com.frank.cloud.module.promotion.entity.CouponTemplateDO;
 import com.frank.cloud.module.promotion.mapper.CouponTemplateMapper;
 import com.frank.cloud.module.promotion.service.CouponTemplateService;
 import org.springframework.stereotype.Service;
@@ -27,5 +28,16 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
         if (updateCount == 0) {
             throw exception(COUPON_TEMPLATE_NOT_ENOUGH);
         }
+    }
+
+    /**
+     * 获取优惠劵模板
+     *
+     * @param id 优惠劵模板 Id
+     * @return 优惠劵模板
+     */
+    @Override
+    public CouponTemplateDO getCouponTemplate(Long id) {
+        return couponTemplateMapper.selectById(id);
     }
 }

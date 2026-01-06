@@ -1,10 +1,14 @@
 package com.frank.cloud.module.promotion.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.enums.CouponTakeTypeEnum;
 import com.frank.cloud.module.promotion.entity.CouponDO;
 import com.frank.cloud.module.promotion.entity.vo.CouponPageReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public interface CouponService {
 
@@ -22,4 +26,25 @@ public interface CouponService {
      * @return 优惠劵分页列表
      */
     PageResult<CouponDO> getCouponPage(@Valid CouponPageReqVO pageVO);
+
+    /**
+     * 【管理员】给用户发送优惠券
+     *
+     * @param templateId 优惠券模板 Id
+     * @param userIds    用户 Ids
+     * @return key: userId, value: 优惠券 Ids
+     */
+    default Map<Long, List<Long>> takeCouponByAdmin(Long templateId, Set<Long> userIds) {
+        return takeCoupon(templateId, userIds, CouponTakeTypeEnum.ADMIN);
+    }
+
+    /**
+     * 领取优惠券
+     *
+     * @param templateId 优惠券模板 Id
+     * @param userIds    用户 Ids
+     * @param takeType   优惠券领取方式
+     * @return key: userId, value: 优惠券 Ids
+     */
+    Map<Long, List<Long>> takeCoupon(Long templateId, Set<Long> userIds, CouponTakeTypeEnum takeType);
 }

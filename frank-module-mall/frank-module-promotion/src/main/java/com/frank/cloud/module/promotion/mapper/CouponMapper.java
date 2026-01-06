@@ -9,6 +9,7 @@ import com.frank.cloud.module.promotion.entity.vo.CouponPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
+import java.util.List;
 
 @Mapper
 public interface CouponMapper extends BaseMapperX<CouponDO> {
@@ -26,5 +27,12 @@ public interface CouponMapper extends BaseMapperX<CouponDO> {
                 .inIfPresent(CouponDO::getUserId, reqVO.getUserIds())
                 .betweenIfPresent(CouponDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(CouponDO::getId));
+    }
+
+    default List<CouponDO> selectListByTemplateIdAndUserId(Long templateId, Collection<Long> userIds) {
+        return selectList(new LambdaQueryWrapperX<CouponDO>()
+                .eq(CouponDO::getTemplateId, templateId)
+                .in(CouponDO::getUserId, userIds)
+        );
     }
 }
