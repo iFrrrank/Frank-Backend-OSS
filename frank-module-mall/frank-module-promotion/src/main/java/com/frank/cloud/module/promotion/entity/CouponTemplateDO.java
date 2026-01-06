@@ -20,6 +20,16 @@ import java.time.LocalDateTime;
 public class CouponTemplateDO extends BaseDO {
 
     /**
+     * 领取数量 - 不限制
+     */
+    public static final Integer TAKE_LIMIT_COUNT_MAX = -1;
+
+    /**
+     * 发放数量 - 不限制
+     */
+    public static final Integer TOTAL_COUNT_MAX = -1;
+
+    /**
      * 模板 Id
      */
     @TableId(value = "id", type = IdType.AUTO)
