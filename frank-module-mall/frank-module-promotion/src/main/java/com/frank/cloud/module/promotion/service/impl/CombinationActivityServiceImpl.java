@@ -114,6 +114,24 @@ public class CombinationActivityServiceImpl implements CombinationActivityServic
     }
 
     /**
+     * 关闭拼团活动
+     *
+     * @param id 拼团活动 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void closeCombinationActivityById(Long id) {
+        // 校验拼团活动是否存在
+        CombinationActivityDO activity = validateCombinationActivityExists(id);
+        if (CommonStatusEnum.isDisable(activity.getStatus())) {
+            throw exception(COMBINATION_ACTIVITY_STATUS_DISABLE_NOT_UPDATE);
+        }
+
+        // 关闭活动
+        combinationActivityMapper.updateById(new CombinationActivityDO().setId(id).setStatus(CommonStatusEnum.DISABLE.getStatus()));
+    }
+
+    /**
      * 校验拼团商品参与的活动是否存在冲突
      *
      * @param spuId      商品 SPU Id

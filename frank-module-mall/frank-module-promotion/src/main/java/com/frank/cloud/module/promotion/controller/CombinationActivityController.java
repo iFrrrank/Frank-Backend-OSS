@@ -5,6 +5,7 @@ import com.frank.cloud.module.promotion.entity.vo.CombinationActivityCreateReqVO
 import com.frank.cloud.module.promotion.entity.vo.CombinationActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.CombinationActivityService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -52,6 +54,21 @@ public class CombinationActivityController {
     @PreAuthorize("@ss.hasPermission('promotion:combination-activity:update')")
     public CommonResult<Boolean> updateCombinationActivity(@Valid @RequestBody CombinationActivityUpdateReqVO updateReqVO) {
         combinationActivityService.updateCombinationActivity(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 关闭拼团活动
+     *
+     * @param id 拼团活动 Id
+     * @return 关闭拼团活动是否成功
+     */
+    @PutMapping("/close")
+    @Operation(summary = "关闭拼团活动")
+    @Parameter(name = "id", description = "拼团活动 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('promotion:combination-activity:close')")
+    public CommonResult<Boolean> closeCombinationActivity(@RequestParam("id") Long id) {
+        combinationActivityService.closeCombinationActivityById(id);
         return success(true);
     }
 }

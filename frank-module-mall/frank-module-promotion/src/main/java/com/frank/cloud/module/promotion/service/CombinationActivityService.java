@@ -30,4 +30,11 @@ public interface CombinationActivityService {
      * @return 拼团活动
      */
     CombinationActivityDO validateCombinationActivityExists(Long id);
+
+    /**
+     * 关闭拼团活动
+     *
+     * @param id 拼团活动 Id
+     */
+    void closeCombinationActivityById(Long id);
 }
