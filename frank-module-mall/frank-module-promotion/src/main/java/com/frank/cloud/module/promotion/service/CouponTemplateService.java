@@ -24,6 +24,14 @@ public interface CouponTemplateService {
     void updateCouponTemplate(@Valid CouponTemplateUpdateReqVO updateReqVO);
 
     /**
+     * 更新优惠劵模板状态
+     *
+     * @param id     优惠劵模板 Id
+     * @param status 优惠劵模板状态
+     */
+    void updateCouponTemplateStatus(Long id, Integer status);
+
+    /**
      * 更新优惠劵模板数量
      *
      * @param id        优惠劵模板 Id

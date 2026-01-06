@@ -3,6 +3,7 @@ package com.frank.cloud.module.promotion.controller;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.CouponTemplateUpdateStatusReqVO;
 import com.frank.cloud.module.promotion.service.CouponTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -52,6 +53,20 @@ public class CouponTemplateController {
     @PreAuthorize("@ss.hasPermission('promotion:coupon-template:update')")
     public CommonResult<Boolean> updateCouponTemplate(@Valid @RequestBody CouponTemplateUpdateReqVO updateReqVO) {
         couponTemplateService.updateCouponTemplate(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 更新优惠劵模板状态
+     *
+     * @param reqVO 更新优惠劵模板状态请求
+     * @return 更新优惠劵模板状态是否成功
+     */
+    @PutMapping("/update-status")
+    @Operation(summary = "更新优惠劵模板状态")
+    @PreAuthorize("@ss.hasPermission('promotion:coupon-template:update')")
+    public CommonResult<Boolean> updateCouponTemplateStatus(@Valid @RequestBody CouponTemplateUpdateStatusReqVO reqVO) {
+        couponTemplateService.updateCouponTemplateStatus(reqVO.getId(), reqVO.getStatus());
         return success(true);
     }
 }

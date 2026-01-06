@@ -59,7 +59,7 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
      */
     @Override
     public void updateCouponTemplate(CouponTemplateUpdateReqVO updateReqVO) {
-        // 校验存在
+        // 校验优惠券模板是否存在
         CouponTemplateDO couponTemplate = validateCouponTemplateExists(updateReqVO.getId());
         // 校验发放数量不能过小（仅在 CouponTakeTypeEnum.USER 用户领取时）
         if (CouponTakeTypeEnum.isUser(couponTemplate.getTakeType())
@@ -73,6 +73,20 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
         // 更新
         CouponTemplateDO updateObj = CouponTemplateConvert.INSTANCE.convert(updateReqVO);
         couponTemplateMapper.updateById(updateObj);
+    }
+
+    /**
+     * 更新优惠劵模板状态
+     *
+     * @param id     优惠劵模板 Id
+     * @param status 优惠劵模板状态
+     */
+    @Override
+    public void updateCouponTemplateStatus(Long id, Integer status) {
+        // 校验优惠券模板是否存在
+        validateCouponTemplateExists(id);
+        // 更新
+        couponTemplateMapper.updateById(new CouponTemplateDO().setId(id).setStatus(status));
     }
 
     /**
