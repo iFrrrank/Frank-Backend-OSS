@@ -2,12 +2,14 @@ package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiscountActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiscountActivityService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,5 +39,19 @@ public class DiscountActivityController {
     @PreAuthorize("@ss.hasPermission('promotion:discount-activity:create')")
     public CommonResult<Long> createDiscountActivity(@Valid @RequestBody DiscountActivityCreateReqVO createReqVO) {
         return success(discountActivityService.createDiscountActivity(createReqVO));
+    }
+
+    /**
+     * 更新限时折扣活动
+     *
+     * @param updateReqVO 更新限时折扣活动请求
+     * @return 更新限时折扣活动是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新限时折扣活动")
+    @PreAuthorize("@ss.hasPermission('promotion:discount-activity:update')")
+    public CommonResult<Boolean> updateDiscountActivity(@Valid @RequestBody DiscountActivityUpdateReqVO updateReqVO) {
+        discountActivityService.updateDiscountActivity(updateReqVO);
+        return success(true);
     }
 }

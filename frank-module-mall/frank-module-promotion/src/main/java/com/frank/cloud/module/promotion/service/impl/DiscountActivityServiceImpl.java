@@ -1,7 +1,9 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.ProductSkuApi;
 import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
@@ -10,6 +12,7 @@ import com.frank.cloud.module.promotion.entity.DiscountProductDO;
 import com.frank.cloud.module.promotion.entity.convert.DiscountActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityBaseVO;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiscountActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.DiscountActivityMapper;
 import com.frank.cloud.module.promotion.mapper.DiscountProductMapper;
 import com.frank.cloud.module.promotion.service.DiscountActivityService;
@@ -26,7 +29,9 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_SPU_CONFLICTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
 
 @Service
@@ -50,9 +55,9 @@ public class DiscountActivityServiceImpl implements DiscountActivityService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createDiscountActivity(DiscountActivityCreateReqVO createReqVO) {
-        // 校验商品是否冲突
+        // 校验活动商品是否存在冲突
         validateDiscountActivityProductConflicts(null, createReqVO.getProducts());
-        // 校验商品是否存在
+        // 校验活动商品是否都存在
         validateProductExists(createReqVO.getProducts());
 
         // 插入活动
@@ -69,7 +74,32 @@ public class DiscountActivityServiceImpl implements DiscountActivityService {
     }
 
     /**
-     * 校验商品是否存在冲突
+     * 更新限时折扣活动
+     *
+     * @param updateReqVO 更新限时折扣活动请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateDiscountActivity(DiscountActivityUpdateReqVO updateReqVO) {
+        // 校验折扣活动是否存在
+        DiscountActivityDO discountActivity = validateDiscountActivityExists(updateReqVO.getId());
+        if (discountActivity.getStatus().equals(CommonStatusEnum.DISABLE.getStatus())) { // 已关闭的活动，不能修改噢
+            throw exception(DISCOUNT_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED);
+        }
+        // 校验活动商品是否存在冲突
+        validateDiscountActivityProductConflicts(updateReqVO.getId(), updateReqVO.getProducts());
+        // 校验活动商品是否都存在
+        validateProductExists(updateReqVO.getProducts());
+
+        // 更新活动
+        DiscountActivityDO updateObj = DiscountActivityConvert.INSTANCE.convert(updateReqVO);
+        discountActivityMapper.updateById(updateObj);
+        // 更新商品
+        updateDiscountProduct(updateObj, updateReqVO.getProducts());
+    }
+
+    /**
+     * 校验活动商品是否存在冲突
      *
      * @param id       商品 Id
      * @param products 商品列表
@@ -97,17 +127,64 @@ public class DiscountActivityServiceImpl implements DiscountActivityService {
     /**
      * 校验活动商品是否都存在
      *
-     * @param products 活动商品
+     * @param products 活动商品列表
      */
     private void validateProductExists(List<DiscountActivityBaseVO.Product> products) {
-        // 1.获得商品所有的 SKU
+        // 1. 获取活动商品所有的 SKU
         List<ProductSkuRespDTO> skus = productSkuApi.getSkuListBySpuId(convertList(products, DiscountActivityBaseVO.Product::getSpuId)).getCheckedData();
         Map<Long, ProductSkuRespDTO> skuMap = convertMap(skus, ProductSkuRespDTO::getId);
-        // 2. 校验商品 SKU 都存在
+        // 2. 校验活动商品 SKU 都存在
         products.forEach(product -> {
             if (!skuMap.containsKey(product.getSkuId())) {
                 throw exception(SKU_NOT_EXISTS);
             }
         });
+    }
+
+    /**
+     * 校验折扣活动是否存在
+     *
+     * @param id 折扣活动 Id
+     * @return 折扣活动
+     */
+    private DiscountActivityDO validateDiscountActivityExists(Long id) {
+        DiscountActivityDO discountActivity = discountActivityMapper.selectById(id);
+        if (discountActivity == null) {
+            throw exception(DISCOUNT_ACTIVITY_NOT_EXISTS);
+        }
+        return discountActivity;
+    }
+
+    /**
+     * 更新折扣商品
+     *
+     * @param activity 折扣活动
+     * @param products 参加折扣活动的商品列表
+     */
+    private void updateDiscountProduct(DiscountActivityDO activity, List<DiscountActivityCreateReqVO.Product> products) {
+        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        List<DiscountProductDO> newList = BeanUtils.toBean(products, DiscountProductDO.class,
+                product -> product.setActivityId(activity.getId())
+                        .setActivityName(activity.getName()).setActivityStatus(activity.getStatus())
+                        .setActivityStartTime(activity.getStartTime()).setActivityEndTime(activity.getEndTime()));
+        List<DiscountProductDO> oldList = discountProductMapper.selectListByActivityId(activity.getId());
+        List<List<DiscountProductDO>> diffList = CollectionUtils.diffList(oldList, newList, (oldVal, newVal) -> {
+            boolean same = ObjectUtil.equal(oldVal.getSkuId(), newVal.getSkuId());
+            if (same) {
+                newVal.setId(oldVal.getId());
+            }
+            return same;
+        });
+
+        // 第二步，批量添加、修改、删除
+        if (CollUtil.isNotEmpty(diffList.get(0))) {
+            discountProductMapper.insertBatch(diffList.get(0));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(1))) {
+            discountProductMapper.updateBatch(diffList.get(1));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(2))) {
+            discountProductMapper.deleteByIds(convertList(diffList.get(2), DiscountProductDO::getId));
+        }
     }
 }

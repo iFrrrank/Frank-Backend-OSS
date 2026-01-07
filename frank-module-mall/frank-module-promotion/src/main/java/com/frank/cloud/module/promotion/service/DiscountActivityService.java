@@ -1,6 +1,7 @@
 package com.frank.cloud.module.promotion.service;
 
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiscountActivityUpdateReqVO;
 
 import javax.validation.Valid;
 
@@ -13,4 +14,11 @@ public interface DiscountActivityService {
      * @return 限时折扣活动 Id
      */
     Long createDiscountActivity(@Valid DiscountActivityCreateReqVO createReqVO);
+
+    /**
+     * 更新限时折扣活动
+     *
+     * @param updateReqVO 更新限时折扣活动请求
+     */
+    void updateDiscountActivity(@Valid DiscountActivityUpdateReqVO updateReqVO);
 }

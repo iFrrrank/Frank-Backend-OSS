@@ -10,6 +10,10 @@ import java.util.List;
 @Mapper
 public interface DiscountProductMapper extends BaseMapperX<DiscountProductDO> {
 
+    default List<DiscountProductDO> selectListByActivityId(Long activityId) {
+        return selectList(DiscountProductDO::getActivityId, activityId);
+    }
+
     default List<DiscountProductDO> selectListByActivityId(Collection<Long> activityIds) {
         return selectList(DiscountProductDO::getActivityId, activityIds);
     }
