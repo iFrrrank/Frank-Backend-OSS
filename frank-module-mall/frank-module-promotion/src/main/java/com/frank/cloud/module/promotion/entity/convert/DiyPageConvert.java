@@ -11,4 +11,6 @@ public interface DiyPageConvert {
     DiyPageConvert INSTANCE = Mappers.getMapper(DiyPageConvert.class);
 
     DiyPageDO convert(DiyPageCreateReqVO bean);
+
+    DiyPageCreateReqVO convertCreateVo(Long templateId, String name, String remark);
 }

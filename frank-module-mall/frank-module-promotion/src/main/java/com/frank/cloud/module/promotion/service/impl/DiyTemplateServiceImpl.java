@@ -1,9 +1,83 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
+import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
+import com.frank.cloud.module.promotion.entity.convert.DiyTemplateConvert;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.mapper.DiyTemplateMapper;
+import com.frank.cloud.module.promotion.service.DiyPageService;
 import com.frank.cloud.module.promotion.service.DiyTemplateService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_TEMPLATE_NAME_USED;
 
 @Service
 public class DiyTemplateServiceImpl implements DiyTemplateService {
 
+    @Resource
+    private DiyTemplateMapper diyTemplateMapper;
+
+    @Resource
+    private DiyPageService diyPageService;
+
+    /**
+     * 创建装修模板
+     *
+     * @param createReqVO 创建装修模板请求
+     * @return 装修模板 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long createDiyTemplate(DiyTemplateCreateReqVO createReqVO) {
+        // 校验装修模板名称是否唯一
+        validateNameUnique(null, createReqVO.getName());
+        // 插入
+        DiyTemplateDO diyTemplate = DiyTemplateConvert.INSTANCE.convert(createReqVO);
+        diyTemplate.setProperty("{}");
+        diyTemplateMapper.insert(diyTemplate);
+        // 创建默认页面
+        createDefaultPage(diyTemplate);
+        // 返回
+        return diyTemplate.getId();
+    }
+
+    /**
+     * 校验装修模板名称是否唯一
+     *
+     * @param id   装修模板 Id
+     * @param name 装修模板名称
+     */
+    void validateNameUnique(Long id, String name) {
+        if (StrUtil.isBlank(name)) {
+            return;
+        }
+        DiyTemplateDO template = diyTemplateMapper.selectByName(name);
+        if (template == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的模板
+        if (id == null) {
+            throw exception(DIY_TEMPLATE_NAME_USED, name);
+        }
+        if (!template.getId().equals(id)) {
+            throw exception(DIY_TEMPLATE_NAME_USED, name);
+        }
+    }
+
+    /**
+     * 创建装修模板下面的默认页面
+     * 默认创建两个页面：首页、我的
+     *
+     * @param diyTemplate 模板对象
+     */
+    private void createDefaultPage(DiyTemplateDO diyTemplate) {
+        String remark = String.format("模板【%s】自动创建", diyTemplate.getName());
+        diyPageService.createDiyPage(DiyPageConvert.INSTANCE.convertCreateVo(diyTemplate.getId(), "首页", remark));
+        diyPageService.createDiyPage(DiyPageConvert.INSTANCE.convertCreateVo(diyTemplate.getId(), "我的", remark));
+    }
 }
