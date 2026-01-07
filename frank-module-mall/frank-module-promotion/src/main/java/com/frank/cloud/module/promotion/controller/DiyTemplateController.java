@@ -1,7 +1,10 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
+import com.frank.cloud.module.promotion.entity.convert.DiyTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplateRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiyTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -85,5 +89,20 @@ public class DiyTemplateController {
     public CommonResult<Boolean> deleteDiyTemplate(@RequestParam("id") Long id) {
         diyTemplateService.deleteDiyTemplate(id);
         return success(true);
+    }
+
+    /**
+     * 获取装修模板
+     *
+     * @param id 装修模板 Id
+     * @return 装修模板
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取装修模板")
+    @Parameter(name = "id", description = "装修模板 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-template:query')")
+    public CommonResult<DiyTemplateRespVO> getDiyTemplate(@RequestParam("id") Long id) {
+        DiyTemplateDO diyTemplate = diyTemplateService.getDiyTemplate(id);
+        return success(DiyTemplateConvert.INSTANCE.convert(diyTemplate));
     }
 }

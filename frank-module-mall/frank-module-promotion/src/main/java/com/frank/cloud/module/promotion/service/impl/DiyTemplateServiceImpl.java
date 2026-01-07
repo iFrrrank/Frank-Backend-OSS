@@ -108,6 +108,17 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
     }
 
     /**
+     * 获取装修模板
+     *
+     * @param id 装修模板 Id
+     * @return 装修模板
+     */
+    @Override
+    public DiyTemplateDO getDiyTemplate(Long id) {
+        return diyTemplateMapper.selectById(id);
+    }
+
+    /**
      * 校验装修模板名称是否唯一
      *
      * @param id   装修模板 Id

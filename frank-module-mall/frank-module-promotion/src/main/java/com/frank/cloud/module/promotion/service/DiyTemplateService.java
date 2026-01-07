@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 
@@ -35,4 +36,12 @@ public interface DiyTemplateService {
      * @param id 装修模板 Id
      */
     void deleteDiyTemplate(Long id);
+
+    /**
+     * 获取装修模板
+     *
+     * @param id 装修模板 Id
+     * @return 装修模板
+     */
+    DiyTemplateDO getDiyTemplate(Long id);
 }
