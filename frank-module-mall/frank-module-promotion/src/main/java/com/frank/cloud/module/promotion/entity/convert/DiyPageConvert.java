@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPagePropertyRespVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyPagePropertyUpdateRequestVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 import org.mapstruct.Mapper;
@@ -21,6 +22,8 @@ public interface DiyPageConvert {
     DiyPageDO convert(DiyPageUpdateReqVO bean);
 
     DiyPageRespVO convert(DiyPageDO bean);
+
+    DiyPageDO convert(DiyPagePropertyUpdateRequestVO updateReqVO);
 
     List<DiyPageRespVO> convertList(List<DiyPageDO> list);
 

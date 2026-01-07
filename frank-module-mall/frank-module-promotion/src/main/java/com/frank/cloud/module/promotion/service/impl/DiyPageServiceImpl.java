@@ -8,6 +8,7 @@ import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPagePageReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyPagePropertyUpdateRequestVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.DiyPageMapper;
 import com.frank.cloud.module.promotion.service.DiyPageService;
@@ -107,6 +108,20 @@ public class DiyPageServiceImpl implements DiyPageService {
     @Override
     public PageResult<DiyPageDO> getDiyPagePage(DiyPagePageReqVO pageVO) {
         return diyPageMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 更新装修页面属性
+     *
+     * @param updateReqVO 更新装修页面属性请求
+     */
+    @Override
+    public void updateDiyPageProperty(DiyPagePropertyUpdateRequestVO updateReqVO) {
+        // 校验装修页面是否存在
+        validateDiyPageExists(updateReqVO.getId());
+        // 更新
+        DiyPageDO updateObj = DiyPageConvert.INSTANCE.convert(updateReqVO);
+        diyPageMapper.updateById(updateObj);
     }
 
     /**
