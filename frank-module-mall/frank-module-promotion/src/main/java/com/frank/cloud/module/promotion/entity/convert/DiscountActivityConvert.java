@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.entity.convert;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.promotion.entity.DiscountActivityDO;
 import com.frank.cloud.module.promotion.entity.DiscountProductDO;
@@ -26,4 +27,13 @@ public interface DiscountActivityConvert {
     }
 
     List<DiscountActivityBaseVO.Product> convertList(List<DiscountProductDO> list);
+
+    PageResult<DiscountActivityRespVO> convertPage(PageResult<DiscountActivityDO> page);
+
+    @SuppressWarnings("checkstyle:AbbreviationAsWordInName")
+    default PageResult<DiscountActivityRespVO> convertPage(PageResult<DiscountActivityDO> page, List<DiscountProductDO> discountProductDOList) {
+        PageResult<DiscountActivityRespVO> pageResult = convertPage(page);
+        pageResult.getList().forEach(item -> item.setProducts(convertList(discountProductDOList)));
+        return pageResult;
+    }
 }

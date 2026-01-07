@@ -3,6 +3,7 @@ package com.frank.cloud.module.promotion.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.ProductSkuApi;
@@ -12,6 +13,7 @@ import com.frank.cloud.module.promotion.entity.DiscountProductDO;
 import com.frank.cloud.module.promotion.entity.convert.DiscountActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityBaseVO;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiscountActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.DiscountActivityMapper;
 import com.frank.cloud.module.promotion.mapper.DiscountProductMapper;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -159,6 +162,31 @@ public class DiscountActivityServiceImpl implements DiscountActivityService {
     @Override
     public List<DiscountProductDO> getDiscountProductsByActivityId(Long id) {
         return discountProductMapper.selectListByActivityId(id);
+    }
+
+    /**
+     * 通过限时折扣活动 Ids 获取限时折扣商品列表
+     *
+     * @param activityIds 限时折扣活动 Ids
+     * @return 限时折扣商品列表
+     */
+    @Override
+    public List<DiscountProductDO> getDiscountProductsByActivityId(Collection<Long> activityIds) {
+        if (CollUtil.isEmpty(activityIds)) {
+            return CollUtil.newArrayList();
+        }
+        return discountProductMapper.selectList(DiscountProductDO::getActivityId, activityIds);
+    }
+
+    /**
+     * 获取限时折扣活动分页列表
+     *
+     * @param pageVO 限时折扣活动分页请求
+     * @return 限时折扣活动分页列表
+     */
+    @Override
+    public PageResult<DiscountActivityDO> getDiscountActivityPage(DiscountActivityPageReqVO pageVO) {
+        return discountActivityMapper.selectPage(pageVO);
     }
 
     /**

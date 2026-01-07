@@ -1,10 +1,13 @@
 package com.frank.cloud.module.promotion.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiscountActivityDO;
 import com.frank.cloud.module.promotion.entity.DiscountProductDO;
 import com.frank.cloud.module.promotion.entity.convert.DiscountActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiscountActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiscountActivityService;
@@ -27,6 +30,7 @@ import javax.validation.Valid;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 
 @Tag(name = "管理后台 - 限时折扣活动")
 @RestController
@@ -112,5 +116,25 @@ public class DiscountActivityController {
         // 拼接结果
         List<DiscountProductDO> discountProducts = discountActivityService.getDiscountProductsByActivityId(id);
         return success(DiscountActivityConvert.INSTANCE.convert(discountActivity, discountProducts));
+    }
+
+    /**
+     * 获取限时折扣活动分页列表
+     *
+     * @param pageVO 限时折扣活动分页请求
+     * @return 限时折扣活动分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取限时折扣活动分页列表")
+    @PreAuthorize("@ss.hasPermission('promotion:discount-activity:query')")
+    public CommonResult<PageResult<DiscountActivityRespVO>> getDiscountActivityPage(@Valid DiscountActivityPageReqVO pageVO) {
+        PageResult<DiscountActivityDO> pageResult = discountActivityService.getDiscountActivityPage(pageVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty(pageResult.getTotal()));
+        }
+
+        // 拼接数据
+        List<DiscountProductDO> products = discountActivityService.getDiscountProductsByActivityId(convertSet(pageResult.getList(), DiscountActivityDO::getId));
+        return success(DiscountActivityConvert.INSTANCE.convertPage(pageResult, products));
     }
 }
