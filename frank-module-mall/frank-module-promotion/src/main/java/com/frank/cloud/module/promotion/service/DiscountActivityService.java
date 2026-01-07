@@ -28,4 +28,11 @@ public interface DiscountActivityService {
      * @param id 限时折扣活动 Id
      */
     void closeDiscountActivity(Long id);
+
+    /**
+     * 删除限时折扣活动
+     *
+     * @param id 限时折扣活动 Id
+     */
+    void deleteDiscountActivity(Long id);
 }

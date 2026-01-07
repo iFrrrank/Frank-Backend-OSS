@@ -22,4 +22,8 @@ public interface DiscountProductMapper extends BaseMapperX<DiscountProductDO> {
     default void updateByActivityId(DiscountProductDO discountProductDO) {
         update(discountProductDO, new LambdaUpdateWrapper<DiscountProductDO>().eq(DiscountProductDO::getActivityId, discountProductDO.getActivityId()));
     }
+
+    default void deleteByActivityId(Long activityId) {
+        delete(DiscountProductDO::getActivityId, activityId);
+    }
 }
