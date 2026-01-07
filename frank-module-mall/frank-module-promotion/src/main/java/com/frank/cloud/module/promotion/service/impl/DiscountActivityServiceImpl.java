@@ -29,6 +29,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_SPU_CONFLICTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
@@ -96,6 +97,26 @@ public class DiscountActivityServiceImpl implements DiscountActivityService {
         discountActivityMapper.updateById(updateObj);
         // 更新商品
         updateDiscountProduct(updateObj, updateReqVO.getProducts());
+    }
+
+    /**
+     * 关闭限时折扣活动
+     *
+     * @param id 限时折扣活动 Id
+     */
+    @Override
+    public void closeDiscountActivity(Long id) {
+        // 校验折扣活动是否存在
+        DiscountActivityDO activity = validateDiscountActivityExists(id);
+        // 已关闭的活动，不能关闭
+        if (activity.getStatus().equals(CommonStatusEnum.DISABLE.getStatus())) {
+            throw exception(DISCOUNT_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED);
+        }
+
+        // 更新活动状态
+        discountActivityMapper.updateById(new DiscountActivityDO().setId(id).setStatus(CommonStatusEnum.DISABLE.getStatus()));
+        // 更新活动商品状态
+        discountProductMapper.updateByActivityId(new DiscountProductDO().setActivityId(id).setActivityStatus(CommonStatusEnum.DISABLE.getStatus()));
     }
 
     /**

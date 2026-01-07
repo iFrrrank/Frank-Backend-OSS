@@ -21,4 +21,11 @@ public interface DiscountActivityService {
      * @param updateReqVO 更新限时折扣活动请求
      */
     void updateDiscountActivity(@Valid DiscountActivityUpdateReqVO updateReqVO);
+
+    /**
+     * 关闭限时折扣活动
+     *
+     * @param id 限时折扣活动 Id
+     */
+    void closeDiscountActivity(Long id);
 }
