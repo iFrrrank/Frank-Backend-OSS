@@ -21,4 +21,11 @@ public interface DiyTemplateService {
      * @param updateReqVO 更新装修模板请求
      */
     void updateDiyTemplate(@Valid DiyTemplateUpdateReqVO updateReqVO);
+
+    /**
+     * 使用装修模板
+     *
+     * @param id 装修模板 Id
+     */
+    void useDiyTemplate(Long id);
 }

@@ -10,4 +10,8 @@ public interface DiyTemplateMapper extends BaseMapperX<DiyTemplateDO> {
     default DiyTemplateDO selectByName(String name) {
         return selectOne(DiyTemplateDO::getName, name);
     }
+
+    default DiyTemplateDO selectByUsed(boolean used) {
+        return selectOne(DiyTemplateDO::getUsed, used);
+    }
 }

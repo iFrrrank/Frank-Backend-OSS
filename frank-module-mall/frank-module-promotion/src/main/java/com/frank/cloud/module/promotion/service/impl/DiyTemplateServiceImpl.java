@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_TEMPLATE_NAME_USED;
@@ -65,6 +66,29 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
     }
 
     /**
+     * 使用装修模板
+     *
+     * @param id 装修模板 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void useDiyTemplate(Long id) {
+        // 校验装修模板是否存在
+        validateDiyTemplateExists(id);
+        // 已使用的更新为未使用
+        DiyTemplateDO used = diyTemplateMapper.selectByUsed(true);
+        if (used != null) {
+            // 如果 id 相同，说明未发生变化
+            if (used.getId().equals(id)) {
+                return;
+            }
+            this.updateTemplateUsed(used.getId(), false, null);
+        }
+        // 更新为已使用
+        this.updateTemplateUsed(id, true, LocalDateTime.now());
+    }
+
+    /**
      * 校验装修模板名称是否唯一
      *
      * @param id   装修模板 Id
@@ -111,5 +135,17 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
             throw exception(DIY_TEMPLATE_NOT_EXISTS);
         }
         return diyTemplateDO;
+    }
+
+    /**
+     * 更新装修模板是否使用
+     *
+     * @param id       装修模板 Id
+     * @param used     是否使用
+     * @param usedTime 使用时间
+     */
+    private void updateTemplateUsed(Long id, Boolean used, LocalDateTime usedTime) {
+        DiyTemplateDO updateObj = new DiyTemplateDO().setId(id).setUsed(used).setUsedTime(usedTime);
+        diyTemplateMapper.updateById(updateObj);
     }
 }

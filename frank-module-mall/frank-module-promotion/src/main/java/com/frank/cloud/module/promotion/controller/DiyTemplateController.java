@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -52,6 +53,20 @@ public class DiyTemplateController {
     @PreAuthorize("@ss.hasPermission('promotion:diy-template:update')")
     public CommonResult<Boolean> updateDiyTemplate(@Valid @RequestBody DiyTemplateUpdateReqVO updateReqVO) {
         diyTemplateService.updateDiyTemplate(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 使用装修模板
+     *
+     * @param id 装修模板 Id
+     * @return 使用装修模板是否成功
+     */
+    @PutMapping("/use")
+    @Operation(summary = "使用装修模板")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-template:use')")
+    public CommonResult<Boolean> useDiyTemplate(@RequestParam("id") Long id) {
+        diyTemplateService.useDiyTemplate(id);
         return success(true);
     }
 }
