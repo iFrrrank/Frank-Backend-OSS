@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_TEMPLATE_NAME_USED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_TEMPLATE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_TEMPLATE_USED_CANNOT_DELETE;
 
 @Service
 public class DiyTemplateServiceImpl implements DiyTemplateService {
@@ -86,6 +88,23 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
         }
         // 更新为已使用
         this.updateTemplateUsed(id, true, LocalDateTime.now());
+    }
+
+    /**
+     * 删除装修模板
+     *
+     * @param id 装修模板 Id
+     */
+    @Override
+    public void deleteDiyTemplate(Long id) {
+        // 校验装修模板是否存在
+        DiyTemplateDO diyTemplateDO = validateDiyTemplateExists(id);
+        // 校验装修模板是否在使用中
+        if (BooleanUtil.isTrue(diyTemplateDO.getUsed())) {
+            throw exception(DIY_TEMPLATE_USED_CANNOT_DELETE);
+        }
+        // 删除
+        diyTemplateMapper.deleteById(id);
     }
 
     /**

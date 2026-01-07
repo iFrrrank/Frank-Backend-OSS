@@ -5,9 +5,11 @@ import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiyTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -67,6 +69,21 @@ public class DiyTemplateController {
     @PreAuthorize("@ss.hasPermission('promotion:diy-template:use')")
     public CommonResult<Boolean> useDiyTemplate(@RequestParam("id") Long id) {
         diyTemplateService.useDiyTemplate(id);
+        return success(true);
+    }
+
+    /**
+     * 删除装修模板
+     *
+     * @param id 装修模板 Id
+     * @return 删除装修模板是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除装修模板")
+    @Parameter(name = "id", description = "装修模板 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('promotion:diy-template:delete')")
+    public CommonResult<Boolean> deleteDiyTemplate(@RequestParam("id") Long id) {
+        diyTemplateService.deleteDiyTemplate(id);
         return success(true);
     }
 }

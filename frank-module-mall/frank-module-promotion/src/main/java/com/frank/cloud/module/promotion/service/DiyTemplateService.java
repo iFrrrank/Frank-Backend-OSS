@@ -28,4 +28,11 @@ public interface DiyTemplateService {
      * @param id 装修模板 Id
      */
     void useDiyTemplate(Long id);
+
+    /**
+     * 删除装修模板
+     *
+     * @param id 装修模板 Id
+     */
+    void deleteDiyTemplate(Long id);
 }
