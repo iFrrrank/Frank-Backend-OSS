@@ -1,9 +1,62 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.module.promotion.entity.DiyPageDO;
+import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
+import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
+import com.frank.cloud.module.promotion.mapper.DiyPageMapper;
 import com.frank.cloud.module.promotion.service.DiyPageService;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_PAGE_NAME_USED;
 
 @Service
 public class DiyPageServiceImpl implements DiyPageService {
 
+    @Resource
+    private DiyPageMapper diyPageMapper;
+
+    /**
+     * 创建装修页面
+     *
+     * @param createReqVO 创建装修页面请求
+     * @return 装修页面 Id
+     */
+    @Override
+    public Long createDiyPage(DiyPageCreateReqVO createReqVO) {
+        // 校验名称唯一
+        validateNameUnique(null, createReqVO.getTemplateId(), createReqVO.getName());
+        // 插入
+        DiyPageDO diyPage = DiyPageConvert.INSTANCE.convert(createReqVO);
+        diyPage.setProperty("{}");
+        diyPageMapper.insert(diyPage);
+        return diyPage.getId();
+    }
+
+    /**
+     * 校验装修页面在同一个装修模版下的名字是否是唯一的
+     *
+     * @param id         装修页面 Id
+     * @param templateId 装修模版 Id
+     * @param name       装修页面名字
+     */
+    void validateNameUnique(Long id, Long templateId, String name) {
+        if (templateId != null || StrUtil.isBlank(name)) {
+            return;
+        }
+        DiyPageDO page = diyPageMapper.selectByNameAndTemplateIdIsNull(name);
+        if (page == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的页面
+        if (id == null) {
+            throw exception(DIY_PAGE_NAME_USED, name);
+        }
+        if (!page.getId().equals(id)) {
+            throw exception(DIY_PAGE_NAME_USED, name);
+        }
+    }
 }

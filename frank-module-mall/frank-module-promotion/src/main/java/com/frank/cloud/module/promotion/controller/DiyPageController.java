@@ -1,10 +1,41 @@
 package com.frank.cloud.module.promotion.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
+import com.frank.cloud.module.promotion.service.DiyPageService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - 装修页面")
 @RestController
-@RequestMapping("/module.promotion/diy-page-do")
+@RequestMapping("/promotion/diy-page")
+@Validated
 public class DiyPageController {
 
+    @Resource
+    private DiyPageService diyPageService;
+
+    /**
+     * 创建装修页面
+     *
+     * @param createReqVO 创建装修页面请求
+     * @return 装修页面 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建装修页面")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-page:create')")
+    public CommonResult<Long> createDiyPage(@Valid @RequestBody DiyPageCreateReqVO createReqVO) {
+        return success(diyPageService.createDiyPage(createReqVO));
+    }
 }

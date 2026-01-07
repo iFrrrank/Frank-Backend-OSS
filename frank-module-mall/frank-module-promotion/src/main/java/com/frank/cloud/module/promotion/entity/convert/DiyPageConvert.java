@@ -1,0 +1,14 @@
+package com.frank.cloud.module.promotion.entity.convert;
+
+import com.frank.cloud.module.promotion.entity.DiyPageDO;
+import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
+import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
+
+@Mapper
+public interface DiyPageConvert {
+
+    DiyPageConvert INSTANCE = Mappers.getMapper(DiyPageConvert.class);
+
+    DiyPageDO convert(DiyPageCreateReqVO bean);
+}
