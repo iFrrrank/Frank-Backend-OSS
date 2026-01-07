@@ -2,10 +2,12 @@ package com.frank.cloud.module.promotion.service.impl;
 
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
 import com.frank.cloud.module.promotion.entity.convert.DiyTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.DiyTemplateMapper;
 import com.frank.cloud.module.promotion.service.DiyPageService;
@@ -116,6 +118,17 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
     @Override
     public DiyTemplateDO getDiyTemplate(Long id) {
         return diyTemplateMapper.selectById(id);
+    }
+
+    /**
+     * 获取装修模板分页列表
+     *
+     * @param pageVO 装修模板分页请求
+     * @return 装修模板分页列表
+     */
+    @Override
+    public PageResult<DiyTemplateDO> getDiyTemplatePage(DiyTemplatePageReqVO pageVO) {
+        return diyTemplateMapper.selectPage(pageVO);
     }
 
     /**

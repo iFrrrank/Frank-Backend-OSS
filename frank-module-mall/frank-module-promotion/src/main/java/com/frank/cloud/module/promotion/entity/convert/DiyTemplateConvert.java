@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.entity.convert;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateRespVO;
@@ -17,4 +18,6 @@ public interface DiyTemplateConvert {
     DiyTemplateDO convert(DiyTemplateUpdateReqVO bean);
 
     DiyTemplateRespVO convert(DiyTemplateDO bean);
+
+    PageResult<DiyTemplateRespVO> convertPage(PageResult<DiyTemplateDO> page);
 }

@@ -1,7 +1,9 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 
 import javax.validation.Valid;
@@ -44,4 +46,12 @@ public interface DiyTemplateService {
      * @return 装修模板
      */
     DiyTemplateDO getDiyTemplate(Long id);
+
+    /**
+     * 获取装修模板分页列表
+     *
+     * @param pageVO 装修模板分页请求
+     * @return 装修模板分页列表
+     */
+    PageResult<DiyTemplateDO> getDiyTemplatePage(@Valid DiyTemplatePageReqVO pageVO);
 }

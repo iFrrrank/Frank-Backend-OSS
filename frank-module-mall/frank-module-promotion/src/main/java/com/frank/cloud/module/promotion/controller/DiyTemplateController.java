@@ -1,9 +1,11 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiyTemplateService;
@@ -104,5 +106,19 @@ public class DiyTemplateController {
     public CommonResult<DiyTemplateRespVO> getDiyTemplate(@RequestParam("id") Long id) {
         DiyTemplateDO diyTemplate = diyTemplateService.getDiyTemplate(id);
         return success(DiyTemplateConvert.INSTANCE.convert(diyTemplate));
+    }
+
+    /**
+     * 获取装修模板分页列表
+     *
+     * @param pageVO 装修模板分页请求
+     * @return 装修模板分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取装修模板分页列表")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-template:query')")
+    public CommonResult<PageResult<DiyTemplateRespVO>> getDiyTemplatePage(@Valid DiyTemplatePageReqVO pageVO) {
+        PageResult<DiyTemplateDO> pageResult = diyTemplateService.getDiyTemplatePage(pageVO);
+        return success(DiyTemplateConvert.INSTANCE.convertPage(pageResult));
     }
 }
