@@ -140,6 +140,28 @@ public class DiscountActivityServiceImpl implements DiscountActivityService {
     }
 
     /**
+     * 获取限时折扣活动
+     *
+     * @param id 限时折扣活动 Id
+     * @return 限时折扣活动
+     */
+    @Override
+    public DiscountActivityDO getDiscountActivity(Long id) {
+        return discountActivityMapper.selectById(id);
+    }
+
+    /**
+     * 通过限时折扣活动 Id 获取限时折扣商品
+     *
+     * @param id 限时折扣活动 Id
+     * @return 限时折扣商品
+     */
+    @Override
+    public List<DiscountProductDO> getDiscountProductsByActivityId(Long id) {
+        return discountProductMapper.selectListByActivityId(id);
+    }
+
+    /**
      * 校验活动商品是否存在冲突
      *
      * @param id       商品 Id

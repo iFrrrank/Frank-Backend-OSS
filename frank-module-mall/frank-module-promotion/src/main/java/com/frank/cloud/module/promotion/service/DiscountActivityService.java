@@ -1,9 +1,12 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.module.promotion.entity.DiscountActivityDO;
+import com.frank.cloud.module.promotion.entity.DiscountProductDO;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiscountActivityUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface DiscountActivityService {
 
@@ -35,4 +38,20 @@ public interface DiscountActivityService {
      * @param id 限时折扣活动 Id
      */
     void deleteDiscountActivity(Long id);
+
+    /**
+     * 获取限时折扣活动
+     *
+     * @param id 限时折扣活动 Id
+     * @return 限时折扣活动
+     */
+    DiscountActivityDO getDiscountActivity(Long id);
+
+    /**
+     * 通过限时折扣活动 Id 获取限时折扣商品
+     *
+     * @param id 限时折扣活动 Id
+     * @return 限时折扣商品
+     */
+    List<DiscountProductDO> getDiscountProductsByActivityId(Long id);
 }
