@@ -32,6 +32,14 @@ public interface DiyPageService {
     void deleteDiyPage(Long id);
 
     /**
+     * 获取装修页面
+     *
+     * @param id 装修页面 Id
+     * @return 装修页面
+     */
+    DiyPageDO getDiyPage(Long id);
+
+    /**
      * 获取模板所属的页面列表
      *
      * @param templateId 装修模板 Id

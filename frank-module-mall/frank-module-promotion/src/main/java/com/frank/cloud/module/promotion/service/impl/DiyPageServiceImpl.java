@@ -69,6 +69,17 @@ public class DiyPageServiceImpl implements DiyPageService {
     }
 
     /**
+     * 获取装修页面
+     *
+     * @param id 装修页面 Id
+     * @return 装修页面
+     */
+    @Override
+    public DiyPageDO getDiyPage(Long id) {
+        return diyPageMapper.selectById(id);
+    }
+
+    /**
      * 获取模板所属的页面列表
      *
      * @param templateId 装修模板 Id
