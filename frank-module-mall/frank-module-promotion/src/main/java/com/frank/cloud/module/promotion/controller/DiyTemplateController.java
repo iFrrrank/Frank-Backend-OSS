@@ -2,12 +2,15 @@ package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePageReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePropertyRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
+import com.frank.cloud.module.promotion.service.DiyPageService;
 import com.frank.cloud.module.promotion.service.DiyTemplateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -36,6 +40,9 @@ public class DiyTemplateController {
 
     @Resource
     private DiyTemplateService diyTemplateService;
+
+    @Resource
+    private DiyPageService diyPageService;
 
     /**
      * 创建装修模板
@@ -120,5 +127,21 @@ public class DiyTemplateController {
     public CommonResult<PageResult<DiyTemplateRespVO>> getDiyTemplatePage(@Valid DiyTemplatePageReqVO pageVO) {
         PageResult<DiyTemplateDO> pageResult = diyTemplateService.getDiyTemplatePage(pageVO);
         return success(DiyTemplateConvert.INSTANCE.convertPage(pageResult));
+    }
+
+    /**
+     * 获取装修模板属性
+     *
+     * @param id 装修模板 Id
+     * @return 装修模板属性
+     */
+    @GetMapping("/get-property")
+    @Operation(summary = "获取装修模板属性")
+    @Parameter(name = "id", description = "装修模板 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-template:query')")
+    public CommonResult<DiyTemplatePropertyRespVO> getDiyTemplateProperty(@RequestParam("id") Long id) {
+        DiyTemplateDO diyTemplate = diyTemplateService.getDiyTemplate(id);
+        List<DiyPageDO> pages = diyPageService.getDiyPageByTemplateId(id);
+        return success(DiyTemplateConvert.INSTANCE.convertPropertyVo(diyTemplate, pages));
     }
 }

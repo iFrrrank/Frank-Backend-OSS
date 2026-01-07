@@ -9,6 +9,7 @@ import com.frank.cloud.module.promotion.service.DiyPageService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_PAGE_NAME_USED;
@@ -34,6 +35,17 @@ public class DiyPageServiceImpl implements DiyPageService {
         diyPage.setProperty("{}");
         diyPageMapper.insert(diyPage);
         return diyPage.getId();
+    }
+
+    /**
+     * 获取模板所属的页面列表
+     *
+     * @param templateId 装修模板 Id
+     * @return 装修页面列表
+     */
+    @Override
+    public List<DiyPageDO> getDiyPageByTemplateId(Long templateId) {
+        return diyPageMapper.selectListByTemplateId(templateId);
     }
 
     /**
