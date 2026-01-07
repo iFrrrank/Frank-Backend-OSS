@@ -1,6 +1,7 @@
 package com.frank.cloud.module.promotion.service;
 
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 
 import javax.validation.Valid;
 
@@ -13,4 +14,11 @@ public interface DiyTemplateService {
      * @return 装修模板 Id
      */
     Long createDiyTemplate(@Valid DiyTemplateCreateReqVO createReqVO);
+
+    /**
+     * 更新装修模板
+     *
+     * @param updateReqVO 更新装修模板请求
+     */
+    void updateDiyTemplate(@Valid DiyTemplateUpdateReqVO updateReqVO);
 }

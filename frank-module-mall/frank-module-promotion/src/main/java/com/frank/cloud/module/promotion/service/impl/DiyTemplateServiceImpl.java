@@ -5,6 +5,7 @@ import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
 import com.frank.cloud.module.promotion.entity.convert.DiyTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.DiyTemplateMapper;
 import com.frank.cloud.module.promotion.service.DiyPageService;
 import com.frank.cloud.module.promotion.service.DiyTemplateService;
@@ -15,6 +16,7 @@ import javax.annotation.Resource;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_TEMPLATE_NAME_USED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DIY_TEMPLATE_NOT_EXISTS;
 
 @Service
 public class DiyTemplateServiceImpl implements DiyTemplateService {
@@ -44,6 +46,22 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
         createDefaultPage(diyTemplate);
         // 返回
         return diyTemplate.getId();
+    }
+
+    /**
+     * 更新装修模板
+     *
+     * @param updateReqVO 更新装修模板请求
+     */
+    @Override
+    public void updateDiyTemplate(DiyTemplateUpdateReqVO updateReqVO) {
+        // 校验装修模板是否存在
+        validateDiyTemplateExists(updateReqVO.getId());
+        // 校验装修模板名称是否唯一
+        validateNameUnique(updateReqVO.getId(), updateReqVO.getName());
+        // 更新
+        DiyTemplateDO updateObj = DiyTemplateConvert.INSTANCE.convert(updateReqVO);
+        diyTemplateMapper.updateById(updateObj);
     }
 
     /**
@@ -79,5 +97,19 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
         String remark = String.format("模板【%s】自动创建", diyTemplate.getName());
         diyPageService.createDiyPage(DiyPageConvert.INSTANCE.convertCreateVo(diyTemplate.getId(), "首页", remark));
         diyPageService.createDiyPage(DiyPageConvert.INSTANCE.convertCreateVo(diyTemplate.getId(), "我的", remark));
+    }
+
+    /**
+     * 校验装修模板是否存在
+     *
+     * @param id 装修模板 Id
+     * @return 装修模板
+     */
+    private DiyTemplateDO validateDiyTemplateExists(Long id) {
+        DiyTemplateDO diyTemplateDO = diyTemplateMapper.selectById(id);
+        if (diyTemplateDO == null) {
+            throw exception(DIY_TEMPLATE_NOT_EXISTS);
+        }
+        return diyTemplateDO;
     }
 }
