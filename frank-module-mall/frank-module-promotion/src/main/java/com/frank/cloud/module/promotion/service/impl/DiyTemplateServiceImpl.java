@@ -8,6 +8,7 @@ import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
 import com.frank.cloud.module.promotion.entity.convert.DiyTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePageReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePropertyUpdateRequestVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.DiyTemplateMapper;
 import com.frank.cloud.module.promotion.service.DiyPageService;
@@ -129,6 +130,21 @@ public class DiyTemplateServiceImpl implements DiyTemplateService {
     @Override
     public PageResult<DiyTemplateDO> getDiyTemplatePage(DiyTemplatePageReqVO pageVO) {
         return diyTemplateMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 更新装修模板属性
+     *
+     * @param updateReqVO 更新装修模板属性请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateDiyTemplateProperty(DiyTemplatePropertyUpdateRequestVO updateReqVO) {
+        // 校验装修模板是否存在
+        validateDiyTemplateExists(updateReqVO.getId());
+        // 更新模板属性
+        DiyTemplateDO updateObj = DiyTemplateConvert.INSTANCE.convert(updateReqVO);
+        diyTemplateMapper.updateById(updateObj);
     }
 
     /**

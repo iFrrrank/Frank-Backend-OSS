@@ -5,6 +5,7 @@ import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.DiyTemplateDO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePropertyRespVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePropertyUpdateRequestVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 import org.mapstruct.Mapper;
@@ -22,6 +23,8 @@ public interface DiyTemplateConvert {
     DiyTemplateDO convert(DiyTemplateUpdateReqVO bean);
 
     DiyTemplateRespVO convert(DiyTemplateDO bean);
+
+    DiyTemplateDO convert(DiyTemplatePropertyUpdateRequestVO updateReqVO);
 
     PageResult<DiyTemplateRespVO> convertPage(PageResult<DiyTemplateDO> page);
 

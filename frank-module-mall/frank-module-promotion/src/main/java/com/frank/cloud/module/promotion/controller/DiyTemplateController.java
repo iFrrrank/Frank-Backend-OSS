@@ -8,6 +8,7 @@ import com.frank.cloud.module.promotion.entity.convert.DiyTemplateConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePropertyRespVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyTemplatePropertyUpdateRequestVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyTemplateUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiyPageService;
@@ -143,5 +144,19 @@ public class DiyTemplateController {
         DiyTemplateDO diyTemplate = diyTemplateService.getDiyTemplate(id);
         List<DiyPageDO> pages = diyPageService.getDiyPageByTemplateId(id);
         return success(DiyTemplateConvert.INSTANCE.convertPropertyVo(diyTemplate, pages));
+    }
+
+    /**
+     * 更新装修模板属性
+     *
+     * @param updateReqVO 更新装修模板属性请求
+     * @return 更新装修模板属性是否成功
+     */
+    @PutMapping("/update-property")
+    @Operation(summary = "更新装修模板属性")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-template:update')")
+    public CommonResult<Boolean> updateDiyTemplateProperty(@Valid @RequestBody DiyTemplatePropertyUpdateRequestVO updateReqVO) {
+        diyTemplateService.updateDiyTemplateProperty(updateReqVO);
+        return success(true);
     }
 }
