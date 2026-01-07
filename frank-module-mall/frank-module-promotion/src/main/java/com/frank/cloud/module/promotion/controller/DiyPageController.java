@@ -5,13 +5,16 @@ import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiyPageService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -52,6 +55,21 @@ public class DiyPageController {
     @PreAuthorize("@ss.hasPermission('promotion:diy-page:update')")
     public CommonResult<Boolean> updateDiyPage(@Valid @RequestBody DiyPageUpdateReqVO updateReqVO) {
         diyPageService.updateDiyPage(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除装修页面
+     *
+     * @param id 装修页面 Id
+     * @return 删除装修页面是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除装修页面")
+    @Parameter(name = "id", description = "装修页面 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('promotion:diy-page:delete')")
+    public CommonResult<Boolean> deleteDiyPage(@RequestParam("id") Long id) {
+        diyPageService.deleteDiyPage(id);
         return success(true);
     }
 }

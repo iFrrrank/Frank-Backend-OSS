@@ -56,6 +56,19 @@ public class DiyPageServiceImpl implements DiyPageService {
     }
 
     /**
+     * 删除装修页面
+     *
+     * @param id 装修页面 Id
+     */
+    @Override
+    public void deleteDiyPage(Long id) {
+        // 校验装修页面是否存在
+        validateDiyPageExists(id);
+        // 删除
+        diyPageMapper.deleteById(id);
+    }
+
+    /**
      * 获取模板所属的页面列表
      *
      * @param templateId 装修模板 Id

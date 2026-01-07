@@ -25,6 +25,13 @@ public interface DiyPageService {
     void updateDiyPage(@Valid DiyPageUpdateReqVO updateReqVO);
 
     /**
+     * 删除装修页面
+     *
+     * @param id 装修页面 Id
+     */
+    void deleteDiyPage(Long id);
+
+    /**
      * 获取模板所属的页面列表
      *
      * @param templateId 装修模板 Id
