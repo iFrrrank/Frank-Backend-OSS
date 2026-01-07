@@ -53,7 +53,7 @@ public class DiscountProductDO extends BaseDO {
      * 折扣百分比
      */
     @TableField("discount_percent")
-    private Byte discountPercent;
+    private Integer discountPercent;
 
     /**
      * 优惠金额，单位：分
@@ -62,10 +62,16 @@ public class DiscountProductDO extends BaseDO {
     private Integer discountPrice;
 
     /**
+     * 活动标题
+     * 冗余 {@link DiscountActivityDO#getName()}
+     */
+    private String activityName;
+
+    /**
      * 秒杀商品状态
      */
     @TableField("activity_status")
-    private Byte activityStatus;
+    private Integer activityStatus;
 
     /**
      * 活动开始时间点

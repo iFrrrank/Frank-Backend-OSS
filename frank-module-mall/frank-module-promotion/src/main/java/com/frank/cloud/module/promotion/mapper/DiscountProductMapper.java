@@ -4,7 +4,13 @@ import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.module.promotion.entity.DiscountProductDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
+import java.util.List;
+
 @Mapper
 public interface DiscountProductMapper extends BaseMapperX<DiscountProductDO> {
 
+    default List<DiscountProductDO> selectListByActivityId(Collection<Long> activityIds) {
+        return selectList(DiscountProductDO::getActivityId, activityIds);
+    }
 }
