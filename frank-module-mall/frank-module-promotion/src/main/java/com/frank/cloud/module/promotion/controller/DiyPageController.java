@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collection;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -90,5 +92,20 @@ public class DiyPageController {
     public CommonResult<DiyPageRespVO> getDiyPage(@RequestParam("id") Long id) {
         DiyPageDO diyPage = diyPageService.getDiyPage(id);
         return success(DiyPageConvert.INSTANCE.convert(diyPage));
+    }
+
+    /**
+     * 获取装修页面列表
+     *
+     * @param ids 装修页面 Ids
+     * @return 装修页面列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取装修页面列表")
+    @Parameter(name = "ids", description = "装修页面 Ids", required = true, example = "1024,2048")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-page:query')")
+    public CommonResult<List<DiyPageRespVO>> getDiyPageList(@RequestParam("ids") Collection<Long> ids) {
+        List<DiyPageDO> list = diyPageService.getDiyPageList(ids);
+        return success(DiyPageConvert.INSTANCE.convertList(list));
     }
 }

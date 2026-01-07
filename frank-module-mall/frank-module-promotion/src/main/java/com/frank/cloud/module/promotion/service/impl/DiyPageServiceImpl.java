@@ -1,5 +1,7 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
@@ -10,6 +12,7 @@ import com.frank.cloud.module.promotion.service.DiyPageService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -77,6 +80,20 @@ public class DiyPageServiceImpl implements DiyPageService {
     @Override
     public DiyPageDO getDiyPage(Long id) {
         return diyPageMapper.selectById(id);
+    }
+
+    /**
+     * 获取装修页面列表
+     *
+     * @param ids 装修页面 Ids
+     * @return 装修页面列表
+     */
+    @Override
+    public List<DiyPageDO> getDiyPageList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return diyPageMapper.selectByIds(ids);
     }
 
     /**

@@ -5,6 +5,7 @@ import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 
 public interface DiyPageService {
@@ -38,6 +39,14 @@ public interface DiyPageService {
      * @return 装修页面
      */
     DiyPageDO getDiyPage(Long id);
+
+    /**
+     * 获取装修页面列表
+     *
+     * @param ids 装修页面 Ids
+     * @return 装修页面列表
+     */
+    List<DiyPageDO> getDiyPageList(Collection<Long> ids);
 
     /**
      * 获取模板所属的页面列表

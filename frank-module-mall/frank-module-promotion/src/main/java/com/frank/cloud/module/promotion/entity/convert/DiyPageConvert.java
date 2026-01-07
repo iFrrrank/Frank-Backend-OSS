@@ -7,6 +7,8 @@ import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
+import java.util.List;
+
 @Mapper
 public interface DiyPageConvert {
 
@@ -17,6 +19,8 @@ public interface DiyPageConvert {
     DiyPageDO convert(DiyPageUpdateReqVO bean);
 
     DiyPageRespVO convert(DiyPageDO bean);
+
+    List<DiyPageRespVO> convertList(List<DiyPageDO> list);
 
     DiyPageCreateReqVO convertCreateVo(Long templateId, String name, String remark);
 }
