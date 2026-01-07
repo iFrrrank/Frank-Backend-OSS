@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.entity.convert;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageRespVO;
@@ -21,6 +22,8 @@ public interface DiyPageConvert {
     DiyPageRespVO convert(DiyPageDO bean);
 
     List<DiyPageRespVO> convertList(List<DiyPageDO> list);
+
+    PageResult<DiyPageRespVO> convertPage(PageResult<DiyPageDO> page);
 
     DiyPageCreateReqVO convertCreateVo(Long templateId, String name, String remark);
 }

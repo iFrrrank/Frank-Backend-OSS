@@ -1,9 +1,11 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyPagePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiyPageService;
@@ -107,5 +109,19 @@ public class DiyPageController {
     public CommonResult<List<DiyPageRespVO>> getDiyPageList(@RequestParam("ids") Collection<Long> ids) {
         List<DiyPageDO> list = diyPageService.getDiyPageList(ids);
         return success(DiyPageConvert.INSTANCE.convertList(list));
+    }
+
+    /**
+     * 获取装修页面分页列表
+     *
+     * @param pageVO 装修页面分页请求
+     * @return 装修页面分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取装修页面分页列表")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-page:query')")
+    public CommonResult<PageResult<DiyPageRespVO>> getDiyPagePage(@Valid DiyPagePageReqVO pageVO) {
+        PageResult<DiyPageDO> pageResult = diyPageService.getDiyPagePage(pageVO);
+        return success(DiyPageConvert.INSTANCE.convertPage(pageResult));
     }
 }

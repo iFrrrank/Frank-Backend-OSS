@@ -3,9 +3,11 @@ package com.frank.cloud.module.promotion.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyPagePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.DiyPageMapper;
 import com.frank.cloud.module.promotion.service.DiyPageService;
@@ -94,6 +96,17 @@ public class DiyPageServiceImpl implements DiyPageService {
             return ListUtil.empty();
         }
         return diyPageMapper.selectByIds(ids);
+    }
+
+    /**
+     * 获取装修页面分页列表
+     *
+     * @param pageVO 装修页面分页请求
+     * @return 装修页面分页列表
+     */
+    @Override
+    public PageResult<DiyPageDO> getDiyPagePage(DiyPagePageReqVO pageVO) {
+        return diyPageMapper.selectPage(pageVO);
     }
 
     /**

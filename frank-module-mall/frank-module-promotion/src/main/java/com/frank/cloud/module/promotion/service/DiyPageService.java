@@ -1,7 +1,9 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyPagePageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 
 import javax.validation.Valid;
@@ -47,6 +49,14 @@ public interface DiyPageService {
      * @return 装修页面列表
      */
     List<DiyPageDO> getDiyPageList(Collection<Long> ids);
+
+    /**
+     * 获取装修页面分页列表
+     *
+     * @param pageVO 装修页面分页请求
+     * @return 装修页面分页列表
+     */
+    PageResult<DiyPageDO> getDiyPagePage(@Valid DiyPagePageReqVO pageVO);
 
     /**
      * 获取模板所属的页面列表
