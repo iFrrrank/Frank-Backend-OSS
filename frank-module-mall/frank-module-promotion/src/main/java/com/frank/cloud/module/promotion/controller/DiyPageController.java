@@ -6,6 +6,7 @@ import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.convert.DiyPageConvert;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPagePageReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyPagePropertyRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 import com.frank.cloud.module.promotion.service.DiyPageService;
@@ -123,5 +124,20 @@ public class DiyPageController {
     public CommonResult<PageResult<DiyPageRespVO>> getDiyPagePage(@Valid DiyPagePageReqVO pageVO) {
         PageResult<DiyPageDO> pageResult = diyPageService.getDiyPagePage(pageVO);
         return success(DiyPageConvert.INSTANCE.convertPage(pageResult));
+    }
+
+    /**
+     * 获取装修页面属性
+     *
+     * @param id 装修页面 Id
+     * @return 装修页面属性
+     */
+    @GetMapping("/get-property")
+    @Operation(summary = "获取装修页面属性")
+    @Parameter(name = "id", description = "装修页面 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('promotion:diy-page:query')")
+    public CommonResult<DiyPagePropertyRespVO> getDiyPageProperty(@RequestParam("id") Long id) {
+        DiyPageDO diyPage = diyPageService.getDiyPage(id);
+        return success(DiyPageConvert.INSTANCE.convertPropertyVo(diyPage));
     }
 }

@@ -3,6 +3,7 @@ package com.frank.cloud.module.promotion.entity.convert;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.DiyPageDO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.DiyPagePropertyRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageRespVO;
 import com.frank.cloud.module.promotion.entity.vo.DiyPageUpdateReqVO;
 import org.mapstruct.Mapper;
@@ -26,4 +27,6 @@ public interface DiyPageConvert {
     PageResult<DiyPageRespVO> convertPage(PageResult<DiyPageDO> page);
 
     DiyPageCreateReqVO convertCreateVo(Long templateId, String name, String remark);
+
+    DiyPagePropertyRespVO convertPropertyVo(DiyPageDO diyPage);
 }
