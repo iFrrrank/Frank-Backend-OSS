@@ -1,9 +1,12 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.module.promotion.entity.SeckillActivityDO;
+import com.frank.cloud.module.promotion.entity.SeckillProductDO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface SeckillActivityService {
 
@@ -35,4 +38,20 @@ public interface SeckillActivityService {
      * @param id 秒杀活动 Id
      */
     void deleteSeckillActivity(Long id);
+
+    /**
+     * 获取秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     * @return 秒杀活动
+     */
+    SeckillActivityDO getSeckillActivity(Long id);
+
+    /**
+     * 通过秒杀活动 Id 获取秒杀活动商品
+     *
+     * @param id 秒杀活动 Id
+     * @return 秒杀活动商品
+     */
+    List<SeckillProductDO> getSeckillProductListByActivityId(Long id);
 }

@@ -154,6 +154,28 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
     }
 
     /**
+     * 获取秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     * @return 秒杀活动
+     */
+    @Override
+    public SeckillActivityDO getSeckillActivity(Long id) {
+        return seckillActivityMapper.selectById(id);
+    }
+
+    /**
+     * 通过秒杀活动 Id 获取秒杀活动商品
+     *
+     * @param id 秒杀活动 Id
+     * @return 秒杀活动商品
+     */
+    @Override
+    public List<SeckillProductDO> getSeckillProductListByActivityId(Long id) {
+        return seckillProductMapper.selectListByActivityId(id);
+    }
+
+    /**
      * 校验秒杀商品参与的活动是否存在冲突
      * 1. 校验秒杀配置是否存在
      * 2. 秒杀商品是否参加其它活动
