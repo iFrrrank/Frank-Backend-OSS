@@ -1,7 +1,9 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 
 import javax.validation.Valid;
@@ -61,4 +63,12 @@ public interface SeckillConfigService {
      * @return 所有开启状态的秒杀配置精简列表
      */
     List<SeckillConfigDO> getSeckillConfigListByStatus(Integer status);
+
+    /**
+     * 获取秒杀配置分页列表
+     *
+     * @param pageVO 秒杀配置分页请求
+     * @return 秒杀配置分页列表
+     */
+    PageResult<SeckillConfigDO> getSeckillConfigPage(@Valid SeckillConfigPageReqVO pageVO);
 }

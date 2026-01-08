@@ -2,9 +2,11 @@ package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.convert.SeckillConfigConvert;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigRespVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigSimpleRespVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
@@ -133,5 +135,19 @@ public class SeckillConfigController {
     public CommonResult<List<SeckillConfigSimpleRespVO>> getSeckillConfigSimpleList() {
         List<SeckillConfigDO> list = seckillConfigService.getSeckillConfigListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(SeckillConfigConvert.INSTANCE.convertList1(list));
+    }
+
+    /**
+     * 获取秒杀配置分页列表
+     *
+     * @param pageVO 秒杀配置分页请求
+     * @return 秒杀配置分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取秒杀配置分页列表")
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-config:query')")
+    public CommonResult<PageResult<SeckillConfigRespVO>> getSeckillActivityPage(@Valid SeckillConfigPageReqVO pageVO) {
+        PageResult<SeckillConfigDO> pageResult = seckillConfigService.getSeckillConfigPage(pageVO);
+        return success(SeckillConfigConvert.INSTANCE.convertPage(pageResult));
     }
 }

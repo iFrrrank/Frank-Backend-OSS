@@ -1,10 +1,12 @@
 package com.frank.cloud.module.promotion.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.convert.SeckillConfigConvert;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.SeckillConfigMapper;
 import com.frank.cloud.module.promotion.service.SeckillConfigService;
@@ -121,6 +123,17 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
         List<SeckillConfigDO> list = seckillConfigMapper.selectListByStatus(status);
         list.sort(Comparator.comparing(SeckillConfigDO::getStartTime));
         return list;
+    }
+
+    /**
+     * 获取秒杀配置分页列表
+     *
+     * @param pageVO 秒杀配置分页请求
+     * @return 秒杀配置分页列表
+     */
+    @Override
+    public PageResult<SeckillConfigDO> getSeckillConfigPage(SeckillConfigPageReqVO pageVO) {
+        return seckillConfigMapper.selectPage(pageVO);
     }
 
     /**
