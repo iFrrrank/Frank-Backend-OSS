@@ -53,4 +53,12 @@ public interface SeckillConfigService {
      * @return 所有秒杀配置列表
      */
     List<SeckillConfigDO> getSeckillConfigList();
+
+    /**
+     * 获取所有开启状态的秒杀配置精简列表
+     *
+     * @param status 秒杀配置状态
+     * @return 所有开启状态的秒杀配置精简列表
+     */
+    List<SeckillConfigDO> getSeckillConfigListByStatus(Integer status);
 }

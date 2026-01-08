@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -107,6 +108,19 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
     @Override
     public List<SeckillConfigDO> getSeckillConfigList() {
         return seckillConfigMapper.selectList();
+    }
+
+    /**
+     * 获取所有开启状态的秒杀配置精简列表
+     *
+     * @param status 秒杀配置状态
+     * @return 所有开启状态的秒杀配置精简列表
+     */
+    @Override
+    public List<SeckillConfigDO> getSeckillConfigListByStatus(Integer status) {
+        List<SeckillConfigDO> list = seckillConfigMapper.selectListByStatus(status);
+        list.sort(Comparator.comparing(SeckillConfigDO::getStartTime));
+        return list;
     }
 
     /**

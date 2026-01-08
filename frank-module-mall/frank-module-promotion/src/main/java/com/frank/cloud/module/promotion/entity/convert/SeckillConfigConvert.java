@@ -3,6 +3,7 @@ package com.frank.cloud.module.promotion.entity.convert;
 import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigRespVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigSimpleRespVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
@@ -21,4 +22,6 @@ public interface SeckillConfigConvert {
     SeckillConfigRespVO convert(SeckillConfigDO bean);
 
     List<SeckillConfigRespVO> convertList(List<SeckillConfigDO> list);
+
+    List<SeckillConfigSimpleRespVO> convertList1(List<SeckillConfigDO> list);
 }

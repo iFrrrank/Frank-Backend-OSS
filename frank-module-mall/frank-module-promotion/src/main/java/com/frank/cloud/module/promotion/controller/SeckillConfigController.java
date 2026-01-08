@@ -1,10 +1,12 @@
 package com.frank.cloud.module.promotion.controller;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.convert.SeckillConfigConvert;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigRespVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigSimpleRespVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateStatusReqVo;
 import com.frank.cloud.module.promotion.service.SeckillConfigService;
@@ -119,5 +121,17 @@ public class SeckillConfigController {
     public CommonResult<List<SeckillConfigRespVO>> getSeckillConfigList() {
         List<SeckillConfigDO> list = seckillConfigService.getSeckillConfigList();
         return success(SeckillConfigConvert.INSTANCE.convertList(list));
+    }
+
+    /**
+     * 获取所有开启状态的秒杀配置精简列表
+     *
+     * @return 所有开启状态的秒杀配置精简列表
+     */
+    @GetMapping("/simple-list")
+    @Operation(summary = "获取所有开启状态的秒杀配置精简列表", description = "主要用于前端的下拉选项")
+    public CommonResult<List<SeckillConfigSimpleRespVO>> getSeckillConfigSimpleList() {
+        List<SeckillConfigDO> list = seckillConfigService.getSeckillConfigListByStatus(CommonStatusEnum.ENABLE.getStatus());
+        return success(SeckillConfigConvert.INSTANCE.convertList1(list));
     }
 }
