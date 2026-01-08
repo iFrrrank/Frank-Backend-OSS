@@ -10,6 +10,7 @@ import com.frank.cloud.module.promotion.entity.SeckillActivityDO;
 import com.frank.cloud.module.promotion.entity.SeckillProductDO;
 import com.frank.cloud.module.promotion.entity.convert.SeckillActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillProductBaseVO;
 import com.frank.cloud.module.promotion.mapper.SeckillActivityMapper;
 import com.frank.cloud.module.promotion.mapper.SeckillProductMapper;
@@ -25,10 +26,14 @@ import java.util.Map;
 import static com.fhs.common.utils.CheckUtils.isNotEmpty;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.containsAny;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_SPU_CONFLICTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
 import static java.util.Collections.singletonList;
@@ -62,7 +67,7 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
     public Long createSeckillActivity(SeckillActivityCreateReqVO createReqVO) {
         // 1.1 校验秒杀商品参与的活动是否存在冲突
         validateProductConflict(createReqVO.getConfigIds(), createReqVO.getSpuId(), null);
-        // 1.2 校验商品是否存在
+        // 1.2 校验秒杀商品是否都存在
         validateProductExists(createReqVO.getSpuId(), createReqVO.getProducts());
 
         // 2.1 插入秒杀活动
@@ -75,6 +80,35 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
         List<SeckillProductDO> products = SeckillActivityConvert.INSTANCE.convertList(createReqVO.getProducts(), activity);
         seckillProductMapper.insertBatch(products);
         return activity.getId();
+    }
+
+    /**
+     * 更新秒杀活动
+     *
+     * @param updateReqVO 更新秒杀活动请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSeckillActivity(SeckillActivityUpdateReqVO updateReqVO) {
+        // 1.1 校验秒杀活动是否存在
+        SeckillActivityDO activity = validateSeckillActivityExists(updateReqVO.getId());
+        if (CommonStatusEnum.DISABLE.getStatus().equals(activity.getStatus())) {
+            throw exception(SECKILL_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED);
+        }
+        // 1.2 校验商品是否冲突
+        validateProductConflict(updateReqVO.getConfigIds(), updateReqVO.getSpuId(), updateReqVO.getId());
+        // 1.3 校验商品是否存在
+        validateProductExists(updateReqVO.getSpuId(), updateReqVO.getProducts());
+
+        // 2.1 更新活动
+        SeckillActivityDO updateObj = SeckillActivityConvert.INSTANCE.convert(updateReqVO).setStock(getSumValue(updateReqVO.getProducts(), SeckillProductBaseVO::getStock, Integer::sum));
+        // 如果更新的库存大于原来的库存，则更新总库存
+        if (updateObj.getStock() > activity.getTotalStock()) {
+            updateObj.setTotalStock(updateObj.getStock());
+        }
+        seckillActivityMapper.updateById(updateObj);
+        // 2.2 更新商品
+        updateSeckillProduct(updateObj, updateReqVO.getProducts());
     }
 
     /**
@@ -123,5 +157,49 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
                 throw exception(SKU_NOT_EXISTS);
             }
         });
+    }
+
+    /**
+     * 校验秒杀活动是否存在
+     *
+     * @param id 秒杀活动 Id
+     * @return 秒杀活动
+     */
+    private SeckillActivityDO validateSeckillActivityExists(Long id) {
+        SeckillActivityDO seckillActivity = seckillActivityMapper.selectById(id);
+        if (seckillActivity == null) {
+            throw exception(SECKILL_ACTIVITY_NOT_EXISTS);
+        }
+        return seckillActivity;
+    }
+
+    /**
+     * 更新秒杀商品
+     *
+     * @param activity 秒杀活动
+     * @param products 秒杀活动的最新商品配置
+     */
+    private void updateSeckillProduct(SeckillActivityDO activity, List<SeckillProductBaseVO> products) {
+        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        List<SeckillProductDO> newList = SeckillActivityConvert.INSTANCE.convertList(products, activity);
+        List<SeckillProductDO> oldList = seckillProductMapper.selectListByActivityId(activity.getId());
+        List<List<SeckillProductDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> {
+            boolean same = ObjectUtil.equal(oldVal.getSkuId(), newVal.getSkuId());
+            if (same) {
+                newVal.setId(oldVal.getId());
+            }
+            return same;
+        });
+
+        // 第二步，批量添加、修改、删除
+        if (isNotEmpty(diffList.get(0))) {
+            seckillProductMapper.insertBatch(diffList.get(0));
+        }
+        if (isNotEmpty(diffList.get(1))) {
+            seckillProductMapper.updateBatch(diffList.get(1));
+        }
+        if (isNotEmpty(diffList.get(2))) {
+            seckillProductMapper.deleteByIds(convertList(diffList.get(2), SeckillProductDO::getId));
+        }
     }
 }

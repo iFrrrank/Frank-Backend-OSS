@@ -4,7 +4,12 @@ import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.module.promotion.entity.SeckillProductDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 @Mapper
 public interface SeckillProductMapper extends BaseMapperX<SeckillProductDO> {
 
+    default List<SeckillProductDO> selectListByActivityId(Long activityId) {
+        return selectList(SeckillProductDO::getActivityId, activityId);
+    }
 }

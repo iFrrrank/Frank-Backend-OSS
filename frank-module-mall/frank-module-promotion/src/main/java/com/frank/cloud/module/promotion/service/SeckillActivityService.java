@@ -1,6 +1,7 @@
 package com.frank.cloud.module.promotion.service;
 
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityUpdateReqVO;
 
 import javax.validation.Valid;
 
@@ -13,4 +14,11 @@ public interface SeckillActivityService {
      * @return 秒杀活动 Id
      */
     Long createSeckillActivity(@Valid SeckillActivityCreateReqVO createReqVO);
+
+    /**
+     * 更新秒杀活动
+     *
+     * @param updateReqVO 更新秒杀活动请求
+     */
+    void updateSeckillActivity(@Valid SeckillActivityUpdateReqVO updateReqVO);
 }
