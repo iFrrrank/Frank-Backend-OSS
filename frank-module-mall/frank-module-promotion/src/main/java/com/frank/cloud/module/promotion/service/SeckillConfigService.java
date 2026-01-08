@@ -71,4 +71,11 @@ public interface SeckillConfigService {
      * @return 秒杀配置分页列表
      */
     PageResult<SeckillConfigDO> getSeckillConfigPage(@Valid SeckillConfigPageReqVO pageVO);
+
+    /**
+     * 校验秒杀配置是否存在
+     *
+     * @param configIds 秒杀配置 Ids
+     */
+    void validateSeckillConfigExists(List<Long> configIds);
 }

@@ -41,7 +41,7 @@ public class SeckillActivityDO extends BaseDO {
      * 活动状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 备注

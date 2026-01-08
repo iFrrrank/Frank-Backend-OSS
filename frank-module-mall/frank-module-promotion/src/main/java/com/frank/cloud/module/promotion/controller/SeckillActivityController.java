@@ -1,10 +1,41 @@
 package com.frank.cloud.module.promotion.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
+import com.frank.cloud.module.promotion.service.SeckillActivityService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - 秒杀活动")
 @RestController
-@RequestMapping("/module.promotion/seckill-activity-do")
+@RequestMapping("/promotion/seckill-activity")
+@Validated
 public class SeckillActivityController {
 
+    @Resource
+    private SeckillActivityService seckillActivityService;
+
+    /**
+     * 创建秒杀活动
+     *
+     * @param createReqVO 创建秒杀活动请求
+     * @return 秒杀活动 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建秒杀活动")
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:create')")
+    public CommonResult<Long> createSeckillActivity(@Valid @RequestBody SeckillActivityCreateReqVO createReqVO) {
+        return success(seckillActivityService.createSeckillActivity(createReqVO));
+    }
 }

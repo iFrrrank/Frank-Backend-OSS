@@ -1,6 +1,8 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
@@ -18,6 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_DISABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_TIME_CONFLICTS;
 
@@ -137,6 +140,41 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
     }
 
     /**
+     * 校验秒杀配置是否存在
+     *
+     * @param configIds 秒杀配置 Ids
+     */
+    @Override
+    public void validateSeckillConfigExists(List<Long> configIds) {
+        if (CollUtil.isEmpty(configIds)) {
+            return;
+        }
+        // 1. 如果有数量不匹配，说明有不存在的，则抛出 SECKILL_CONFIG_NOT_EXISTS 业务异常
+        List<SeckillConfigDO> configs = seckillConfigMapper.selectByIds(configIds);
+        if (configs.size() != configIds.size()) {
+            throw exception(SECKILL_CONFIG_NOT_EXISTS);
+        }
+
+        // 2. 如果存在关闭，则抛出 SECKILL_CONFIG_DISABLE 业务异常
+        configs.forEach(config -> {
+            if (ObjectUtil.equal(config.getStatus(), CommonStatusEnum.DISABLE.getStatus())) {
+                throw exception(SECKILL_CONFIG_DISABLE);
+            }
+        });
+    }
+
+    /**
+     * 校验秒杀配置是否存在
+     *
+     * @param id 秒杀配置 Id
+     */
+    private void validateSeckillConfigExists(Long id) {
+        if (seckillConfigMapper.selectById(id) == null) {
+            throw exception(SECKILL_CONFIG_NOT_EXISTS);
+        }
+    }
+
+    /**
      * 校验秒杀配置的时间是否存在冲突
      *
      * @param startTimeStr 开始时间
@@ -156,17 +194,6 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
         boolean hasConflict = configs.stream().anyMatch(config -> LocalDateTimeUtils.isOverlap(startTime, endTime, LocalTime.parse(config.getStartTime()), LocalTime.parse(config.getEndTime())));
         if (hasConflict) {
             throw exception(SECKILL_CONFIG_TIME_CONFLICTS);
-        }
-    }
-
-    /**
-     * 校验秒杀配置是否存在
-     *
-     * @param id 秒杀配置 Id
-     */
-    private void validateSeckillConfigExists(Long id) {
-        if (seckillConfigMapper.selectById(id) == null) {
-            throw exception(SECKILL_CONFIG_NOT_EXISTS);
         }
     }
 }
