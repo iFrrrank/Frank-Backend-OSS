@@ -21,4 +21,12 @@ public interface SeckillConfigService {
      * @param updateReqVO 更新秒杀配置请求
      */
     void updateSeckillConfig(@Valid SeckillConfigUpdateReqVO updateReqVO);
+
+    /**
+     * 修改秒杀配置状态
+     *
+     * @param id     秒杀配置 Id
+     * @param status 秒杀配置状态
+     */
+    void updateSeckillConfigStatus(Long id, Integer status);
 }

@@ -60,6 +60,21 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
     }
 
     /**
+     * 修改秒杀配置状态
+     *
+     * @param id     秒杀配置 Id
+     * @param status 秒杀配置状态
+     */
+    @Override
+    public void updateSeckillConfigStatus(Long id, Integer status) {
+        // 校验秒杀配置是否存在
+        validateSeckillConfigExists(id);
+
+        // 更新状态
+        seckillConfigMapper.updateById(new SeckillConfigDO().setId(id).setStatus(status));
+    }
+
+    /**
      * 校验秒杀配置的时间是否存在冲突
      *
      * @param startTimeStr 开始时间

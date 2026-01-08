@@ -3,6 +3,7 @@ package com.frank.cloud.module.promotion.controller;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateStatusReqVo;
 import com.frank.cloud.module.promotion.service.SeckillConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -52,6 +53,20 @@ public class SeckillConfigController {
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:update')")
     public CommonResult<Boolean> updateSeckillConfig(@Valid @RequestBody SeckillConfigUpdateReqVO updateReqVO) {
         seckillConfigService.updateSeckillConfig(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 修改秒杀配置状态
+     *
+     * @param reqVO 修改秒杀配置状态请求
+     * @return 修改秒杀配置状态是否成功
+     */
+    @PutMapping("/update-status")
+    @Operation(summary = "修改时段配置状态")
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-config:update')")
+    public CommonResult<Boolean> updateSeckillConfigStatus(@Valid @RequestBody SeckillConfigUpdateStatusReqVo reqVO) {
+        seckillConfigService.updateSeckillConfigStatus(reqVO.getId(), reqVO.getStatus());
         return success(true);
     }
 }
