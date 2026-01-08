@@ -22,6 +22,7 @@ import java.util.Objects;
 import static cn.hutool.core.collection.CollUtil.intersectionDistinct;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_SCOPE_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
@@ -79,6 +80,23 @@ public class RewardActivityServiceImpl implements RewardActivityService {
         // 2. 更新
         RewardActivityDO updateObj = BeanUtils.toBean(updateReqVO, RewardActivityDO.class);
         rewardActivityMapper.updateById(updateObj);
+    }
+
+    /**
+     * 关闭满减送活动
+     *
+     * @param id 满减送活动 Id
+     */
+    @Override
+    public void closeRewardActivity(Long id) {
+        // 校验满减送活动是否存在
+        RewardActivityDO dbRewardActivity = validateRewardActivityExists(id);
+        if (dbRewardActivity.getStatus().equals(CommonStatusEnum.DISABLE.getStatus())) {
+            throw exception(REWARD_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED);
+        }
+
+        // 更新
+        rewardActivityMapper.updateById(new RewardActivityDO().setId(id).setStatus(CommonStatusEnum.DISABLE.getStatus()));
     }
 
     /**

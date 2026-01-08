@@ -21,4 +21,11 @@ public interface RewardActivityService {
      * @param updateReqVO 更新满减送活动请求
      */
     void updateRewardActivity(@Valid RewardActivityUpdateReqVO updateReqVO);
+
+    /**
+     * 关闭满减送活动
+     *
+     * @param id 满减送活动 Id
+     */
+    void closeRewardActivity(Long id);
 }

@@ -5,6 +5,7 @@ import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.RewardActivityService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -52,6 +54,21 @@ public class RewardActivityController {
     @PreAuthorize("@ss.hasPermission('promotion:reward-activity:update')")
     public CommonResult<Boolean> updateRewardActivity(@Valid @RequestBody RewardActivityUpdateReqVO updateReqVO) {
         rewardActivityService.updateRewardActivity(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 关闭满减送活动
+     *
+     * @param id 满减送活动 Id
+     * @return 关闭满减送活动是否成功
+     */
+    @PutMapping("/close")
+    @Operation(summary = "关闭满减送活动")
+    @Parameter(name = "id", description = "满减送活动 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('promotion:reward-activity:close')")
+    public CommonResult<Boolean> closeRewardActivity(@RequestParam("id") Long id) {
+        rewardActivityService.closeRewardActivity(id);
         return success(true);
     }
 }
