@@ -1,9 +1,305 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.ProductSkuApi;
+import com.frank.cloud.module.api.ProductSpuApi;
+import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
+import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
+import com.frank.cloud.module.promotion.entity.SeckillActivityDO;
+import com.frank.cloud.module.promotion.entity.SeckillProductDO;
+import com.frank.cloud.module.promotion.entity.convert.SeckillActivityConvert;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityPageReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityUpdateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillProductBaseVO;
+import com.frank.cloud.module.promotion.mapper.SeckillActivityMapper;
+import com.frank.cloud.module.promotion.mapper.SeckillProductMapper;
 import com.frank.cloud.module.promotion.service.SeckillActivityService;
+import com.frank.cloud.module.promotion.service.SeckillConfigService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+import static com.fhs.common.utils.CheckUtils.isNotEmpty;
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.containsAny;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_SPU_CONFLICTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
+import static java.util.Collections.singletonList;
 
 @Service
 public class SeckillActivityServiceImpl implements SeckillActivityService {
 
+    @Resource
+    private SeckillActivityMapper seckillActivityMapper;
+
+    @Resource
+    private SeckillProductMapper seckillProductMapper;
+
+    @Resource
+    private SeckillConfigService seckillConfigService;
+
+    @Resource
+    private ProductSpuApi productSpuApi;
+
+    @Resource
+    private ProductSkuApi productSkuApi;
+
+    /**
+     * 创建秒杀活动
+     *
+     * @param createReqVO 创建秒杀活动请求
+     * @return 秒杀活动 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long createSeckillActivity(SeckillActivityCreateReqVO createReqVO) {
+        // 1.1 校验秒杀商品参与的活动是否存在冲突
+        validateProductConflict(createReqVO.getConfigIds(), createReqVO.getSpuId(), null);
+        // 1.2 校验秒杀商品是否都存在
+        validateProductExists(createReqVO.getSpuId(), createReqVO.getProducts());
+
+        // 2.1 插入秒杀活动
+        SeckillActivityDO activity = SeckillActivityConvert.INSTANCE.convert(createReqVO)
+                .setStatus(CommonStatusEnum.ENABLE.getStatus())
+                .setStock(getSumValue(createReqVO.getProducts(), SeckillProductBaseVO::getStock, Integer::sum));
+        activity.setTotalStock(activity.getStock());
+        seckillActivityMapper.insert(activity);
+        // 2.2 插入商品
+        List<SeckillProductDO> products = SeckillActivityConvert.INSTANCE.convertList(createReqVO.getProducts(), activity);
+        seckillProductMapper.insertBatch(products);
+        return activity.getId();
+    }
+
+    /**
+     * 更新秒杀活动
+     *
+     * @param updateReqVO 更新秒杀活动请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSeckillActivity(SeckillActivityUpdateReqVO updateReqVO) {
+        // 1.1 校验秒杀活动是否存在
+        SeckillActivityDO activity = validateSeckillActivityExists(updateReqVO.getId());
+        if (CommonStatusEnum.DISABLE.getStatus().equals(activity.getStatus())) {
+            throw exception(SECKILL_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED);
+        }
+        // 1.2 校验商品是否冲突
+        validateProductConflict(updateReqVO.getConfigIds(), updateReqVO.getSpuId(), updateReqVO.getId());
+        // 1.3 校验商品是否存在
+        validateProductExists(updateReqVO.getSpuId(), updateReqVO.getProducts());
+
+        // 2.1 更新活动
+        SeckillActivityDO updateObj = SeckillActivityConvert.INSTANCE.convert(updateReqVO).setStock(getSumValue(updateReqVO.getProducts(), SeckillProductBaseVO::getStock, Integer::sum));
+        // 如果更新的库存大于原来的库存，则更新总库存
+        if (updateObj.getStock() > activity.getTotalStock()) {
+            updateObj.setTotalStock(updateObj.getStock());
+        }
+        seckillActivityMapper.updateById(updateObj);
+        // 2.2 更新商品
+        updateSeckillProduct(updateObj, updateReqVO.getProducts());
+    }
+
+    /**
+     * 关闭秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     */
+    @Override
+    public void closeSeckillActivity(Long id) {
+        // 校验秒杀活动是否存在
+        SeckillActivityDO activity = validateSeckillActivityExists(id);
+        if (CommonStatusEnum.DISABLE.getStatus().equals(activity.getStatus())) {
+            throw exception(SECKILL_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED);
+        }
+
+        // 更新
+        SeckillActivityDO updateObj = new SeckillActivityDO().setId(id).setStatus(CommonStatusEnum.DISABLE.getStatus());
+        seckillActivityMapper.updateById(updateObj);
+    }
+
+    /**
+     * 删除秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSeckillActivity(Long id) {
+        // 校验秒杀活动是否存在
+        SeckillActivityDO seckillActivity = this.validateSeckillActivityExists(id);
+        if (CommonStatusEnum.ENABLE.getStatus().equals(seckillActivity.getStatus())) {
+            throw exception(SECKILL_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END);
+        }
+
+        // 删除活动
+        seckillActivityMapper.deleteById(id);
+        // 删除活动商品
+        List<SeckillProductDO> products = seckillProductMapper.selectListByActivityId(id);
+        seckillProductMapper.deleteByIds(convertSet(products, SeckillProductDO::getId));
+    }
+
+    /**
+     * 获取秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     * @return 秒杀活动
+     */
+    @Override
+    public SeckillActivityDO getSeckillActivity(Long id) {
+        return seckillActivityMapper.selectById(id);
+    }
+
+    /**
+     * 通过秒杀活动 Id 获取秒杀活动商品
+     *
+     * @param activityId 秒杀活动 Id
+     * @return 秒杀活动商品
+     */
+    @Override
+    public List<SeckillProductDO> getSeckillProductListByActivityId(Long activityId) {
+        return seckillProductMapper.selectListByActivityId(activityId);
+    }
+
+    /**
+     * 通过秒杀活动 Ids 获取秒杀活动商品
+     *
+     * @param activityIds 秒杀活动 Ids
+     * @return 秒杀活动商品
+     */
+    @Override
+    public List<SeckillProductDO> getSeckillProductListByActivityIds(Collection<Long> activityIds) {
+        return seckillProductMapper.selectListByActivityId(activityIds);
+    }
+
+    /**
+     * 获取秒杀活动分页列表
+     *
+     * @param pageVO 秒杀活动分页请求
+     * @return 秒杀活动分页列表
+     */
+    @Override
+    public PageResult<SeckillActivityDO> getSeckillActivityPage(SeckillActivityPageReqVO pageVO) {
+        return seckillActivityMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 通过秒杀活动 Ids 获取秒杀活动列表
+     *
+     * @param ids 秒杀活动 Ids
+     * @return 秒杀活动列表
+     */
+    @Override
+    public List<SeckillActivityDO> getSeckillActivityListByIds(List<Long> ids) {
+        return seckillActivityMapper.selectList(SeckillActivityDO::getId, ids);
+    }
+
+    /**
+     * 校验秒杀商品参与的活动是否存在冲突
+     * 1. 校验秒杀配置是否存在
+     * 2. 秒杀商品是否参加其它活动
+     *
+     * @param configIds  秒杀配置 Ids
+     * @param spuId      商品 SPU Id
+     * @param activityId 秒杀活动 Id
+     */
+    private void validateProductConflict(List<Long> configIds, Long spuId, Long activityId) {
+        // 1. 校验秒杀配置是否存在
+        seckillConfigService.validateSeckillConfigExists(configIds);
+
+        // 2.1 查询所有开启的秒杀活动
+        List<SeckillActivityDO> activityList = seckillActivityMapper.selectListBySpuIdAndStatus(spuId, CommonStatusEnum.ENABLE.getStatus());
+        if (activityId != null) { // 排除自己
+            activityList.removeIf(item -> ObjectUtil.equal(item.getId(), activityId));
+        }
+        // 2.2 过滤出所有 configIds 有交集的活动，判断是否存在重叠
+        List<SeckillActivityDO> conflictActivityList = filterList(activityList, s -> containsAny(s.getConfigIds(), configIds));
+        if (isNotEmpty(conflictActivityList)) {
+            throw exception(SECKILL_ACTIVITY_SPU_CONFLICTS);
+        }
+    }
+
+    /**
+     * 校验秒杀商品是否都存在
+     *
+     * @param spuId    商品 SPU Id
+     * @param products 秒杀商品列表
+     */
+    private void validateProductExists(Long spuId, List<SeckillProductBaseVO> products) {
+        // 1. 校验商品 SPU 是否存在
+        ProductSpuRespDTO spu = productSpuApi.getSpu(spuId).getCheckedData();
+        if (spu == null) {
+            throw exception(SPU_NOT_EXISTS);
+        }
+
+        // 2. 校验商品 sku 都存在
+        List<ProductSkuRespDTO> skus = productSkuApi.getSkuListBySpuId(singletonList(spuId)).getCheckedData();
+        Map<Long, ProductSkuRespDTO> skuMap = convertMap(skus, ProductSkuRespDTO::getId);
+        products.forEach(product -> {
+            if (!skuMap.containsKey(product.getSkuId())) {
+                throw exception(SKU_NOT_EXISTS);
+            }
+        });
+    }
+
+    /**
+     * 校验秒杀活动是否存在
+     *
+     * @param id 秒杀活动 Id
+     * @return 秒杀活动
+     */
+    private SeckillActivityDO validateSeckillActivityExists(Long id) {
+        SeckillActivityDO seckillActivity = seckillActivityMapper.selectById(id);
+        if (seckillActivity == null) {
+            throw exception(SECKILL_ACTIVITY_NOT_EXISTS);
+        }
+        return seckillActivity;
+    }
+
+    /**
+     * 更新秒杀商品
+     *
+     * @param activity 秒杀活动
+     * @param products 秒杀活动的最新商品配置
+     */
+    private void updateSeckillProduct(SeckillActivityDO activity, List<SeckillProductBaseVO> products) {
+        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        List<SeckillProductDO> newList = SeckillActivityConvert.INSTANCE.convertList(products, activity);
+        List<SeckillProductDO> oldList = seckillProductMapper.selectListByActivityId(activity.getId());
+        List<List<SeckillProductDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> {
+            boolean same = ObjectUtil.equal(oldVal.getSkuId(), newVal.getSkuId());
+            if (same) {
+                newVal.setId(oldVal.getId());
+            }
+            return same;
+        });
+
+        // 第二步，批量添加、修改、删除
+        if (isNotEmpty(diffList.get(0))) {
+            seckillProductMapper.insertBatch(diffList.get(0));
+        }
+        if (isNotEmpty(diffList.get(1))) {
+            seckillProductMapper.updateBatch(diffList.get(1));
+        }
+        if (isNotEmpty(diffList.get(2))) {
+            seckillProductMapper.deleteByIds(convertList(diffList.get(2), SeckillProductDO::getId));
+        }
+    }
 }

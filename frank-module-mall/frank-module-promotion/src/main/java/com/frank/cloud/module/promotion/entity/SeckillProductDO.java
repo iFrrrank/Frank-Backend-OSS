@@ -65,7 +65,7 @@ public class SeckillProductDO extends BaseDO {
      * 秒杀商品状态
      */
     @TableField("activity_status")
-    private Byte activityStatus;
+    private Integer activityStatus;
 
     /**
      * 活动开始时间点

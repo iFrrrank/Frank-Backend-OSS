@@ -51,5 +51,5 @@ public class SeckillConfigDO extends BaseDO {
      * 活动状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 }
