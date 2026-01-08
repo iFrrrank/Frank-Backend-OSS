@@ -28,10 +28,12 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.containsAny;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_SPU_CONFLICTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
@@ -128,6 +130,27 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
         // 更新
         SeckillActivityDO updateObj = new SeckillActivityDO().setId(id).setStatus(CommonStatusEnum.DISABLE.getStatus());
         seckillActivityMapper.updateById(updateObj);
+    }
+
+    /**
+     * 删除秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSeckillActivity(Long id) {
+        // 校验秒杀活动是否存在
+        SeckillActivityDO seckillActivity = this.validateSeckillActivityExists(id);
+        if (CommonStatusEnum.ENABLE.getStatus().equals(seckillActivity.getStatus())) {
+            throw exception(SECKILL_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END);
+        }
+
+        // 删除活动
+        seckillActivityMapper.deleteById(id);
+        // 删除活动商品
+        List<SeckillProductDO> products = seckillProductMapper.selectListByActivityId(id);
+        seckillProductMapper.deleteByIds(convertSet(products, SeckillProductDO::getId));
     }
 
     /**

@@ -28,4 +28,11 @@ public interface SeckillActivityService {
      * @param id 秒杀活动 Id
      */
     void closeSeckillActivity(Long id);
+
+    /**
+     * 删除秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     */
+    void deleteSeckillActivity(Long id);
 }

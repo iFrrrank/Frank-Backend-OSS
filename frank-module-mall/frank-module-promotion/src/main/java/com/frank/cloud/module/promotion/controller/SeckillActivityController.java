@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -69,6 +70,21 @@ public class SeckillActivityController {
     @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:close')")
     public CommonResult<Boolean> closeSeckillActivity(@RequestParam("id") Long id) {
         seckillActivityService.closeSeckillActivity(id);
+        return success(true);
+    }
+
+    /**
+     * 删除秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     * @return 删除秒杀活动是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除秒杀活动")
+    @Parameter(name = "id", description = "秒杀活动 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:delete')")
+    public CommonResult<Boolean> deleteSeckillActivity(@RequestParam("id") Long id) {
+        seckillActivityService.deleteSeckillActivity(id);
         return success(true);
     }
 }
