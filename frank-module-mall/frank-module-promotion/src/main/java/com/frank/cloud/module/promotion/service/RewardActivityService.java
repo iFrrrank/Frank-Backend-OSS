@@ -1,7 +1,9 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.RewardActivityDO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.RewardActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 
 import javax.validation.Valid;
@@ -44,4 +46,12 @@ public interface RewardActivityService {
      * @return 满减送活动
      */
     RewardActivityDO getRewardActivity(Long id);
+
+    /**
+     * 获取满减送活动分页列表
+     *
+     * @param pageVO 满减送活动分页请求
+     * @return 满减送活动分页列表
+     */
+    PageResult<RewardActivityDO> getRewardActivityPage(@Valid RewardActivityPageReqVO pageVO);
 }

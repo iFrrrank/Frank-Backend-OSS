@@ -2,6 +2,7 @@ package com.frank.cloud.module.promotion.service.impl;
 
 import cn.hutool.core.date.LocalDateTimeUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.ProductCategoryApi;
 import com.frank.cloud.module.api.ProductSpuApi;
@@ -10,6 +11,7 @@ import com.frank.cloud.module.enums.PromotionProductScopeEnum;
 import com.frank.cloud.module.promotion.entity.RewardActivityDO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityBaseVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.RewardActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.RewardActivityMapper;
 import com.frank.cloud.module.promotion.service.RewardActivityService;
@@ -126,6 +128,17 @@ public class RewardActivityServiceImpl implements RewardActivityService {
     @Override
     public RewardActivityDO getRewardActivity(Long id) {
         return rewardActivityMapper.selectById(id);
+    }
+
+    /**
+     * 获取满减送活动分页列表
+     *
+     * @param pageVO 满减送活动分页请求
+     * @return 满减送活动分页列表
+     */
+    @Override
+    public PageResult<RewardActivityDO> getRewardActivityPage(RewardActivityPageReqVO pageVO) {
+        return rewardActivityMapper.selectPage(pageVO);
     }
 
     /**

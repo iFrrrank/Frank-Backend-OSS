@@ -1,9 +1,11 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.promotion.entity.RewardActivityDO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.RewardActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityRespVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.RewardActivityService;
@@ -105,5 +107,19 @@ public class RewardActivityController {
     public CommonResult<RewardActivityRespVO> getRewardActivity(@RequestParam("id") Long id) {
         RewardActivityDO rewardActivity = rewardActivityService.getRewardActivity(id);
         return success(BeanUtils.toBean(rewardActivity, RewardActivityRespVO.class));
+    }
+
+    /**
+     * 获取满减送活动分页列表
+     *
+     * @param pageVO 满减送活动分页请求
+     * @return 满减送活动分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取满减送活动分页列表")
+    @PreAuthorize("@ss.hasPermission('promotion:reward-activity:query')")
+    public CommonResult<PageResult<RewardActivityRespVO>> getRewardActivityPage(@Valid RewardActivityPageReqVO pageVO) {
+        PageResult<RewardActivityDO> pageResult = rewardActivityService.getRewardActivityPage(pageVO);
+        return success(BeanUtils.toBean(pageResult, RewardActivityRespVO.class));
     }
 }
