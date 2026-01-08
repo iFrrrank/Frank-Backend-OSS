@@ -1,9 +1,65 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
+import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
+import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
+import com.frank.cloud.module.promotion.entity.convert.SeckillConfigConvert;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.mapper.SeckillConfigMapper;
 import com.frank.cloud.module.promotion.service.SeckillConfigService;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.time.LocalTime;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_TIME_CONFLICTS;
 
 @Service
 public class SeckillConfigServiceImpl implements SeckillConfigService {
 
+    @Resource
+    private SeckillConfigMapper seckillConfigMapper;
+
+    /**
+     * 创建秒杀配置
+     *
+     * @param createReqVO 创建秒杀配置请求
+     * @return 秒杀配置 Id
+     */
+    @Override
+    public Long createSeckillConfig(SeckillConfigCreateReqVO createReqVO) {
+        // 校验秒杀配置的时间是否存在冲突
+        validateSeckillConfigConflict(createReqVO.getStartTime(), createReqVO.getEndTime(), null);
+
+        // 插入
+        SeckillConfigDO seckillConfig = SeckillConfigConvert.INSTANCE.convert(createReqVO);
+        seckillConfigMapper.insert(seckillConfig);
+        // 返回
+        return seckillConfig.getId();
+    }
+
+    /**
+     * 校验秒杀配置的时间是否存在冲突
+     *
+     * @param startTimeStr 开始时间
+     * @param endTimeStr   结束时间
+     */
+    private void validateSeckillConfigConflict(String startTimeStr, String endTimeStr, Long id) {
+        // 1. 查询出所有的时段配置
+        LocalTime startTime = LocalTime.parse(startTimeStr);
+        LocalTime endTime = LocalTime.parse(endTimeStr);
+        List<SeckillConfigDO> configs = seckillConfigMapper.selectList();
+        // 更新时排除自己
+        if (id != null) {
+            configs.removeIf(item -> ObjectUtil.equal(item.getId(), id));
+        }
+
+        // 2. 判断是否有重叠的时间
+        boolean hasConflict = configs.stream().anyMatch(config -> LocalDateTimeUtils.isOverlap(startTime, endTime, LocalTime.parse(config.getStartTime()), LocalTime.parse(config.getEndTime())));
+        if (hasConflict) {
+            throw exception(SECKILL_CONFIG_TIME_CONFLICTS);
+        }
+    }
 }

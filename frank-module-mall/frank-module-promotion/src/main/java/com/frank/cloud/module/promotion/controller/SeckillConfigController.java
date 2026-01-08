@@ -1,10 +1,41 @@
 package com.frank.cloud.module.promotion.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.service.SeckillConfigService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - 秒杀配置")
 @RestController
-@RequestMapping("/module.promotion/seckill-config-do")
+@RequestMapping("/promotion/seckill-config")
+@Validated
 public class SeckillConfigController {
 
+    @Resource
+    private SeckillConfigService seckillConfigService;
+
+    /**
+     * 创建秒杀配置
+     *
+     * @param createReqVO 创建秒杀配置请求
+     * @return 秒杀配置 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建秒杀时段")
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-config:create')")
+    public CommonResult<Long> createSeckillConfig(@Valid @RequestBody SeckillConfigCreateReqVO createReqVO) {
+        return success(seckillConfigService.createSeckillConfig(createReqVO));
+    }
 }
