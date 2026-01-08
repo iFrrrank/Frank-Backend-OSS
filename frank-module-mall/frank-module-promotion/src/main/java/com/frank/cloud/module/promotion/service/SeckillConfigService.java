@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 
@@ -36,4 +37,12 @@ public interface SeckillConfigService {
      * @param id 秒杀配置 Id
      */
     void deleteSeckillConfig(Long id);
+
+    /**
+     * 获取秒杀配置
+     *
+     * @param id 秒杀配置 Id
+     * @return 秒杀配置
+     */
+    SeckillConfigDO getSeckillConfig(Long id);
 }

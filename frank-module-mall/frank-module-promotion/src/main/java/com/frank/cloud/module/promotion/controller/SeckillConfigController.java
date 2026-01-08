@@ -1,7 +1,10 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
+import com.frank.cloud.module.promotion.entity.convert.SeckillConfigConvert;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigRespVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateStatusReqVo;
 import com.frank.cloud.module.promotion.service.SeckillConfigService;
@@ -11,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -86,5 +90,20 @@ public class SeckillConfigController {
     public CommonResult<Boolean> deleteSeckillConfig(@RequestParam("id") Long id) {
         seckillConfigService.deleteSeckillConfig(id);
         return success(true);
+    }
+
+    /**
+     * 获取秒杀配置
+     *
+     * @param id 秒杀配置 Id
+     * @return 秒杀配置
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取秒杀配置")
+    @Parameter(name = "id", description = "秒杀配置 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-config:query')")
+    public CommonResult<SeckillConfigRespVO> getSeckillConfig(@RequestParam("id") Long id) {
+        SeckillConfigDO seckillConfig = seckillConfigService.getSeckillConfig(id);
+        return success(SeckillConfigConvert.INSTANCE.convert(seckillConfig));
     }
 }

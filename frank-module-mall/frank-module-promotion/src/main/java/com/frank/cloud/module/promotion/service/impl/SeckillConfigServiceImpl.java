@@ -89,6 +89,17 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
     }
 
     /**
+     * 获取秒杀配置
+     *
+     * @param id 秒杀配置 Id
+     * @return 秒杀配置
+     */
+    @Override
+    public SeckillConfigDO getSeckillConfig(Long id) {
+        return seckillConfigMapper.selectById(id);
+    }
+
+    /**
      * 校验秒杀配置的时间是否存在冲突
      *
      * @param startTimeStr 开始时间
