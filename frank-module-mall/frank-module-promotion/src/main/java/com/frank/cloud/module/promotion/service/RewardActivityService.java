@@ -1,5 +1,6 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.module.promotion.entity.RewardActivityDO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 
@@ -35,4 +36,12 @@ public interface RewardActivityService {
      * @param id 满减送活动 Id
      */
     void deleteRewardActivity(Long id);
+
+    /**
+     * 获取满减送活动
+     *
+     * @param id 满减送活动 Id
+     * @return 满减送活动
+     */
+    RewardActivityDO getRewardActivity(Long id);
 }

@@ -1,7 +1,10 @@
 package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.promotion.entity.RewardActivityDO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.RewardActivityRespVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.RewardActivityService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -86,5 +90,20 @@ public class RewardActivityController {
     public CommonResult<Boolean> deleteRewardActivity(@RequestParam("id") Long id) {
         rewardActivityService.deleteRewardActivity(id);
         return success(true);
+    }
+
+    /**
+     * 获取满减送活动
+     *
+     * @param id 满减送活动 Id
+     * @return 满减送活动
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取满减送活动")
+    @Parameter(name = "id", description = "满减送活动 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('promotion:reward-activity:query')")
+    public CommonResult<RewardActivityRespVO> getRewardActivity(@RequestParam("id") Long id) {
+        RewardActivityDO rewardActivity = rewardActivityService.getRewardActivity(id);
+        return success(BeanUtils.toBean(rewardActivity, RewardActivityRespVO.class));
     }
 }

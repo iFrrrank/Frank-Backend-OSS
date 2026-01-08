@@ -118,6 +118,17 @@ public class RewardActivityServiceImpl implements RewardActivityService {
     }
 
     /**
+     * 获取满减送活动
+     *
+     * @param id 满减送活动 Id
+     * @return 满减送活动
+     */
+    @Override
+    public RewardActivityDO getRewardActivity(Long id) {
+        return rewardActivityMapper.selectById(id);
+    }
+
+    /**
      * 校验商品范围是否合法
      *
      * @param productScope       商品范围
