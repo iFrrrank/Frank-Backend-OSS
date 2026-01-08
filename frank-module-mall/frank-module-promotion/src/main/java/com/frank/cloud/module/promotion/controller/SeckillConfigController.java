@@ -6,13 +6,16 @@ import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateStatusReqVo;
 import com.frank.cloud.module.promotion.service.SeckillConfigService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -67,6 +70,21 @@ public class SeckillConfigController {
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:update')")
     public CommonResult<Boolean> updateSeckillConfigStatus(@Valid @RequestBody SeckillConfigUpdateStatusReqVo reqVO) {
         seckillConfigService.updateSeckillConfigStatus(reqVO.getId(), reqVO.getStatus());
+        return success(true);
+    }
+
+    /**
+     * 删除秒杀配置
+     *
+     * @param id 秒杀配置 Id
+     * @return 删除秒杀配置是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除秒杀配置")
+    @Parameter(name = "id", description = "秒杀配置 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-config:delete')")
+    public CommonResult<Boolean> deleteSeckillConfig(@RequestParam("id") Long id) {
+        seckillConfigService.deleteSeckillConfig(id);
         return success(true);
     }
 }

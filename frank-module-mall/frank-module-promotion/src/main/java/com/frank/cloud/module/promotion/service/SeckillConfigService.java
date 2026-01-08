@@ -29,4 +29,11 @@ public interface SeckillConfigService {
      * @param status 秒杀配置状态
      */
     void updateSeckillConfigStatus(Long id, Integer status);
+
+    /**
+     * 删除秒杀配置
+     *
+     * @param id 秒杀配置 Id
+     */
+    void deleteSeckillConfig(Long id);
 }

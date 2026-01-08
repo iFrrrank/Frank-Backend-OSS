@@ -75,6 +75,20 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
     }
 
     /**
+     * 删除秒杀配置
+     *
+     * @param id 秒杀配置 Id
+     */
+    @Override
+    public void deleteSeckillConfig(Long id) {
+        // 校验秒杀配置是否存在
+        validateSeckillConfigExists(id);
+
+        // 删除
+        seckillConfigMapper.deleteById(id);
+    }
+
+    /**
      * 校验秒杀配置的时间是否存在冲突
      *
      * @param startTimeStr 开始时间
