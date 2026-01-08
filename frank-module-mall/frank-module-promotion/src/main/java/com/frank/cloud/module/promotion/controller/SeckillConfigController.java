@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -105,5 +106,18 @@ public class SeckillConfigController {
     public CommonResult<SeckillConfigRespVO> getSeckillConfig(@RequestParam("id") Long id) {
         SeckillConfigDO seckillConfig = seckillConfigService.getSeckillConfig(id);
         return success(SeckillConfigConvert.INSTANCE.convert(seckillConfig));
+    }
+
+    /**
+     * 获取所有秒杀配置列表
+     *
+     * @return 所有秒杀配置列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取所有秒杀配置列表")
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-config:query')")
+    public CommonResult<List<SeckillConfigRespVO>> getSeckillConfigList() {
+        List<SeckillConfigDO> list = seckillConfigService.getSeckillConfigList();
+        return success(SeckillConfigConvert.INSTANCE.convertList(list));
     }
 }

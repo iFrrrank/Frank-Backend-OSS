@@ -100,6 +100,16 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
     }
 
     /**
+     * 获取所有秒杀配置列表
+     *
+     * @return 所有秒杀配置列表
+     */
+    @Override
+    public List<SeckillConfigDO> getSeckillConfigList() {
+        return seckillConfigMapper.selectList();
+    }
+
+    /**
      * 校验秒杀配置的时间是否存在冲突
      *
      * @param startTimeStr 开始时间

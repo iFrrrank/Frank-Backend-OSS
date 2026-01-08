@@ -7,6 +7,8 @@ import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
+import java.util.List;
+
 @Mapper
 public interface SeckillConfigConvert {
 
@@ -17,4 +19,6 @@ public interface SeckillConfigConvert {
     SeckillConfigDO convert(SeckillConfigUpdateReqVO bean);
 
     SeckillConfigRespVO convert(SeckillConfigDO bean);
+
+    List<SeckillConfigRespVO> convertList(List<SeckillConfigDO> list);
 }

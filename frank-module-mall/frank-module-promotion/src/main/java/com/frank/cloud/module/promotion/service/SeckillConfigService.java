@@ -5,6 +5,7 @@ import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface SeckillConfigService {
 
@@ -45,4 +46,11 @@ public interface SeckillConfigService {
      * @return 秒杀配置
      */
     SeckillConfigDO getSeckillConfig(Long id);
+
+    /**
+     * 获取所有秒杀配置列表
+     *
+     * @return 所有秒杀配置列表
+     */
+    List<SeckillConfigDO> getSeckillConfigList();
 }
