@@ -73,4 +73,12 @@ public interface SeckillActivityService {
      * @return 秒杀活动分页列表
      */
     PageResult<SeckillActivityDO> getSeckillActivityPage(@Valid SeckillActivityPageReqVO pageVO);
+
+    /**
+     * 通过秒杀活动 Ids 获取秒杀活动列表
+     *
+     * @param ids 秒杀活动 Ids
+     * @return 秒杀活动列表
+     */
+    List<SeckillActivityDO> getSeckillActivityListByIds(List<Long> ids);
 }

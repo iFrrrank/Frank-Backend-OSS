@@ -1,6 +1,7 @@
 package com.frank.cloud.module.promotion.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.ProductSpuApi;
@@ -30,9 +31,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 
 @Tag(name = "管理后台 - 秒杀活动")
@@ -140,5 +143,27 @@ public class SeckillActivityController {
         List<SeckillProductDO> products = seckillActivityService.getSeckillProductListByActivityIds(convertSet(pageResult.getList(), SeckillActivityDO::getId));
         List<ProductSpuRespDTO> spuList = productSpuApi.getSpuList(convertSet(pageResult.getList(), SeckillActivityDO::getSpuId)).getCheckedData();
         return success(SeckillActivityConvert.INSTANCE.convertPage(pageResult, products, spuList));
+    }
+
+    /**
+     * 通过秒杀活动 Ids 获取秒杀活动列表
+     *
+     * @param ids 秒杀活动 Ids
+     * @return 秒杀活动列表
+     */
+    @GetMapping("/list-by-ids")
+    @Operation(summary = "通过秒杀活动 Ids 获取秒杀活动列表")
+    @Parameter(name = "ids", description = "秒杀活动 Ids", required = true, example = "[1024, 1025]")
+    public CommonResult<List<SeckillActivityRespVO>> getSeckillActivityListByIds(@RequestParam("ids") List<Long> ids) {
+        // 1. 获得开启的活动列表
+        List<SeckillActivityDO> activityList = seckillActivityService.getSeckillActivityListByIds(ids);
+        activityList.removeIf(activity -> CommonStatusEnum.isDisable(activity.getStatus()));
+        if (CollUtil.isEmpty(activityList)) {
+            return success(Collections.emptyList());
+        }
+        // 2. 拼接返回
+        List<SeckillProductDO> productList = seckillActivityService.getSeckillProductListByActivityIds(convertList(activityList, SeckillActivityDO::getId));
+        List<ProductSpuRespDTO> spuList = productSpuApi.getSpuList(convertList(activityList, SeckillActivityDO::getSpuId)).getCheckedData();
+        return success(SeckillActivityConvert.INSTANCE.convertList(activityList, productList, spuList));
     }
 }
