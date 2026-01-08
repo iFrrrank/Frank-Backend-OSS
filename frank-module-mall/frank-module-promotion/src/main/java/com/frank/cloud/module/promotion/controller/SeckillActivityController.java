@@ -5,6 +5,7 @@ import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.SeckillActivityService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -52,6 +54,21 @@ public class SeckillActivityController {
     @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:update')")
     public CommonResult<Boolean> updateSeckillActivity(@Valid @RequestBody SeckillActivityUpdateReqVO updateReqVO) {
         seckillActivityService.updateSeckillActivity(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 关闭秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     * @return 关闭秒杀活动是否成功
+     */
+    @PutMapping("/close")
+    @Operation(summary = "关闭秒杀活动")
+    @Parameter(name = "id", description = "秒杀活动 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:close')")
+    public CommonResult<Boolean> closeSeckillActivity(@RequestParam("id") Long id) {
+        seckillActivityService.closeSeckillActivity(id);
         return success(true);
     }
 }

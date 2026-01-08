@@ -21,4 +21,11 @@ public interface SeckillActivityService {
      * @param updateReqVO 更新秒杀活动请求
      */
     void updateSeckillActivity(@Valid SeckillActivityUpdateReqVO updateReqVO);
+
+    /**
+     * 关闭秒杀活动
+     *
+     * @param id 秒杀活动 Id
+     */
+    void closeSeckillActivity(Long id);
 }
