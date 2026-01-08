@@ -28,4 +28,11 @@ public interface RewardActivityService {
      * @param id 满减送活动 Id
      */
     void closeRewardActivity(Long id);
+
+    /**
+     * 删除满减送活动
+     *
+     * @param id 满减送活动 Id
+     */
+    void deleteRewardActivity(Long id);
 }

@@ -23,6 +23,7 @@ import static cn.hutool.core.collection.CollUtil.intersectionDistinct;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_SCOPE_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
@@ -97,6 +98,23 @@ public class RewardActivityServiceImpl implements RewardActivityService {
 
         // 更新
         rewardActivityMapper.updateById(new RewardActivityDO().setId(id).setStatus(CommonStatusEnum.DISABLE.getStatus()));
+    }
+
+    /**
+     * 删除满减送活动
+     *
+     * @param id 满减送活动 Id
+     */
+    @Override
+    public void deleteRewardActivity(Long id) {
+        // 校验满减送活动是否存在
+        RewardActivityDO dbRewardActivity = validateRewardActivityExists(id);
+        if (dbRewardActivity.getStatus().equals(CommonStatusEnum.ENABLE.getStatus())) {
+            throw exception(REWARD_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED);
+        }
+
+        // 删除
+        rewardActivityMapper.deleteById(id);
     }
 
     /**
