@@ -2,12 +2,14 @@ package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.RewardActivityService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,5 +39,19 @@ public class RewardActivityController {
     @PreAuthorize("@ss.hasPermission('promotion:reward-activity:create')")
     public CommonResult<Long> createRewardActivity(@Valid @RequestBody RewardActivityCreateReqVO createReqVO) {
         return success(rewardActivityService.createRewardActivity(createReqVO));
+    }
+
+    /**
+     * 更新满减送活动
+     *
+     * @param updateReqVO 更新满减送活动请求
+     * @return 更新满减送活动是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新满减送活动")
+    @PreAuthorize("@ss.hasPermission('promotion:reward-activity:update')")
+    public CommonResult<Boolean> updateRewardActivity(@Valid @RequestBody RewardActivityUpdateReqVO updateReqVO) {
+        rewardActivityService.updateRewardActivity(updateReqVO);
+        return success(true);
     }
 }

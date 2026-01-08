@@ -10,6 +10,7 @@ import com.frank.cloud.module.enums.PromotionProductScopeEnum;
 import com.frank.cloud.module.promotion.entity.RewardActivityDO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityBaseVO;
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.RewardActivityMapper;
 import com.frank.cloud.module.promotion.service.RewardActivityService;
 import org.springframework.stereotype.Service;
@@ -21,7 +22,9 @@ import java.util.Objects;
 import static cn.hutool.core.collection.CollUtil.intersectionDistinct;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_SCOPE_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
 
 @Service
 public class RewardActivityServiceImpl implements RewardActivityService {
@@ -53,6 +56,29 @@ public class RewardActivityServiceImpl implements RewardActivityService {
         rewardActivityMapper.insert(rewardActivity);
         // 返回
         return rewardActivity.getId();
+    }
+
+    /**
+     * 更新满减送活动
+     *
+     * @param updateReqVO 更新满减送活动请求
+     */
+    @Override
+    public void updateRewardActivity(RewardActivityUpdateReqVO updateReqVO) {
+        // 1.1 校验存在
+        RewardActivityDO dbRewardActivity = validateRewardActivityExists(updateReqVO.getId());
+        // 已关闭的活动，不能修改
+        if (dbRewardActivity.getStatus().equals(CommonStatusEnum.DISABLE.getStatus())) {
+            throw exception(REWARD_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED);
+        }
+        // 1.2 校验商品范围
+        validateProductScope(updateReqVO.getProductScope(), updateReqVO.getProductScopeValues());
+        // 1.3 校验商品是否冲突
+        validateRewardActivitySpuConflicts(updateReqVO.getId(), updateReqVO);
+
+        // 2. 更新
+        RewardActivityDO updateObj = BeanUtils.toBean(updateReqVO, RewardActivityDO.class);
+        rewardActivityMapper.updateById(updateObj);
     }
 
     /**
@@ -127,5 +153,19 @@ public class RewardActivityServiceImpl implements RewardActivityService {
                 }
             }
         }
+    }
+
+    /**
+     * 校验满减送活动是否存在
+     *
+     * @param id 满减送活动 Id
+     * @return 满减送活动
+     */
+    private RewardActivityDO validateRewardActivityExists(Long id) {
+        RewardActivityDO activity = rewardActivityMapper.selectById(id);
+        if (activity == null) {
+            throw exception(REWARD_ACTIVITY_NOT_EXISTS);
+        }
+        return activity;
     }
 }

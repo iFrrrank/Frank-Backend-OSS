@@ -1,6 +1,7 @@
 package com.frank.cloud.module.promotion.service;
 
 import com.frank.cloud.module.promotion.entity.vo.RewardActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.RewardActivityUpdateReqVO;
 
 import javax.validation.Valid;
 
@@ -13,4 +14,11 @@ public interface RewardActivityService {
      * @return 满减送活动 Id
      */
     Long createRewardActivity(@Valid RewardActivityCreateReqVO createReqVO);
+
+    /**
+     * 更新满减送活动
+     *
+     * @param updateReqVO 更新满减送活动请求
+     */
+    void updateRewardActivity(@Valid RewardActivityUpdateReqVO updateReqVO);
 }
