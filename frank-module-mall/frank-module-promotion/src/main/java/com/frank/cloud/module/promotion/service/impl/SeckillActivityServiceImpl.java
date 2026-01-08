@@ -2,6 +2,7 @@ package com.frank.cloud.module.promotion.service.impl;
 
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.ProductSkuApi;
 import com.frank.cloud.module.api.ProductSpuApi;
 import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
@@ -10,6 +11,7 @@ import com.frank.cloud.module.promotion.entity.SeckillActivityDO;
 import com.frank.cloud.module.promotion.entity.SeckillProductDO;
 import com.frank.cloud.module.promotion.entity.convert.SeckillActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillProductBaseVO;
 import com.frank.cloud.module.promotion.mapper.SeckillActivityMapper;
@@ -20,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -167,12 +170,34 @@ public class SeckillActivityServiceImpl implements SeckillActivityService {
     /**
      * 通过秒杀活动 Id 获取秒杀活动商品
      *
-     * @param id 秒杀活动 Id
+     * @param activityId 秒杀活动 Id
      * @return 秒杀活动商品
      */
     @Override
-    public List<SeckillProductDO> getSeckillProductListByActivityId(Long id) {
-        return seckillProductMapper.selectListByActivityId(id);
+    public List<SeckillProductDO> getSeckillProductListByActivityId(Long activityId) {
+        return seckillProductMapper.selectListByActivityId(activityId);
+    }
+
+    /**
+     * 通过秒杀活动 Ids 获取秒杀活动商品
+     *
+     * @param activityIds 秒杀活动 Ids
+     * @return 秒杀活动商品
+     */
+    @Override
+    public List<SeckillProductDO> getSeckillProductListByActivityIds(Collection<Long> activityIds) {
+        return seckillProductMapper.selectListByActivityId(activityIds);
+    }
+
+    /**
+     * 获取秒杀活动分页列表
+     *
+     * @param pageVO 秒杀活动分页请求
+     * @return 秒杀活动分页列表
+     */
+    @Override
+    public PageResult<SeckillActivityDO> getSeckillActivityPage(SeckillActivityPageReqVO pageVO) {
+        return seckillActivityMapper.selectPage(pageVO);
     }
 
     /**

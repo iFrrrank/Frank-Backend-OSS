@@ -1,11 +1,14 @@
 package com.frank.cloud.module.promotion.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.promotion.entity.SeckillActivityDO;
 import com.frank.cloud.module.promotion.entity.SeckillProductDO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityPageReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 
 public interface SeckillActivityService {
@@ -50,8 +53,24 @@ public interface SeckillActivityService {
     /**
      * 通过秒杀活动 Id 获取秒杀活动商品
      *
-     * @param id 秒杀活动 Id
+     * @param activityId 秒杀活动 Id
      * @return 秒杀活动商品
      */
-    List<SeckillProductDO> getSeckillProductListByActivityId(Long id);
+    List<SeckillProductDO> getSeckillProductListByActivityId(Long activityId);
+
+    /**
+     * 通过秒杀活动 Ids 获取秒杀活动商品
+     *
+     * @param activityIds 秒杀活动 Ids
+     * @return 秒杀活动商品
+     */
+    List<SeckillProductDO> getSeckillProductListByActivityIds(Collection<Long> activityIds);
+
+    /**
+     * 获取秒杀活动分页列表
+     *
+     * @param pageVO 秒杀活动分页请求
+     * @return 秒杀活动分页列表
+     */
+    PageResult<SeckillActivityDO> getSeckillActivityPage(@Valid SeckillActivityPageReqVO pageVO);
 }

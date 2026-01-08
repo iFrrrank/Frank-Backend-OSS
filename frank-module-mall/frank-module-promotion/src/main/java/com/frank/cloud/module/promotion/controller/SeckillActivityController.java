@@ -1,11 +1,17 @@
 package com.frank.cloud.module.promotion.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.ProductSpuApi;
+import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
 import com.frank.cloud.module.promotion.entity.SeckillActivityDO;
 import com.frank.cloud.module.promotion.entity.SeckillProductDO;
 import com.frank.cloud.module.promotion.entity.convert.SeckillActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityCreateReqVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityDetailRespVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityPageReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillActivityRespVO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillActivityUpdateReqVO;
 import com.frank.cloud.module.promotion.service.SeckillActivityService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,6 +33,7 @@ import javax.validation.Valid;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 
 @Tag(name = "管理后台 - 秒杀活动")
 @RestController
@@ -36,6 +43,9 @@ public class SeckillActivityController {
 
     @Resource
     private SeckillActivityService seckillActivityService;
+
+    @Resource
+    private ProductSpuApi productSpuApi;
 
     /**
      * 创建秒杀活动
@@ -108,5 +118,27 @@ public class SeckillActivityController {
         SeckillActivityDO activity = seckillActivityService.getSeckillActivity(id);
         List<SeckillProductDO> products = seckillActivityService.getSeckillProductListByActivityId(id);
         return success(SeckillActivityConvert.INSTANCE.convert(activity, products));
+    }
+
+    /**
+     * 获取秒杀活动分页列表
+     *
+     * @param pageVO 秒杀活动分页请求
+     * @return 秒杀活动分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取秒杀活动分页列表")
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-activity:query')")
+    public CommonResult<PageResult<SeckillActivityRespVO>> getSeckillActivityPage(@Valid SeckillActivityPageReqVO pageVO) {
+        // 查询活动列表
+        PageResult<SeckillActivityDO> pageResult = seckillActivityService.getSeckillActivityPage(pageVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty(pageResult.getTotal()));
+        }
+
+        // 拼接数据
+        List<SeckillProductDO> products = seckillActivityService.getSeckillProductListByActivityIds(convertSet(pageResult.getList(), SeckillActivityDO::getId));
+        List<ProductSpuRespDTO> spuList = productSpuApi.getSpuList(convertSet(pageResult.getList(), SeckillActivityDO::getSpuId)).getCheckedData();
+        return success(SeckillActivityConvert.INSTANCE.convertPage(pageResult, products, spuList));
     }
 }
