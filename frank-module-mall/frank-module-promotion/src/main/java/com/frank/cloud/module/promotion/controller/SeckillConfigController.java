@@ -2,12 +2,14 @@ package com.frank.cloud.module.promotion.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import com.frank.cloud.module.promotion.service.SeckillConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,5 +39,19 @@ public class SeckillConfigController {
     @PreAuthorize("@ss.hasPermission('promotion:seckill-config:create')")
     public CommonResult<Long> createSeckillConfig(@Valid @RequestBody SeckillConfigCreateReqVO createReqVO) {
         return success(seckillConfigService.createSeckillConfig(createReqVO));
+    }
+
+    /**
+     * 更新秒杀配置
+     *
+     * @param updateReqVO 更新秒杀配置请求
+     * @return 更新秒杀配置是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新秒杀配置")
+    @PreAuthorize("@ss.hasPermission('promotion:seckill-config:update')")
+    public CommonResult<Boolean> updateSeckillConfig(@Valid @RequestBody SeckillConfigUpdateReqVO updateReqVO) {
+        seckillConfigService.updateSeckillConfig(updateReqVO);
+        return success(true);
     }
 }

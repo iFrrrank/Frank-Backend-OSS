@@ -5,6 +5,7 @@ import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.convert.SeckillConfigConvert;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import com.frank.cloud.module.promotion.mapper.SeckillConfigMapper;
 import com.frank.cloud.module.promotion.service.SeckillConfigService;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_TIME_CONFLICTS;
 
 @Service
@@ -41,6 +43,23 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
     }
 
     /**
+     * 更新秒杀配置
+     *
+     * @param updateReqVO 更新秒杀配置请求
+     */
+    @Override
+    public void updateSeckillConfig(SeckillConfigUpdateReqVO updateReqVO) {
+        // 校验秒杀配置是否存在
+        validateSeckillConfigExists(updateReqVO.getId());
+        // 校验秒杀配置的时间是否存在冲突
+        validateSeckillConfigConflict(updateReqVO.getStartTime(), updateReqVO.getEndTime(), updateReqVO.getId());
+
+        // 更新
+        SeckillConfigDO updateObj = SeckillConfigConvert.INSTANCE.convert(updateReqVO);
+        seckillConfigMapper.updateById(updateObj);
+    }
+
+    /**
      * 校验秒杀配置的时间是否存在冲突
      *
      * @param startTimeStr 开始时间
@@ -60,6 +79,17 @@ public class SeckillConfigServiceImpl implements SeckillConfigService {
         boolean hasConflict = configs.stream().anyMatch(config -> LocalDateTimeUtils.isOverlap(startTime, endTime, LocalTime.parse(config.getStartTime()), LocalTime.parse(config.getEndTime())));
         if (hasConflict) {
             throw exception(SECKILL_CONFIG_TIME_CONFLICTS);
+        }
+    }
+
+    /**
+     * 校验秒杀配置是否存在
+     *
+     * @param id 秒杀配置 Id
+     */
+    private void validateSeckillConfigExists(Long id) {
+        if (seckillConfigMapper.selectById(id) == null) {
+            throw exception(SECKILL_CONFIG_NOT_EXISTS);
         }
     }
 }

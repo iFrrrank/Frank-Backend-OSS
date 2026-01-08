@@ -2,6 +2,7 @@ package com.frank.cloud.module.promotion.entity.convert;
 
 import com.frank.cloud.module.promotion.entity.SeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.vo.SeckillConfigCreateReqVO;
+import com.frank.cloud.module.promotion.entity.vo.SeckillConfigUpdateReqVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -11,4 +12,6 @@ public interface SeckillConfigConvert {
     SeckillConfigConvert INSTANCE = Mappers.getMapper(SeckillConfigConvert.class);
 
     SeckillConfigDO convert(SeckillConfigCreateReqVO bean);
+
+    SeckillConfigDO convert(SeckillConfigUpdateReqVO bean);
 }
