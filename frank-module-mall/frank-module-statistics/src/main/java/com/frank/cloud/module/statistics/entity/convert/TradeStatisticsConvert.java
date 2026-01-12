@@ -1,11 +1,15 @@
 package com.frank.cloud.module.statistics.entity.convert;
 
+import com.frank.cloud.module.statistics.entity.TradeStatisticsDO;
 import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryRespVO;
+import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
+
+import java.util.List;
 
 @Mapper
 public interface TradeStatisticsConvert {
@@ -25,4 +29,7 @@ public interface TradeStatisticsConvert {
     DataComparisonRespVO<TradeSummaryRespVO> convert(TradeSummaryRespVO value, TradeSummaryRespVO reference);
 
     DataComparisonRespVO<TradeTrendSummaryRespVO> convert(TradeTrendSummaryRespVO value, TradeTrendSummaryRespVO reference);
+
+    @IterableMapping(qualifiedByName = "convert")
+    List<TradeTrendSummaryRespVO> convertList(List<TradeStatisticsDO> list);
 }

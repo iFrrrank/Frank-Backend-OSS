@@ -2,6 +2,7 @@ package com.frank.cloud.module.statistics.controller;
 
 import cn.hutool.core.util.ArrayUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.statistics.entity.TradeStatisticsDO;
 import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.convert.TradeStatisticsConvert;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -65,5 +67,19 @@ public class TradeStatisticsController {
     @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
     public CommonResult<DataComparisonRespVO<TradeTrendSummaryRespVO>> getTradeStatisticsAnalyse(TradeTrendReqVO reqVO) {
         return success(tradeStatisticsService.getTradeStatisticsAnalyse(ArrayUtil.get(reqVO.getTimes(), 0), ArrayUtil.get(reqVO.getTimes(), 1)));
+    }
+
+    /**
+     * 获取交易状况明细
+     *
+     * @param reqVO 获取交易状况明细请求
+     * @return 交易状况明细
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取交易状况明细")
+    @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
+    public CommonResult<List<TradeTrendSummaryRespVO>> getTradeStatisticsList(TradeTrendReqVO reqVO) {
+        List<TradeStatisticsDO> list = tradeStatisticsService.getTradeStatisticsList(ArrayUtil.get(reqVO.getTimes(), 0), ArrayUtil.get(reqVO.getTimes(), 1));
+        return success(TradeStatisticsConvert.INSTANCE.convertList(list));
     }
 }

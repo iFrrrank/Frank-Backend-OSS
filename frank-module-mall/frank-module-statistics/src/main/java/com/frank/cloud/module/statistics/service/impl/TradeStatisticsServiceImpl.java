@@ -2,6 +2,7 @@ package com.frank.cloud.module.statistics.service.impl;
 
 import cn.hutool.core.date.LocalDateTimeUtil;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
+import com.frank.cloud.module.statistics.entity.TradeStatisticsDO;
 import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.convert.TradeStatisticsConvert;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class TradeStatisticsServiceImpl implements TradeStatisticsService {
@@ -59,5 +61,17 @@ public class TradeStatisticsServiceImpl implements TradeStatisticsService {
         LocalDateTime referenceBeginTime = beginTime.minus(Duration.between(beginTime, endTime));
         TradeTrendSummaryRespVO reference = tradeStatisticsMapper.selectVoByTimeBetween(referenceBeginTime, beginTime);
         return TradeStatisticsConvert.INSTANCE.convert(value, reference);
+    }
+
+    /**
+     * 获取交易状况明细
+     *
+     * @param beginTime 统计的开始时间
+     * @param endTime   统计的结束时间
+     * @return 交易状况明细
+     */
+    @Override
+    public List<TradeStatisticsDO> getTradeStatisticsList(LocalDateTime beginTime, LocalDateTime endTime) {
+        return tradeStatisticsMapper.selectListByTimeBetween(beginTime, endTime);
     }
 }
