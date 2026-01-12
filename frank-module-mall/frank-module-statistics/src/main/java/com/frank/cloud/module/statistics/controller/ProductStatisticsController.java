@@ -2,6 +2,7 @@ package com.frank.cloud.module.statistics.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.module.api.ProductSpuApi;
 import com.frank.cloud.module.statistics.entity.ProductStatisticsDO;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
@@ -58,5 +61,22 @@ public class ProductStatisticsController {
     public CommonResult<List<ProductStatisticsRespVO>> getProductStatisticsList(ProductStatisticsReqVO reqVO) {
         List<ProductStatisticsDO> list = productStatisticsService.getProductStatisticsList(reqVO);
         return success(BeanUtils.toBean(list, ProductStatisticsRespVO.class));
+    }
+
+    /**
+     * 导出商品统计明细 Excel（日期维度）
+     *
+     * @param reqVO    商品统计分析请求
+     * @param response HttpServletResponse
+     * @throws IOException 导出商品统计明细异常 IOException
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出商品统计明细 Excel（日期维度）")
+    @PreAuthorize("@ss.hasPermission('statistics:product:export')")
+    public void exportProductStatisticsExcel(ProductStatisticsReqVO reqVO, HttpServletResponse response) throws IOException {
+        List<ProductStatisticsDO> list = productStatisticsService.getProductStatisticsList(reqVO);
+        // 导出 Excel
+        List<ProductStatisticsRespVO> voList = BeanUtils.toBean(list, ProductStatisticsRespVO.class);
+        ExcelUtils.write(response, "商品状况.xls", "数据", ProductStatisticsRespVO.class, voList);
     }
 }
