@@ -1,6 +1,9 @@
 package com.frank.cloud.framework.mybatis.core.util;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.lang.func.Func1;
+import cn.hutool.core.lang.func.LambdaUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.core.toolkit.StringPool;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
@@ -82,5 +85,16 @@ public class MyBatisUtils {
             tableName = tableAlias.getName();
         }
         return new Column(tableName + StringPool.DOT + column);
+    }
+
+    /**
+     * 将驼峰命名转换为下划线命名
+     *
+     * @param func 字段名函数（驼峰命名）
+     * @return 字段名（下划线命名）
+     */
+    public static <T> String toUnderlineCase(Func1<T, ?> func) {
+        String fieldName = LambdaUtil.getFieldName(func);
+        return StrUtil.toUnderlineCase(fieldName);
     }
 }
