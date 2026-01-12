@@ -12,6 +12,7 @@ import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.convert.TradeStatisticsConvert;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeOrderCountRespVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeOrderSummaryRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendReqVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryExcelVO;
@@ -139,5 +140,17 @@ public class TradeStatisticsController {
         Long auditingWithdrawCount = brokerageStatisticsService.getWithdrawCountByStatus(BrokerageWithdrawStatusEnum.AUDITING);
         // 拼接返回
         return success(TradeStatisticsConvert.INSTANCE.convert(undeliveredCount, pickUpCount, afterSaleApplyCount, auditingWithdrawCount));
+    }
+
+    /**
+     * 获取交易订单销售额对比
+     *
+     * @return 交易订单销售额对比
+     */
+    @GetMapping("/order-comparison")
+    @Operation(summary = "获取交易订单销售额对照")
+    @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
+    public CommonResult<DataComparisonRespVO<TradeOrderSummaryRespVO>> getOrderComparison() {
+        return success(tradeOrderStatisticsService.getOrderComparison());
     }
 }
