@@ -1,10 +1,13 @@
 package com.frank.cloud.module.statistics.controller;
 
+import cn.hutool.core.util.ArrayUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.convert.TradeStatisticsConvert;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeTrendReqVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryRespVO;
 import com.frank.cloud.module.statistics.service.TradeStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -49,5 +52,18 @@ public class TradeStatisticsController {
         TradeSummaryRespBO lastMonthData = tradeStatisticsService.getTradeSummaryByMonths(-1);
         // 拼接数据
         return success(TradeStatisticsConvert.INSTANCE.convert(yesterdayData, beforeYesterdayData, monthData, lastMonthData));
+    }
+
+    /**
+     * 获取交易状况统计
+     *
+     * @param reqVO 交易状况统计请求
+     * @return 交易状况统计
+     */
+    @GetMapping("/analyse")
+    @Operation(summary = "获取交易状况统计")
+    @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
+    public CommonResult<DataComparisonRespVO<TradeTrendSummaryRespVO>> getTradeStatisticsAnalyse(TradeTrendReqVO reqVO) {
+        return success(tradeStatisticsService.getTradeStatisticsAnalyse(ArrayUtil.get(reqVO.getTimes(), 0), ArrayUtil.get(reqVO.getTimes(), 1)));
     }
 }
