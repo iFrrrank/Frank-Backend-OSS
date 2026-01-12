@@ -1,6 +1,9 @@
 package com.frank.cloud.module.statistics.service.impl;
 
 import cn.hutool.core.util.ArrayUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.pojo.SortablePageParam;
+import com.frank.cloud.framework.common.util.object.PageUtils;
 import com.frank.cloud.module.statistics.entity.ProductStatisticsDO;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
 import com.frank.cloud.module.statistics.entity.vo.ProductStatisticsReqVO;
@@ -49,5 +52,19 @@ public class ProductStatisticsServiceImpl implements ProductStatisticsService {
     @Override
     public List<ProductStatisticsDO> getProductStatisticsList(ProductStatisticsReqVO reqVO) {
         return productStatisticsMapper.selectListByTimeBetween(reqVO);
+    }
+
+    /**
+     * 获取商品统计排行榜分页列表（商品维度）
+     *
+     * @param reqVO     商品统计分析请求
+     * @param pageParam 可排序的分页参数
+     * @return 商品统计排行榜分页列表
+     */
+    @Override
+    public PageResult<ProductStatisticsDO> getProductStatisticsRankPage(ProductStatisticsReqVO reqVO, SortablePageParam pageParam) {
+        // 默认浏览量倒序
+        PageUtils.buildDefaultSortingField(pageParam, ProductStatisticsDO::getBrowseCount);
+        return productStatisticsMapper.selectPageGroupBySpuId(reqVO, pageParam);
     }
 }

@@ -1,5 +1,7 @@
 package com.frank.cloud.module.statistics.mapper;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.pojo.SortablePageParam;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.frank.cloud.module.statistics.entity.ProductStatisticsDO;
@@ -41,5 +43,12 @@ public interface ProductStatisticsMapper extends BaseMapperX<ProductStatisticsDO
 
     default List<ProductStatisticsDO> selectListByTimeBetween(ProductStatisticsReqVO reqVO) {
         return selectList(buildWrapper(reqVO).groupBy(ProductStatisticsDO::getTime).select(ProductStatisticsDO::getTime));
+    }
+
+    default PageResult<ProductStatisticsDO> selectPageGroupBySpuId(ProductStatisticsReqVO reqVO, SortablePageParam pageParam) {
+        return selectPage(pageParam, buildWrapper(reqVO)
+                .groupBy(ProductStatisticsDO::getSpuId)
+                .select(ProductStatisticsDO::getSpuId)
+        );
     }
 }

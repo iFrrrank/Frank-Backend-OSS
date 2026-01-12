@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDate;
 
@@ -12,6 +13,7 @@ import static com.frank.cloud.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 
 @Schema(description = "管理后台 - 商品统计 Response VO")
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class ProductStatisticsRespVO {
 
