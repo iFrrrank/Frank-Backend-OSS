@@ -7,6 +7,8 @@ import com.frank.cloud.module.statistics.entity.vo.ProductStatisticsReqVO;
 import com.frank.cloud.module.statistics.entity.vo.ProductStatisticsRespVO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 import static com.frank.cloud.framework.mybatis.core.util.MyBatisUtils.toUnderlineCase;
 
 @Mapper
@@ -35,5 +37,9 @@ public interface ProductStatisticsMapper extends BaseMapperX<ProductStatisticsDO
 
     default ProductStatisticsRespVO selectVoByTimeBetween(ProductStatisticsReqVO reqVO) {
         return selectJoinOne(ProductStatisticsRespVO.class, buildWrapper(reqVO));
+    }
+
+    default List<ProductStatisticsDO> selectListByTimeBetween(ProductStatisticsReqVO reqVO) {
+        return selectList(buildWrapper(reqVO).groupBy(ProductStatisticsDO::getTime).select(ProductStatisticsDO::getTime));
     }
 }

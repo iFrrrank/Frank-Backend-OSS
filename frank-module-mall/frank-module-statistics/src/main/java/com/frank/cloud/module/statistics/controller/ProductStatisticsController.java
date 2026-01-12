@@ -1,7 +1,9 @@
 package com.frank.cloud.module.statistics.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.ProductSpuApi;
+import com.frank.cloud.module.statistics.entity.ProductStatisticsDO;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
 import com.frank.cloud.module.statistics.entity.vo.ProductStatisticsReqVO;
 import com.frank.cloud.module.statistics.entity.vo.ProductStatisticsRespVO;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -33,7 +36,7 @@ public class ProductStatisticsController {
     /**
      * 获取商品统计分析
      *
-     * @param reqVO 获取商品统计分析请求
+     * @param reqVO 商品统计分析请求
      * @return 商品统计分析
      */
     @GetMapping("/analyse")
@@ -41,5 +44,19 @@ public class ProductStatisticsController {
     @PreAuthorize("@ss.hasPermission('statistics:product:query')")
     public CommonResult<DataComparisonRespVO<ProductStatisticsRespVO>> getProductStatisticsAnalyse(ProductStatisticsReqVO reqVO) {
         return success(productStatisticsService.getProductStatisticsAnalyse(reqVO));
+    }
+
+    /**
+     * 获取商品统计明细（日期维度）
+     *
+     * @param reqVO 商品统计明细请求（日期维度）
+     * @return 商品统计明细（日期维度）
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取商品统计明细（日期维度）")
+    @PreAuthorize("@ss.hasPermission('statistics:product:query')")
+    public CommonResult<List<ProductStatisticsRespVO>> getProductStatisticsList(ProductStatisticsReqVO reqVO) {
+        List<ProductStatisticsDO> list = productStatisticsService.getProductStatisticsList(reqVO);
+        return success(BeanUtils.toBean(list, ProductStatisticsRespVO.class));
     }
 }
