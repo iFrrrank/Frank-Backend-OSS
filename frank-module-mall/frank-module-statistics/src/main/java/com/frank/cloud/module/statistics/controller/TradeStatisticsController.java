@@ -1,10 +1,53 @@
 package com.frank.cloud.module.statistics.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
+import com.frank.cloud.module.statistics.entity.convert.TradeStatisticsConvert;
+import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
+import com.frank.cloud.module.statistics.service.TradeStatisticsService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - 交易统计")
 @RestController
-@RequestMapping("/module.statistics/trade-statistics-do")
+@RequestMapping("/statistics/trade")
+@Validated
+@Slf4j
 public class TradeStatisticsController {
 
+    @Resource
+    private TradeStatisticsService tradeStatisticsService;
+
+    /**
+     * 获取交易统计
+     *
+     * @return 交易统计结果
+     */
+    @GetMapping("/summary")
+    @Operation(summary = "获取交易统计")
+    @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
+    public CommonResult<DataComparisonRespVO<TradeSummaryRespVO>> getTradeSummaryComparison() {
+        // 1.1 昨天的数据
+        TradeSummaryRespBO yesterdayData = tradeStatisticsService.getTradeSummaryByDays(-1);
+        // 1.2 前天的数据（用于对照昨天的数据）
+        TradeSummaryRespBO beforeYesterdayData = tradeStatisticsService.getTradeSummaryByDays(-2);
+
+        // 2.1 本月数据
+        TradeSummaryRespBO monthData = tradeStatisticsService.getTradeSummaryByMonths(0);
+        // 2.2 上月数据（用于对照本月的数据）
+        TradeSummaryRespBO lastMonthData = tradeStatisticsService.getTradeSummaryByMonths(-1);
+        // 拼接数据
+        return success(TradeStatisticsConvert.INSTANCE.convert(yesterdayData, beforeYesterdayData, monthData, lastMonthData));
+    }
 }

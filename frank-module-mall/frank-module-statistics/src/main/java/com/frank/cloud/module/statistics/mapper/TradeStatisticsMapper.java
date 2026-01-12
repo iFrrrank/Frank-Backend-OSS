@@ -2,9 +2,14 @@ package com.frank.cloud.module.statistics.mapper;
 
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.module.statistics.entity.TradeStatisticsDO;
+import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.time.LocalDateTime;
 
 @Mapper
 public interface TradeStatisticsMapper extends BaseMapperX<TradeStatisticsDO> {
 
+    TradeSummaryRespBO selectOrderCreateCountSumAndOrderPayPriceSumByTimeBetween(@Param("beginTime") LocalDateTime beginTime, @Param("endTime") LocalDateTime endTime);
 }
