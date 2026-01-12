@@ -3,14 +3,22 @@ package com.frank.cloud.module.statistics.controller;
 import cn.hutool.core.util.ArrayUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.excel.core.util.ExcelUtils;
+import com.frank.cloud.module.enums.AfterSaleStatusEnum;
+import com.frank.cloud.module.enums.BrokerageWithdrawStatusEnum;
+import com.frank.cloud.module.enums.DeliveryTypeEnum;
+import com.frank.cloud.module.enums.TradeOrderStatusEnum;
 import com.frank.cloud.module.statistics.entity.TradeStatisticsDO;
 import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.convert.TradeStatisticsConvert;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeOrderCountRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendReqVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryExcelVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryRespVO;
+import com.frank.cloud.module.statistics.service.AfterSaleStatisticsService;
+import com.frank.cloud.module.statistics.service.BrokerageStatisticsService;
+import com.frank.cloud.module.statistics.service.TradeOrderStatisticsService;
 import com.frank.cloud.module.statistics.service.TradeStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -37,6 +45,15 @@ public class TradeStatisticsController {
 
     @Resource
     private TradeStatisticsService tradeStatisticsService;
+
+    @Resource
+    private TradeOrderStatisticsService tradeOrderStatisticsService;
+
+    @Resource
+    private AfterSaleStatisticsService afterSaleStatisticsService;
+
+    @Resource
+    private BrokerageStatisticsService brokerageStatisticsService;
 
     /**
      * 获取交易统计
@@ -103,5 +120,24 @@ public class TradeStatisticsController {
         List<TradeTrendSummaryRespVO> voList = TradeStatisticsConvert.INSTANCE.convertList(list);
         List<TradeTrendSummaryExcelVO> data = TradeStatisticsConvert.INSTANCE.convertList2(voList);
         ExcelUtils.write(response, "交易状况.xls", "数据", TradeTrendSummaryExcelVO.class, data);
+    }
+
+    /**
+     * 获取交易订单数量
+     *
+     * @return 交易订单数量
+     */
+    @GetMapping("/order-count")
+    @Operation(summary = "获取交易订单数量")
+    @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
+    public CommonResult<TradeOrderCountRespVO> getOrderCount() {
+        // 订单统计
+        Long undeliveredCount = tradeOrderStatisticsService.getCountByStatusAndDeliveryType(TradeOrderStatusEnum.UNDELIVERED.getStatus(), DeliveryTypeEnum.EXPRESS.getType());
+        Long pickUpCount = tradeOrderStatisticsService.getCountByStatusAndDeliveryType(TradeOrderStatusEnum.DELIVERED.getStatus(), DeliveryTypeEnum.PICK_UP.getType());
+        // 售后统计
+        Long afterSaleApplyCount = afterSaleStatisticsService.getCountByStatus(AfterSaleStatusEnum.APPLY);
+        Long auditingWithdrawCount = brokerageStatisticsService.getWithdrawCountByStatus(BrokerageWithdrawStatusEnum.AUDITING);
+        // 拼接返回
+        return success(TradeStatisticsConvert.INSTANCE.convert(undeliveredCount, pickUpCount, afterSaleApplyCount, auditingWithdrawCount));
     }
 }

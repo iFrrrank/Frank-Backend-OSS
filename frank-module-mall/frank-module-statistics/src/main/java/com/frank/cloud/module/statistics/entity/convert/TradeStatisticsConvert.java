@@ -3,6 +3,7 @@ package com.frank.cloud.module.statistics.entity.convert;
 import com.frank.cloud.module.statistics.entity.TradeStatisticsDO;
 import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeOrderCountRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryExcelVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryRespVO;
@@ -28,6 +29,8 @@ public interface TradeStatisticsConvert {
     }
 
     DataComparisonRespVO<TradeSummaryRespVO> convert(TradeSummaryRespVO value, TradeSummaryRespVO reference);
+
+    TradeOrderCountRespVO convert(Long undelivered, Long pickUp, Long afterSaleApply, Long auditingWithdraw);
 
     DataComparisonRespVO<TradeTrendSummaryRespVO> convert(TradeTrendSummaryRespVO value, TradeTrendSummaryRespVO reference);
 
