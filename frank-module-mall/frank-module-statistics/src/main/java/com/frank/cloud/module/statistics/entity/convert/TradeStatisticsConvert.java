@@ -4,6 +4,7 @@ import com.frank.cloud.module.statistics.entity.TradeStatisticsDO;
 import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryExcelVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryRespVO;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
@@ -32,4 +33,6 @@ public interface TradeStatisticsConvert {
 
     @IterableMapping(qualifiedByName = "convert")
     List<TradeTrendSummaryRespVO> convertList(List<TradeStatisticsDO> list);
+
+    List<TradeTrendSummaryExcelVO> convertList2(List<TradeTrendSummaryRespVO> list);
 }

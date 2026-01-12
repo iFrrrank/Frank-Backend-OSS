@@ -2,12 +2,14 @@ package com.frank.cloud.module.statistics.controller;
 
 import cn.hutool.core.util.ArrayUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.module.statistics.entity.TradeStatisticsDO;
 import com.frank.cloud.module.statistics.entity.bo.TradeSummaryRespBO;
 import com.frank.cloud.module.statistics.entity.convert.TradeStatisticsConvert;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendReqVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryExcelVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryRespVO;
 import com.frank.cloud.module.statistics.service.TradeStatisticsService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
@@ -81,5 +85,23 @@ public class TradeStatisticsController {
     public CommonResult<List<TradeTrendSummaryRespVO>> getTradeStatisticsList(TradeTrendReqVO reqVO) {
         List<TradeStatisticsDO> list = tradeStatisticsService.getTradeStatisticsList(ArrayUtil.get(reqVO.getTimes(), 0), ArrayUtil.get(reqVO.getTimes(), 1));
         return success(TradeStatisticsConvert.INSTANCE.convertList(list));
+    }
+
+    /**
+     * 导出交易状况明细 Excel
+     *
+     * @param reqVO    导出交易状况明细请求
+     * @param response HttpServletResponse
+     * @throws IOException 导出交易状况明细异常 IOException
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出交易状况明细 Excel")
+    @PreAuthorize("@ss.hasPermission('statistics:trade:export')")
+    public void exportTradeStatisticsExcel(TradeTrendReqVO reqVO, HttpServletResponse response) throws IOException {
+        List<TradeStatisticsDO> list = tradeStatisticsService.getTradeStatisticsList(ArrayUtil.get(reqVO.getTimes(), 0), ArrayUtil.get(reqVO.getTimes(), 1));
+        // 导出 Excel
+        List<TradeTrendSummaryRespVO> voList = TradeStatisticsConvert.INSTANCE.convertList(list);
+        List<TradeTrendSummaryExcelVO> data = TradeStatisticsConvert.INSTANCE.convertList2(voList);
+        ExcelUtils.write(response, "交易状况.xls", "数据", TradeTrendSummaryExcelVO.class, data);
     }
 }
