@@ -13,6 +13,8 @@ import com.frank.cloud.module.statistics.entity.convert.TradeStatisticsConvert;
 import com.frank.cloud.module.statistics.entity.vo.DataComparisonRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeOrderCountRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeOrderSummaryRespVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeOrderTrendReqVO;
+import com.frank.cloud.module.statistics.entity.vo.TradeOrderTrendRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeSummaryRespVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendReqVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryExcelVO;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
 import java.io.IOException;
 import java.util.List;
 
@@ -152,5 +155,18 @@ public class TradeStatisticsController {
     @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
     public CommonResult<DataComparisonRespVO<TradeOrderSummaryRespVO>> getOrderComparison() {
         return success(tradeOrderStatisticsService.getOrderComparison());
+    }
+
+    /**
+     * 获取订单量趋势统计
+     *
+     * @param reqVO 获取订单量趋势统计请求
+     * @return 订单量趋势统计
+     */
+    @GetMapping("/order-count-trend")
+    @Operation(summary = "获取订单量趋势统计")
+    @PreAuthorize("@ss.hasPermission('statistics:trade:query')")
+    public CommonResult<List<DataComparisonRespVO<TradeOrderTrendRespVO>>> getOrderCountTrendComparison(@Valid TradeOrderTrendReqVO reqVO) {
+        return success(tradeOrderStatisticsService.getOrderCountTrendComparison(reqVO));
     }
 }
