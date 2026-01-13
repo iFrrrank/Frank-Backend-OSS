@@ -6,21 +6,30 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.MemberUserApi;
 import com.frank.cloud.module.api.dto.MemberUserRespDTO;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
+import com.frank.cloud.module.trade.entity.AfterSaleLogDO;
+import com.frank.cloud.module.trade.entity.TradeOrderDO;
+import com.frank.cloud.module.trade.entity.TradeOrderItemDO;
 import com.frank.cloud.module.trade.entity.convert.AfterSaleConvert;
+import com.frank.cloud.module.trade.entity.vo.AfterSaleDetailRespVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleRespPageItemVO;
+import com.frank.cloud.module.trade.service.AfterSaleLogService;
 import com.frank.cloud.module.trade.service.AfterSaleService;
+import com.frank.cloud.module.trade.service.TradeOrderQueryService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
@@ -38,6 +47,12 @@ public class AfterSaleController {
 
     @Resource
     private MemberUserApi memberUserApi;
+
+    @Resource
+    private TradeOrderQueryService tradeOrderQueryService;
+
+    @Resource
+    private AfterSaleLogService afterSaleLogService;
 
     /**
      * 获取售后订单分页列表
@@ -58,5 +73,32 @@ public class AfterSaleController {
         // 查询会员
         Map<Long, MemberUserRespDTO> memberUsers = memberUserApi.getUserMap(convertSet(pageResult.getList(), AfterSaleDO::getUserId));
         return success(AfterSaleConvert.INSTANCE.convertPage(pageResult, memberUsers));
+    }
+
+    /**
+     * 获取售后订单详情
+     *
+     * @param id 售后编号
+     * @return 售后订单详情
+     */
+    @GetMapping("/get-detail")
+    @Operation(summary = "获取售后订单详情")
+    @Parameter(name = "id", description = "售后编号", required = true, example = "1")
+    @PreAuthorize("@ss.hasPermission('trade:after-sale:query')")
+    public CommonResult<AfterSaleDetailRespVO> getOrderDetail(@RequestParam("id") Long id) {
+        // 查询订单
+        AfterSaleDO afterSale = afterSaleService.getAfterSale(id);
+        if (afterSale == null) {
+            return success(null);
+        }
+
+        // 查询订单
+        TradeOrderDO order = tradeOrderQueryService.getOrder(afterSale.getOrderId());
+        // 查询订单项
+        TradeOrderItemDO orderItem = tradeOrderQueryService.getOrderItem(afterSale.getOrderItemId());
+        // 拼接数据
+        MemberUserRespDTO user = memberUserApi.getUser(afterSale.getUserId()).getCheckedData();
+        List<AfterSaleLogDO> logs = afterSaleLogService.getAfterSaleLogList(afterSale.getId());
+        return success(AfterSaleConvert.INSTANCE.convert(afterSale, order, orderItem, user, logs));
     }
 }

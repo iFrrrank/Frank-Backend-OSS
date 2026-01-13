@@ -25,4 +25,15 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     public PageResult<AfterSaleDO> getAfterSalePage(AfterSalePageReqVO pageVO) {
         return tradeAfterSaleMapper.selectPage(pageVO);
     }
+
+    /**
+     * 获取售后单详情
+     *
+     * @param id 售后单 Id
+     * @return 售后单详情
+     */
+    @Override
+    public AfterSaleDO getAfterSale(Long id) {
+        return tradeAfterSaleMapper.selectById(id);
+    }
 }

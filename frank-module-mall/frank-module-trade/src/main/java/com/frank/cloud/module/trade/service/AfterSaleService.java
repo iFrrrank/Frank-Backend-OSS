@@ -15,4 +15,12 @@ public interface AfterSaleService {
      * @return 售后订单分页列表
      */
     PageResult<AfterSaleDO> getAfterSalePage(@Valid AfterSalePageReqVO pageVO);
+
+    /**
+     * 获取售后单详情
+     *
+     * @param id 售后单 Id
+     * @return 售后单详情
+     */
+    AfterSaleDO getAfterSale(Long id);
 }
