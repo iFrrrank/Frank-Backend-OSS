@@ -1,5 +1,18 @@
 package com.frank.cloud.module.trade.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.trade.entity.AfterSaleDO;
+import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
+
+import javax.validation.Valid;
+
 public interface AfterSaleService {
 
+    /**
+     * 获取售后订单分页列表
+     *
+     * @param pageVO 售后订单分页请求
+     * @return 售后订单分页列表
+     */
+    PageResult<AfterSaleDO> getAfterSalePage(@Valid AfterSalePageReqVO pageVO);
 }
