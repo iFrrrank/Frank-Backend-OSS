@@ -1,5 +1,6 @@
 package com.frank.cloud.module.trade.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -21,5 +22,9 @@ public interface AfterSaleMapper extends BaseMapperX<AfterSaleDO> {
                 .likeIfPresent(AfterSaleDO::getSpuName, reqVO.getSpuName())
                 .betweenIfPresent(AfterSaleDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(AfterSaleDO::getId));
+    }
+
+    default int updateByIdAndStatus(Long id, Integer status, AfterSaleDO update) {
+        return update(update, new LambdaUpdateWrapper<AfterSaleDO>().eq(AfterSaleDO::getId, id).eq(AfterSaleDO::getStatus, status));
     }
 }

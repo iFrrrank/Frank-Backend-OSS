@@ -23,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,6 +35,7 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - 售后订单")
 @RestController
@@ -83,7 +85,7 @@ public class AfterSaleController {
      */
     @GetMapping("/get-detail")
     @Operation(summary = "获取售后订单详情")
-    @Parameter(name = "id", description = "售后编号", required = true, example = "1")
+    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:query')")
     public CommonResult<AfterSaleDetailRespVO> getOrderDetail(@RequestParam("id") Long id) {
         // 查询订单
@@ -100,5 +102,20 @@ public class AfterSaleController {
         MemberUserRespDTO user = memberUserApi.getUser(afterSale.getUserId()).getCheckedData();
         List<AfterSaleLogDO> logs = afterSaleLogService.getAfterSaleLogList(afterSale.getId());
         return success(AfterSaleConvert.INSTANCE.convert(afterSale, order, orderItem, user, logs));
+    }
+
+    /**
+     * 是否同意售后
+     *
+     * @param id 售后编号
+     * @return 是否同意售后
+     */
+    @PutMapping("/agree")
+    @Operation(summary = "是否同意售后")
+    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('trade:after-sale:agree')")
+    public CommonResult<Boolean> agreeAfterSale(@RequestParam("id") Long id) {
+        afterSaleService.agreeAfterSale(getLoginUserId(), id);
+        return success(true);
     }
 }

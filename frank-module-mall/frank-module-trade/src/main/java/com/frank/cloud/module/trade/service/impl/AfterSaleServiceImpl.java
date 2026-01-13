@@ -1,13 +1,26 @@
 package com.frank.cloud.module.trade.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.enums.AfterSaleOperateTypeEnum;
+import com.frank.cloud.module.enums.AfterSaleStatusEnum;
+import com.frank.cloud.module.enums.AfterSaleWayEnum;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
 import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
+import com.frank.cloud.module.trade.framework.aftersale.core.annotations.AfterSaleLog;
+import com.frank.cloud.module.trade.framework.aftersale.core.utils.AfterSaleLogUtils;
 import com.frank.cloud.module.trade.mapper.AfterSaleMapper;
 import com.frank.cloud.module.trade.service.AfterSaleService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_AUDIT_FAIL_STATUS_NOT_APPLY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_NOT_FOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_UPDATE_STATUS_FAIL;
 
 @Service
 public class AfterSaleServiceImpl implements AfterSaleService {
@@ -35,5 +48,59 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     @Override
     public AfterSaleDO getAfterSale(Long id) {
         return tradeAfterSaleMapper.selectById(id);
+    }
+
+    /**
+     * 是否同意售后
+     *
+     * @param loginUserId 用户 Id
+     * @param id          售后编号
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.ADMIN_AGREE_APPLY)
+    public void agreeAfterSale(Long loginUserId, Long id) {
+        // 校验售后单存在，并状态未审批
+        AfterSaleDO afterSale = validateAfterSaleAuditable(id);
+
+        // 更新售后单的状态
+        // 情况一：退款：标记为 WAIT_REFUND 状态。后续等退款发起成功后，在标记为 COMPLETE 状态
+        // 情况二：退货退款：需要等用户退货后，才能发起退款
+        Integer newStatus = afterSale.getWay().equals(AfterSaleWayEnum.REFUND.getWay()) ? AfterSaleStatusEnum.WAIT_REFUND.getStatus() : AfterSaleStatusEnum.SELLER_AGREE.getStatus();
+        updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.APPLY.getStatus(), new AfterSaleDO().setStatus(newStatus).setAuditUserId(loginUserId).setAuditTime(LocalDateTime.now()));
+
+        // 记录售后日志
+        AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), newStatus);
+    }
+
+    /**
+     * 校验售后单是否可审批（同意售后、拒绝售后）
+     *
+     * @param id 售后 Id
+     * @return 售后单
+     */
+    private AfterSaleDO validateAfterSaleAuditable(Long id) {
+        AfterSaleDO afterSale = tradeAfterSaleMapper.selectById(id);
+        if (afterSale == null) {
+            throw exception(AFTER_SALE_NOT_FOUND);
+        }
+        if (ObjectUtil.notEqual(afterSale.getStatus(), AfterSaleStatusEnum.APPLY.getStatus())) {
+            throw exception(AFTER_SALE_AUDIT_FAIL_STATUS_NOT_APPLY);
+        }
+        return afterSale;
+    }
+
+    /**
+     * 更新售后状态
+     *
+     * @param id        售后 Id
+     * @param status    售后状态
+     * @param updateObj 售后单
+     */
+    private void updateAfterSaleStatus(Long id, Integer status, AfterSaleDO updateObj) {
+        int updateCount = tradeAfterSaleMapper.updateByIdAndStatus(id, status, updateObj);
+        if (updateCount == 0) {
+            throw exception(AFTER_SALE_UPDATE_STATUS_FAIL);
+        }
     }
 }

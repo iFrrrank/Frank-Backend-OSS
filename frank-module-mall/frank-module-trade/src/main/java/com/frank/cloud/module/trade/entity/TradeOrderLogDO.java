@@ -18,6 +18,17 @@ import lombok.experimental.Accessors;
 public class TradeOrderLogDO extends BaseDO {
 
     /**
+     * 用户类型 - 系统
+     * 例如：Job 自动过期订单时，通过系统自动操作
+     */
+    public static final Integer USER_TYPE_SYSTEM = 0;
+
+    /**
+     * 用户 Id - 系统
+     */
+    public static final Long USER_ID_SYSTEM = 0L;
+
+    /**
      * 日志 Id
      */
     @TableId(value = "id", type = IdType.AUTO)

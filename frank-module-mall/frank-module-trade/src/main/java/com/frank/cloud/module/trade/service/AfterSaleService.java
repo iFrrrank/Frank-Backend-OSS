@@ -23,4 +23,12 @@ public interface AfterSaleService {
      * @return 售后单详情
      */
     AfterSaleDO getAfterSale(Long id);
+
+    /**
+     * 是否同意售后
+     *
+     * @param loginUserId 用户 Id
+     * @param id          售后编号
+     */
+    void agreeAfterSale(Long loginUserId, Long id);
 }
