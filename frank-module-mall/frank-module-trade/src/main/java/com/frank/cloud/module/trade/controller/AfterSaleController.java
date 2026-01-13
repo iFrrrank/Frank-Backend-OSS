@@ -1,10 +1,12 @@
 package com.frank.cloud.module.trade.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.MemberUserApi;
 import com.frank.cloud.module.api.dto.MemberUserRespDTO;
+import com.frank.cloud.module.api.dto.PayRefundNotifyReqDTO;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
 import com.frank.cloud.module.trade.entity.AfterSaleLogDO;
 import com.frank.cloud.module.trade.entity.TradeOrderDO;
@@ -18,6 +20,7 @@ import com.frank.cloud.module.trade.entity.vo.AfterSaleRespPageItemVO;
 import com.frank.cloud.module.trade.service.AfterSaleLogService;
 import com.frank.cloud.module.trade.service.AfterSaleService;
 import com.frank.cloud.module.trade.service.TradeOrderQueryService;
+import com.frank.cloud.module.trade.service.TradeOrderUpdateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,6 +36,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.annotation.security.PermitAll;
 import javax.validation.Valid;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +64,9 @@ public class AfterSaleController {
 
     @Resource
     private AfterSaleLogService afterSaleLogService;
+
+    @Resource
+    private TradeOrderUpdateService tradeOrderUpdateService;
 
     /**
      * 获取售后订单分页列表
@@ -179,6 +187,27 @@ public class AfterSaleController {
     @PreAuthorize("@ss.hasPermission('trade:after-sale:refund')")
     public CommonResult<Boolean> refundAfterSale(@RequestParam("id") Long id) {
         afterSaleService.refundAfterSale(getLoginUserId(), getClientIP(), id);
+        return success(true);
+    }
+
+    /**
+     * 更新售后订单状态为已退款
+     * 由 pay-module 支付服务，进行回调，参见 PayNotifyJob
+     *
+     * @param notifyReqDTO 退款单
+     * @return 更新售后订单为已退款是否成功
+     */
+    @PostMapping("/update-refunded")
+    @Operation(summary = "更新售后订单为已退款")
+    @PermitAll // 无需登录，安全由 AfterSaleService 内部校验实现
+    public CommonResult<Boolean> updateAfterSaleRefunded(@RequestBody PayRefundNotifyReqDTO notifyReqDTO) {
+        log.info("[updateAfterRefund][notifyReqDTO({})]", notifyReqDTO);
+        if (StrUtil.startWithAny(notifyReqDTO.getMerchantRefundId(), "order-")) {
+            Long orderId = Long.parseLong(StrUtil.subAfter(notifyReqDTO.getMerchantRefundId(), "order-", true));
+            tradeOrderUpdateService.updatePaidOrderRefunded(orderId, notifyReqDTO.getPayRefundId());
+        } else {
+            afterSaleService.updateAfterSaleRefunded(Long.parseLong(notifyReqDTO.getMerchantRefundId()), Long.parseLong(notifyReqDTO.getMerchantOrderId()), notifyReqDTO.getPayRefundId());
+        }
         return success(true);
     }
 }

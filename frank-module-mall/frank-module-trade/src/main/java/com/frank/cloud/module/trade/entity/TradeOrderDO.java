@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ToString
@@ -113,7 +113,7 @@ public class TradeOrderDO extends BaseDO {
      * 订单支付时间
      */
     @TableField("pay_time")
-    private Date payTime;
+    private LocalDateTime payTime;
 
     /**
      * 支付成功的支付渠道
@@ -125,13 +125,13 @@ public class TradeOrderDO extends BaseDO {
      * 订单完成时间
      */
     @TableField("finish_time")
-    private Date finishTime;
+    private LocalDateTime finishTime;
 
     /**
      * 订单取消时间
      */
     @TableField("cancel_time")
-    private Date cancelTime;
+    private LocalDateTime cancelTime;
 
     /**
      * 商品原价（总），单位：分
@@ -167,7 +167,7 @@ public class TradeOrderDO extends BaseDO {
      * 配送类型
      */
     @TableField("delivery_type")
-    private Byte deliveryType;
+    private Integer deliveryType;
 
     /**
      * 发货物流公司 Id
@@ -185,13 +185,13 @@ public class TradeOrderDO extends BaseDO {
      * 发货时间
      */
     @TableField("delivery_time")
-    private Date deliveryTime;
+    private LocalDateTime deliveryTime;
 
     /**
      * 收货时间
      */
     @TableField("receive_time")
-    private Date receiveTime;
+    private LocalDateTime receiveTime;
 
     /**
      * 收件人名称
@@ -233,7 +233,7 @@ public class TradeOrderDO extends BaseDO {
      * 售后状态
      */
     @TableField("refund_status")
-    private Byte refundStatus;
+    private Integer refundStatus;
 
     /**
      * 退款金额，单位：分

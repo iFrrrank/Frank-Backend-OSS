@@ -7,9 +7,11 @@ import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.PayRefundApi;
 import com.frank.cloud.module.api.dto.PayRefundCreateReqDTO;
+import com.frank.cloud.module.api.dto.PayRefundRespDTO;
 import com.frank.cloud.module.enums.AfterSaleOperateTypeEnum;
 import com.frank.cloud.module.enums.AfterSaleStatusEnum;
 import com.frank.cloud.module.enums.AfterSaleWayEnum;
+import com.frank.cloud.module.enums.PayRefundStatusEnum;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
 import com.frank.cloud.module.trade.entity.convert.AfterSaleConvert;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleDisagreeReqVO;
@@ -21,21 +23,30 @@ import com.frank.cloud.module.trade.framework.order.config.TradeOrderProperties;
 import com.frank.cloud.module.trade.mapper.AfterSaleMapper;
 import com.frank.cloud.module.trade.service.AfterSaleService;
 import com.frank.cloud.module.trade.service.TradeOrderUpdateService;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.internal.util.stereotypes.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_AUDIT_FAIL_STATUS_NOT_APPLY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_CONFIRM_FAIL_STATUS_NOT_BUYER_DELIVERY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_NOT_FOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_REFUND_FAIL_REFUND_NOT_FOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_REFUND_FAIL_REFUND_NOT_SUCCESS_OR_FAILURE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_REFUND_FAIL_REFUND_PRICE_NOT_MATCH;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_UPDATE_STATUS_FAIL;
 
+@Slf4j
 @Service
+@Validated
 public class AfterSaleServiceImpl implements AfterSaleService {
 
     @Resource
@@ -205,6 +216,48 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     }
 
     /**
+     * 更新售后订单状态为已退款
+     *
+     * @param id          售后编号
+     * @param orderId     订单编号
+     * @param payRefundId 支付退款编号
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.SYSTEM_REFUND_SUCCESS)
+    public void updateAfterSaleRefunded(Long id, Long orderId, Long payRefundId) {
+        // 1. 校验售后单的状态，并状态待退款
+        AfterSaleDO afterSale = tradeAfterSaleMapper.selectById(id);
+        if (afterSale == null) {
+            throw exception(AFTER_SALE_NOT_FOUND);
+        }
+        if (ObjectUtil.notEqual(afterSale.getStatus(), AfterSaleStatusEnum.WAIT_REFUND.getStatus())) {
+            throw exception(AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND);
+        }
+
+        // 2. 校验退款单
+        PayRefundRespDTO payRefund = validatePayRefund(afterSale, payRefundId);
+
+        // 3. 处理退款结果
+        if (PayRefundStatusEnum.isSuccess(payRefund.getStatus())) {
+            // 【情况一：退款成功】
+            updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.WAIT_REFUND.getStatus(),
+                    new AfterSaleDO().setStatus(AfterSaleStatusEnum.COMPLETE.getStatus()).setRefundTime(LocalDateTime.now()));
+
+            // 记录售后日志
+            AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), AfterSaleStatusEnum.COMPLETE.getStatus());
+
+            // 更新交易订单项的售后状态为【已完成】
+            tradeOrderUpdateService.updateOrderItemWhenAfterSaleSuccess(afterSale.getOrderItemId(), afterSale.getRefundPrice());
+            // 【情况二：退款失败】
+        } else if (PayRefundStatusEnum.isFailure(payRefund.getStatus())) {
+            // 记录售后日志
+            AfterSaleLogUtils.setAfterSaleOperateType(AfterSaleOperateTypeEnum.SYSTEM_REFUND_FAIL);
+            AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), afterSale.getStatus());
+        }
+    }
+
+    /**
      * 校验售后单是否可审批（同意售后、拒绝售后）
      *
      * @param id 售后 Id
@@ -267,5 +320,39 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
         // 更新售后单的退款单号
         tradeAfterSaleMapper.updateById(new AfterSaleDO().setId(afterSale.getId()).setPayRefundId(payRefundId));
+    }
+
+    /**
+     * 校验退款单的合法性
+     *
+     * @param afterSale   售后单
+     * @param payRefundId 退款单编号
+     * @return 退款单
+     */
+    private PayRefundRespDTO validatePayRefund(AfterSaleDO afterSale, Long payRefundId) {
+        // 1. 校验退款单是否存在
+        PayRefundRespDTO payRefund = payRefundApi.getRefund(payRefundId).getCheckedData();
+        if (payRefund == null) {
+            log.error("[validatePayRefund][afterSale({}) payRefund({}) 不存在，请进行处理！]", afterSale.getId(), payRefundId);
+            throw exception(AFTER_SALE_REFUND_FAIL_REFUND_NOT_FOUND);
+        }
+        // 2.1 校验退款单无退款结果（成功、失败）
+        if (!PayRefundStatusEnum.isSuccess(payRefund.getStatus())
+                && !PayRefundStatusEnum.isFailure(payRefund.getStatus())) {
+            log.error("[validatePayRefund][afterSale({}) payRefund({}) 无退款结果，请进行处理！payRefund 数据是：{}]", afterSale.getId(), payRefundId, toJsonString(payRefund));
+            throw exception(AFTER_SALE_REFUND_FAIL_REFUND_NOT_SUCCESS_OR_FAILURE);
+        }
+        // 2.2 校验退款金额一致
+        if (ObjectUtil.notEqual(payRefund.getRefundPrice(), afterSale.getRefundPrice())) {
+            log.error("[validatePayRefund][afterSale({}) payRefund({}) 退款金额不匹配，请进行处理！afterSale 数据是：{}，payRefund 数据是：{}]",
+                    afterSale.getId(), payRefundId, toJsonString(afterSale), toJsonString(payRefund));
+            throw exception(AFTER_SALE_REFUND_FAIL_REFUND_PRICE_NOT_MATCH);
+        }
+        // 2.3 校验退款订单匹配（二次）
+        if (ObjectUtil.notEqual(payRefund.getMerchantRefundId(), afterSale.getId().toString())) {
+            log.error("[validatePayRefund][afterSale({}) 退款单不匹配({})，请进行处理！payRefund 数据是：{}]", afterSale.getId(), payRefundId, toJsonString(payRefund));
+            throw exception(AFTER_SALE_REFUND_FAIL_REFUND_ORDER_ID_ERROR);
+        }
+        return payRefund;
     }
 }

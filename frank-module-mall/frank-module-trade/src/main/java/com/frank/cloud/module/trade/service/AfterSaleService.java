@@ -66,4 +66,14 @@ public interface AfterSaleService {
      * @param id     售后编号
      */
     void refundAfterSale(Long userId, String userIp, Long id);
+
+    /**
+     * 更新售后订单状态为已退款
+     * 由 pay-module 支付服务，进行回调，参见 PayNotifyJob
+     *
+     * @param id          售后编号
+     * @param orderId     订单编号
+     * @param payRefundId 支付退款编号
+     */
+    void updateAfterSaleRefunded(Long id, Long orderId, Long payRefundId);
 }
