@@ -1,0 +1,15 @@
+package com.frank.cloud.module.trade.service;
+
+import com.frank.cloud.module.trade.entity.bo.TradeOrderLogCreateReqBO;
+import org.springframework.scheduling.annotation.Async;
+
+public interface TradeOrderLogService {
+
+    /**
+     * 创建交易下单日志
+     *
+     * @param logDTO 日志记录
+     */
+    @Async
+    void createOrderLog(TradeOrderLogCreateReqBO logDTO);
+}
