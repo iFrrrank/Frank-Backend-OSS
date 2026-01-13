@@ -38,6 +38,7 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.servlet.ServletUtils.getClientIP;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - 售后订单")
@@ -163,6 +164,21 @@ public class AfterSaleController {
     @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
     public CommonResult<Boolean> refuseAfterSale(AfterSaleRefuseReqVO refuseReqVO) {
         afterSaleService.refuseAfterSale(getLoginUserId(), refuseReqVO);
+        return success(true);
+    }
+
+    /**
+     * 是否确认退款
+     *
+     * @param id 售后编号
+     * @return 是否确认退款
+     */
+    @PutMapping("/refund")
+    @Operation(summary = "是否确认退款")
+    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('trade:after-sale:refund')")
+    public CommonResult<Boolean> refundAfterSale(@RequestParam("id") Long id) {
+        afterSaleService.refundAfterSale(getLoginUserId(), getClientIP(), id);
         return success(true);
     }
 }

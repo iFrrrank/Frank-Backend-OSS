@@ -2,6 +2,7 @@ package com.frank.cloud.module.trade.entity.convert;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.dto.MemberUserRespDTO;
+import com.frank.cloud.module.api.dto.PayRefundCreateReqDTO;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
 import com.frank.cloud.module.trade.entity.AfterSaleLogDO;
 import com.frank.cloud.module.trade.entity.TradeOrderDO;
@@ -11,6 +12,7 @@ import com.frank.cloud.module.trade.entity.vo.AfterSaleLogRespVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleRespPageItemVO;
 import com.frank.cloud.module.trade.entity.vo.MemberUserRespVO;
 import com.frank.cloud.module.trade.entity.vo.TradeOrderBaseVO;
+import com.frank.cloud.module.trade.framework.order.config.TradeOrderProperties;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -25,6 +27,8 @@ public interface AfterSaleConvert {
     MemberUserRespVO convert(MemberUserRespDTO bean);
 
     TradeOrderBaseVO convert(TradeOrderDO bean);
+
+    PayRefundCreateReqDTO convert(String userIp, AfterSaleDO afterSale, TradeOrderProperties orderProperties);
 
     default AfterSaleDetailRespVO convert(AfterSaleDO afterSale, TradeOrderDO order, TradeOrderItemDO orderItem, MemberUserRespDTO user, List<AfterSaleLogDO> logs) {
         AfterSaleDetailRespVO respVO = convert02(afterSale);

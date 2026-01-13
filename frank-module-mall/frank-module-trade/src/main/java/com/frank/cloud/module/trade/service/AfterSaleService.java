@@ -57,4 +57,13 @@ public interface AfterSaleService {
      * @param refuseReqVO 拒绝收货请求
      */
     void refuseAfterSale(Long userId, AfterSaleRefuseReqVO refuseReqVO);
+
+    /**
+     * 是否确认退款
+     *
+     * @param userId 用户 Id
+     * @param userIp 用户 IP
+     * @param id     售后编号
+     */
+    void refundAfterSale(Long userId, String userIp, Long id);
 }

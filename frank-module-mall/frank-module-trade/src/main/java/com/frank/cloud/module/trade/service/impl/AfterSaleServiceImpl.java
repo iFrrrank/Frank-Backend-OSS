@@ -2,16 +2,22 @@ package com.frank.cloud.module.trade.service.impl;
 
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.PayRefundApi;
+import com.frank.cloud.module.api.dto.PayRefundCreateReqDTO;
 import com.frank.cloud.module.enums.AfterSaleOperateTypeEnum;
 import com.frank.cloud.module.enums.AfterSaleStatusEnum;
 import com.frank.cloud.module.enums.AfterSaleWayEnum;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
+import com.frank.cloud.module.trade.entity.convert.AfterSaleConvert;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleDisagreeReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleRefuseReqVO;
 import com.frank.cloud.module.trade.framework.aftersale.core.annotations.AfterSaleLog;
 import com.frank.cloud.module.trade.framework.aftersale.core.utils.AfterSaleLogUtils;
+import com.frank.cloud.module.trade.framework.order.config.TradeOrderProperties;
 import com.frank.cloud.module.trade.mapper.AfterSaleMapper;
 import com.frank.cloud.module.trade.service.AfterSaleService;
 import com.frank.cloud.module.trade.service.TradeOrderUpdateService;
@@ -26,6 +32,7 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_AUDIT_FAIL_STATUS_NOT_APPLY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_CONFIRM_FAIL_STATUS_NOT_BUYER_DELIVERY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_NOT_FOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_UPDATE_STATUS_FAIL;
 
 @Service
@@ -37,6 +44,12 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     @Resource
     @Lazy
     private TradeOrderUpdateService tradeOrderUpdateService;
+
+    @Resource
+    private TradeOrderProperties tradeOrderProperties;
+
+    @Resource
+    private PayRefundApi payRefundApi;
 
     /**
      * 获取售后订单分页列表
@@ -164,6 +177,34 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     }
 
     /**
+     * 是否确认退款
+     *
+     * @param userId 用户 Id
+     * @param userIp 用户 IP
+     * @param id     售后编号
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.ADMIN_REFUND)
+    public void refundAfterSale(Long userId, String userIp, Long id) {
+        // 校验售后单的状态，并状态待退款
+        AfterSaleDO afterSale = tradeAfterSaleMapper.selectById(id);
+        if (afterSale == null) {
+            throw exception(AFTER_SALE_NOT_FOUND);
+        }
+        if (ObjectUtil.notEqual(afterSale.getStatus(), AfterSaleStatusEnum.WAIT_REFUND.getStatus())) {
+            throw exception(AFTER_SALE_REFUND_FAIL_STATUS_NOT_WAIT_REFUND);
+        }
+
+        // 发起退款单。注意，需要在事务提交后，再进行发起，避免重复发起
+        createPayRefund(userIp, afterSale);
+
+        // 记录售后日志
+        // 特殊：这里状态不变，而是最终 updateAfterSaleRefunded 处理！
+        AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), afterSale.getStatus());
+    }
+
+    /**
      * 校验售后单是否可审批（同意售后、拒绝售后）
      *
      * @param id 售后 Id
@@ -209,5 +250,22 @@ public class AfterSaleServiceImpl implements AfterSaleService {
             throw exception(AFTER_SALE_CONFIRM_FAIL_STATUS_NOT_BUYER_DELIVERY);
         }
         return afterSale;
+    }
+
+    /**
+     * 创建退款单
+     *
+     * @param userIp    用户 IP
+     * @param afterSale 售后单
+     */
+    private void createPayRefund(String userIp, AfterSaleDO afterSale) {
+        // 创建退款单
+        PayRefundCreateReqDTO createReqDTO = AfterSaleConvert.INSTANCE.convert(userIp, afterSale, tradeOrderProperties)
+                .setUserId(afterSale.getUserId()).setUserType(UserTypeEnum.MEMBER.getValue())
+                .setReason(StrUtil.format("退款【{}】", afterSale.getSpuName()));
+        Long payRefundId = payRefundApi.createRefund(createReqDTO).getCheckedData();
+
+        // 更新售后单的退款单号
+        tradeAfterSaleMapper.updateById(new AfterSaleDO().setId(afterSale.getId()).setPayRefundId(payRefundId));
     }
 }
