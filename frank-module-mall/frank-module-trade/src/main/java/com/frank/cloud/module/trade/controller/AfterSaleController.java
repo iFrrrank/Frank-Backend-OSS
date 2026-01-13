@@ -11,6 +11,7 @@ import com.frank.cloud.module.trade.entity.TradeOrderDO;
 import com.frank.cloud.module.trade.entity.TradeOrderItemDO;
 import com.frank.cloud.module.trade.entity.convert.AfterSaleConvert;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleDetailRespVO;
+import com.frank.cloud.module.trade.entity.vo.AfterSaleDisagreeReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleRespPageItemVO;
 import com.frank.cloud.module.trade.service.AfterSaleLogService;
@@ -24,6 +25,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -116,6 +118,20 @@ public class AfterSaleController {
     @PreAuthorize("@ss.hasPermission('trade:after-sale:agree')")
     public CommonResult<Boolean> agreeAfterSale(@RequestParam("id") Long id) {
         afterSaleService.agreeAfterSale(getLoginUserId(), id);
+        return success(true);
+    }
+
+    /**
+     * 是否拒绝售后
+     *
+     * @param disagreeReqVO 拒绝售后请求
+     * @return 是否拒绝售后
+     */
+    @PutMapping("/disagree")
+    @Operation(summary = "拒绝售后")
+    @PreAuthorize("@ss.hasPermission('trade:after-sale:disagree')")
+    public CommonResult<Boolean> disagreeAfterSale(@RequestBody AfterSaleDisagreeReqVO disagreeReqVO) {
+        afterSaleService.disagreeAfterSale(getLoginUserId(), disagreeReqVO);
         return success(true);
     }
 }

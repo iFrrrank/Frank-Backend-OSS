@@ -6,11 +6,14 @@ import com.frank.cloud.module.enums.AfterSaleOperateTypeEnum;
 import com.frank.cloud.module.enums.AfterSaleStatusEnum;
 import com.frank.cloud.module.enums.AfterSaleWayEnum;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
+import com.frank.cloud.module.trade.entity.vo.AfterSaleDisagreeReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
 import com.frank.cloud.module.trade.framework.aftersale.core.annotations.AfterSaleLog;
 import com.frank.cloud.module.trade.framework.aftersale.core.utils.AfterSaleLogUtils;
 import com.frank.cloud.module.trade.mapper.AfterSaleMapper;
 import com.frank.cloud.module.trade.service.AfterSaleService;
+import com.frank.cloud.module.trade.service.TradeOrderUpdateService;
+import org.hibernate.validator.internal.util.stereotypes.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +30,10 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
     @Resource
     private AfterSaleMapper tradeAfterSaleMapper;
+
+    @Resource
+    @Lazy
+    private TradeOrderUpdateService tradeOrderUpdateService;
 
     /**
      * 获取售后订单分页列表
@@ -71,6 +78,32 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
         // 记录售后日志
         AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), newStatus);
+    }
+
+    /**
+     * 是否拒绝售后
+     *
+     * @param loginUserId   用户 Id
+     * @param disagreeReqVO 拒绝售后请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.ADMIN_DISAGREE_APPLY)
+    public void disagreeAfterSale(Long loginUserId, AfterSaleDisagreeReqVO disagreeReqVO) {
+        // 校验售后单存在，并状态未审批
+        AfterSaleDO afterSale = validateAfterSaleAuditable(disagreeReqVO.getId());
+
+        // 更新售后单的状态
+        Integer newStatus = AfterSaleStatusEnum.SELLER_DISAGREE.getStatus();
+        updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.APPLY.getStatus(), new AfterSaleDO()
+                .setStatus(newStatus).setAuditUserId(loginUserId).setAuditTime(LocalDateTime.now())
+                .setAuditReason(disagreeReqVO.getAuditReason()));
+
+        // 记录售后日志
+        AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), newStatus);
+
+        // 更新交易订单项的售后状态为【未申请】
+        tradeOrderUpdateService.updateOrderItemWhenAfterSaleCancel(afterSale.getOrderItemId());
     }
 
     /**
