@@ -134,4 +134,19 @@ public class AfterSaleController {
         afterSaleService.disagreeAfterSale(getLoginUserId(), disagreeReqVO);
         return success(true);
     }
+
+    /**
+     * 是否确认收货
+     *
+     * @param id 售后编号
+     * @return 是否确认收货
+     */
+    @PutMapping("/receive")
+    @Operation(summary = "确认收货")
+    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
+    public CommonResult<Boolean> receiveAfterSale(@RequestParam("id") Long id) {
+        afterSaleService.receiveAfterSale(getLoginUserId(), id);
+        return success(true);
+    }
 }

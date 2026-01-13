@@ -28,16 +28,24 @@ public interface AfterSaleService {
     /**
      * 是否同意售后
      *
-     * @param loginUserId 用户 Id
-     * @param id          售后编号
+     * @param userId 用户 Id
+     * @param id     售后编号
      */
-    void agreeAfterSale(Long loginUserId, Long id);
+    void agreeAfterSale(Long userId, Long id);
 
     /**
      * 是否拒绝售后
      *
-     * @param loginUserId   用户 Id
+     * @param userId        用户 Id
      * @param disagreeReqVO 拒绝售后请求
      */
-    void disagreeAfterSale(Long loginUserId, AfterSaleDisagreeReqVO disagreeReqVO);
+    void disagreeAfterSale(Long userId, AfterSaleDisagreeReqVO disagreeReqVO);
+
+    /**
+     * 是否确认收货
+     *
+     * @param userId 用户 Id
+     * @param id     售后编号
+     */
+    void receiveAfterSale(Long userId, Long id);
 }

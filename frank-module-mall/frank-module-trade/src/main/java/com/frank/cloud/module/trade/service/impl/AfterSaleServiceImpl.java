@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_AUDIT_FAIL_STATUS_NOT_APPLY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_CONFIRM_FAIL_STATUS_NOT_BUYER_DELIVERY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.AFTER_SALE_UPDATE_STATUS_FAIL;
 
@@ -107,6 +108,27 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     }
 
     /**
+     * 是否确认收货
+     *
+     * @param userId 用户 Id
+     * @param id     售后编号
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.ADMIN_AGREE_RECEIVE)
+    public void receiveAfterSale(Long userId, Long id) {
+        // 校验售后单存在，并状态为已退货
+        AfterSaleDO afterSale = validateAfterSaleReceivable(id);
+
+        // 更新售后单的状态
+        updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.BUYER_DELIVERY.getStatus(), new AfterSaleDO()
+                .setStatus(AfterSaleStatusEnum.WAIT_REFUND.getStatus()).setReceiveTime(LocalDateTime.now()));
+
+        // 记录售后日志
+        AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), AfterSaleStatusEnum.WAIT_REFUND.getStatus());
+    }
+
+    /**
      * 校验售后单是否可审批（同意售后、拒绝售后）
      *
      * @param id 售后 Id
@@ -135,5 +157,22 @@ public class AfterSaleServiceImpl implements AfterSaleService {
         if (updateCount == 0) {
             throw exception(AFTER_SALE_UPDATE_STATUS_FAIL);
         }
+    }
+
+    /**
+     * 校验售后单是否可收货，即处于买家已发货
+     *
+     * @param id 售后编号
+     * @return 售后单
+     */
+    private AfterSaleDO validateAfterSaleReceivable(Long id) {
+        AfterSaleDO afterSale = tradeAfterSaleMapper.selectById(id);
+        if (afterSale == null) {
+            throw exception(AFTER_SALE_NOT_FOUND);
+        }
+        if (ObjectUtil.notEqual(afterSale.getStatus(), AfterSaleStatusEnum.BUYER_DELIVERY.getStatus())) {
+            throw exception(AFTER_SALE_CONFIRM_FAIL_STATUS_NOT_BUYER_DELIVERY);
+        }
+        return afterSale;
     }
 }
