@@ -1,5 +1,6 @@
 package com.frank.cloud.module.trade.service.impl;
 
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.enums.AfterSaleOperateTypeEnum;
@@ -8,6 +9,7 @@ import com.frank.cloud.module.enums.AfterSaleWayEnum;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleDisagreeReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
+import com.frank.cloud.module.trade.entity.vo.AfterSaleRefuseReqVO;
 import com.frank.cloud.module.trade.framework.aftersale.core.annotations.AfterSaleLog;
 import com.frank.cloud.module.trade.framework.aftersale.core.utils.AfterSaleLogUtils;
 import com.frank.cloud.module.trade.mapper.AfterSaleMapper;
@@ -126,6 +128,39 @@ public class AfterSaleServiceImpl implements AfterSaleService {
 
         // 记录售后日志
         AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(), AfterSaleStatusEnum.WAIT_REFUND.getStatus());
+    }
+
+    /**
+     * 是否拒绝收货
+     *
+     * @param userId      用户 Id
+     * @param refuseReqVO 拒绝收货请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @AfterSaleLog(operateType = AfterSaleOperateTypeEnum.ADMIN_DISAGREE_RECEIVE)
+    public void refuseAfterSale(Long userId, AfterSaleRefuseReqVO refuseReqVO) {
+        // 校验售后单存在，并状态为已退货
+        AfterSaleDO afterSale = tradeAfterSaleMapper.selectById(refuseReqVO.getId());
+        if (afterSale == null) {
+            throw exception(AFTER_SALE_NOT_FOUND);
+        }
+        if (ObjectUtil.notEqual(afterSale.getStatus(), AfterSaleStatusEnum.BUYER_DELIVERY.getStatus())) {
+            throw exception(AFTER_SALE_CONFIRM_FAIL_STATUS_NOT_BUYER_DELIVERY);
+        }
+
+        // 更新售后单的状态
+        updateAfterSaleStatus(afterSale.getId(), AfterSaleStatusEnum.BUYER_DELIVERY.getStatus(), new AfterSaleDO()
+                .setStatus(AfterSaleStatusEnum.SELLER_REFUSE.getStatus()).setReceiveTime(LocalDateTime.now())
+                .setReceiveReason(refuseReqVO.getRefuseMemo()));
+
+        // 记录售后日志
+        AfterSaleLogUtils.setAfterSaleInfo(afterSale.getId(), afterSale.getStatus(),
+                AfterSaleStatusEnum.SELLER_REFUSE.getStatus(),
+                MapUtil.of("reason", refuseReqVO.getRefuseMemo()));
+
+        // 更新交易订单项的售后状态为【未申请】
+        tradeOrderUpdateService.updateOrderItemWhenAfterSaleCancel(afterSale.getOrderItemId());
     }
 
     /**

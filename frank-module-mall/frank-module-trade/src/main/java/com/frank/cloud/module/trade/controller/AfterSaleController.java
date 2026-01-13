@@ -13,6 +13,7 @@ import com.frank.cloud.module.trade.entity.convert.AfterSaleConvert;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleDetailRespVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleDisagreeReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
+import com.frank.cloud.module.trade.entity.vo.AfterSaleRefuseReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleRespPageItemVO;
 import com.frank.cloud.module.trade.service.AfterSaleLogService;
 import com.frank.cloud.module.trade.service.AfterSaleService;
@@ -147,6 +148,21 @@ public class AfterSaleController {
     @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
     public CommonResult<Boolean> receiveAfterSale(@RequestParam("id") Long id) {
         afterSaleService.receiveAfterSale(getLoginUserId(), id);
+        return success(true);
+    }
+
+    /**
+     * 是否拒绝收货
+     *
+     * @param refuseReqVO 拒绝收货请求
+     * @return 是否拒绝收货
+     */
+    @PutMapping("/refuse")
+    @Operation(summary = "拒绝收货")
+    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
+    public CommonResult<Boolean> refuseAfterSale(AfterSaleRefuseReqVO refuseReqVO) {
+        afterSaleService.refuseAfterSale(getLoginUserId(), refuseReqVO);
         return success(true);
     }
 }

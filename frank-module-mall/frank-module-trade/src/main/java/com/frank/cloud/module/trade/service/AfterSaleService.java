@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.trade.entity.AfterSaleDO;
 import com.frank.cloud.module.trade.entity.vo.AfterSaleDisagreeReqVO;
 import com.frank.cloud.module.trade.entity.vo.AfterSalePageReqVO;
+import com.frank.cloud.module.trade.entity.vo.AfterSaleRefuseReqVO;
 
 import javax.validation.Valid;
 
@@ -48,4 +49,12 @@ public interface AfterSaleService {
      * @param id     售后编号
      */
     void receiveAfterSale(Long userId, Long id);
+
+    /**
+     * 是否拒绝收货
+     *
+     * @param userId      用户 Id
+     * @param refuseReqVO 拒绝收货请求
+     */
+    void refuseAfterSale(Long userId, AfterSaleRefuseReqVO refuseReqVO);
 }
