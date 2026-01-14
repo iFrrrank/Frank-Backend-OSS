@@ -39,4 +39,17 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
     public TradeOrderItemDO getOrderItem(Long orderItemId) {
         return tradeOrderItemMapper.selectById(orderItemId);
     }
+
+    /**
+     * 获取指定用户，指定活动，指定状态的交易订单
+     *
+     * @param userId                用户 Id
+     * @param combinationActivityId 活动 Id
+     * @param status                订单状态
+     * @return 交易订单
+     */
+    @Override
+    public TradeOrderDO getOrderByUserIdAndStatusAndCombination(Long userId, Long combinationActivityId, Integer status) {
+        return tradeOrderMapper.selectByUserIdAndCombinationActivityIdAndStatus(userId, combinationActivityId, status);
+    }
 }

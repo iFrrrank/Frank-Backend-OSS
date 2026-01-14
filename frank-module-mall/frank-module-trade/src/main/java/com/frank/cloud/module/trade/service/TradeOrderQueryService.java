@@ -20,4 +20,14 @@ public interface TradeOrderQueryService {
      * @return 交易订单项
      */
     TradeOrderItemDO getOrderItem(Long orderItemId);
+
+    /**
+     * 获取指定用户，指定活动，指定状态的交易订单
+     *
+     * @param userId                用户 Id
+     * @param combinationActivityId 活动 Id
+     * @param status                订单状态
+     * @return 交易订单
+     */
+    TradeOrderDO getOrderByUserIdAndStatusAndCombination(Long userId, Long combinationActivityId, Integer status);
 }
