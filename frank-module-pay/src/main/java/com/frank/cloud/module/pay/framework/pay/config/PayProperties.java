@@ -3,12 +3,14 @@ package com.frank.cloud.module.pay.framework.pay.config;
 import lombok.Data;
 import org.hibernate.validator.constraints.URL;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
 import javax.validation.constraints.NotEmpty;
 
-@Validated
 @Data
+@Validated
+@Component
 @ConfigurationProperties(prefix = "frank.pay")
 public class PayProperties {
 
