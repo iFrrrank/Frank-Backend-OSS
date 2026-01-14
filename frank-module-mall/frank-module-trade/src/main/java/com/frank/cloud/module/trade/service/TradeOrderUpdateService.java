@@ -1,6 +1,7 @@
 package com.frank.cloud.module.trade.service;
 
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 public interface TradeOrderUpdateService {
 
@@ -47,4 +48,23 @@ public interface TradeOrderUpdateService {
      * @return 收货的数量
      */
     int receiveOrderBySystem();
+
+    /**
+     * 更新拼团相关信息到订单
+     *
+     * @param orderId             订单编号
+     * @param activityId          拼团活动 Id
+     * @param combinationRecordId 拼团记录 Id
+     * @param headId              团长 Id
+     */
+    void updateOrderCombinationInfo(Long orderId, Long activityId, Long combinationRecordId, Long headId);
+
+    /**
+     * 更新下单赠送的优惠券 Ids 到订单
+     *
+     * @param userId        用户 Id
+     * @param orderId       订单编号
+     * @param giveCouponIds 赠送的优惠券 Ids
+     */
+    void updateOrderGiveCouponIds(Long userId, Long orderId, List<Long> giveCouponIds);
 }

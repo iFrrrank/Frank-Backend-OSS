@@ -39,6 +39,7 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.minusTime;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_ITEM_UPDATE_AFTER_SALE_STATUS_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_RECEIVE_FAIL_STATUS_NOT_DELIVERED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_UPDATE_PAID_ORDER_REFUNDED_FAIL_REFUND_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_UPDATE_PAID_ORDER_REFUNDED_FAIL_REFUND_STATUS_NOT_SUCCESS;
@@ -233,6 +234,40 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.SYSTEM_RECEIVE)
     public void receiveOrderBySystem(TradeOrderDO order) {
         receiveOrder0(order);
+    }
+
+    /**
+     * 更新拼团相关信息到订单
+     *
+     * @param orderId             订单编号
+     * @param activityId          拼团活动 Id
+     * @param combinationRecordId 拼团记录 Id
+     * @param headId              团长 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateOrderCombinationInfo(Long orderId, Long activityId, Long combinationRecordId, Long headId) {
+        tradeOrderMapper.updateById(new TradeOrderDO().setId(orderId)
+                .setCombinationActivityId(activityId).setCombinationRecordId(combinationRecordId).setCombinationHeadId(headId));
+    }
+
+    /**
+     * 更新下单赠送的优惠券 Ids 到订单
+     *
+     * @param userId        用户 Id
+     * @param orderId       订单编号
+     * @param giveCouponIds 赠送的优惠券 Ids
+     */
+    @Override
+    public void updateOrderGiveCouponIds(Long userId, Long orderId, List<Long> giveCouponIds) {
+        // 1. 检验订单存在
+        TradeOrderDO order = tradeOrderMapper.selectOrderByIdAndUserId(orderId, userId);
+        if (order == null) {
+            throw exception(ORDER_NOT_FOUND);
+        }
+
+        // 2. 更新订单赠送的优惠券编号列表
+        tradeOrderMapper.updateById(new TradeOrderDO().setId(orderId).setGiveCouponIds(giveCouponIds));
     }
 
     /**

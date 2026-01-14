@@ -22,4 +22,8 @@ public interface BrokerageRecordMapper extends BaseMapperX<BrokerageRecordDO> {
                 .eq(BrokerageRecordDO::getId, id)
                 .eq(BrokerageRecordDO::getStatus, status));
     }
+
+    default List<BrokerageRecordDO> selectListByBizTypeAndBizId(Integer bizType, String bizId) {
+        return selectList(BrokerageRecordDO::getBizType, bizType, BrokerageRecordDO::getBizId, bizId);
+    }
 }
