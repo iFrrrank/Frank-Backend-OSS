@@ -26,4 +26,25 @@ public interface TradeOrderUpdateService {
      * @param refundPrice 退款金额
      */
     void updateOrderItemWhenAfterSaleSuccess(@NotNull Long id, @NotNull Integer refundPrice);
+
+    /**
+     * 【系统】自动取消订单
+     *
+     * @return 取消的订单数量
+     */
+    int cancelOrderBySystem();
+
+    /**
+     * 【系统】创建订单项的评论
+     *
+     * @return 被评论的订单数
+     */
+    int createOrderItemCommentBySystem();
+
+    /**
+     * 【系统】自动收货交易订单
+     *
+     * @return 收货的数量
+     */
+    int receiveOrderBySystem();
 }

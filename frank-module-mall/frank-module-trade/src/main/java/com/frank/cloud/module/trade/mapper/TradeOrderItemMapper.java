@@ -2,6 +2,7 @@ package com.frank.cloud.module.trade.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.trade.entity.TradeOrderItemDO;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -17,5 +18,11 @@ public interface TradeOrderItemMapper extends BaseMapperX<TradeOrderItemDO> {
 
     default List<TradeOrderItemDO> selectListByOrderId(Long orderId) {
         return selectList(TradeOrderItemDO::getOrderId, orderId);
+    }
+
+    default List<TradeOrderItemDO> selectListByOrderIdAndCommentStatus(Long orderId, Boolean commentStatus) {
+        return selectList(new LambdaQueryWrapperX<TradeOrderItemDO>()
+                .eq(TradeOrderItemDO::getOrderId, orderId)
+                .eq(TradeOrderItemDO::getCommentStatus, commentStatus));
     }
 }
