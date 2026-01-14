@@ -1,6 +1,7 @@
 package com.frank.cloud.module.trade.service;
 
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 public interface TradeOrderUpdateService {
 
@@ -26,4 +27,44 @@ public interface TradeOrderUpdateService {
      * @param refundPrice 退款金额
      */
     void updateOrderItemWhenAfterSaleSuccess(@NotNull Long id, @NotNull Integer refundPrice);
+
+    /**
+     * 【系统】自动取消订单
+     *
+     * @return 取消的订单数量
+     */
+    int cancelOrderBySystem();
+
+    /**
+     * 【系统】创建订单项的评论
+     *
+     * @return 被评论的订单数
+     */
+    int createOrderItemCommentBySystem();
+
+    /**
+     * 【系统】自动收货交易订单
+     *
+     * @return 收货的数量
+     */
+    int receiveOrderBySystem();
+
+    /**
+     * 更新拼团相关信息到订单
+     *
+     * @param orderId             订单编号
+     * @param activityId          拼团活动 Id
+     * @param combinationRecordId 拼团记录 Id
+     * @param headId              团长 Id
+     */
+    void updateOrderCombinationInfo(Long orderId, Long activityId, Long combinationRecordId, Long headId);
+
+    /**
+     * 更新下单赠送的优惠券 Ids 到订单
+     *
+     * @param userId        用户 Id
+     * @param orderId       订单编号
+     * @param giveCouponIds 赠送的优惠券 Ids
+     */
+    void updateOrderGiveCouponIds(Long userId, Long orderId, List<Long> giveCouponIds);
 }

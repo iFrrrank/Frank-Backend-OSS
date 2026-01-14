@@ -41,7 +41,7 @@ public class BrokerageRecordDO extends BaseDO {
      * 业务类型，1：订单；2：提现
      */
     @TableField("biz_type")
-    private Byte bizType;
+    private Integer bizType;
 
     /**
      * 标题
@@ -71,7 +71,7 @@ public class BrokerageRecordDO extends BaseDO {
      * 状态，0：待结算：1：已结算；2：已取消
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 冻结时间（天）
