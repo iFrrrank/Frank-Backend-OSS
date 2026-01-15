@@ -17,6 +17,7 @@
         <module>frank-module-pay</module>
         <module>frank-module-infra</module>
         <module>frank-module-mall</module>
+        <module>frank-module-bpm</module>
     </modules>
 
     <properties>
