@@ -54,4 +54,12 @@ public interface CategoryService {
      * @return 流程分类分页列表
      */
     PageResult<CategoryDO> getCategoryPage(@Valid CategoryPageReqVO pageReqVO);
+
+    /**
+     * 获取指定状态的流程分类列表
+     *
+     * @param status 流程分类状态
+     * @return 流程分类列表
+     */
+    List<CategoryDO> getCategoryListByStatus(Integer status);
 }

@@ -127,6 +127,17 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     /**
+     * 获取指定状态的流程分类列表
+     *
+     * @param status 流程分类状态
+     * @return 流程分类列表
+     */
+    @Override
+    public List<CategoryDO> getCategoryListByStatus(Integer status) {
+        return categoryMapper.selectListByStatus(status);
+    }
+
+    /**
      * 校验流程分类名称是否唯一
      *
      * @param updateReqVO 更新流程分类名称请求

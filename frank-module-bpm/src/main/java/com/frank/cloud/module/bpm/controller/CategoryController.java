@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.controller;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -24,9 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Comparator;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "管理后台 - BPM 流程分类")
 @RestController
@@ -121,5 +124,18 @@ public class CategoryController {
     public CommonResult<PageResult<CategoryRespVO>> getCategoryPage(@Valid CategoryPageReqVO pageReqVO) {
         PageResult<CategoryDO> pageResult = categoryService.getCategoryPage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, CategoryRespVO.class));
+    }
+
+    /**
+     * 获取流程分类的精简信息列表
+     *
+     * @return 流程分类的精简信息列表
+     */
+    @GetMapping("/simple-list")
+    @Operation(summary = "获取流程分类的精简信息列表", description = "只包含被开启的分类，主要用于前端的下拉选项")
+    public CommonResult<List<CategoryRespVO>> getCategorySimpleList() {
+        List<CategoryDO> list = categoryService.getCategoryListByStatus(CommonStatusEnum.ENABLE.getStatus());
+        list.sort(Comparator.comparingInt(CategoryDO::getSort));
+        return success(convertList(list, category -> new CategoryRespVO().setId(category.getId()).setName(category.getName()).setCode(category.getCode())));
     }
 }

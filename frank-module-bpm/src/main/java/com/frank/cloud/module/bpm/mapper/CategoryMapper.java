@@ -7,6 +7,8 @@ import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.vo.CategoryPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 @Mapper
 public interface CategoryMapper extends BaseMapperX<CategoryDO> {
 
@@ -25,5 +27,9 @@ public interface CategoryMapper extends BaseMapperX<CategoryDO> {
                 .eqIfPresent(CategoryDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(CategoryDO::getCreateTime, reqVO.getCreateTime())
                 .orderByAsc(CategoryDO::getSort));
+    }
+
+    default List<CategoryDO> selectListByStatus(Integer status) {
+        return selectList(CategoryDO::getStatus, status);
     }
 }
