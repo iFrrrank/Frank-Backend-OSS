@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -69,6 +70,21 @@ public class CategoryController {
     @PreAuthorize("@ss.hasPermission('bpm:category:update')")
     public CommonResult<Boolean> updateCategorySortBatch(@RequestParam("ids") List<Long> ids) {
         categoryService.updateCategorySortBatch(ids);
+        return success(true);
+    }
+
+    /**
+     * 删除流程分类
+     *
+     * @param id 流程分类 Id
+     * @return 删除流程分类是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除流程分类")
+    @Parameter(name = "id", description = "流程分类 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('bpm:category:delete')")
+    public CommonResult<Boolean> deleteCategory(@RequestParam("id") Long id) {
+        categoryService.deleteCategory(id);
         return success(true);
     }
 }

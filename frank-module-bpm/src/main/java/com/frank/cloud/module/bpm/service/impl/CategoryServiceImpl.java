@@ -6,6 +6,7 @@ import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 import com.frank.cloud.module.bpm.mapper.CategoryMapper;
 import com.frank.cloud.module.bpm.service.CategoryService;
+import com.frank.cloud.module.bpm.service.ModelService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,7 @@ import java.util.stream.IntStream;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_CODE_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_DELETE_FAIL_MODEL_USED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_NAME_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_NOT_EXISTS;
 
@@ -24,6 +26,9 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Resource
     private CategoryMapper categoryMapper;
+
+    @Resource
+    private ModelService modelService;
 
     /**
      * 创建流程分类
@@ -77,6 +82,24 @@ public class CategoryServiceImpl implements CategoryService {
                 .mapToObj(index -> new CategoryDO().setId(ids.get(index)).setSort(index))
                 .collect(Collectors.toList());
         categoryMapper.updateBatch(updateList);
+    }
+
+    /**
+     * 删除流程分类
+     *
+     * @param id 流程分类 Id
+     */
+    @Override
+    public void deleteCategory(Long id) {
+        // 校验流程分类是否存在
+        CategoryDO category = validateCategoryExists(id);
+        // 校验是否被流程模型使用
+        Long count = modelService.getModelCountByCategory(category.getCode());
+        if (count > 0) {
+            throw exception(CATEGORY_DELETE_FAIL_MODEL_USED, category.getName());
+        }
+        // 删除
+        categoryMapper.deleteById(id);
     }
 
     /**

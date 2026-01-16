@@ -28,4 +28,11 @@ public interface CategoryService {
      * @param ids 流程分类 Ids
      */
     void updateCategorySortBatch(List<Long> ids);
+
+    /**
+     * 删除流程分类
+     *
+     * @param id 流程分类 Id
+     */
+    void deleteCategory(Long id);
 }
