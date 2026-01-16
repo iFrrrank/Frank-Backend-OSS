@@ -1,8 +1,10 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.CategoryDO;
+import com.frank.cloud.module.bpm.entity.vo.CategoryPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.CategoryRespVO;
 import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 import com.frank.cloud.module.bpm.service.CategoryService;
@@ -105,5 +107,19 @@ public class CategoryController {
     public CommonResult<CategoryRespVO> getCategory(@RequestParam("id") Long id) {
         CategoryDO category = categoryService.getCategory(id);
         return success(BeanUtils.toBean(category, CategoryRespVO.class));
+    }
+
+    /**
+     * 获取流程分类分页列表
+     *
+     * @param pageReqVO 流程分类分页请求
+     * @return 流程分类分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取流程分类分页列表")
+    @PreAuthorize("@ss.hasPermission('bpm:category:query')")
+    public CommonResult<PageResult<CategoryRespVO>> getCategoryPage(@Valid CategoryPageReqVO pageReqVO) {
+        PageResult<CategoryDO> pageResult = categoryService.getCategoryPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, CategoryRespVO.class));
     }
 }

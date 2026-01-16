@@ -1,8 +1,10 @@
 package com.frank.cloud.module.bpm.service.impl;
 
 import cn.hutool.core.util.ObjUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.CategoryDO;
+import com.frank.cloud.module.bpm.entity.vo.CategoryPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 import com.frank.cloud.module.bpm.mapper.CategoryMapper;
 import com.frank.cloud.module.bpm.service.CategoryService;
@@ -111,6 +113,17 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public CategoryDO getCategory(Long id) {
         return categoryMapper.selectById(id);
+    }
+
+    /**
+     * 获取流程分类分页列表
+     *
+     * @param pageReqVO 流程分类分页请求
+     * @return 流程分类分页列表
+     */
+    @Override
+    public PageResult<CategoryDO> getCategoryPage(CategoryPageReqVO pageReqVO) {
+        return categoryMapper.selectPage(pageReqVO);
     }
 
     /**

@@ -1,6 +1,8 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.CategoryDO;
+import com.frank.cloud.module.bpm.entity.vo.CategoryPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 
 import javax.validation.Valid;
@@ -44,4 +46,12 @@ public interface CategoryService {
      * @return 流程分类
      */
     CategoryDO getCategory(Long id);
+
+    /**
+     * 获取流程分类分页列表
+     *
+     * @param pageReqVO 流程分类分页请求
+     * @return 流程分类分页列表
+     */
+    PageResult<CategoryDO> getCategoryPage(@Valid CategoryPageReqVO pageReqVO);
 }
