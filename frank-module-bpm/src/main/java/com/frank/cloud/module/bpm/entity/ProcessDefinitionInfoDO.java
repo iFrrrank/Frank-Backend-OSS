@@ -4,11 +4,15 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Data
 @ToString
@@ -68,8 +72,8 @@ public class ProcessDefinitionInfoDO extends BaseDO {
     /**
      * 表单项的数组
      */
-    @TableField("form_fields")
-    private String formFields;
+    @TableField(value = "form_fields", typeHandler = JacksonTypeHandler.class)
+    private List<String> formFields;
 
     /**
      * 自定义表单的提交路径
@@ -82,4 +86,10 @@ public class ProcessDefinitionInfoDO extends BaseDO {
      */
     @TableField("form_custom_view_path")
     private String formCustomViewPath;
+
+    /**
+     * 摘要设置
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private ModelMetaInfoVO.SummarySetting summarySetting;
 }

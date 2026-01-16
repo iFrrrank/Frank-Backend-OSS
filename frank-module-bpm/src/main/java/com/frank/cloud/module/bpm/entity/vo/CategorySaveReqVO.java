@@ -19,7 +19,7 @@ public class CategorySaveReqVO {
     @NotEmpty(message = "分类名不能为空")
     private String name;
 
-    @Schema(description = "分类描述", example = "请假")
+    @Schema(description = "流程分类描述", example = "这是一个审批流程")
     private String description;
 
     @Schema(description = "分类标志", requiredMode = Schema.RequiredMode.REQUIRED, example = "OA")
