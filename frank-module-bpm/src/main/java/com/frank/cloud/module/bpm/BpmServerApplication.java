@@ -1,4 +1,4 @@
-package com.frank.cloud;
+package com.frank.cloud.module.bpm;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
