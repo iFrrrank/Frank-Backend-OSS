@@ -103,6 +103,17 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     /**
+     * 获取流程分类
+     *
+     * @param id 流程分类 Id
+     * @return 流程分类
+     */
+    @Override
+    public CategoryDO getCategory(Long id) {
+        return categoryMapper.selectById(id);
+    }
+
+    /**
      * 校验流程分类名称是否唯一
      *
      * @param updateReqVO 更新流程分类名称请求

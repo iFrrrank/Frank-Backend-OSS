@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 
 import javax.validation.Valid;
@@ -35,4 +36,12 @@ public interface CategoryService {
      * @param id 流程分类 Id
      */
     void deleteCategory(Long id);
+
+    /**
+     * 获取流程分类
+     *
+     * @param id 流程分类 Id
+     * @return 流程分类
+     */
+    CategoryDO getCategory(Long id);
 }
