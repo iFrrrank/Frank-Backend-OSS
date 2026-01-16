@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 import com.frank.cloud.module.bpm.service.CategoryService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -11,10 +12,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -51,6 +54,21 @@ public class CategoryController {
     @PreAuthorize("@ss.hasPermission('bpm:category:update')")
     public CommonResult<Boolean> updateCategory(@Valid @RequestBody CategorySaveReqVO updateReqVO) {
         categoryService.updateCategory(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 批量更新流程分类排序
+     *
+     * @param ids 流程分类 Ids
+     * @return 批量更新流程分类排序是否成功
+     */
+    @PutMapping("/update-sort-batch")
+    @Operation(summary = "批量更新流程分类排序")
+    @Parameter(name = "ids", description = "流程分类 Ids", required = true, example = "1,2,3")
+    @PreAuthorize("@ss.hasPermission('bpm:category:update')")
+    public CommonResult<Boolean> updateCategorySortBatch(@RequestParam("ids") List<Long> ids) {
+        categoryService.updateCategorySortBatch(ids);
         return success(true);
     }
 }

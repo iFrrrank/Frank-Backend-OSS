@@ -7,8 +7,12 @@ import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 import com.frank.cloud.module.bpm.mapper.CategoryMapper;
 import com.frank.cloud.module.bpm.service.CategoryService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_CODE_DUPLICATE;
@@ -29,7 +33,7 @@ public class CategoryServiceImpl implements CategoryService {
      */
     @Override
     public Long createCategory(CategorySaveReqVO createReqVO) {
-        // 校验唯一
+        // 校验流程分类名称是否唯一
         validateCategoryNameUnique(createReqVO);
         validateCategoryCodeUnique(createReqVO);
         // 插入
@@ -45,13 +49,34 @@ public class CategoryServiceImpl implements CategoryService {
      */
     @Override
     public void updateCategory(CategorySaveReqVO updateReqVO) {
-        // 校验存在
+        // 校验流程分类是否存在
         validateCategoryExists(updateReqVO.getId());
         validateCategoryNameUnique(updateReqVO);
         validateCategoryCodeUnique(updateReqVO);
         // 更新
         CategoryDO updateObj = BeanUtils.toBean(updateReqVO, CategoryDO.class);
         categoryMapper.updateById(updateObj);
+    }
+
+    /**
+     * 批量更新流程分类排序
+     *
+     * @param ids 流程分类 Ids
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateCategorySortBatch(List<Long> ids) {
+        // 校验分类都存在
+        List<CategoryDO> categories = categoryMapper.selectByIds(ids);
+        if (categories.size() != ids.size()) {
+            throw exception(CATEGORY_NOT_EXISTS);
+        }
+
+        // 批量更新排序
+        List<CategoryDO> updateList = IntStream.range(0, ids.size())
+                .mapToObj(index -> new CategoryDO().setId(ids.get(index)).setSort(index))
+                .collect(Collectors.toList());
+        categoryMapper.updateBatch(updateList);
     }
 
     /**

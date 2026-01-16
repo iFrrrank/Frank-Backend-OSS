@@ -3,6 +3,7 @@ package com.frank.cloud.module.bpm.service;
 import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface CategoryService {
 
@@ -20,4 +21,11 @@ public interface CategoryService {
      * @param updateReqVO 更新流程分类请求
      */
     void updateCategory(@Valid CategorySaveReqVO updateReqVO);
+
+    /**
+     * 批量更新流程分类排序
+     *
+     * @param ids 流程分类 Ids
+     */
+    void updateCategorySortBatch(List<Long> ids);
 }
