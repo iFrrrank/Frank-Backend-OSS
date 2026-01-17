@@ -24,6 +24,12 @@ public class FormServiceImpl implements FormService {
     @Resource
     private FormMapper formMapper;
 
+    /**
+     * 创建动态表单
+     *
+     * @param createReqVO 创建动态表单请求
+     * @return 动态表单 Id
+     */
     @Override
     public Long createForm(FormSaveReqVO createReqVO) {
         validateFields(createReqVO.getFields());
@@ -32,6 +38,21 @@ public class FormServiceImpl implements FormService {
         formMapper.insert(form);
         // 返回
         return form.getId();
+    }
+
+    /**
+     * 更新动态表单
+     *
+     * @param updateReqVO 更新动态表单请求
+     */
+    @Override
+    public void updateForm(FormSaveReqVO updateReqVO) {
+        validateFields(updateReqVO.getFields());
+        // 校验表单是否存在
+        validateFormExists(updateReqVO.getId());
+        // 更新
+        FormDO updateObj = BeanUtils.toBean(updateReqVO, FormDO.class);
+        formMapper.updateById(updateObj);
     }
 
     /**
@@ -52,6 +73,17 @@ public class FormServiceImpl implements FormService {
             }
             // 如果存在，则报错
             throw exception(ErrorCodeConstants.FORM_FIELD_REPEAT, oldLabel, fieldDTO.getLabel(), fieldDTO.getVModel());
+        }
+    }
+
+    /**
+     * 校验表单是否存在
+     *
+     * @param id 表单 Id
+     */
+    private void validateFormExists(Long id) {
+        if (formMapper.selectById(id) == null) {
+            throw exception(ErrorCodeConstants.FORM_NOT_EXISTS);
         }
     }
 }

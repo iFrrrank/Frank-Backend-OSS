@@ -13,4 +13,11 @@ public interface FormService {
      * @return 动态表单 Id
      */
     Long createForm(@Valid FormSaveReqVO createReqVO);
+
+    /**
+     * 更新动态表单
+     *
+     * @param updateReqVO 更新动态表单请求
+     */
+    void updateForm(@Valid FormSaveReqVO updateReqVO);
 }

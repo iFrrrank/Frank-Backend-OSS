@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,5 +38,19 @@ public class FormController {
     @PreAuthorize("@ss.hasPermission('bpm:form:create')")
     public CommonResult<Long> createForm(@Valid @RequestBody FormSaveReqVO createReqVO) {
         return success(formService.createForm(createReqVO));
+    }
+
+    /**
+     * 更新动态表单
+     *
+     * @param updateReqVO 更新动态表单请求
+     * @return 更新动态表单是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新动态表单")
+    @PreAuthorize("@ss.hasPermission('bpm:form:update')")
+    public CommonResult<Boolean> updateForm(@Valid @RequestBody FormSaveReqVO updateReqVO) {
+        formService.updateForm(updateReqVO);
+        return success(true);
     }
 }
