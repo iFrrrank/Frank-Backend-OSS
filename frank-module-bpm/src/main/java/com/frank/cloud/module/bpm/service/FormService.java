@@ -1,6 +1,8 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.FormDO;
+import com.frank.cloud.module.bpm.entity.vo.FormPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.FormSaveReqVO;
 
 import javax.validation.Valid;
@@ -44,4 +46,12 @@ public interface FormService {
      * @return 动态表单的精简列表
      */
     List<FormDO> getFormList();
+
+    /**
+     * 获取动态表单分页列表
+     *
+     * @param pageVO 动态表单分页请求
+     * @return 动态表单分页列表
+     */
+    PageResult<FormDO> getFormPage(@Valid FormPageReqVO pageVO);
 }

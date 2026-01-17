@@ -1,10 +1,12 @@
 package com.frank.cloud.module.bpm.service.impl;
 
 import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.dto.BpmFormFieldRespDTO;
+import com.frank.cloud.module.bpm.entity.vo.FormPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.FormSaveReqVO;
 import com.frank.cloud.module.bpm.mapper.FormMapper;
 import com.frank.cloud.module.bpm.service.FormService;
@@ -87,6 +89,17 @@ public class FormServiceImpl implements FormService {
     @Override
     public List<FormDO> getFormList() {
         return formMapper.selectList();
+    }
+
+    /**
+     * 获取动态表单分页列表
+     *
+     * @param pageVO 动态表单分页请求
+     * @return 动态表单分页列表
+     */
+    @Override
+    public PageResult<FormDO> getFormPage(FormPageReqVO pageVO) {
+        return formMapper.selectPage(pageVO);
     }
 
     /**

@@ -1,8 +1,10 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.FormDO;
+import com.frank.cloud.module.bpm.entity.vo.FormPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.FormRespVO;
 import com.frank.cloud.module.bpm.entity.vo.FormSaveReqVO;
 import com.frank.cloud.module.bpm.service.FormService;
@@ -104,5 +106,19 @@ public class FormController {
         List<FormDO> list = formService.getFormList();
         // 只返回 id、name 字段
         return success(convertList(list, formDO -> new FormRespVO().setId(formDO.getId()).setName(formDO.getName())));
+    }
+
+    /**
+     * 获取动态表单分页列表
+     *
+     * @param pageVO 动态表单分页请求
+     * @return 动态表单分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取动态表单分页列表")
+    @PreAuthorize("@ss.hasPermission('bpm:form:query')")
+    public CommonResult<PageResult<FormRespVO>> getFormPage(@Valid FormPageReqVO pageVO) {
+        PageResult<FormDO> pageResult = formService.getFormPage(pageVO);
+        return success(BeanUtils.toBean(pageResult, FormRespVO.class));
     }
 }
