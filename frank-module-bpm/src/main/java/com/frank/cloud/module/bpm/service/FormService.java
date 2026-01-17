@@ -4,6 +4,7 @@ import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.vo.FormSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface FormService {
 
@@ -36,4 +37,11 @@ public interface FormService {
      * @return 动态表单
      */
     FormDO getForm(Long id);
+
+    /**
+     * 获取动态表单的精简列表
+     *
+     * @return 动态表单的精简列表
+     */
+    List<FormDO> getFormList();
 }

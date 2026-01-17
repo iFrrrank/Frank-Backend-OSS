@@ -80,6 +80,16 @@ public class FormServiceImpl implements FormService {
     }
 
     /**
+     * 获取动态表单的精简列表
+     *
+     * @return 动态表单的精简列表
+     */
+    @Override
+    public List<FormDO> getFormList() {
+        return formMapper.selectList();
+    }
+
+    /**
      * 校验表单项 Field，避免 Field 重复
      *
      * @param fields 表单项数组

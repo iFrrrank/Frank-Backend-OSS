@@ -22,8 +22,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "管理后台 - 动态表单")
 @RestController
@@ -89,5 +91,18 @@ public class FormController {
     public CommonResult<FormRespVO> getForm(@RequestParam("id") Long id) {
         FormDO form = formService.getForm(id);
         return success(BeanUtils.toBean(form, FormRespVO.class));
+    }
+
+    /**
+     * 获取动态表单的精简列表
+     *
+     * @return 动态表单的精简列表
+     */
+    @GetMapping({"/list-all-simple", "/simple-list"})
+    @Operation(summary = "获取动态表单的精简列表", description = "用于表单下拉框")
+    public CommonResult<List<FormRespVO>> getFormSimpleList() {
+        List<FormDO> list = formService.getFormList();
+        // 只返回 id、name 字段
+        return success(convertList(list, formDO -> new FormRespVO().setId(formDO.getId()).setName(formDO.getName())));
     }
 }
