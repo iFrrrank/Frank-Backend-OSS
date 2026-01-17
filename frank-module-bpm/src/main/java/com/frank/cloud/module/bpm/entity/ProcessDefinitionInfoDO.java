@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -92,4 +94,29 @@ public class ProcessDefinitionInfoDO extends BaseDO {
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private ModelMetaInfoVO.SummarySetting summarySetting;
+
+    /**
+     * 是否可见
+     * 目的：如果 false 不可见，则不展示在"发起流程"的列表里
+     */
+    private Boolean visible;
+
+    /**
+     * 可发起用户 Ids
+     * 关联 {@link AdminUserRespDTO#getId()} 字段的数组
+     * 如果为空，则表示“全部可以发起”！
+     * 它和 {@link #visible} 的区别在于：
+     * 1. {@link #visible} 只是决定是否可见。即使不可见，还是可以发起
+     * 2. startUserIds 决定某个用户是否可以发起。如果该用户不可发起，则他也是不可见的
+     */
+    // 为了可以使用 find_in_set 进行过滤
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> startUserIds;
+
+    /**
+     * 可发起部门编号数组
+     * 关联 {@link AdminUserRespDTO#getDeptId()} 字段的数组
+     */
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> startDeptIds;
 }

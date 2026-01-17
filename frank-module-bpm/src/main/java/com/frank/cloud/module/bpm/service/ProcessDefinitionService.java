@@ -60,4 +60,21 @@ public interface ProcessDefinitionService {
      * @return 流程定义列表
      */
     List<ProcessDefinitionInfoDO> getProcessDefinitionInfoList(Collection<String> ids);
+
+    /**
+     * 获取流程定义列表
+     *
+     * @param suspensionState 中断状态
+     * @return 流程定义列表
+     */
+    List<ProcessDefinition> getProcessDefinitionListBySuspensionState(Integer suspensionState);
+
+    /**
+     * 校验用户是否可以使用该流程定义，进行流程的发起
+     *
+     * @param processDefinition 流程定义
+     * @param userId            用户 Id
+     * @return 是否可以发起流程
+     */
+    boolean canUserStartProcessDefinition(ProcessDefinitionInfoDO processDefinition, Long userId);
 }

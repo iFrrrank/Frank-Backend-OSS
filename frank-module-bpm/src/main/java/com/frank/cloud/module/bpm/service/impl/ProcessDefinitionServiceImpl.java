@@ -4,10 +4,13 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.PageUtils;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
 import com.frank.cloud.module.bpm.mapper.ProcessDefinitionInfoMapper;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import org.flowable.common.engine.impl.db.SuspensionState;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
@@ -18,6 +21,7 @@ import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.addIfNotNull;
@@ -31,6 +35,9 @@ public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
 
     @Resource
     private ProcessDefinitionInfoMapper processDefinitionMapper;
+
+    @Resource
+    private AdminUserApi adminUserApi;
 
     /**
      * 获取流程定义分页列表
@@ -94,5 +101,53 @@ public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
     @Override
     public List<ProcessDefinitionInfoDO> getProcessDefinitionInfoList(Collection<String> ids) {
         return processDefinitionMapper.selectListByProcessDefinitionIds(ids);
+    }
+
+    /**
+     * 获取流程定义列表
+     *
+     * @param suspensionState 中断状态
+     * @return 流程定义列表
+     */
+    @Override
+    public List<ProcessDefinition> getProcessDefinitionListBySuspensionState(Integer suspensionState) {
+        // 拼接查询条件
+        ProcessDefinitionQuery query = repositoryService.createProcessDefinitionQuery();
+        if (Objects.equals(SuspensionState.SUSPENDED.getStateCode(), suspensionState)) {
+            query.suspended();
+        } else if (Objects.equals(SuspensionState.ACTIVE.getStateCode(), suspensionState)) {
+            query.active();
+        }
+        // 执行查询
+        // query.processDefinitionTenantId(FlowableUtils.getTenantId());
+        return query.list();
+    }
+
+    /**
+     * 校验用户是否可以使用该流程定义，进行流程的发起
+     *
+     * @param processDefinition 流程定义
+     * @param userId            用户 Id
+     * @return 是否可以发起流程
+     */
+    @Override
+    public boolean canUserStartProcessDefinition(ProcessDefinitionInfoDO processDefinition, Long userId) {
+        if (processDefinition == null) {
+            return false;
+        }
+
+        // 校验用户是否在允许发起的用户列表中
+        if (CollUtil.isNotEmpty(processDefinition.getStartUserIds())) {
+            return processDefinition.getStartUserIds().contains(userId);
+        }
+
+        // 校验用户是否在允许发起的部门列表中
+        if (CollUtil.isNotEmpty(processDefinition.getStartDeptIds())) {
+            AdminUserRespDTO user = adminUserApi.getUser(userId).getCheckedData();
+            return user != null && user.getDeptId() != null && processDefinition.getStartDeptIds().contains(user.getDeptId());
+        }
+
+        // 都为空，则所有人都可以发起
+        return true;
     }
 }

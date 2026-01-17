@@ -13,6 +13,7 @@ import com.frank.cloud.module.bpm.service.CategoryService;
 import com.frank.cloud.module.bpm.service.FormService;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
@@ -20,13 +21,17 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - 流程定义")
 @RestController
@@ -67,5 +72,33 @@ public class ProcessDefinitionController {
         // 获取 Form Map
         Map<Long, FormDO> formMap = formService.getFormMap(convertSet(processDefinitionMap.values(), ProcessDefinitionInfoDO::getFormId));
         return success(ProcessDefinitionConvert.INSTANCE.buildProcessDefinitionPage(pageResult, deploymentMap, processDefinitionMap, formMap, categoryMap));
+    }
+
+    /**
+     * 获取流程定义列表
+     *
+     * @param suspensionState 中断状态
+     * @return 流程定义列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取流程定义列表")
+    @Parameter(name = "suspensionState", description = "中断状态，参见 Flowable SuspensionState 枚举", required = true, example = "1")
+    public CommonResult<List<ProcessDefinitionRespVO>> getProcessDefinitionList(@RequestParam("suspensionState") Integer suspensionState) {
+        // 1.1 获得开启的流程定义
+        List<ProcessDefinition> list = processDefinitionService.getProcessDefinitionListBySuspensionState(suspensionState);
+        if (CollUtil.isEmpty(list)) {
+            return success(Collections.emptyList());
+        }
+        // 1.2 移除不可见的流程定义
+        Map<String, ProcessDefinitionInfoDO> processDefinitionMap = processDefinitionService.getProcessDefinitionInfoMap(convertSet(list, ProcessDefinition::getId));
+        Long userId = getLoginUserId();
+        list.removeIf(processDefinition -> {
+            ProcessDefinitionInfoDO processDefinitionInfo = processDefinitionMap.get(processDefinition.getId());
+            // 不存在 | visible 不可见 | 无权限发起
+            return processDefinitionInfo == null || Boolean.FALSE.equals(processDefinitionInfo.getVisible()) || !processDefinitionService.canUserStartProcessDefinition(processDefinitionInfo, userId);
+        });
+
+        // 2. 拼接 VO 返回
+        return success(ProcessDefinitionConvert.INSTANCE.buildProcessDefinitionList(list, null, processDefinitionMap, null, null));
     }
 }
