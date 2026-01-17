@@ -69,6 +69,17 @@ public class FormServiceImpl implements FormService {
     }
 
     /**
+     * 获取动态表单
+     *
+     * @param id 动态表单 Id
+     * @return 动态表单
+     */
+    @Override
+    public FormDO getForm(Long id) {
+        return formMapper.selectById(id);
+    }
+
+    /**
      * 校验表单项 Field，避免 Field 重复
      *
      * @param fields 表单项数组

@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.vo.FormSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface FormService {
      * @param id 动态表单 Id
      */
     void deleteForm(Long id);
+
+    /**
+     * 获取动态表单
+     *
+     * @param id 动态表单 Id
+     * @return 动态表单
+     */
+    FormDO getForm(Long id);
 }

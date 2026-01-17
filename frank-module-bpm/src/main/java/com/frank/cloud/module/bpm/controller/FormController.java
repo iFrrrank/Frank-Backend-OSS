@@ -1,6 +1,9 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.bpm.entity.FormDO;
+import com.frank.cloud.module.bpm.entity.vo.FormRespVO;
 import com.frank.cloud.module.bpm.entity.vo.FormSaveReqVO;
 import com.frank.cloud.module.bpm.service.FormService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -70,5 +74,20 @@ public class FormController {
     public CommonResult<Boolean> deleteForm(@RequestParam("id") Long id) {
         formService.deleteForm(id);
         return success(true);
+    }
+
+    /**
+     * 获取动态表单
+     *
+     * @param id 动态表单 Id
+     * @return 动态表单
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取动态表单")
+    @Parameter(name = "id", description = "动态表单 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('bpm:form:query')")
+    public CommonResult<FormRespVO> getForm(@RequestParam("id") Long id) {
+        FormDO form = formService.getForm(id);
+        return success(BeanUtils.toBean(form, FormRespVO.class));
     }
 }
