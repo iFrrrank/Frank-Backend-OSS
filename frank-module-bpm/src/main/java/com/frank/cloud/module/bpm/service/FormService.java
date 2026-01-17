@@ -1,5 +1,16 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.module.bpm.entity.vo.FormSaveReqVO;
+
+import javax.validation.Valid;
+
 public interface FormService {
 
+    /**
+     * 创建动态表单
+     *
+     * @param createReqVO 创建动态表单请求
+     * @return 动态表单 Id
+     */
+    Long createForm(@Valid FormSaveReqVO createReqVO);
 }

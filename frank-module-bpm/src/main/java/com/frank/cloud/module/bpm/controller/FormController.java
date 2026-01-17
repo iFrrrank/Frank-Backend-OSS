@@ -1,10 +1,41 @@
 package com.frank.cloud.module.bpm.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.bpm.entity.vo.FormSaveReqVO;
+import com.frank.cloud.module.bpm.service.FormService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - 动态表单")
 @RestController
-@RequestMapping("/module.bpm/form")
+@RequestMapping("/bpm/form")
+@Validated
 public class FormController {
 
+    @Resource
+    private FormService formService;
+
+    /**
+     * 创建动态表单
+     *
+     * @param createReqVO 创建动态表单请求
+     * @return 动态表单 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建动态表单")
+    @PreAuthorize("@ss.hasPermission('bpm:form:create')")
+    public CommonResult<Long> createForm(@Valid @RequestBody FormSaveReqVO createReqVO) {
+        return success(formService.createForm(createReqVO));
+    }
 }
