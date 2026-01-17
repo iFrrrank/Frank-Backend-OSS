@@ -10,6 +10,7 @@ import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
 import com.frank.cloud.module.bpm.mapper.ProcessDefinitionInfoMapper;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.common.engine.impl.db.SuspensionState;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.repository.Deployment;
@@ -149,5 +150,49 @@ public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
 
         // 都为空，则所有人都可以发起
         return true;
+    }
+
+    /**
+     * 获取流程定义 Id 对应的 ProcessDefinition
+     *
+     * @param id 流程定义 Id
+     * @return 流程定义
+     */
+    @Override
+    public ProcessDefinition getProcessDefinition(String id) {
+        return repositoryService.getProcessDefinition(id);
+    }
+
+    /**
+     * 获取流程定义标识对应激活的流程定义
+     *
+     * @param key 流程定义标识
+     * @return 激活的流程定义
+     */
+    @Override
+    public ProcessDefinition getActiveProcessDefinition(String key) {
+        return repositoryService.createProcessDefinitionQuery().processDefinitionKey(key).active().singleResult();
+    }
+
+    /**
+     * 获取流程定义信息
+     *
+     * @param id 流程定义 Id
+     * @return 流程定义信息
+     */
+    @Override
+    public ProcessDefinitionInfoDO getProcessDefinitionInfo(String id) {
+        return processDefinitionMapper.selectByProcessDefinitionId(id);
+    }
+
+    /**
+     * 获得流程定义对应的 BPMN
+     *
+     * @param id 流程定义 Id
+     * @return BPMN
+     */
+    @Override
+    public BpmnModel getProcessDefinitionBpmnModel(String id) {
+        return repositoryService.getBpmnModel(id);
     }
 }

@@ -15,6 +15,7 @@ import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.common.engine.impl.db.SuspensionState;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
@@ -116,5 +117,26 @@ public class ProcessDefinitionController {
         List<ProcessDefinition> list = processDefinitionService.getProcessDefinitionListBySuspensionState(SuspensionState.ACTIVE.getStateCode());
         // 拼接 VO 返回，只返回 id、name、key
         return success(convertList(list, definition -> new ProcessDefinitionRespVO().setId(definition.getId()).setName(definition.getName()).setKey(definition.getKey())));
+    }
+
+    /**
+     * 获取流程定义
+     *
+     * @param id  流程 Id
+     * @param key 流程定义标识
+     * @return 流程定义
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取流程定义")
+    @Parameter(name = "id", description = "流程 Id", required = true, example = "1024")
+    @Parameter(name = "key", description = "流程定义标识", required = true, example = "1024")
+    public CommonResult<ProcessDefinitionRespVO> getProcessDefinition(@RequestParam(value = "id", required = false) String id, @RequestParam(value = "key", required = false) String key) {
+        ProcessDefinition processDefinition = id != null ? processDefinitionService.getProcessDefinition(id) : processDefinitionService.getActiveProcessDefinition(key);
+        if (processDefinition == null) {
+            return success(null);
+        }
+        ProcessDefinitionInfoDO processDefinitionInfo = processDefinitionService.getProcessDefinitionInfo(processDefinition.getId());
+        BpmnModel bpmnModel = processDefinitionService.getProcessDefinitionBpmnModel(processDefinition.getId());
+        return success(ProcessDefinitionConvert.INSTANCE.buildProcessDefinition(processDefinition, null, processDefinitionInfo, null, null, bpmnModel));
     }
 }

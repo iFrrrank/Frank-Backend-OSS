@@ -3,6 +3,7 @@ package com.frank.cloud.module.bpm.service;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
+import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
 
@@ -77,4 +78,36 @@ public interface ProcessDefinitionService {
      * @return 是否可以发起流程
      */
     boolean canUserStartProcessDefinition(ProcessDefinitionInfoDO processDefinition, Long userId);
+
+    /**
+     * 获取流程定义 Id 对应的 ProcessDefinition
+     *
+     * @param id 流程定义 Id
+     * @return 流程定义
+     */
+    ProcessDefinition getProcessDefinition(String id);
+
+    /**
+     * 获取流程定义标识对应激活的流程定义
+     *
+     * @param key 流程定义标识
+     * @return 激活的流程定义
+     */
+    ProcessDefinition getActiveProcessDefinition(String key);
+
+    /**
+     * 获取流程定义信息
+     *
+     * @param id 流程定义 Id
+     * @return 流程定义信息
+     */
+    ProcessDefinitionInfoDO getProcessDefinitionInfo(String id);
+
+    /**
+     * 获得流程定义对应的 BPMN
+     *
+     * @param id 流程定义 Id
+     * @return BPMN
+     */
+    BpmnModel getProcessDefinitionBpmnModel(String id);
 }

@@ -13,4 +13,8 @@ public interface ProcessDefinitionInfoMapper extends BaseMapperX<ProcessDefiniti
     default List<ProcessDefinitionInfoDO> selectListByProcessDefinitionIds(Collection<String> processDefinitionIds) {
         return selectList(ProcessDefinitionInfoDO::getProcessDefinitionId, processDefinitionIds);
     }
+
+    default ProcessDefinitionInfoDO selectByProcessDefinitionId(String processDefinitionId) {
+        return selectOne(ProcessDefinitionInfoDO::getProcessDefinitionId, processDefinitionId);
+    }
 }
