@@ -1,0 +1,198 @@
+package com.frank.cloud.module.bpm.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.PageUtils;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
+import com.frank.cloud.module.bpm.mapper.ProcessDefinitionInfoMapper;
+import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.common.engine.impl.db.SuspensionState;
+import org.flowable.engine.RepositoryService;
+import org.flowable.engine.repository.Deployment;
+import org.flowable.engine.repository.ProcessDefinition;
+import org.flowable.engine.repository.ProcessDefinitionQuery;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.addIfNotNull;
+import static java.util.Collections.emptyList;
+
+@Service
+public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
+
+    @Resource
+    private RepositoryService repositoryService;
+
+    @Resource
+    private ProcessDefinitionInfoMapper processDefinitionMapper;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    /**
+     * 获取流程定义分页列表
+     *
+     * @param pageReqVO 流程定义分页请求
+     * @return 流程定义分页列表
+     */
+    @Override
+    public PageResult<ProcessDefinition> getProcessDefinitionPage(ProcessDefinitionPageReqVO pageReqVO) {
+        ProcessDefinitionQuery query = repositoryService.createProcessDefinitionQuery();
+        if (StrUtil.isNotBlank(pageReqVO.getKey())) {
+            query.processDefinitionKey(pageReqVO.getKey());
+        }
+        // 执行查询
+        long count = query.count();
+        if (count == 0) {
+            return PageResult.empty(count);
+        }
+        List<ProcessDefinition> list = query.orderByProcessDefinitionVersion().desc().listPage(PageUtils.getStart(pageReqVO), pageReqVO.getPageSize());
+        return new PageResult<>(list, count);
+    }
+
+    /**
+     * 获取 ids 对应的 Deployment 列表
+     *
+     * @param ids 部署 Ids
+     * @return 流程部署列表
+     */
+    @Override
+    public List<Deployment> getDeploymentList(Set<String> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return emptyList();
+        }
+        List<Deployment> list = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            addIfNotNull(list, getDeployment(id));
+        }
+        return list;
+    }
+
+    /**
+     * 获取流程部署
+     *
+     * @param id 部署 Id
+     * @return 流程部署
+     */
+    @Override
+    public Deployment getDeployment(String id) {
+        if (StrUtil.isEmpty(id)) {
+            return null;
+        }
+        return repositoryService.createDeploymentQuery().deploymentId(id).singleResult();
+    }
+
+    /**
+     * 获取流程定义列表
+     *
+     * @param ids 流程定义 Ids
+     * @return 流程定义列表
+     */
+    @Override
+    public List<ProcessDefinitionInfoDO> getProcessDefinitionInfoList(Collection<String> ids) {
+        return processDefinitionMapper.selectListByProcessDefinitionIds(ids);
+    }
+
+    /**
+     * 获取流程定义列表
+     *
+     * @param suspensionState 中断状态
+     * @return 流程定义列表
+     */
+    @Override
+    public List<ProcessDefinition> getProcessDefinitionListBySuspensionState(Integer suspensionState) {
+        // 拼接查询条件
+        ProcessDefinitionQuery query = repositoryService.createProcessDefinitionQuery();
+        if (Objects.equals(SuspensionState.SUSPENDED.getStateCode(), suspensionState)) {
+            query.suspended();
+        } else if (Objects.equals(SuspensionState.ACTIVE.getStateCode(), suspensionState)) {
+            query.active();
+        }
+        // 执行查询
+        // query.processDefinitionTenantId(FlowableUtils.getTenantId());
+        return query.list();
+    }
+
+    /**
+     * 校验用户是否可以使用该流程定义，进行流程的发起
+     *
+     * @param processDefinition 流程定义
+     * @param userId            用户 Id
+     * @return 是否可以发起流程
+     */
+    @Override
+    public boolean canUserStartProcessDefinition(ProcessDefinitionInfoDO processDefinition, Long userId) {
+        if (processDefinition == null) {
+            return false;
+        }
+
+        // 校验用户是否在允许发起的用户列表中
+        if (CollUtil.isNotEmpty(processDefinition.getStartUserIds())) {
+            return processDefinition.getStartUserIds().contains(userId);
+        }
+
+        // 校验用户是否在允许发起的部门列表中
+        if (CollUtil.isNotEmpty(processDefinition.getStartDeptIds())) {
+            AdminUserRespDTO user = adminUserApi.getUser(userId).getCheckedData();
+            return user != null && user.getDeptId() != null && processDefinition.getStartDeptIds().contains(user.getDeptId());
+        }
+
+        // 都为空，则所有人都可以发起
+        return true;
+    }
+
+    /**
+     * 获取流程定义 Id 对应的 ProcessDefinition
+     *
+     * @param id 流程定义 Id
+     * @return 流程定义
+     */
+    @Override
+    public ProcessDefinition getProcessDefinition(String id) {
+        return repositoryService.getProcessDefinition(id);
+    }
+
+    /**
+     * 获取流程定义标识对应激活的流程定义
+     *
+     * @param key 流程定义标识
+     * @return 激活的流程定义
+     */
+    @Override
+    public ProcessDefinition getActiveProcessDefinition(String key) {
+        return repositoryService.createProcessDefinitionQuery().processDefinitionKey(key).active().singleResult();
+    }
+
+    /**
+     * 获取流程定义信息
+     *
+     * @param id 流程定义 Id
+     * @return 流程定义信息
+     */
+    @Override
+    public ProcessDefinitionInfoDO getProcessDefinitionInfo(String id) {
+        return processDefinitionMapper.selectByProcessDefinitionId(id);
+    }
+
+    /**
+     * 获得流程定义对应的 BPMN
+     *
+     * @param id 流程定义 Id
+     * @return BPMN
+     */
+    @Override
+    public BpmnModel getProcessDefinitionBpmnModel(String id) {
+        return repositoryService.getBpmnModel(id);
+    }
+}

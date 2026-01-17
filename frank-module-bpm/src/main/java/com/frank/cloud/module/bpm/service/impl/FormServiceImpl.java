@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
@@ -14,6 +15,8 @@ import com.frank.cloud.module.constants.ErrorCodeConstants;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +92,20 @@ public class FormServiceImpl implements FormService {
     @Override
     public List<FormDO> getFormList() {
         return formMapper.selectList();
+    }
+
+    /**
+     * 获取动态表单列表
+     *
+     * @param ids 动态表单 Ids
+     * @return 动态表单列表
+     */
+    @Override
+    public List<FormDO> getFormList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return formMapper.selectByIds(ids);
     }
 
     /**

@@ -6,7 +6,11 @@ import com.frank.cloud.module.bpm.entity.vo.CategoryPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.CategorySaveReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface CategoryService {
 
@@ -62,4 +66,22 @@ public interface CategoryService {
      * @return 流程分类列表
      */
     List<CategoryDO> getCategoryListByStatus(Integer status);
+
+    /**
+     * 通过编码获取流程分类 Map
+     *
+     * @param codes 编号数组
+     * @return 流程分类 Map
+     */
+    default Map<String, CategoryDO> getCategoryMap(Collection<String> codes) {
+        return convertMap(getCategoryListByCode(codes), CategoryDO::getCode);
+    }
+
+    /**
+     * 通过编码获取流程分类列表
+     *
+     * @param codes 编号数组
+     * @return 流程分类列表
+     */
+    List<CategoryDO> getCategoryListByCode(Collection<String> codes);
 }

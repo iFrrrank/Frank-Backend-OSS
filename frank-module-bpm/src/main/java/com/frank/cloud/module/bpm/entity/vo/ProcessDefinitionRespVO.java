@@ -1,0 +1,75 @@
+package com.frank.cloud.module.bpm.entity.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Schema(description = "管理后台 - 流程定义 Response VO")
+@Data
+@Accessors(chain = true)
+@EqualsAndHashCode(callSuper = true)
+public class ProcessDefinitionRespVO extends ModelMetaInfoVO {
+
+    @Schema(description = "流程 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    private String id;
+
+    @Schema(description = "版本", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    private Integer version;
+
+    @Schema(description = "流程名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank")
+    private String name;
+
+    @Schema(description = "流程标识", requiredMode = Schema.RequiredMode.REQUIRED, example = "frank")
+    private String key;
+
+    @Schema(description = "流程分类", example = "1")
+    private String category;
+
+    @Schema(description = "流程分类名字", example = "请假")
+    private String categoryName;
+
+    @Schema(description = "流程模型的类型，参见 BpmModelTypeEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
+    private Integer modelType;
+
+    @Schema(description = "流程模型 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "ABC")
+    private String modelId;
+
+    @Schema(description = "表单的配置（JSON 字符串）。在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时，必须非空", requiredMode = Schema.RequiredMode.REQUIRED)
+    private String formConf;
+
+    @Schema(description = "表单项的数组（JSON 字符串的数组）。在表单类型为 {@link BpmModelFormTypeEnum#CUSTOM} 时，必须非空", requiredMode = Schema.RequiredMode.REQUIRED)
+    private List<String> formFields;
+
+    @Schema(description = "表单名字", example = "请假表单")
+    private String formName;
+
+    @Schema(description = "中断状态，参见 SuspensionState 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    private Integer suspensionState;
+
+    @Schema(description = "部署时间，需要从对应的 Deployment 读取，非必须返回")
+    private LocalDateTime deploymentTime;
+
+    @Schema(description = "BPMN XML，需要从对应的 BpmnModel 读取，非必须返回")
+    private String bpmnXml;
+
+    @Schema(description = "SIMPLE 设计器模型数据 json 格式，非必须返回")
+    private String simpleModel;
+
+    @Schema(description = "流程定义排序", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    private Long sort;
+
+    @Schema(description = "BPMN UserTask 用户任务")
+    @Data
+    public static class UserTask {
+
+        @Schema(description = "任务标识", requiredMode = Schema.RequiredMode.REQUIRED, example = "请假")
+        private String id;
+
+        @Schema(description = "任务名", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank")
+        private String name;
+    }
+}

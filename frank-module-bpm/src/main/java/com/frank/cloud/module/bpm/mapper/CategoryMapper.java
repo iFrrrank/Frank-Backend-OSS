@@ -7,6 +7,7 @@ import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.vo.CategoryPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
 import java.util.List;
 
 @Mapper
@@ -31,5 +32,9 @@ public interface CategoryMapper extends BaseMapperX<CategoryDO> {
 
     default List<CategoryDO> selectListByStatus(Integer status) {
         return selectList(CategoryDO::getStatus, status);
+    }
+
+    default List<CategoryDO> selectListByCode(Collection<String> codes) {
+        return selectList(CategoryDO::getCode, codes);
     }
 }

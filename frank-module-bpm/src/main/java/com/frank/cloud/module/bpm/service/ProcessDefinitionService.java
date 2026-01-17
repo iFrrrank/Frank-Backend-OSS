@@ -1,0 +1,113 @@
+package com.frank.cloud.module.bpm.service;
+
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
+import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.engine.repository.Deployment;
+import org.flowable.engine.repository.ProcessDefinition;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+
+public interface ProcessDefinitionService {
+
+    /**
+     * 获取流程定义分页列表
+     *
+     * @param pageReqVO 流程定义分页请求
+     * @return 流程定义分页列表
+     */
+    PageResult<ProcessDefinition> getProcessDefinitionPage(ProcessDefinitionPageReqVO pageReqVO);
+
+    /**
+     * 获取 ids 对应的 Deployment Map
+     *
+     * @param ids 部署 Ids
+     * @return 流程部署 Map
+     */
+    default Map<String, Deployment> getDeploymentMap(Set<String> ids) {
+        return convertMap(getDeploymentList(ids), Deployment::getId);
+    }
+
+    /**
+     * 获取 ids 对应的 Deployment 列表
+     *
+     * @param ids 部署 Ids
+     * @return 流程部署列表
+     */
+    List<Deployment> getDeploymentList(Set<String> ids);
+
+    /**
+     * 获取流程部署
+     *
+     * @param id 部署 Id
+     * @return 流程部署
+     */
+    Deployment getDeployment(String id);
+
+    default Map<String, ProcessDefinitionInfoDO> getProcessDefinitionInfoMap(Set<String> ids) {
+        return convertMap(getProcessDefinitionInfoList(ids), ProcessDefinitionInfoDO::getProcessDefinitionId);
+    }
+
+    /**
+     * 获取流程定义列表
+     *
+     * @param ids 流程定义 Ids
+     * @return 流程定义列表
+     */
+    List<ProcessDefinitionInfoDO> getProcessDefinitionInfoList(Collection<String> ids);
+
+    /**
+     * 获取流程定义列表
+     *
+     * @param suspensionState 中断状态
+     * @return 流程定义列表
+     */
+    List<ProcessDefinition> getProcessDefinitionListBySuspensionState(Integer suspensionState);
+
+    /**
+     * 校验用户是否可以使用该流程定义，进行流程的发起
+     *
+     * @param processDefinition 流程定义
+     * @param userId            用户 Id
+     * @return 是否可以发起流程
+     */
+    boolean canUserStartProcessDefinition(ProcessDefinitionInfoDO processDefinition, Long userId);
+
+    /**
+     * 获取流程定义 Id 对应的 ProcessDefinition
+     *
+     * @param id 流程定义 Id
+     * @return 流程定义
+     */
+    ProcessDefinition getProcessDefinition(String id);
+
+    /**
+     * 获取流程定义标识对应激活的流程定义
+     *
+     * @param key 流程定义标识
+     * @return 激活的流程定义
+     */
+    ProcessDefinition getActiveProcessDefinition(String key);
+
+    /**
+     * 获取流程定义信息
+     *
+     * @param id 流程定义 Id
+     * @return 流程定义信息
+     */
+    ProcessDefinitionInfoDO getProcessDefinitionInfo(String id);
+
+    /**
+     * 获得流程定义对应的 BPMN
+     *
+     * @param id 流程定义 Id
+     * @return BPMN
+     */
+    BpmnModel getProcessDefinitionBpmnModel(String id);
+}
