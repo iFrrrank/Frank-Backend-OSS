@@ -3,12 +3,14 @@ package com.frank.cloud.module.bpm.entity.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Schema(description = "管理后台 - 流程定义 Response VO")
 @Data
+@Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
 public class ProcessDefinitionRespVO extends ModelMetaInfoVO {
 
