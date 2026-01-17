@@ -56,6 +56,19 @@ public class FormServiceImpl implements FormService {
     }
 
     /**
+     * 删除动态表单
+     *
+     * @param id 动态表单 Id
+     */
+    @Override
+    public void deleteForm(Long id) {
+        // 校验表单是否存在
+        validateFormExists(id);
+        // 删除
+        formMapper.deleteById(id);
+    }
+
+    /**
      * 校验表单项 Field，避免 Field 重复
      *
      * @param fields 表单项数组

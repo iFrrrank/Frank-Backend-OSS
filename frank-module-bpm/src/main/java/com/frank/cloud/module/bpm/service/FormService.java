@@ -20,4 +20,11 @@ public interface FormService {
      * @param updateReqVO 更新动态表单请求
      */
     void updateForm(@Valid FormSaveReqVO updateReqVO);
+
+    /**
+     * 删除动态表单
+     *
+     * @param id 动态表单 Id
+     */
+    void deleteForm(Long id);
 }
