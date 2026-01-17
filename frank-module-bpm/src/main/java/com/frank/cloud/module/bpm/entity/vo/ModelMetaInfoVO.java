@@ -166,11 +166,11 @@ public class ModelMetaInfoVO {
 
         @Schema(description = "请求头参数设置", example = "[]")
         @Valid
-        private List<BpmSimpleModelNodeVO.HttpRequestParam> header;
+        private List<SimpleModelNodeVO.HttpRequestParam> header;
 
         @Schema(description = "请求头参数设置", example = "[]")
         @Valid
-        private List<BpmSimpleModelNodeVO.HttpRequestParam> body;
+        private List<SimpleModelNodeVO.HttpRequestParam> body;
 
         /**
          * 请求返回处理设置，用于修改流程表单值

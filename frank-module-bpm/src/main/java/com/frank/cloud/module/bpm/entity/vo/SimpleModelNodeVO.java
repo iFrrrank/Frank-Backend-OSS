@@ -34,7 +34,7 @@ import java.util.Set;
 @Schema(description = "管理后台 - 仿钉钉流程设计模型节点 VO")
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class BpmSimpleModelNodeVO {
+public class SimpleModelNodeVO {
 
     @Schema(description = "模型节点 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "StartEvent_1")
     @NotEmpty(message = "模型节点编号不能为空")
@@ -53,7 +53,7 @@ public class BpmSimpleModelNodeVO {
 
     // 补充说明：在该模型下，子节点有且仅有一个，不会有多个
     @Schema(description = "子节点")
-    private BpmSimpleModelNodeVO childNode;
+    private SimpleModelNodeVO childNode;
 
     // 用于审批，抄送节点
     @Schema(description = "候选人策略", example = "30")
@@ -134,7 +134,7 @@ public class BpmSimpleModelNodeVO {
 
     // 补充说明：有且仅有条件、并行、包容分支会使用
     @Schema(description = "条件节点")
-    private List<BpmSimpleModelNodeVO> conditionNodes;
+    private List<SimpleModelNodeVO> conditionNodes;
 
     /**
      * 条件节点设置
