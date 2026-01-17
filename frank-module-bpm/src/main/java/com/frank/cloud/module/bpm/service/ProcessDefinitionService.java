@@ -1,0 +1,63 @@
+package com.frank.cloud.module.bpm.service;
+
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
+import org.flowable.engine.repository.Deployment;
+import org.flowable.engine.repository.ProcessDefinition;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+
+public interface ProcessDefinitionService {
+
+    /**
+     * 获取流程定义分页列表
+     *
+     * @param pageReqVO 流程定义分页请求
+     * @return 流程定义分页列表
+     */
+    PageResult<ProcessDefinition> getProcessDefinitionPage(ProcessDefinitionPageReqVO pageReqVO);
+
+    /**
+     * 获取 ids 对应的 Deployment Map
+     *
+     * @param ids 部署 Ids
+     * @return 流程部署 Map
+     */
+    default Map<String, Deployment> getDeploymentMap(Set<String> ids) {
+        return convertMap(getDeploymentList(ids), Deployment::getId);
+    }
+
+    /**
+     * 获取 ids 对应的 Deployment 列表
+     *
+     * @param ids 部署 Ids
+     * @return 流程部署列表
+     */
+    List<Deployment> getDeploymentList(Set<String> ids);
+
+    /**
+     * 获取流程部署
+     *
+     * @param id 部署 Id
+     * @return 流程部署
+     */
+    Deployment getDeployment(String id);
+
+    default Map<String, ProcessDefinitionInfoDO> getProcessDefinitionInfoMap(Set<String> ids) {
+        return convertMap(getProcessDefinitionInfoList(ids), ProcessDefinitionInfoDO::getProcessDefinitionId);
+    }
+
+    /**
+     * 获取流程定义列表
+     *
+     * @param ids 流程定义 Ids
+     * @return 流程定义列表
+     */
+    List<ProcessDefinitionInfoDO> getProcessDefinitionInfoList(Collection<String> ids);
+}

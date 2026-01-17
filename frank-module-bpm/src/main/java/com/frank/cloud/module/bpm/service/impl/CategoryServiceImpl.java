@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -13,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -135,6 +138,20 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public List<CategoryDO> getCategoryListByStatus(Integer status) {
         return categoryMapper.selectListByStatus(status);
+    }
+
+    /**
+     * 通过编码获取流程分类列表
+     *
+     * @param codes 编号数组
+     * @return 流程分类列表
+     */
+    @Override
+    public List<CategoryDO> getCategoryListByCode(Collection<String> codes) {
+        if (CollUtil.isEmpty(codes)) {
+            return Collections.emptyList();
+        }
+        return categoryMapper.selectListByCode(codes);
     }
 
     /**

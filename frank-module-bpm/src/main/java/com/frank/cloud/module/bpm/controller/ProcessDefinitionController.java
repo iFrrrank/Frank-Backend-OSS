@@ -1,0 +1,71 @@
+package com.frank.cloud.module.bpm.controller;
+
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.bpm.entity.CategoryDO;
+import com.frank.cloud.module.bpm.entity.FormDO;
+import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.convert.ProcessDefinitionConvert;
+import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionRespVO;
+import com.frank.cloud.module.bpm.service.CategoryService;
+import com.frank.cloud.module.bpm.service.FormService;
+import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.flowable.engine.repository.Deployment;
+import org.flowable.engine.repository.ProcessDefinition;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+
+@Tag(name = "管理后台 - 流程定义")
+@RestController
+@RequestMapping("/bpm/process-definition")
+@Validated
+public class ProcessDefinitionController {
+
+    @Resource
+    private ProcessDefinitionService processDefinitionService;
+
+    @Resource
+    private FormService formService;
+
+    @Resource
+    private CategoryService categoryService;
+
+    /**
+     * 获取流程定义分页列表
+     *
+     * @param pageReqVO 流程定义分页请求
+     * @return 流程定义分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取流程定义分页列表")
+    @PreAuthorize("@ss.hasPermission('bpm:process-definition:query')")
+    public CommonResult<PageResult<ProcessDefinitionRespVO>> getProcessDefinitionPage(ProcessDefinitionPageReqVO pageReqVO) {
+        PageResult<ProcessDefinition> pageResult = processDefinitionService.getProcessDefinitionPage(pageReqVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty(pageResult.getTotal()));
+        }
+
+        // 获取 Category Map
+        Map<String, CategoryDO> categoryMap = categoryService.getCategoryMap(convertSet(pageResult.getList(), ProcessDefinition::getCategory));
+        // 获取 Deployment Map
+        Map<String, Deployment> deploymentMap = processDefinitionService.getDeploymentMap(convertSet(pageResult.getList(), ProcessDefinition::getDeploymentId));
+        // 获取 BpmProcessDefinitionInfoDO Map
+        Map<String, ProcessDefinitionInfoDO> processDefinitionMap = processDefinitionService.getProcessDefinitionInfoMap(convertSet(pageResult.getList(), ProcessDefinition::getId));
+        // 获取 Form Map
+        Map<Long, FormDO> formMap = formService.getFormMap(convertSet(processDefinitionMap.values(), ProcessDefinitionInfoDO::getFormId));
+        return success(ProcessDefinitionConvert.INSTANCE.buildProcessDefinitionPage(pageResult, deploymentMap, processDefinitionMap, formMap, categoryMap));
+    }
+}
