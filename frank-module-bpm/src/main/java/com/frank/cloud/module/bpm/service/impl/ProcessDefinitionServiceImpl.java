@@ -3,17 +3,23 @@ package com.frank.cloud.module.bpm.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.object.PageUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
+import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants;
 import com.frank.cloud.module.bpm.mapper.ProcessDefinitionInfoMapper;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.common.engine.impl.db.SuspensionState;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.repository.Deployment;
+import org.flowable.engine.repository.Model;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
 import org.springframework.stereotype.Service;
@@ -25,9 +31,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.addIfNotNull;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_DEFINITION_KEY_NOT_MATCH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_DEFINITION_NAME_NOT_MATCH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_DEFINITION_NOT_EXISTS;
 import static java.util.Collections.emptyList;
 
+@Slf4j
 @Service
 public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
 
@@ -219,5 +230,93 @@ public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
     @Override
     public void updateProcessDefinitionSortByModelId(String modelId, Long sort) {
         processDefinitionMapper.updateByModelId(modelId, new ProcessDefinitionInfoDO().setSort(sort));
+    }
+
+    /**
+     * 基于流程模型，创建流程定义
+     *
+     * @param model         流程模型
+     * @param modelMetaInfo 流程模型元信息
+     * @param bpmnBytes     BPMN XML 字节数组
+     * @param simpleJson    流程模型 JSON 数据
+     * @param form          流程表单
+     * @return 流程定义 Id
+     */
+    @Override
+    public String createProcessDefinition(Model model, ModelMetaInfoVO modelMetaInfo, byte[] bpmnBytes, String simpleJson, FormDO form) {
+        // 创建 Deployment 部署
+        Deployment deploy = repositoryService.createDeployment()
+                .key(model.getKey()).name(model.getName()).category(model.getCategory())
+                .addBytes(model.getKey() + BpmnModelConstants.BPMN_FILE_SUFFIX, bpmnBytes)
+                // 禁用 XML Schema 验证，因为有自定义的属性
+                .disableSchemaValidation().deploy();
+
+        // 设置 ProcessDefinition 的 category 分类
+        ProcessDefinition definition = repositoryService.createProcessDefinitionQuery().deploymentId(deploy.getId()).singleResult();
+        repositoryService.setProcessDefinitionCategory(definition.getId(), model.getCategory());
+        // 注意 1、ProcessDefinition 的 key 和 name 是通过 BPMN 中的 <bpmn2:process /> 的 id 和 name 决定
+        // 注意 2、目前该项目的设计上，需要保证 Model、Deployment、ProcessDefinition 使用相同的 key，保证关联性。否则，会导致 ProcessDefinition 的分页无法查询到。
+        if (!Objects.equals(definition.getKey(), model.getKey())) {
+            throw exception(PROCESS_DEFINITION_KEY_NOT_MATCH, model.getKey(), definition.getKey());
+        }
+        if (!Objects.equals(definition.getName(), model.getName())) {
+            throw exception(PROCESS_DEFINITION_NAME_NOT_MATCH, model.getName(), definition.getName());
+        }
+
+        // 插入拓展表
+        ProcessDefinitionInfoDO definitionDO = BeanUtils.toBean(modelMetaInfo, ProcessDefinitionInfoDO.class)
+                .setModelId(model.getId()).setCategory(model.getCategory()).setProcessDefinitionId(definition.getId())
+                .setModelType(modelMetaInfo.getType()).setSimpleModel(simpleJson);
+        if (form != null) {
+            definitionDO.setFormFields(form.getFields()).setFormConf(form.getConf());
+        }
+        processDefinitionMapper.insert(definitionDO);
+        return definition.getId();
+    }
+
+    /**
+     * 获取 deploymentId 对应的 ProcessDefinition
+     *
+     * @param deploymentId 流程部署 Id
+     * @return 流程定义
+     */
+    @Override
+    public ProcessDefinition getProcessDefinitionByDeploymentId(String deploymentId) {
+        if (StrUtil.isEmpty(deploymentId)) {
+            return null;
+        }
+        return repositoryService.createProcessDefinitionQuery().deploymentId(deploymentId).singleResult();
+    }
+
+    /**
+     * 更新流程定义状态
+     *
+     * @param id    流程定义 Id
+     * @param state 流程定义状态
+     */
+    @Override
+    public void updateProcessDefinitionState(String id, Integer state) {
+        ProcessDefinition processDefinition = repositoryService.getProcessDefinition(id);
+        if (processDefinition == null) {
+            throw exception(PROCESS_DEFINITION_NOT_EXISTS);
+        }
+
+        // 激活
+        if (Objects.equals(SuspensionState.ACTIVE.getStateCode(), state)) {
+            if (processDefinition.isSuspended()) {
+                repositoryService.activateProcessDefinitionById(id, false, null);
+            }
+            return;
+        }
+        // 挂起
+        if (Objects.equals(SuspensionState.SUSPENDED.getStateCode(), state)) {
+            // suspendProcessInstances = false，进行中的任务，不进行挂起。
+            // 原因：只要新的流程不允许发起即可，老流程继续可以执行。
+            if (!processDefinition.isSuspended()) {
+                repositoryService.suspendProcessDefinitionById(id, false, null);
+            }
+            return;
+        }
+        log.error("[updateProcessDefinitionState][流程定义({})修改未知状态({})]", id, state);
     }
 }

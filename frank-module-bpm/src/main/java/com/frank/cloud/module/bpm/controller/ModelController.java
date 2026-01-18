@@ -113,6 +113,21 @@ public class ModelController {
     }
 
     /**
+     * 部署模型
+     *
+     * @param id 流程模型 Id
+     * @return 部署模型是否成功
+     */
+    @PostMapping("/deploy")
+    @Operation(summary = "部署模型")
+    @Parameter(name = "id", description = "流程模型 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('bpm:model:deploy')")
+    public CommonResult<Boolean> deployModel(@RequestParam("id") String id) {
+        modelService.deployModel(getLoginUserId(), id);
+        return success(true);
+    }
+
+    /**
      * 获取模型分页列表
      *
      * @param name 模型名称

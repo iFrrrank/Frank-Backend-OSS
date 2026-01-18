@@ -34,6 +34,14 @@ public interface ModelService {
     void updateModelSortBatch(Long userId, List<String> ids);
 
     /**
+     * 将流程模型部署成一个流程定义
+     *
+     * @param userId 用户 Id
+     * @param id     流程模型 Id
+     */
+    void deployModel(Long userId, String id);
+
+    /**
      * 修改流程模型的 BPMN XML
      *
      * @param id      流程模型 Id

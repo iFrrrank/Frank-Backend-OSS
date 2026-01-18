@@ -6,28 +6,44 @@ import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.common.util.validation.ValidationUtils;
+import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
+import com.frank.cloud.module.bpm.framework.flowable.core.candidate.BpmTaskCandidateInvoker;
+import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmTaskCandidateStrategyEnum;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.SimpleModelUtils;
+import com.frank.cloud.module.bpm.service.FormService;
 import com.frank.cloud.module.bpm.service.ModelService;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import com.frank.cloud.module.enums.BpmModelFormTypeEnum;
 import com.frank.cloud.module.enums.BpmModelTypeEnum;
 import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.bpmn.model.StartEvent;
+import org.flowable.bpmn.model.UserTask;
+import org.flowable.common.engine.impl.db.SuspensionState;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.repository.Model;
 import org.flowable.engine.repository.ModelQuery;
+import org.flowable.engine.repository.ProcessDefinition;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseCandidateStrategy;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FORM_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_DEPLOY_FAIL_BPMN_START_EVENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_DEPLOY_FAIL_BPMN_USER_TASK_NAME_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_DEPLOY_FAIL_FIRST_USER_TASK_CANDIDATE_STRATEGY_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_DEPLOY_FAIL_FORM_NOT_CONFIG;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_VALID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_NOT_EXISTS;
@@ -41,6 +57,12 @@ public class ModelServiceImpl implements ModelService {
 
     @Resource
     private ProcessDefinitionService processDefinitionService;
+
+    @Resource
+    private FormService formService;
+
+    @Resource
+    private BpmTaskCandidateInvoker taskCandidateInvoker;
 
     /**
      * 新建流程模型
@@ -121,6 +143,40 @@ public class ModelServiceImpl implements ModelService {
             processDefinitionService.updateProcessDefinitionSortByModelId(model.getId(), sort);
             sort--;
         }
+    }
+
+    /**
+     * 将流程模型部署成一个流程定义
+     *
+     * @param userId 用户 Id
+     * @param id     流程模型 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class) // 因为进行多个操作，所以开启事务
+    public void deployModel(Long userId, String id) {
+        // 1.1 校验流程模型存在
+        Model model = validateModelManager(id, userId);
+        ModelMetaInfoVO metaInfo = ModelConvert.INSTANCE.parseMetaInfo(model);
+        // 1.2 校验流程图
+        byte[] bpmnBytes = getModelBpmnXML(model.getId());
+        validateBpmnXml(bpmnBytes, metaInfo.getType());
+        // 1.3 校验表单已配
+        FormDO form = validateFormConfig(metaInfo);
+        // 1.4 校验任务分配规则已配置
+        taskCandidateInvoker.validateBpmnConfig(bpmnBytes);
+        // 1.5 获取仿钉钉流程设计器模型数据
+        String simpleJson = getModelSimpleJson(model.getId());
+
+        // 2.1 创建流程定义
+        String definitionId = processDefinitionService.createProcessDefinition(model, metaInfo, bpmnBytes, simpleJson, form);
+
+        // 2.2 将老的流程定义进行挂起。也就是说，只有最新部署的流程定义，才可以发起任务。
+        updateProcessDefinitionSuspended(model.getDeploymentId());
+
+        // 2.3 更新 model 的 deploymentId，进行关联
+        ProcessDefinition definition = processDefinitionService.getProcessDefinition(definitionId);
+        model.setDeploymentId(definition.getDeploymentId());
+        repositoryService.saveModel(model);
     }
 
     /**
@@ -289,5 +345,84 @@ public class ModelServiceImpl implements ModelService {
             throw exception(MODEL_UPDATE_FAIL_NOT_MANAGER, model.getName());
         }
         return model;
+    }
+
+    /**
+     * 校验流程模型的 BPMN XML
+     *
+     * @param bpmnBytes 流程模型 BPMN XML
+     * @param type      流程模型类型
+     */
+    private void validateBpmnXml(byte[] bpmnBytes, Integer type) {
+        BpmnModel bpmnModel = BpmnModelUtils.getBpmnModel(bpmnBytes);
+        if (bpmnModel == null) {
+            throw exception(MODEL_NOT_EXISTS);
+        }
+        // 1. 没有 StartEvent
+        StartEvent startEvent = BpmnModelUtils.getStartEvent(bpmnModel);
+        if (startEvent == null) {
+            throw exception(MODEL_DEPLOY_FAIL_BPMN_START_EVENT_NOT_EXISTS);
+        }
+        // 2. 校验 UserTask 的 name 都配置了
+        List<UserTask> userTasks = BpmnModelUtils.getBpmnModelElements(bpmnModel, UserTask.class);
+        userTasks.forEach(userTask -> {
+            if (StrUtil.isEmpty(userTask.getName())) {
+                throw exception(MODEL_DEPLOY_FAIL_BPMN_USER_TASK_NAME_NOT_EXISTS, userTask.getId());
+            }
+        });
+        // 3. 校验第一个用户任务节点的规则类型是否为"审批人自选"，BPMN 设计器，校验第一个用户任务节点，SIMPLE 设计器，第一个节点固定为发起人所以校验第二个用户任务节点
+        UserTask firUserTask = CollUtil.get(userTasks, BpmModelTypeEnum.BPMN.getType().equals(type) ? 0 : 1);
+        if (firUserTask == null) {
+            return;
+        }
+        Integer candidateStrategy = parseCandidateStrategy(firUserTask);
+        if (Objects.equals(candidateStrategy, BpmTaskCandidateStrategyEnum.APPROVE_USER_SELECT.getStrategy())) {
+            throw exception(MODEL_DEPLOY_FAIL_FIRST_USER_TASK_CANDIDATE_STRATEGY_ERROR, firUserTask.getName());
+        }
+    }
+
+    /**
+     * 校验流程表单已配置
+     *
+     * @param metaInfo 流程模型元数据
+     * @return 表单配置
+     */
+    private FormDO validateFormConfig(ModelMetaInfoVO metaInfo) {
+        if (metaInfo == null || metaInfo.getFormType() == null) {
+            throw exception(MODEL_DEPLOY_FAIL_FORM_NOT_CONFIG);
+        }
+        // 校验表单存在
+        if (Objects.equals(metaInfo.getFormType(), BpmModelFormTypeEnum.NORMAL.getType())) {
+            if (metaInfo.getFormId() == null) {
+                throw exception(MODEL_DEPLOY_FAIL_FORM_NOT_CONFIG);
+            }
+            FormDO form = formService.getForm(metaInfo.getFormId());
+            if (form == null) {
+                throw exception(FORM_NOT_EXISTS);
+            }
+            return form;
+        } else {
+            if (StrUtil.isEmpty(metaInfo.getFormCustomCreatePath()) || StrUtil.isEmpty(metaInfo.getFormCustomViewPath())) {
+                throw exception(MODEL_DEPLOY_FAIL_FORM_NOT_CONFIG);
+            }
+            return null;
+        }
+    }
+
+    /**
+     * 挂起 deploymentId 对应的流程定义
+     * 注意：这里一个 deploymentId 只关联一个流程定义
+     *
+     * @param deploymentId 流程部署 Id
+     */
+    private void updateProcessDefinitionSuspended(String deploymentId) {
+        if (StrUtil.isEmpty(deploymentId)) {
+            return;
+        }
+        ProcessDefinition oldDefinition = processDefinitionService.getProcessDefinitionByDeploymentId(deploymentId);
+        if (oldDefinition == null) {
+            return;
+        }
+        processDefinitionService.updateProcessDefinitionState(oldDefinition.getId(), SuspensionState.SUSPENDED.getStateCode());
     }
 }
