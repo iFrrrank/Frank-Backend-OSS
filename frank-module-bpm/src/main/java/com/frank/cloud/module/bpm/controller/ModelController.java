@@ -190,6 +190,19 @@ public class ModelController {
     }
 
     /**
+     * 获取仿钉钉流程设计模型
+     *
+     * @param modelId 流程模型 Id
+     * @return 仿钉钉流程设计模型结构
+     */
+    @GetMapping("/simple/get")
+    @Operation(summary = "获取仿钉钉流程设计模型")
+    @Parameter(name = "modelId", description = "流程模型 Id", required = true, example = "a2c5eee0-eb6c-11ee-abf4-0c37967c420a")
+    public CommonResult<SimpleModelNodeVO> getSimpleModel(@RequestParam("id") String modelId) {
+        return success(modelService.getSimpleModel(modelId));
+    }
+
+    /**
      * 获取模型分页列表
      *
      * @param name 模型名称
