@@ -1,10 +1,13 @@
 package com.frank.cloud.module.bpm.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionPageReqVO;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.engine.repository.Deployment;
+import org.flowable.engine.repository.Model;
 import org.flowable.engine.repository.ProcessDefinition;
 
 import java.util.Collection;
@@ -110,4 +113,48 @@ public interface ProcessDefinitionService {
      * @return BPMN
      */
     BpmnModel getProcessDefinitionBpmnModel(String id);
+
+    /**
+     * 获取 deploymentIds 对应的 ProcessDefinition 列表
+     *
+     * @param deploymentIds 流程部署 Ids
+     * @return 流程定义列表
+     */
+    List<ProcessDefinition> getProcessDefinitionListByDeploymentIds(Set<String> deploymentIds);
+
+    /**
+     * 通过模型 Id 更新 ProcessDefinition 排序
+     *
+     * @param modelId 流程模型 Id
+     * @param sort    排序编号
+     */
+    void updateProcessDefinitionSortByModelId(String modelId, Long sort);
+
+    /**
+     * 基于流程模型，创建流程定义
+     *
+     * @param model         流程模型
+     * @param modelMetaInfo 流程模型元信息
+     * @param bpmnBytes     BPMN XML 字节数组
+     * @param simpleJson    流程模型 JSON 数据
+     * @param form          流程表单
+     * @return 流程定义 Id
+     */
+    String createProcessDefinition(Model model, ModelMetaInfoVO modelMetaInfo, byte[] bpmnBytes, String simpleJson, FormDO form);
+
+    /**
+     * 获取 deploymentId 对应的 ProcessDefinition
+     *
+     * @param deploymentId 流程部署 Id
+     * @return 流程定义
+     */
+    ProcessDefinition getProcessDefinitionByDeploymentId(String deploymentId);
+
+    /**
+     * 更新流程定义状态
+     *
+     * @param id    流程定义 Id
+     * @param state 流程定义状态
+     */
+    void updateProcessDefinitionState(String id, Integer state);
 }

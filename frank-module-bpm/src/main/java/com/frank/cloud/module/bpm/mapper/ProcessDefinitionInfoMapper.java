@@ -1,6 +1,7 @@
 package com.frank.cloud.module.bpm.mapper;
 
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -16,5 +17,9 @@ public interface ProcessDefinitionInfoMapper extends BaseMapperX<ProcessDefiniti
 
     default ProcessDefinitionInfoDO selectByProcessDefinitionId(String processDefinitionId) {
         return selectOne(ProcessDefinitionInfoDO::getProcessDefinitionId, processDefinitionId);
+    }
+
+    default void updateByModelId(String modelId, ProcessDefinitionInfoDO updateObj) {
+        update(updateObj, new LambdaQueryWrapperX<ProcessDefinitionInfoDO>().eq(ProcessDefinitionInfoDO::getModelId, modelId));
     }
 }

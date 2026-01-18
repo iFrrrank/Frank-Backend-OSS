@@ -4,11 +4,14 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Data
 @ToString
@@ -44,8 +47,8 @@ public class FormDO extends BaseDO {
     /**
      * 表单项的数组
      */
-    @TableField("fields")
-    private String fields;
+    @TableField(value = "fields", typeHandler = JacksonTypeHandler.class)
+    private List<String> fields;
 
     /**
      * 备注

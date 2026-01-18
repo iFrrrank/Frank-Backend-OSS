@@ -48,4 +48,9 @@ public class ValidationUtils {
             throw new ConstraintViolationException(constraintViolations);
         }
     }
+
+    @SuppressWarnings("checkstyle:AbbreviationAsWordInName")
+    public static boolean isXmlNCName(String str) {
+        return StringUtils.hasText(str) && PATTERN_XML_NCNAME.matcher(str).matches();
+    }
 }

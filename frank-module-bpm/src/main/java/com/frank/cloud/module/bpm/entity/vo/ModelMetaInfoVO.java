@@ -8,6 +8,7 @@ import com.frank.cloud.module.enums.BpmModelFormTypeEnum;
 import com.frank.cloud.module.enums.BpmModelTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.hibernate.validator.constraints.URL;
 
 import javax.validation.Valid;
@@ -21,6 +22,7 @@ import java.util.List;
  * 最终，它的字段和 {@link ProcessDefinitionInfoDO} 是一致的
  */
 @Data
+@Accessors(chain = true)
 public class ModelMetaInfoVO {
 
     @Schema(description = "流程图标", example = "https://www.frank.tech.cn/xxx.png")

@@ -9,10 +9,12 @@ import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
+import com.frank.cloud.module.enums.BpmModelTypeEnum;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+import org.flowable.engine.repository.ProcessDefinition;
 
 import java.util.List;
 
@@ -119,4 +121,36 @@ public class ProcessDefinitionInfoDO extends BaseDO {
      */
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> startDeptIds;
+
+    /**
+     * 可管理用户 Ids
+     * 关联 {@link AdminUserRespDTO#getId()} 字段的数组
+     */
+    // 为了可以使用 find_in_set 进行过滤
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> managerUserIds;
+
+    /**
+     * 排序值
+     */
+    private Long sort;
+
+    /**
+     * 流程分类编码
+     * 关联 {@link CategoryDO#getCode()}
+     * 为什么要存储？原因是，{@link ProcessDefinition#getCategory()} 无法设置
+     */
+    private String category;
+
+    /**
+     * 流程模型的类型
+     * 枚举 {@link BpmModelTypeEnum}
+     */
+    private Integer modelType;
+
+    /**
+     * SIMPLE 设计器模型数据 json 格式
+     * 目的：当使用仿钉钉设计器时。流程模型发布的时候，需要保存流程模型设计器的快照数据。
+     */
+    private String simpleModel;
 }
