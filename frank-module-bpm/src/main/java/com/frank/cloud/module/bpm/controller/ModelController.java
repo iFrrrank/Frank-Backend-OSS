@@ -1,0 +1,107 @@
+package com.frank.cloud.module.bpm.controller;
+
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.bpm.entity.CategoryDO;
+import com.frank.cloud.module.bpm.entity.FormDO;
+import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
+import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
+import com.frank.cloud.module.bpm.entity.vo.ModelRespVO;
+import com.frank.cloud.module.bpm.service.CategoryService;
+import com.frank.cloud.module.bpm.service.FormService;
+import com.frank.cloud.module.bpm.service.ModelService;
+import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.flowable.engine.repository.Deployment;
+import org.flowable.engine.repository.Model;
+import org.flowable.engine.repository.ProcessDefinition;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
+
+@Tag(name = "管理后台 - 流程模型")
+@RestController
+@RequestMapping("/bpm/model")
+@Validated
+public class ModelController {
+
+    @Resource
+    private ModelService modelService;
+
+    @Resource
+    private FormService formService;
+
+    @Resource
+    private CategoryService categoryService;
+
+    @Resource
+    private ProcessDefinitionService processDefinitionService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private DeptApi deptApi;
+
+    /**
+     * 获取模型分页列表
+     *
+     * @param name 模型名称
+     * @return 模型分页列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取模型分页列表")
+    @Parameter(name = "name", description = "模型名称", example = "frank")
+    public CommonResult<List<ModelRespVO>> getModelList(@RequestParam(value = "name", required = false) String name) {
+        List<Model> list = modelService.getModelList(name);
+        if (CollUtil.isEmpty(list)) {
+            return success(Collections.emptyList());
+        }
+
+        // 获取 Form 表单
+        Set<Long> formIds = convertSet(list, model -> {
+            ModelMetaInfoVO metaInfo = ModelConvert.INSTANCE.parseMetaInfo(model);
+            return metaInfo != null ? metaInfo.getFormId() : null;
+        });
+        Map<Long, FormDO> formMap = formService.getFormMap(formIds);
+        // 获取 Category Map
+        Map<String, CategoryDO> categoryMap = categoryService.getCategoryMap(convertSet(list, Model::getCategory));
+        // 获取 Deployment Map
+        Map<String, Deployment> deploymentMap = processDefinitionService.getDeploymentMap(convertSet(list, Model::getDeploymentId));
+        // 获取 ProcessDefinition Map
+        List<ProcessDefinition> processDefinitions = processDefinitionService.getProcessDefinitionListByDeploymentIds(deploymentMap.keySet());
+        Map<String, ProcessDefinition> processDefinitionMap = convertMap(processDefinitions, ProcessDefinition::getDeploymentId);
+        // 获取 User Map、Dept Map
+        Set<Long> userIds = convertSetByFlatMap(list, model -> {
+            ModelMetaInfoVO metaInfo = ModelConvert.INSTANCE.parseMetaInfo(model);
+            return metaInfo != null ? metaInfo.getStartUserIds().stream() : Stream.empty();
+        });
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(userIds);
+        Set<Long> deptIds = convertSetByFlatMap(list, model -> {
+            ModelMetaInfoVO metaInfo = ModelConvert.INSTANCE.parseMetaInfo(model);
+            return metaInfo != null && metaInfo.getStartDeptIds() != null ? metaInfo.getStartDeptIds().stream() : Stream.empty();
+        });
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(deptIds);
+        return success(ModelConvert.INSTANCE.buildModelList(list, formMap, categoryMap, deploymentMap, processDefinitionMap, userMap, deptMap));
+    }
+}

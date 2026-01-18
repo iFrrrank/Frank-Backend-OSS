@@ -110,4 +110,12 @@ public interface ProcessDefinitionService {
      * @return BPMN
      */
     BpmnModel getProcessDefinitionBpmnModel(String id);
+
+    /**
+     * 获取 deploymentIds 对应的 ProcessDefinition 列表
+     *
+     * @param deploymentIds 流程部署 Ids
+     * @return 流程定义列表
+     */
+    List<ProcessDefinition> getProcessDefinitionListByDeploymentIds(Set<String> deploymentIds);
 }

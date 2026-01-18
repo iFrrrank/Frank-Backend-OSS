@@ -1,5 +1,9 @@
 package com.frank.cloud.module.bpm.service;
 
+import org.flowable.engine.repository.Model;
+
+import java.util.List;
+
 public interface ModelService {
 
     /**
@@ -9,4 +13,12 @@ public interface ModelService {
      * @return 流程模型数量
      */
     Long getModelCountByCategory(String category);
+
+    /**
+     * 获取模型分页列表
+     *
+     * @param name 模型名称
+     * @return 模型分页列表
+     */
+    List<Model> getModelList(String name);
 }

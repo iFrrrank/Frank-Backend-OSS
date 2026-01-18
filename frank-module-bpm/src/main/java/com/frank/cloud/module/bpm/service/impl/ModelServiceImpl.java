@@ -1,10 +1,14 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.module.bpm.service.ModelService;
 import org.flowable.engine.RepositoryService;
+import org.flowable.engine.repository.Model;
+import org.flowable.engine.repository.ModelQuery;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 @Service
 public class ModelServiceImpl implements ModelService {
@@ -21,5 +25,21 @@ public class ModelServiceImpl implements ModelService {
     @Override
     public Long getModelCountByCategory(String category) {
         return repositoryService.createModelQuery().modelCategory(category).count();
+    }
+
+    /**
+     * 获取模型分页列表
+     *
+     * @param name 模型名称
+     * @return 模型分页列表
+     */
+    @Override
+    public List<Model> getModelList(String name) {
+        ModelQuery modelQuery = repositoryService.createModelQuery();
+        if (StrUtil.isNotEmpty(name)) {
+            modelQuery.modelNameLike("%" + name + "%");
+        }
+        // modelQuery.modelTenantId(FlowableUtils.getTenantId());
+        return modelQuery.list();
     }
 }

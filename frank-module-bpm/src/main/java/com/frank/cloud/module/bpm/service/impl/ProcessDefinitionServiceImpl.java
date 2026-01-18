@@ -195,4 +195,18 @@ public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
     public BpmnModel getProcessDefinitionBpmnModel(String id) {
         return repositoryService.getBpmnModel(id);
     }
+
+    /**
+     * 获取 deploymentIds 对应的 ProcessDefinition 列表
+     *
+     * @param deploymentIds 流程部署 Ids
+     * @return 流程定义列表
+     */
+    @Override
+    public List<ProcessDefinition> getProcessDefinitionListByDeploymentIds(Set<String> deploymentIds) {
+        if (CollUtil.isEmpty(deploymentIds)) {
+            return emptyList();
+        }
+        return repositoryService.createProcessDefinitionQuery().deploymentIds(deploymentIds).list();
+    }
 }
