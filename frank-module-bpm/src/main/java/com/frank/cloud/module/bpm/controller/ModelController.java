@@ -99,6 +99,20 @@ public class ModelController {
     }
 
     /**
+     * 批量修改模型排序
+     *
+     * @param ids 流程模型 Ids
+     * @return 批量修改模型排序是否成功
+     */
+    @PutMapping("/update-sort-batch")
+    @Operation(summary = "批量修改模型排序")
+    @Parameter(name = "ids", description = "流程模型 Ids", required = true, example = "1,2,3")
+    public CommonResult<Boolean> updateModelSortBatch(@RequestParam("ids") List<String> ids) {
+        modelService.updateModelSortBatch(getLoginUserId(), ids);
+        return success(true);
+    }
+
+    /**
      * 获取模型分页列表
      *
      * @param name 模型名称

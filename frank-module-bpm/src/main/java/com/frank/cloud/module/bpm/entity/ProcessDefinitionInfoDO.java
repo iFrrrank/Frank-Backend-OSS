@@ -127,4 +127,9 @@ public class ProcessDefinitionInfoDO extends BaseDO {
     // 为了可以使用 find_in_set 进行过滤
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> managerUserIds;
+
+    /**
+     * 排序值
+     */
+    private Long sort;
 }

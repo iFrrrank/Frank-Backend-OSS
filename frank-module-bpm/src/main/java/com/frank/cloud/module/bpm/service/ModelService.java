@@ -26,6 +26,14 @@ public interface ModelService {
     void updateModel(Long userId, @Valid ModelSaveReqVO updateReqVO);
 
     /**
+     * 批量修改模型排序
+     *
+     * @param userId 用户 Id
+     * @param ids    流程模型 Ids
+     */
+    void updateModelSortBatch(Long userId, List<String> ids);
+
+    /**
      * 修改流程模型的 BPMN XML
      *
      * @param id      流程模型 Id

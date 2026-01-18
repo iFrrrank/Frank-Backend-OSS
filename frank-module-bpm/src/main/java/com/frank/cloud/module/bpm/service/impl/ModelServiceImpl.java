@@ -13,6 +13,7 @@ import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.SimpleModelUtils;
 import com.frank.cloud.module.bpm.service.ModelService;
+import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
 import com.frank.cloud.module.enums.BpmModelTypeEnum;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.engine.RepositoryService;
@@ -23,8 +24,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_VALID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_NOT_EXISTS;
@@ -35,6 +38,9 @@ public class ModelServiceImpl implements ModelService {
 
     @Resource
     private RepositoryService repositoryService;
+
+    @Resource
+    private ProcessDefinitionService processDefinitionService;
 
     /**
      * 新建流程模型
@@ -82,6 +88,39 @@ public class ModelServiceImpl implements ModelService {
 
         // 3. 保存模型
         saveModel(model, updateReqVO);
+    }
+
+    /**
+     * 批量修改模型排序
+     *
+     * @param userId 用户 Id
+     * @param ids    流程模型 Ids
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateModelSortBatch(Long userId, List<String> ids) {
+        // 1.1 校验流程模型存在
+        List<Model> models = repositoryService.createModelQuery().list();
+        models.removeIf(model -> !ids.contains(model.getId()));
+        if (ids.size() != models.size()) {
+            throw exception(MODEL_NOT_EXISTS);
+        }
+        Map<String, Model> modelMap = convertMap(models, Model::getId);
+        // 1.2 校验是否为管理员
+        ids.forEach(id -> validateModelManager(id, userId));
+
+        // 保存排序
+        long sort = System.currentTimeMillis(); // 使用时间戳 - i 作为排序
+        for (int i = ids.size() - 1; i > 0; i--) {
+            Model model = modelMap.get(ids.get(i));
+            // 更新模型
+            ModelMetaInfoVO metaInfo = ModelConvert.INSTANCE.parseMetaInfo(model).setSort(sort);
+            model.setMetaInfo(JsonUtils.toJsonString(metaInfo));
+            repositoryService.saveModel(model);
+            // 更新排序
+            processDefinitionService.updateProcessDefinitionSortByModelId(model.getId(), sort);
+            sort--;
+        }
     }
 
     /**

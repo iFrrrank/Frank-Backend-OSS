@@ -118,4 +118,12 @@ public interface ProcessDefinitionService {
      * @return 流程定义列表
      */
     List<ProcessDefinition> getProcessDefinitionListByDeploymentIds(Set<String> deploymentIds);
+
+    /**
+     * 通过模型 Id 更新 ProcessDefinition 排序
+     *
+     * @param modelId 流程模型 Id
+     * @param sort    排序编号
+     */
+    void updateProcessDefinitionSortByModelId(String modelId, Long sort);
 }

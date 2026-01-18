@@ -209,4 +209,15 @@ public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
         }
         return repositoryService.createProcessDefinitionQuery().deploymentIds(deploymentIds).list();
     }
+
+    /**
+     * 通过模型 Id 更新 ProcessDefinition 排序
+     *
+     * @param modelId 流程模型 Id
+     * @param sort    排序编号
+     */
+    @Override
+    public void updateProcessDefinitionSortByModelId(String modelId, Long sort) {
+        processDefinitionMapper.updateByModelId(modelId, new ProcessDefinitionInfoDO().setSort(sort));
+    }
 }
