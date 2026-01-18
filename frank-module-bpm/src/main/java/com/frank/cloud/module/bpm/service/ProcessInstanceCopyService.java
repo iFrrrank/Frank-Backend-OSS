@@ -17,4 +17,11 @@ public interface ProcessInstanceCopyService {
      * @param taskId            任务 Id，允许空
      */
     void createProcessInstanceCopy(Collection<Long> userIds, String reason, String processInstanceId, String activityId, String activityName, String taskId);
+
+    /**
+     * 删除抄送流程
+     *
+     * @param processInstanceId 流程实例 Id
+     */
+    void deleteProcessInstanceCopy(String processInstanceId);
 }

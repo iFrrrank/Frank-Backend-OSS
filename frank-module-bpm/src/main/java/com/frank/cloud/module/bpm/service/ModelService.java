@@ -67,6 +67,14 @@ public interface ModelService {
     void deleteModel(Long userId, String id);
 
     /**
+     * 清理流程模型（包括流程实例）
+     *
+     * @param userId 用户 Id
+     * @param id     流程模型 Id
+     */
+    void cleanModel(Long userId, String id);
+
+    /**
      * 通过流程分类编码获取流程模型数量
      *
      * @param category 流程分类编码

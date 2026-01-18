@@ -64,4 +64,14 @@ public class ProcessInstanceCopyServiceImpl implements ProcessInstanceCopyServic
                 .setActivityName(activityName).setProcessDefinitionId(processInstance.getProcessDefinitionId()));
         processInstanceCopyMapper.insertBatch(copyList);
     }
+
+    /**
+     * 删除抄送流程
+     *
+     * @param processInstanceId 流程实例 Id
+     */
+    @Override
+    public void deleteProcessInstanceCopy(String processInstanceId) {
+        processInstanceCopyMapper.deleteByProcessInstanceId(processInstanceId);
+    }
 }

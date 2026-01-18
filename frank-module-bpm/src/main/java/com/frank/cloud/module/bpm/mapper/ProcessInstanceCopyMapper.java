@@ -7,4 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ProcessInstanceCopyMapper extends BaseMapperX<ProcessInstanceCopyDO> {
 
+    default void deleteByProcessInstanceId(String processInstanceId) {
+        delete(ProcessInstanceCopyDO::getProcessInstanceId, processInstanceId);
+    }
 }

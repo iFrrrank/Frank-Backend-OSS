@@ -175,6 +175,21 @@ public class ModelController {
     }
 
     /**
+     * 清理流程模型（包括流程实例）
+     *
+     * @param id 流程模型 Id
+     * @return 清理流程模型是否成功
+     */
+    @DeleteMapping("/clean")
+    @Operation(summary = "清理流程模型")
+    @Parameter(name = "id", description = "流程模型 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('bpm:model:clean')")
+    public CommonResult<Boolean> cleanModel(@RequestParam("id") String id) {
+        modelService.cleanModel(getLoginUserId(), id);
+        return success(true);
+    }
+
+    /**
      * 获取模型分页列表
      *
      * @param name 模型名称
