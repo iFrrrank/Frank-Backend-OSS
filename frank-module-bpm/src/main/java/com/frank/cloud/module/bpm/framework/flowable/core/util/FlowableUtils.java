@@ -56,8 +56,7 @@ public class FlowableUtils {
     }
 
     public static void execute(String tenantIdStr, Runnable runnable) {
-        if (ObjectUtil.isEmpty(tenantIdStr)
-                || Objects.equals(tenantIdStr, ProcessEngineConfiguration.NO_TENANT_ID)) {
+        if (ObjectUtil.isEmpty(tenantIdStr) || Objects.equals(tenantIdStr, ProcessEngineConfiguration.NO_TENANT_ID)) {
             runnable.run();
         } else {
             Long tenantId = Long.valueOf(tenantIdStr);

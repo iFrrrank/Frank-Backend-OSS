@@ -1,11 +1,29 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import org.flowable.engine.repository.Model;
 
+import javax.validation.Valid;
 import java.util.List;
 
 public interface ModelService {
+
+    /**
+     * 新建流程模型
+     *
+     * @param modelVO 新建流程模型请求
+     * @return 流程模型 Id
+     */
+    String createModel(@Valid ModelSaveReqVO modelVO);
+
+    /**
+     * 修改流程模型的 BPMN XML
+     *
+     * @param id      流程模型 Id
+     * @param bpmnXml BPMN XML
+     */
+    void updateModelBpmnXml(String id, String bpmnXml);
 
     /**
      * 通过流程分类编码获取流程模型数量

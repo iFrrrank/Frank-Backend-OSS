@@ -1,9 +1,67 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import com.frank.cloud.module.bpm.entity.ProcessInstanceCopyDO;
+import com.frank.cloud.module.bpm.mapper.ProcessInstanceCopyMapper;
+import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
 import com.frank.cloud.module.bpm.service.ProcessInstanceCopyService;
+import com.frank.cloud.module.bpm.service.ProcessInstanceService;
+import com.frank.cloud.module.constants.ErrorCodeConstants;
+import org.flowable.bpmn.model.FlowNode;
+import org.flowable.engine.repository.ProcessDefinition;
+import org.flowable.engine.runtime.ProcessInstance;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @Service
 public class ProcessInstanceCopyServiceImpl implements ProcessInstanceCopyService {
 
+    @Resource
+    private ProcessInstanceCopyMapper processInstanceCopyMapper;
+
+    @Resource
+    @Lazy
+    private ProcessInstanceService processInstanceService;
+
+    @Resource
+    @Lazy
+    private ProcessDefinitionService processDefinitionService;
+
+    /**
+     * 【自动抄送】流程实例的抄送
+     *
+     * @param userIds           抄送的用户 Id
+     * @param reason            抄送意见
+     * @param processInstanceId 流程 Id
+     * @param activityId        流程活动 Id（对应 {@link FlowNode#getId()}）
+     * @param activityName      任务 Id（对应 {@link FlowNode#getName()}）
+     * @param taskId            任务 Id，允许空
+     */
+    @Override
+    public void createProcessInstanceCopy(Collection<Long> userIds, String reason, String processInstanceId, String activityId, String activityName, String taskId) {
+        // 1.1 校验流程实例存在
+        ProcessInstance processInstance = processInstanceService.getProcessInstance(processInstanceId);
+        if (processInstance == null) {
+            throw exception(ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS);
+        }
+        // 1.2 校验流程定义存在
+        ProcessDefinition processDefinition = processDefinitionService.getProcessDefinition(processInstance.getProcessDefinitionId());
+        if (processDefinition == null) {
+            throw exception(ErrorCodeConstants.PROCESS_DEFINITION_NOT_EXISTS);
+        }
+
+        // 2. 创建抄送流程
+        List<ProcessInstanceCopyDO> copyList = convertList(userIds, userId -> new ProcessInstanceCopyDO()
+                .setUserId(userId).setReason(reason).setStartUserId(Long.valueOf(processInstance.getStartUserId()))
+                .setProcessInstanceId(processInstanceId).setProcessInstanceName(processInstance.getName())
+                .setCategory(processDefinition.getCategory()).setTaskId(taskId).setActivityId(activityId)
+                .setActivityName(activityName).setProcessDefinitionId(processInstance.getProcessDefinitionId()));
+        processInstanceCopyMapper.insertBatch(copyList);
+    }
 }

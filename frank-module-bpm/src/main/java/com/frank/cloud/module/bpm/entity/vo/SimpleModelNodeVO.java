@@ -21,6 +21,7 @@ import com.frank.cloud.module.enums.BpmUserTaskRejectHandlerTypeEnum;
 import com.frank.cloud.module.enums.BpmUserTaskTimeoutHandlerTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.flowable.bpmn.model.IOParameter;
 import org.hibernate.validator.constraints.URL;
 
@@ -33,6 +34,7 @@ import java.util.Set;
 
 @Schema(description = "管理后台 - 仿钉钉流程设计模型节点 VO")
 @Data
+@Accessors(chain = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class SimpleModelNodeVO {
 

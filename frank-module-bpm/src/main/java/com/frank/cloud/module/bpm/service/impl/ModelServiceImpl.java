@@ -1,19 +1,30 @@
 package com.frank.cloud.module.bpm.service.impl;
 
 import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
+import com.frank.cloud.framework.common.util.validation.ValidationUtils;
+import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
+import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
+import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
+import com.frank.cloud.module.bpm.framework.flowable.core.util.SimpleModelUtils;
 import com.frank.cloud.module.bpm.service.ModelService;
+import com.frank.cloud.module.enums.BpmModelTypeEnum;
+import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.engine.RepositoryService;
 import org.flowable.engine.repository.Model;
 import org.flowable.engine.repository.ModelQuery;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_VALID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_NOT_EXISTS;
 
 @Service
@@ -21,6 +32,49 @@ public class ModelServiceImpl implements ModelService {
 
     @Resource
     private RepositoryService repositoryService;
+
+    /**
+     * 新建流程模型
+     *
+     * @param createReqVO 新建流程模型请求
+     * @return 流程模型 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String createModel(ModelSaveReqVO createReqVO) {
+        if (!ValidationUtils.isXmlNCName(createReqVO.getKey())) {
+            throw exception(MODEL_KEY_VALID);
+        }
+        // 1. 校验流程标识已经存在
+        Model keyModel = getModelByKey(createReqVO.getKey());
+        if (keyModel != null) {
+            throw exception(MODEL_KEY_EXISTS, createReqVO.getKey());
+        }
+
+        // 2. 创建 Model 对象
+        createReqVO.setSort(System.currentTimeMillis()); // 使用当前时间，作为排序
+        Model model = repositoryService.newModel();
+        ModelConvert.INSTANCE.copyToModel(model, createReqVO);
+        // model.setTenantId(FlowableUtils.getTenantId());
+
+        // 3. 保存模型
+        saveModel(model, createReqVO);
+        return model.getId();
+    }
+
+    /**
+     * 修改流程模型的 BPMN XML
+     *
+     * @param id      流程模型 Id
+     * @param bpmnXml BPMN XML
+     */
+    @Override
+    public void updateModelBpmnXml(String id, String bpmnXml) {
+        if (StrUtil.isEmpty(bpmnXml)) {
+            return;
+        }
+        repositoryService.addModelEditorSource(id, StrUtil.utf8Bytes(bpmnXml));
+    }
 
     /**
      * 通过流程分类编码获取流程模型数量
@@ -111,5 +165,52 @@ public class ModelServiceImpl implements ModelService {
             return null;
         }
         return StrUtil.utf8Str(bytes);
+    }
+
+    /**
+     * 通过模型标识获取流程模型
+     *
+     * @param key 模型标识
+     * @return 流程模型
+     */
+    private Model getModelByKey(String key) {
+        return repositoryService.createModelQuery().modelKey(key).singleResult();
+    }
+
+    /**
+     * 保存模型的基本信息、流程图
+     *
+     * @param model     流程模型
+     * @param saveReqVO 保存流程模型请求
+     */
+    private void saveModel(Model model, ModelSaveReqVO saveReqVO) {
+        // 1. 保存模型的基础信息
+        repositoryService.saveModel(model);
+
+        // 2. 保存流程图
+        if (ObjUtil.equals(BpmModelTypeEnum.BPMN.getType(), saveReqVO.getType()) && StrUtil.isNotEmpty(saveReqVO.getBpmnXml())) {
+            updateModelBpmnXml(model.getId(), saveReqVO.getBpmnXml());
+        } else if (ObjUtil.equals(BpmModelTypeEnum.SIMPLE.getType(), saveReqVO.getType()) && saveReqVO.getSimpleModel() != null) {
+            // JSON 转换成 bpmnModel
+            BpmnModel bpmnModel = SimpleModelUtils.buildBpmnModel(model.getKey(), model.getName(), saveReqVO.getSimpleModel());
+            // 保存 Bpmn XML
+            updateModelBpmnXml(model.getId(), BpmnModelUtils.getBpmnXml(bpmnModel));
+            // 保存 JSON 数据
+            updateModelSimpleJson(model.getId(), saveReqVO.getSimpleModel());
+        }
+    }
+
+    /**
+     * 更新流程模型 JSON 数据
+     *
+     * @param id   流程模型 Id
+     * @param node 流程模型节点
+     */
+    private void updateModelSimpleJson(String id, SimpleModelNodeVO node) {
+        if (node == null) {
+            return;
+        }
+        byte[] bytes = JsonUtils.toJsonByte(node);
+        repositoryService.addModelEditorSourceExtra(id, bytes);
     }
 }

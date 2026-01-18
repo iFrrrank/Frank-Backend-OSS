@@ -3,6 +3,7 @@ package com.frank.cloud.module.bpm.entity.convert;
 import cn.hutool.core.util.ArrayUtil;
 import com.frank.cloud.framework.common.util.date.DateUtils;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.bpm.entity.CategoryDO;
@@ -10,6 +11,7 @@ import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.vo.DeptSimpleBaseVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelRespVO;
+import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionRespVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.entity.vo.UserSimpleBaseVO;
@@ -20,7 +22,6 @@ import org.flowable.engine.repository.Model;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
-import org.springframework.beans.BeanUtils;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -105,5 +106,12 @@ public interface ModelConvert {
         }
         modelVO.setSimpleModel(simpleModel);
         return modelVO;
+    }
+
+    default void copyToModel(Model model, ModelSaveReqVO reqVO) {
+        model.setName(reqVO.getName());
+        model.setKey(reqVO.getKey());
+        model.setCategory(reqVO.getCategory());
+        model.setMetaInfo(JsonUtils.toJsonString(com.frank.cloud.framework.common.util.object.BeanUtils.toBean(reqVO, ModelMetaInfoVO.class)));
     }
 }

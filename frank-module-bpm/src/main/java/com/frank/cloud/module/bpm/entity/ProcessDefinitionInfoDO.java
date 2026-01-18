@@ -119,4 +119,12 @@ public class ProcessDefinitionInfoDO extends BaseDO {
      */
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> startDeptIds;
+
+    /**
+     * 可管理用户 Ids
+     * 关联 {@link AdminUserRespDTO#getId()} 字段的数组
+     */
+    // 为了可以使用 find_in_set 进行过滤
+    @TableField(typeHandler = LongListTypeHandler.class)
+    private List<Long> managerUserIds;
 }
