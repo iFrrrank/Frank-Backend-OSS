@@ -11,6 +11,7 @@ import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
+import com.frank.cloud.module.bpm.entity.vo.SimpleModelUpdateReqVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.candidate.BpmTaskCandidateInvoker;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmTaskCandidateStrategyEnum;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
@@ -281,6 +282,25 @@ public class ModelServiceImpl implements ModelService {
         // 2.3 清理所有 Task
         List<Task> tasks = taskService.createTaskQuery().processDefinitionKey(model.getKey()).list();
         tasks.forEach(task -> taskService.deleteTask(task.getId(), BpmReasonEnum.CANCEL_BY_PROCESS_CLEAN.getReason()));
+    }
+
+    /**
+     * 更新仿钉钉流程设计模型
+     *
+     * @param userId 用户 Id
+     * @param reqVO  更新仿钉钉流程设计模型请求
+     */
+    @Override
+    public void updateSimpleModel(Long userId, SimpleModelUpdateReqVO reqVO) {
+        // 1. 校验流程模型存在
+        Model model = validateModelManager(reqVO.getId(), userId);
+
+        // 2.1 JSON 转换成 bpmnModel
+        BpmnModel bpmnModel = SimpleModelUtils.buildBpmnModel(model.getKey(), model.getName(), reqVO.getSimpleModel());
+        // 2.2 保存 Bpmn XML
+        updateModelBpmnXml(model.getId(), BpmnModelUtils.getBpmnXml(bpmnModel));
+        // 2.3 保存 JSON 数据
+        updateModelSimpleJson(model.getId(), reqVO.getSimpleModel());
     }
 
     /**

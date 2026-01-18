@@ -2,6 +2,7 @@ package com.frank.cloud.module.bpm.service;
 
 import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
+import com.frank.cloud.module.bpm.entity.vo.SimpleModelUpdateReqVO;
 import org.flowable.engine.repository.Model;
 
 import javax.validation.Valid;
@@ -73,6 +74,14 @@ public interface ModelService {
      * @param id     流程模型 Id
      */
     void cleanModel(Long userId, String id);
+
+    /**
+     * 更新仿钉钉流程设计模型
+     *
+     * @param userId 用户 Id
+     * @param reqVO  更新仿钉钉流程设计模型请求
+     */
+    void updateSimpleModel(Long userId, @Valid SimpleModelUpdateReqVO reqVO);
 
     /**
      * 通过流程分类编码获取流程模型数量

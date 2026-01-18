@@ -15,6 +15,7 @@ import com.frank.cloud.module.bpm.entity.vo.ModelRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelUpdateStateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
+import com.frank.cloud.module.bpm.entity.vo.SimpleModelUpdateReqVO;
 import com.frank.cloud.module.bpm.service.CategoryService;
 import com.frank.cloud.module.bpm.service.FormService;
 import com.frank.cloud.module.bpm.service.ModelService;
@@ -200,6 +201,21 @@ public class ModelController {
     @Parameter(name = "modelId", description = "流程模型 Id", required = true, example = "a2c5eee0-eb6c-11ee-abf4-0c37967c420a")
     public CommonResult<SimpleModelNodeVO> getSimpleModel(@RequestParam("id") String modelId) {
         return success(modelService.getSimpleModel(modelId));
+    }
+
+    /**
+     * 更新仿钉钉流程设计模型
+     *
+     * @param reqVO 更新仿钉钉流程设计模型请求
+     * @return 更新仿钉钉流程设计模型是否成功
+     */
+    @Deprecated
+    @PostMapping("/simple/update")
+    @Operation(summary = "保存仿钉钉流程设计模型")
+    @PreAuthorize("@ss.hasPermission('bpm:model:update')")
+    public CommonResult<Boolean> updateSimpleModel(@Valid @RequestBody SimpleModelUpdateReqVO reqVO) {
+        modelService.updateSimpleModel(getLoginUserId(), reqVO);
+        return success(Boolean.TRUE);
     }
 
     /**
