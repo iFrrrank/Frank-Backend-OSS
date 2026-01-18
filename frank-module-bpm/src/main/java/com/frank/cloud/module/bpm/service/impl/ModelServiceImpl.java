@@ -1,11 +1,13 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
+import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
@@ -26,6 +28,7 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_VALID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_UPDATE_FAIL_NOT_MANAGER;
 
 @Service
 public class ModelServiceImpl implements ModelService {
@@ -60,6 +63,25 @@ public class ModelServiceImpl implements ModelService {
         // 3. 保存模型
         saveModel(model, createReqVO);
         return model.getId();
+    }
+
+    /**
+     * 修改流程模型
+     *
+     * @param userId      用户 Id
+     * @param updateReqVO 修改流程模型请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class) // 因为进行多个操作，所以开启事务
+    public void updateModel(Long userId, ModelSaveReqVO updateReqVO) {
+        // 1. 校验是否有流程模型的管理权限
+        Model model = validateModelManager(updateReqVO.getId(), userId);
+
+        // 2. 填充 Model 信息
+        ModelConvert.INSTANCE.copyToModel(model, updateReqVO);
+
+        // 3. 保存模型
+        saveModel(model, updateReqVO);
     }
 
     /**
@@ -212,5 +234,21 @@ public class ModelServiceImpl implements ModelService {
         }
         byte[] bytes = JsonUtils.toJsonByte(node);
         repositoryService.addModelEditorSourceExtra(id, bytes);
+    }
+
+    /**
+     * 校验是否有流程模型的管理权限
+     *
+     * @param id     流程模型 Id
+     * @param userId 用户 Id
+     * @return 流程模型
+     */
+    private Model validateModelManager(String id, Long userId) {
+        Model model = validateModelExists(id);
+        ModelMetaInfoVO metaInfo = ModelConvert.INSTANCE.parseMetaInfo(model);
+        if (metaInfo == null || !CollUtil.contains(metaInfo.getManagerUserIds(), userId)) {
+            throw exception(MODEL_UPDATE_FAIL_NOT_MANAGER, model.getName());
+        }
+        return model;
     }
 }

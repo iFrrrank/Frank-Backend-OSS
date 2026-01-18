@@ -11,6 +11,7 @@ import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelRespVO;
+import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.service.CategoryService;
 import com.frank.cloud.module.bpm.service.FormService;
@@ -25,11 +26,15 @@ import org.flowable.engine.repository.ProcessDefinition;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.validation.Valid;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +45,7 @@ import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - 流程模型")
 @RestController
@@ -64,6 +70,33 @@ public class ModelController {
 
     @Resource
     private DeptApi deptApi;
+
+    /**
+     * 新建流程模型
+     *
+     * @param createRetVO 新建流程模型请求
+     * @return 流程模型 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "新建流程模型")
+    @PreAuthorize("@ss.hasPermission('bpm:model:create')")
+    public CommonResult<String> createModel(@Valid @RequestBody ModelSaveReqVO createRetVO) {
+        return success(modelService.createModel(createRetVO));
+    }
+
+    /**
+     * 修改流程模型
+     *
+     * @param modelVO 修改流程模型请求
+     * @return 修改流程模型是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "修改流程模型")
+    @PreAuthorize("@ss.hasPermission('bpm:model:update')")
+    public CommonResult<Boolean> updateModel(@Valid @RequestBody ModelSaveReqVO modelVO) {
+        modelService.updateModel(getLoginUserId(), modelVO);
+        return success(true);
+    }
 
     /**
      * 获取模型分页列表

@@ -18,6 +18,14 @@ public interface ModelService {
     String createModel(@Valid ModelSaveReqVO modelVO);
 
     /**
+     * 修改流程模型
+     *
+     * @param userId      用户 Id
+     * @param updateReqVO 修改流程模型请求
+     */
+    void updateModel(Long userId, @Valid ModelSaveReqVO updateReqVO);
+
+    /**
      * 修改流程模型的 BPMN XML
      *
      * @param id      流程模型 Id
