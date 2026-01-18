@@ -9,6 +9,7 @@ import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
+import com.frank.cloud.module.bpm.entity.vo.ModeUpdateBpmnReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
@@ -139,6 +140,21 @@ public class ModelController {
     @PreAuthorize("@ss.hasPermission('bpm:model:update')")
     public CommonResult<Boolean> updateModelState(@Valid @RequestBody ModelUpdateStateReqVO reqVO) {
         modelService.updateModelState(getLoginUserId(), reqVO.getId(), reqVO.getState());
+        return success(true);
+    }
+
+    /**
+     * 修改流程模型 BPMN
+     *
+     * @param reqVO 修改流程模型 BPMN 请求
+     * @return 修改流程模型 BPMN 是否成功
+     */
+    @Deprecated
+    @PutMapping("/update-bpmn")
+    @Operation(summary = "修改流程模型的 BPMN")
+    @PreAuthorize("@ss.hasPermission('bpm:model:update')")
+    public CommonResult<Boolean> updateModelBpmn(@Valid @RequestBody ModeUpdateBpmnReqVO reqVO) {
+        modelService.updateModelBpmnXml(reqVO.getId(), reqVO.getBpmnXml());
         return success(true);
     }
 
