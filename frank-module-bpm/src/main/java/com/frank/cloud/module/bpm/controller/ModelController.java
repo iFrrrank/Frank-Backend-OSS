@@ -11,6 +11,7 @@ import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelRespVO;
+import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.service.CategoryService;
 import com.frank.cloud.module.bpm.service.FormService;
 import com.frank.cloud.module.bpm.service.ModelService;
@@ -21,6 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.Model;
 import org.flowable.engine.repository.ProcessDefinition;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -103,5 +105,25 @@ public class ModelController {
         });
         Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(deptIds);
         return success(ModelConvert.INSTANCE.buildModelList(list, formMap, categoryMap, deploymentMap, processDefinitionMap, userMap, deptMap));
+    }
+
+    /**
+     * 获取流程模型
+     *
+     * @param id 流程模型 Id
+     * @return 流程模型
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取流程模型")
+    @Parameter(name = "id", description = "流程模型 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('bpm:model:query')")
+    public CommonResult<ModelRespVO> getModel(@RequestParam("id") String id) {
+        Model model = modelService.getModel(id);
+        if (model == null) {
+            return null;
+        }
+        byte[] bpmnBytes = modelService.getModelBpmnXML(id);
+        SimpleModelNodeVO simpleModel = modelService.getSimpleModel(id);
+        return success(ModelConvert.INSTANCE.buildModel(model, bpmnBytes, simpleModel));
     }
 }

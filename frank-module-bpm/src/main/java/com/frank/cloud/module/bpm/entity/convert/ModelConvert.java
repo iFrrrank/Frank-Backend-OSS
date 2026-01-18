@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.entity.convert;
 
+import cn.hutool.core.util.ArrayUtil;
 import com.frank.cloud.framework.common.util.date.DateUtils;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
@@ -10,7 +11,9 @@ import com.frank.cloud.module.bpm.entity.vo.DeptSimpleBaseVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionRespVO;
+import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.entity.vo.UserSimpleBaseVO;
+import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import org.flowable.common.engine.impl.db.SuspensionState;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.Model;
@@ -92,5 +95,15 @@ public interface ModelConvert {
         modelRespVO.setStartUsers(com.frank.cloud.framework.common.util.object.BeanUtils.toBean(startUsers, UserSimpleBaseVO.class))
                 .setStartDepts(com.frank.cloud.framework.common.util.object.BeanUtils.toBean(startDepts, DeptSimpleBaseVO.class));
         return modelRespVO;
+    }
+
+    default ModelRespVO buildModel(Model model, byte[] bpmnBytes, SimpleModelNodeVO simpleModel) {
+        ModelMetaInfoVO metaInfo = parseMetaInfo(model);
+        ModelRespVO modelVO = buildModel0(model, metaInfo, null, null, null, null, null, null);
+        if (ArrayUtil.isNotEmpty(bpmnBytes)) {
+            modelVO.setBpmnXml(BpmnModelUtils.getBpmnXml(bpmnBytes));
+        }
+        modelVO.setSimpleModel(simpleModel);
+        return modelVO;
     }
 }
