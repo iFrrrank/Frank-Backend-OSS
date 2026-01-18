@@ -27,6 +27,7 @@ import org.flowable.engine.repository.Model;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -155,6 +156,21 @@ public class ModelController {
     @PreAuthorize("@ss.hasPermission('bpm:model:update')")
     public CommonResult<Boolean> updateModelBpmn(@Valid @RequestBody ModeUpdateBpmnReqVO reqVO) {
         modelService.updateModelBpmnXml(reqVO.getId(), reqVO.getBpmnXml());
+        return success(true);
+    }
+
+    /**
+     * 删除流程模型
+     *
+     * @param id 流程模型 Id
+     * @return 删除流程模型是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除流程模型")
+    @Parameter(name = "id", description = "流程模型 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('bpm:model:delete')")
+    public CommonResult<Boolean> deleteModel(@RequestParam("id") String id) {
+        modelService.deleteModel(getLoginUserId(), id);
         return success(true);
     }
 

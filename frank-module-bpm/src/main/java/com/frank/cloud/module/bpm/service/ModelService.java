@@ -59,6 +59,14 @@ public interface ModelService {
     void updateModelBpmnXml(String id, String bpmnXml);
 
     /**
+     * 删除流程模型
+     *
+     * @param userId 用户 Id
+     * @param id     流程模型 Id
+     */
+    void deleteModel(Long userId, String id);
+
+    /**
      * 通过流程分类编码获取流程模型数量
      *
      * @param category 流程分类编码

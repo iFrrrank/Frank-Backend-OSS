@@ -216,6 +216,24 @@ public class ModelServiceImpl implements ModelService {
     }
 
     /**
+     * 删除流程模型
+     *
+     * @param userId 用户 Id
+     * @param id     流程模型 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteModel(Long userId, String id) {
+        // 校验流程模型存在
+        Model model = validateModelManager(id, userId);
+
+        // 执行删除
+        repositoryService.deleteModel(id);
+        // 禁用流程定义
+        updateProcessDefinitionSuspended(model.getDeploymentId());
+    }
+
+    /**
      * 通过流程分类编码获取流程模型数量
      *
      * @param category 流程分类编码
