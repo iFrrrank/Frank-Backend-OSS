@@ -48,6 +48,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_EXIS
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_KEY_VALID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MODEL_UPDATE_FAIL_NOT_MANAGER;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_DEFINITION_NOT_EXISTS;
 
 @Service
 public class ModelServiceImpl implements ModelService {
@@ -177,6 +178,27 @@ public class ModelServiceImpl implements ModelService {
         ProcessDefinition definition = processDefinitionService.getProcessDefinition(definitionId);
         model.setDeploymentId(definition.getDeploymentId());
         repositoryService.saveModel(model);
+    }
+
+    /**
+     * 修改模型状态，实际更新部署的流程定义的状态
+     *
+     * @param userId 用户 Id
+     * @param id     流程模型 Id
+     * @param state  流程模型状态
+     */
+    @Override
+    public void updateModelState(Long userId, String id, Integer state) {
+        // 1.1 校验是否有流程模型的管理权限
+        Model model = validateModelManager(id, userId);
+        // 1.2 获取 deploymentId 对应的 ProcessDefinition
+        ProcessDefinition definition = processDefinitionService.getProcessDefinitionByDeploymentId(model.getDeploymentId());
+        if (definition == null) {
+            throw exception(PROCESS_DEFINITION_NOT_EXISTS);
+        }
+
+        // 2. 更新状态
+        processDefinitionService.updateProcessDefinitionState(definition.getId(), state);
     }
 
     /**

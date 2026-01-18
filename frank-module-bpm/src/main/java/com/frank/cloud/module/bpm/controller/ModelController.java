@@ -12,6 +12,7 @@ import com.frank.cloud.module.bpm.entity.convert.ModelConvert;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.ModelUpdateStateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.service.CategoryService;
 import com.frank.cloud.module.bpm.service.FormService;
@@ -124,6 +125,20 @@ public class ModelController {
     @PreAuthorize("@ss.hasPermission('bpm:model:deploy')")
     public CommonResult<Boolean> deployModel(@RequestParam("id") String id) {
         modelService.deployModel(getLoginUserId(), id);
+        return success(true);
+    }
+
+    /**
+     * 修改模型状态，实际更新部署的流程定义的状态
+     *
+     * @param reqVO 修改模型状态请求
+     * @return 修改模型状态是否成功
+     */
+    @PutMapping("/update-state")
+    @Operation(summary = "修改模型状态", description = "实际更新部署的流程定义的状态")
+    @PreAuthorize("@ss.hasPermission('bpm:model:update')")
+    public CommonResult<Boolean> updateModelState(@Valid @RequestBody ModelUpdateStateReqVO reqVO) {
+        modelService.updateModelState(getLoginUserId(), reqVO.getId(), reqVO.getState());
         return success(true);
     }
 

@@ -42,6 +42,15 @@ public interface ModelService {
     void deployModel(Long userId, String id);
 
     /**
+     * 修改模型状态，实际更新部署的流程定义的状态
+     *
+     * @param userId 用户 Id
+     * @param id     流程模型 Id
+     * @param state  流程模型状态
+     */
+    void updateModelState(Long userId, String id, Integer state);
+
+    /**
      * 修改流程模型的 BPMN XML
      *
      * @param id      流程模型 Id
