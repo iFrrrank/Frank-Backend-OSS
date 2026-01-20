@@ -1,15 +1,21 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.bpm.entity.OALeaveDO;
 import com.frank.cloud.module.bpm.entity.vo.OALeaveCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.OALeaveRespVO;
 import com.frank.cloud.module.bpm.service.OALeaveService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -36,8 +42,23 @@ public class OALeaveController {
      */
     @PostMapping("/create")
     @PreAuthorize("@ss.hasPermission('bpm:oa-leave:create')")
-    @Operation(summary = "创建请求申请")
+    @Operation(summary = "创建请假申请")
     public CommonResult<Long> createLeave(@Valid @RequestBody OALeaveCreateReqVO createReqVO) {
         return success(leaveService.createLeave(getLoginUserId(), createReqVO));
+    }
+
+    /**
+     * 获取请假详情
+     *
+     * @param id 请假 Id
+     * @return 请假详情
+     */
+    @GetMapping("/get")
+    @PreAuthorize("@ss.hasPermission('bpm:oa-leave:query')")
+    @Operation(summary = "获取请假详情")
+    @Parameter(name = "id", description = "请假 Id", required = true, example = "1024")
+    public CommonResult<OALeaveRespVO> getLeave(@RequestParam("id") Long id) {
+        OALeaveDO leave = leaveService.getLeave(id);
+        return success(BeanUtils.toBean(leave, OALeaveRespVO.class));
     }
 }

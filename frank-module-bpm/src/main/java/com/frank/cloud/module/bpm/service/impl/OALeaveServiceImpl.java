@@ -24,8 +24,10 @@ public class OALeaveServiceImpl implements OALeaveService {
      * OA 请假对应的流程定义 KEY
      */
     public static final String PROCESS_KEY = "oa_leave";
+
     @Resource
     private OALeaveMapper oaLeaveMapper;
+
     @Resource
     private BpmProcessInstanceApi processInstanceApi;
 
@@ -55,5 +57,16 @@ public class OALeaveServiceImpl implements OALeaveService {
         // 将工作流的 Id，更新到 OA 请假单中
         oaLeaveMapper.updateById(new OALeaveDO().setId(leave.getId()).setProcessInstanceId(processInstanceId));
         return leave.getId();
+    }
+
+    /**
+     * 获取请假详情
+     *
+     * @param id 请假 Id
+     * @return 请假详情
+     */
+    @Override
+    public OALeaveDO getLeave(Long id) {
+        return oaLeaveMapper.selectById(id);
     }
 }
