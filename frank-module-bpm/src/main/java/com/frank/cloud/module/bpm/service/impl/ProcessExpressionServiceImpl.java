@@ -61,6 +61,17 @@ public class ProcessExpressionServiceImpl implements ProcessExpressionService {
     }
 
     /**
+     * 获取流程表达式
+     *
+     * @param id 流程表达式 Id
+     * @return 流程表达式
+     */
+    @Override
+    public ProcessExpressionDO getProcessExpression(Long id) {
+        return processExpressionMapper.selectById(id);
+    }
+
+    /**
      * 校验流程表达式是否存在
      *
      * @param id 流程表达式 Id

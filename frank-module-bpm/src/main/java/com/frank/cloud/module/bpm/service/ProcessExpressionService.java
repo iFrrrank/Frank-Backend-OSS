@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.module.bpm.entity.ProcessExpressionDO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface ProcessExpressionService {
      * @param id 流程表达式 Id
      */
     void deleteProcessExpression(Long id);
+
+    /**
+     * 获取流程表达式
+     *
+     * @param id 流程表达式 Id
+     * @return 流程表达式
+     */
+    ProcessExpressionDO getProcessExpression(Long id);
 }
