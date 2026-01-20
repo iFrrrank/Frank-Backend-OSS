@@ -1,6 +1,8 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.ProcessExpressionDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,4 +38,12 @@ public interface ProcessExpressionService {
      * @return 流程表达式
      */
     ProcessExpressionDO getProcessExpression(Long id);
+
+    /**
+     * 获取流程表达式分页列表
+     *
+     * @param pageReqVO 流程表达式分页请求
+     * @return 流程表达式分页列表
+     */
+    PageResult<ProcessExpressionDO> getProcessExpressionPage(@Valid ProcessExpressionPageReqVO pageReqVO);
 }

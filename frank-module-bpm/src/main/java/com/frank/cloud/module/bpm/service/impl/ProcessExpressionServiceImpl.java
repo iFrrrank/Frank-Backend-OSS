@@ -1,7 +1,9 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.ProcessExpressionDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionSaveReqVO;
 import com.frank.cloud.module.bpm.mapper.ProcessExpressionMapper;
 import com.frank.cloud.module.bpm.service.ProcessExpressionService;
@@ -69,6 +71,17 @@ public class ProcessExpressionServiceImpl implements ProcessExpressionService {
     @Override
     public ProcessExpressionDO getProcessExpression(Long id) {
         return processExpressionMapper.selectById(id);
+    }
+
+    /**
+     * 获取流程表达式分页列表
+     *
+     * @param pageReqVO 流程表达式分页请求
+     * @return 流程表达式分页列表
+     */
+    @Override
+    public PageResult<ProcessExpressionDO> getProcessExpressionPage(ProcessExpressionPageReqVO pageReqVO) {
+        return processExpressionMapper.selectPage(pageReqVO);
     }
 
     /**

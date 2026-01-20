@@ -1,8 +1,10 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.ProcessExpressionDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionSaveReqVO;
 import com.frank.cloud.module.bpm.service.ProcessExpressionService;
@@ -89,5 +91,19 @@ public class ProcessExpressionController {
     public CommonResult<ProcessExpressionRespVO> getProcessExpression(@RequestParam("id") Long id) {
         ProcessExpressionDO processExpression = processExpressionService.getProcessExpression(id);
         return success(BeanUtils.toBean(processExpression, ProcessExpressionRespVO.class));
+    }
+
+    /**
+     * 获取流程表达式分页列表
+     *
+     * @param pageReqVO 流程表达式分页请求
+     * @return 流程表达式分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取流程表达式分页列表")
+    @PreAuthorize("@ss.hasPermission('bpm:process-expression:query')")
+    public CommonResult<PageResult<ProcessExpressionRespVO>> getProcessExpressionPage(@Valid ProcessExpressionPageReqVO pageReqVO) {
+        PageResult<ProcessExpressionDO> pageResult = processExpressionService.getProcessExpressionPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, ProcessExpressionRespVO.class));
     }
 }
