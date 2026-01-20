@@ -13,4 +13,11 @@ public interface ProcessListenerService {
      * @return 流程监听器 Id
      */
     Long createProcessListener(@Valid ProcessListenerSaveReqVO createReqVO);
+
+    /**
+     * 更新流程监听器
+     *
+     * @param updateReqVO 更新流程监听器请求
+     */
+    void updateProcessListener(@Valid ProcessListenerSaveReqVO updateReqVO);
 }

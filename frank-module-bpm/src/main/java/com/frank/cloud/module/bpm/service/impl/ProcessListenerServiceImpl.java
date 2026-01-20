@@ -18,6 +18,7 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_LISTENER_CLASS_IMPLEMENTS_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_LISTENER_CLASS_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_LISTENER_EXPRESSION_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_LISTENER_NOT_EXISTS;
 
 @Service
 public class ProcessListenerServiceImpl implements ProcessListenerService {
@@ -43,6 +44,21 @@ public class ProcessListenerServiceImpl implements ProcessListenerService {
     }
 
     /**
+     * 更新流程监听器
+     *
+     * @param updateReqVO 更新流程监听器请求
+     */
+    @Override
+    public void updateProcessListener(ProcessListenerSaveReqVO updateReqVO) {
+        // 校验流程监视器是否存在
+        validateProcessListenerExists(updateReqVO.getId());
+        validateCreateProcessListenerValue(updateReqVO);
+        // 更新
+        ProcessListenerDO updateObj = BeanUtils.toBean(updateReqVO, ProcessListenerDO.class);
+        processListenerMapper.updateById(updateObj);
+    }
+
+    /**
      * 校验创建流程监视器值
      *
      * @param createReqVO 创建流程监听器请求
@@ -65,6 +81,17 @@ public class ProcessListenerServiceImpl implements ProcessListenerService {
         // 表达式
         if (!StrUtil.startWith(createReqVO.getValue(), "${") || !StrUtil.endWith(createReqVO.getValue(), "}")) {
             throw exception(PROCESS_LISTENER_EXPRESSION_INVALID, createReqVO.getValue());
+        }
+    }
+
+    /**
+     * 校验流程监视器是否存在
+     *
+     * @param id 流程监视器 Id
+     */
+    private void validateProcessListenerExists(Long id) {
+        if (processListenerMapper.selectById(id) == null) {
+            throw exception(PROCESS_LISTENER_NOT_EXISTS);
         }
     }
 }

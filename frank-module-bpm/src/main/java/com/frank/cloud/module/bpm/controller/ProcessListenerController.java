@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,5 +38,19 @@ public class ProcessListenerController {
     @PreAuthorize("@ss.hasPermission('bpm:process-listener:create')")
     public CommonResult<Long> createProcessListener(@Valid @RequestBody ProcessListenerSaveReqVO createReqVO) {
         return success(processListenerService.createProcessListener(createReqVO));
+    }
+
+    /**
+     * 更新流程监听器
+     *
+     * @param updateReqVO 更新流程监听器请求
+     * @return 更新流程监听器是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新流程监听器")
+    @PreAuthorize("@ss.hasPermission('bpm:process-listener:update')")
+    public CommonResult<Boolean> updateProcessListener(@Valid @RequestBody ProcessListenerSaveReqVO updateReqVO) {
+        processListenerService.updateProcessListener(updateReqVO);
+        return success(true);
     }
 }
