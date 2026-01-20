@@ -1,9 +1,11 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.OALeaveDO;
 import com.frank.cloud.module.bpm.entity.vo.OALeaveCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.OALeavePageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.OALeaveRespVO;
 import com.frank.cloud.module.bpm.service.OALeaveService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -60,5 +62,19 @@ public class OALeaveController {
     public CommonResult<OALeaveRespVO> getLeave(@RequestParam("id") Long id) {
         OALeaveDO leave = leaveService.getLeave(id);
         return success(BeanUtils.toBean(leave, OALeaveRespVO.class));
+    }
+
+    /**
+     * 获取请假申请分页列表
+     *
+     * @param pageVO 请假申请分页请求
+     * @return 请假申请分页列表
+     */
+    @GetMapping("/page")
+    @PreAuthorize("@ss.hasPermission('bpm:oa-leave:query')")
+    @Operation(summary = "获取请假申请分页列表")
+    public CommonResult<PageResult<OALeaveRespVO>> getLeavePage(@Valid OALeavePageReqVO pageVO) {
+        PageResult<OALeaveDO> pageResult = leaveService.getLeavePage(getLoginUserId(), pageVO);
+        return success(BeanUtils.toBean(pageResult, OALeaveRespVO.class));
     }
 }

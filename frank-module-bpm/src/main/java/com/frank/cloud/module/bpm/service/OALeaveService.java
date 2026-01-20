@@ -1,7 +1,9 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.OALeaveDO;
 import com.frank.cloud.module.bpm.entity.vo.OALeaveCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.OALeavePageReqVO;
 
 import javax.validation.Valid;
 
@@ -24,4 +26,13 @@ public interface OALeaveService {
      * @return 请假详情
      */
     OALeaveDO getLeave(Long id);
+
+    /**
+     * 获取请假申请分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 请假申请分页请求
+     * @return 请假申请分页列表
+     */
+    PageResult<OALeaveDO> getLeavePage(Long userId, OALeavePageReqVO pageReqVO);
 }

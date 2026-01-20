@@ -1,11 +1,13 @@
 package com.frank.cloud.module.bpm.service.impl;
 
 import cn.hutool.core.date.LocalDateTimeUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.BpmProcessInstanceApi;
 import com.frank.cloud.module.api.dto.BpmProcessInstanceCreateReqDTO;
 import com.frank.cloud.module.bpm.entity.OALeaveDO;
 import com.frank.cloud.module.bpm.entity.vo.OALeaveCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.OALeavePageReqVO;
 import com.frank.cloud.module.bpm.mapper.OALeaveMapper;
 import com.frank.cloud.module.bpm.service.OALeaveService;
 import com.frank.cloud.module.enums.BpmTaskStatusEnum;
@@ -68,5 +70,17 @@ public class OALeaveServiceImpl implements OALeaveService {
     @Override
     public OALeaveDO getLeave(Long id) {
         return oaLeaveMapper.selectById(id);
+    }
+
+    /**
+     * 获取请假申请分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 请假申请分页请求
+     * @return 请假申请分页列表
+     */
+    @Override
+    public PageResult<OALeaveDO> getLeavePage(Long userId, OALeavePageReqVO pageReqVO) {
+        return oaLeaveMapper.selectPage(userId, pageReqVO);
     }
 }
