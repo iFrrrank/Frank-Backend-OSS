@@ -72,6 +72,17 @@ public class ProcessListenerServiceImpl implements ProcessListenerService {
     }
 
     /**
+     * 获取流程监听器
+     *
+     * @param id 流程监听器 Id
+     * @return 流程监听器
+     */
+    @Override
+    public ProcessListenerDO getProcessListener(Long id) {
+        return processListenerMapper.selectById(id);
+    }
+
+    /**
      * 校验创建流程监视器值
      *
      * @param createReqVO 创建流程监听器请求

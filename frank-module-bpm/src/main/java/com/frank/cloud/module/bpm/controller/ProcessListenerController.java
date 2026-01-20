@@ -1,6 +1,9 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.bpm.entity.ProcessListenerDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessListenerRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessListenerSaveReqVO;
 import com.frank.cloud.module.bpm.service.ProcessListenerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -70,5 +74,20 @@ public class ProcessListenerController {
     public CommonResult<Boolean> deleteProcessListener(@RequestParam("id") Long id) {
         processListenerService.deleteProcessListener(id);
         return success(true);
+    }
+
+    /**
+     * 获取流程监听器
+     *
+     * @param id 流程监听器 Id
+     * @return 流程监听器
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取流程监听器")
+    @Parameter(name = "id", description = "流程监听器 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('bpm:process-listener:query')")
+    public CommonResult<ProcessListenerRespVO> getProcessListener(@RequestParam("id") Long id) {
+        ProcessListenerDO processListener = processListenerService.getProcessListener(id);
+        return success(BeanUtils.toBean(processListener, ProcessListenerRespVO.class));
     }
 }

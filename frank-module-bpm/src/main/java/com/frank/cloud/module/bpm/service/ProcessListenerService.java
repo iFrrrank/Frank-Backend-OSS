@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.module.bpm.entity.ProcessListenerDO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessListenerSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface ProcessListenerService {
      * @param id 流程监听器 Id
      */
     void deleteProcessListener(Long id);
+
+    /**
+     * 获取流程监听器
+     *
+     * @param id 流程监听器 Id
+     * @return 流程监听器
+     */
+    ProcessListenerDO getProcessListener(Long id);
 }
