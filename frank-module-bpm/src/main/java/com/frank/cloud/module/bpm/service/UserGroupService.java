@@ -20,4 +20,11 @@ public interface UserGroupService {
      * @param updateReqVO 更新用户组请求
      */
     void updateUserGroup(@Valid UserGroupSaveReqVO updateReqVO);
+
+    /**
+     * 删除用户组
+     *
+     * @param id 用户组 Id
+     */
+    void deleteUserGroup(Long id);
 }

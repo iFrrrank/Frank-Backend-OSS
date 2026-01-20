@@ -4,13 +4,16 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.bpm.entity.vo.UserGroupSaveReqVO;
 import com.frank.cloud.module.bpm.service.UserGroupService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -51,6 +54,21 @@ public class UserGroupController {
     @PreAuthorize("@ss.hasPermission('bpm:user-group:update')")
     public CommonResult<Boolean> updateUserGroup(@Valid @RequestBody UserGroupSaveReqVO updateReqVO) {
         userGroupService.updateUserGroup(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除用户组
+     *
+     * @param id 用户组 Id
+     * @return 删除用户组是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除用户组")
+    @Parameter(name = "id", description = "用户组 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('bpm:user-group:delete')")
+    public CommonResult<Boolean> deleteUserGroup(@RequestParam("id") Long id) {
+        userGroupService.deleteUserGroup(id);
         return success(true);
     }
 }

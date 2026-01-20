@@ -38,7 +38,7 @@ public class UserGroupServiceImpl implements UserGroupService {
      */
     @Override
     public void updateUserGroup(UserGroupSaveReqVO updateReqVO) {
-        // 校验用户组存在
+        // 校验用户组是否存在
         validateUserGroupExists(updateReqVO.getId());
         // 更新
         UserGroupDO updateObj = BeanUtils.toBean(updateReqVO, UserGroupDO.class);
@@ -46,7 +46,20 @@ public class UserGroupServiceImpl implements UserGroupService {
     }
 
     /**
-     * 校验用户组存在
+     * 删除用户组
+     *
+     * @param id 用户组 Id
+     */
+    @Override
+    public void deleteUserGroup(Long id) {
+        // 校验用户组是否存在
+        validateUserGroupExists(id);
+        // 删除
+        userGroupMapper.deleteById(id);
+    }
+
+    /**
+     * 校验用户组是否存在
      *
      * @param id 用户组 Id
      */
