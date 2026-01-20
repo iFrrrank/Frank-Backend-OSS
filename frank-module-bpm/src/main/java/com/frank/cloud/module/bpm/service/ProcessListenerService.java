@@ -20,4 +20,11 @@ public interface ProcessListenerService {
      * @param updateReqVO 更新流程监听器请求
      */
     void updateProcessListener(@Valid ProcessListenerSaveReqVO updateReqVO);
+
+    /**
+     * 删除流程监听器
+     *
+     * @param id 流程监听器 Id
+     */
+    void deleteProcessListener(Long id);
 }

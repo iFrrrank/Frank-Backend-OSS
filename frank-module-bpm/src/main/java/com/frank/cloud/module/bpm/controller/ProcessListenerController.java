@@ -4,13 +4,16 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.bpm.entity.vo.ProcessListenerSaveReqVO;
 import com.frank.cloud.module.bpm.service.ProcessListenerService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -51,6 +54,21 @@ public class ProcessListenerController {
     @PreAuthorize("@ss.hasPermission('bpm:process-listener:update')")
     public CommonResult<Boolean> updateProcessListener(@Valid @RequestBody ProcessListenerSaveReqVO updateReqVO) {
         processListenerService.updateProcessListener(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除流程监听器
+     *
+     * @param id 流程监听器 Id
+     * @return 删除流程监听器是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除流程监听器")
+    @Parameter(name = "id", description = "流程监听器 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('bpm:process-listener:delete')")
+    public CommonResult<Boolean> deleteProcessListener(@RequestParam("id") Long id) {
+        processListenerService.deleteProcessListener(id);
         return success(true);
     }
 }
