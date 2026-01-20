@@ -10,6 +10,7 @@ import com.frank.cloud.module.bpm.service.UserGroupService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_GROUP_NOT_EXISTS;
@@ -80,6 +81,17 @@ public class UserGroupServiceImpl implements UserGroupService {
     @Override
     public PageResult<UserGroupDO> getUserGroupPage(UserGroupPageReqVO pageVO) {
         return userGroupMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 获取指定状态的用户组列表
+     *
+     * @param status 状态
+     * @return 用户组列表
+     */
+    @Override
+    public List<UserGroupDO> getUserGroupListByStatus(Integer status) {
+        return userGroupMapper.selectListByStatus(status);
     }
 
     /**

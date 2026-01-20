@@ -7,6 +7,8 @@ import com.frank.cloud.module.bpm.entity.UserGroupDO;
 import com.frank.cloud.module.bpm.entity.vo.UserGroupPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 @Mapper
 public interface UserGroupMapper extends BaseMapperX<UserGroupDO> {
 
@@ -16,5 +18,9 @@ public interface UserGroupMapper extends BaseMapperX<UserGroupDO> {
                 .eqIfPresent(UserGroupDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(UserGroupDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(UserGroupDO::getId));
+    }
+
+    default List<UserGroupDO> selectListByStatus(Integer status) {
+        return selectList(UserGroupDO::getStatus, status);
     }
 }

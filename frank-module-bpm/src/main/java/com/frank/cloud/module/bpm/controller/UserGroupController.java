@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.controller;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -24,8 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "管理后台 - 用户组")
 @RestController
@@ -105,5 +108,17 @@ public class UserGroupController {
     public CommonResult<PageResult<UserGroupRespVO>> getUserGroupPage(@Valid UserGroupPageReqVO pageVO) {
         PageResult<UserGroupDO> pageResult = userGroupService.getUserGroupPage(pageVO);
         return success(BeanUtils.toBean(pageResult, UserGroupRespVO.class));
+    }
+
+    /**
+     * 获取用户组精简信息列表
+     *
+     * @return 用户组精简信息列表
+     */
+    @GetMapping("/simple-list")
+    @Operation(summary = "获取用户组精简信息列表", description = "只包含被开启的用户组，主要用于前端的下拉选项")
+    public CommonResult<List<UserGroupRespVO>> getUserGroupSimpleList() {
+        List<UserGroupDO> list = userGroupService.getUserGroupListByStatus(CommonStatusEnum.ENABLE.getStatus());
+        return success(convertList(list, group -> new UserGroupRespVO().setId(group.getId()).setName(group.getName())));
     }
 }

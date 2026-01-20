@@ -6,6 +6,7 @@ import com.frank.cloud.module.bpm.entity.vo.UserGroupPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.UserGroupSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface UserGroupService {
 
@@ -46,4 +47,12 @@ public interface UserGroupService {
      * @return 用户组分页列表
      */
     PageResult<UserGroupDO> getUserGroupPage(@Valid UserGroupPageReqVO pageVO);
+
+    /**
+     * 获取指定状态的用户组列表
+     *
+     * @param status 状态
+     * @return 用户组列表
+     */
+    List<UserGroupDO> getUserGroupListByStatus(Integer status);
 }
