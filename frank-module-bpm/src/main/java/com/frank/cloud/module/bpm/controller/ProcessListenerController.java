@@ -1,10 +1,41 @@
 package com.frank.cloud.module.bpm.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.bpm.entity.vo.ProcessListenerSaveReqVO;
+import com.frank.cloud.module.bpm.service.ProcessListenerService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - BPM 流程监听器")
 @RestController
-@RequestMapping("/module.bpm/process-listener")
+@RequestMapping("/bpm/process-listener")
+@Validated
 public class ProcessListenerController {
 
+    @Resource
+    private ProcessListenerService processListenerService;
+
+    /**
+     * 创建流程监听器
+     *
+     * @param createReqVO 创建流程监听器请求
+     * @return 流程监听器 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建流程监听器")
+    @PreAuthorize("@ss.hasPermission('bpm:process-listener:create')")
+    public CommonResult<Long> createProcessListener(@Valid @RequestBody ProcessListenerSaveReqVO createReqVO) {
+        return success(processListenerService.createProcessListener(createReqVO));
+    }
 }
