@@ -59,6 +59,17 @@ public class UserGroupServiceImpl implements UserGroupService {
     }
 
     /**
+     * 获取用户组
+     *
+     * @param id 用户组 Id
+     * @return 用户组
+     */
+    @Override
+    public UserGroupDO getUserGroup(Long id) {
+        return userGroupMapper.selectById(id);
+    }
+
+    /**
      * 校验用户组是否存在
      *
      * @param id 用户组 Id

@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.module.bpm.entity.UserGroupDO;
 import com.frank.cloud.module.bpm.entity.vo.UserGroupSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface UserGroupService {
      * @param id 用户组 Id
      */
     void deleteUserGroup(Long id);
+
+    /**
+     * 获取用户组
+     *
+     * @param id 用户组 Id
+     * @return 用户组
+     */
+    UserGroupDO getUserGroup(Long id);
 }
