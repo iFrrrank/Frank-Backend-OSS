@@ -1,6 +1,9 @@
 package com.frank.cloud.module.bpm.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailReqVO;
+import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailRespVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
@@ -9,6 +12,15 @@ import javax.validation.Valid;
 import java.util.Map;
 
 public interface ProcessInstanceService {
+
+    /**
+     * 创建流程实例
+     *
+     * @param userId      用户 Id
+     * @param createReqVO 创建流程实例请求
+     * @return 流程实例 Id
+     */
+    String createProcessInstance(Long userId, @Valid ProcessInstanceCreateReqVO createReqVO);
 
     /**
      * 获取流程实例
@@ -34,4 +46,22 @@ public interface ProcessInstanceService {
      * @return 流程实例分页列表
      */
     PageResult<HistoricProcessInstance> getProcessInstancePage(Long userId, @Valid ProcessInstancePageReqVO pageReqVO);
+
+    /**
+     * 获取流程审批详情
+     * 可以是准备发起的流程、进行中的流程、已经结束的流程
+     *
+     * @param loginUserId 登录用户 Id
+     * @param reqVO       流程审批请求
+     * @return 流程实例进度
+     */
+    ApprovalDetailRespVO getApprovalDetail(Long loginUserId, @Valid ApprovalDetailReqVO reqVO);
+
+    /**
+     * 获取历史流程实例
+     *
+     * @param id 流程实例 Id
+     * @return 历史流程实例
+     */
+    HistoricProcessInstance getHistoricProcessInstance(String id);
 }

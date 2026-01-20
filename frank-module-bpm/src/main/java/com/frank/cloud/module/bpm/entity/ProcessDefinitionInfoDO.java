@@ -153,4 +153,16 @@ public class ProcessDefinitionInfoDO extends BaseDO {
      * 目的：当使用仿钉钉设计器时。流程模型发布的时候，需要保存流程模型设计器的快照数据。
      */
     private String simpleModel;
+
+    /**
+     * 流程 Id 规则
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private ModelMetaInfoVO.ProcessIdRule processIdRule;
+
+    /**
+     * 标题设置
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private ModelMetaInfoVO.TitleSetting titleSetting;
 }

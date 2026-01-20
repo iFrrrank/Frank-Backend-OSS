@@ -12,6 +12,7 @@ import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.ProcessInstanceConvert;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceRespVO;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
@@ -26,6 +27,8 @@ import org.flowable.task.api.Task;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -64,6 +67,19 @@ public class ProcessInstanceController {
 
     @Resource
     private DeptApi deptApi;
+
+    /**
+     * 创建流程实例
+     *
+     * @param createReqVO 创建流程实例请求
+     * @return 流程实例 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建流程实例")
+    @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
+    public CommonResult<String> createProcessInstance(@Valid @RequestBody ProcessInstanceCreateReqVO createReqVO) {
+        return success(processInstanceService.createProcessInstance(getLoginUserId(), createReqVO));
+    }
 
     /**
      * 获取我的实例分页列表
