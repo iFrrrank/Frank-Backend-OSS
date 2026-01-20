@@ -1,10 +1,41 @@
 package com.frank.cloud.module.bpm.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionSaveReqVO;
+import com.frank.cloud.module.bpm.service.ProcessExpressionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - BPM 流程表达式")
 @RestController
-@RequestMapping("/module.bpm/process-expression")
+@RequestMapping("/bpm/process-expression")
+@Validated
 public class ProcessExpressionController {
 
+    @Resource
+    private ProcessExpressionService processExpressionService;
+
+    /**
+     * 创建流程表达式
+     *
+     * @param createReqVO 创建流程表达式请求
+     * @return 流程表达式 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建流程表达式")
+    @PreAuthorize("@ss.hasPermission('bpm:process-expression:create')")
+    public CommonResult<Long> createProcessExpression(@Valid @RequestBody ProcessExpressionSaveReqVO createReqVO) {
+        return success(processExpressionService.createProcessExpression(createReqVO));
+    }
 }
