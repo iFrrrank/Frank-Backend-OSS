@@ -1,0 +1,95 @@
+package com.frank.cloud.module.bpm.controller;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.number.NumberUtils;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.bpm.entity.CategoryDO;
+import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.convert.ProcessInstanceConvert;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceRespVO;
+import com.frank.cloud.module.bpm.service.BpmTaskService;
+import com.frank.cloud.module.bpm.service.CategoryService;
+import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import com.frank.cloud.module.bpm.service.ProcessInstanceService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.flowable.engine.history.HistoricProcessInstance;
+import org.flowable.engine.repository.ProcessDefinition;
+import org.flowable.task.api.Task;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+
+@Tag(name = "管理后台 - 流程实例")
+@RestController
+@RequestMapping("/bpm/process-instance")
+@Validated
+public class ProcessInstanceController {
+
+    @Resource
+    private ProcessInstanceService processInstanceService;
+
+    @Resource
+    private BpmTaskService bpmTaskService;
+
+    @Resource
+    private ProcessDefinitionService processDefinitionService;
+
+    @Resource
+    private CategoryService categoryService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private DeptApi deptApi;
+
+    /**
+     * 获取我的实例分页列表
+     *
+     * @param pageReqVO 我的实例分页请求
+     * @return 我的实例分页列表
+     */
+    @GetMapping("/my-page")
+    @Operation(summary = "获取我的实例分页列表", description = "在【我的流程】菜单中，进行调用")
+    @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
+    public CommonResult<PageResult<ProcessInstanceRespVO>> getProcessInstanceMyPage(@Valid ProcessInstancePageReqVO pageReqVO) {
+        PageResult<HistoricProcessInstance> pageResult = processInstanceService.getProcessInstancePage(getLoginUserId(), pageReqVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty(pageResult.getTotal()));
+        }
+
+        // 拼接返回
+        Map<String, List<Task>> taskMap = bpmTaskService.getTaskMapByProcessInstanceIds(convertList(pageResult.getList(), HistoricProcessInstance::getId));
+        Map<String, ProcessDefinition> processDefinitionMap = processDefinitionService.getProcessDefinitionMap(convertSet(pageResult.getList(), HistoricProcessInstance::getProcessDefinitionId));
+        Map<String, CategoryDO> categoryMap = categoryService.getCategoryMap(convertSet(processDefinitionMap.values(), ProcessDefinition::getCategory));
+        Map<String, ProcessDefinitionInfoDO> processDefinitionInfoMap = processDefinitionService.getProcessDefinitionInfoMap(
+                convertSet(pageResult.getList(), HistoricProcessInstance::getProcessDefinitionId));
+        Set<Long> userIds = convertSet(pageResult.getList(), processInstance -> NumberUtils.parseLong(processInstance.getStartUserId()));
+        userIds.addAll(convertSetByFlatMap(taskMap.values(), tasks -> tasks.stream().map(Task::getAssignee).filter(StrUtil::isNotBlank).map(Long::parseLong)));
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(userIds);
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(convertSet(userMap.values(), AdminUserRespDTO::getDeptId));
+        return success(ProcessInstanceConvert.INSTANCE.buildProcessInstancePage(pageResult, processDefinitionMap, categoryMap, taskMap, userMap, deptMap, processDefinitionInfoMap));
+    }
+}
