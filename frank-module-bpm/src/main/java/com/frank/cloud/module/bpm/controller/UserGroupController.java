@@ -1,8 +1,10 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.UserGroupDO;
+import com.frank.cloud.module.bpm.entity.vo.UserGroupPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.UserGroupRespVO;
 import com.frank.cloud.module.bpm.entity.vo.UserGroupSaveReqVO;
 import com.frank.cloud.module.bpm.service.UserGroupService;
@@ -89,5 +91,19 @@ public class UserGroupController {
     public CommonResult<UserGroupRespVO> getUserGroup(@RequestParam("id") Long id) {
         UserGroupDO userGroup = userGroupService.getUserGroup(id);
         return success(BeanUtils.toBean(userGroup, UserGroupRespVO.class));
+    }
+
+    /**
+     * 获取用户组分页列表
+     *
+     * @param pageVO 用户组分页请求
+     * @return 用户组分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取用户组分页列表")
+    @PreAuthorize("@ss.hasPermission('bpm:user-group:query')")
+    public CommonResult<PageResult<UserGroupRespVO>> getUserGroupPage(@Valid UserGroupPageReqVO pageVO) {
+        PageResult<UserGroupDO> pageResult = userGroupService.getUserGroupPage(pageVO);
+        return success(BeanUtils.toBean(pageResult, UserGroupRespVO.class));
     }
 }

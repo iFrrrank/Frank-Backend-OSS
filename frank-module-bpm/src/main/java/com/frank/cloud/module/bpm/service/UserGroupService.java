@@ -1,6 +1,8 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.UserGroupDO;
+import com.frank.cloud.module.bpm.entity.vo.UserGroupPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.UserGroupSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,4 +38,12 @@ public interface UserGroupService {
      * @return 用户组
      */
     UserGroupDO getUserGroup(Long id);
+
+    /**
+     * 获取用户组分页列表
+     *
+     * @param pageVO 用户组分页请求
+     * @return 用户组分页列表
+     */
+    PageResult<UserGroupDO> getUserGroupPage(@Valid UserGroupPageReqVO pageVO);
 }

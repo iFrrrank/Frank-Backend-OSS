@@ -1,7 +1,9 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.UserGroupDO;
+import com.frank.cloud.module.bpm.entity.vo.UserGroupPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.UserGroupSaveReqVO;
 import com.frank.cloud.module.bpm.mapper.UserGroupMapper;
 import com.frank.cloud.module.bpm.service.UserGroupService;
@@ -67,6 +69,17 @@ public class UserGroupServiceImpl implements UserGroupService {
     @Override
     public UserGroupDO getUserGroup(Long id) {
         return userGroupMapper.selectById(id);
+    }
+
+    /**
+     * 获取用户组分页列表
+     *
+     * @param pageVO 用户组分页请求
+     * @return 用户组分页列表
+     */
+    @Override
+    public PageResult<UserGroupDO> getUserGroupPage(UserGroupPageReqVO pageVO) {
+        return userGroupMapper.selectPage(pageVO);
     }
 
     /**
