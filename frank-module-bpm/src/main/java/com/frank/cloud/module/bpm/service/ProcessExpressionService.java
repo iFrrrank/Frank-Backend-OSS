@@ -20,4 +20,11 @@ public interface ProcessExpressionService {
      * @param updateReqVO 更新流程表达式请求
      */
     void updateProcessExpression(@Valid ProcessExpressionSaveReqVO updateReqVO);
+
+    /**
+     * 删除流程表达式
+     *
+     * @param id 流程表达式 Id
+     */
+    void deleteProcessExpression(Long id);
 }

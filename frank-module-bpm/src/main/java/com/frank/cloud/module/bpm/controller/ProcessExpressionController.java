@@ -4,13 +4,16 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.bpm.entity.vo.ProcessExpressionSaveReqVO;
 import com.frank.cloud.module.bpm.service.ProcessExpressionService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -51,6 +54,21 @@ public class ProcessExpressionController {
     @PreAuthorize("@ss.hasPermission('bpm:process-expression:update')")
     public CommonResult<Boolean> updateProcessExpression(@Valid @RequestBody ProcessExpressionSaveReqVO updateReqVO) {
         processExpressionService.updateProcessExpression(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除流程表达式
+     *
+     * @param id 流程表达式 Id
+     * @return 删除流程表达式是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除流程表达式")
+    @Parameter(name = "id", description = "流程表达式 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('bpm:process-expression:delete')")
+    public CommonResult<Boolean> deleteProcessExpression(@RequestParam("id") Long id) {
+        processExpressionService.deleteProcessExpression(id);
         return success(true);
     }
 }

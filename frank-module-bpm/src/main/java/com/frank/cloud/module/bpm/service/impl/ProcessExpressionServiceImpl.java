@@ -48,6 +48,19 @@ public class ProcessExpressionServiceImpl implements ProcessExpressionService {
     }
 
     /**
+     * 删除流程表达式
+     *
+     * @param id 流程表达式 Id
+     */
+    @Override
+    public void deleteProcessExpression(Long id) {
+        // 校验流程表达式是否存在
+        validateProcessExpressionExists(id);
+        // 删除
+        processExpressionMapper.deleteById(id);
+    }
+
+    /**
      * 校验流程表达式是否存在
      *
      * @param id 流程表达式 Id
