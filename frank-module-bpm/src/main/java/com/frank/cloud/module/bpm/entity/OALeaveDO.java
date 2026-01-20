@@ -36,7 +36,7 @@ public class OALeaveDO extends BaseDO {
      * 请假类型
      */
     @TableField("type")
-    private Byte type;
+    private String type;
 
     /**
      * 请假原因
@@ -60,13 +60,13 @@ public class OALeaveDO extends BaseDO {
      * 请假天数
      */
     @TableField("day")
-    private Byte day;
+    private Long day;
 
     /**
      * 请假结果
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 流程实例 Id
