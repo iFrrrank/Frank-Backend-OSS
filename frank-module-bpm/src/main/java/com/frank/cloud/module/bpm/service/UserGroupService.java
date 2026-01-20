@@ -13,4 +13,11 @@ public interface UserGroupService {
      * @return 用户组 Id
      */
     Long createUserGroup(@Valid UserGroupSaveReqVO createReqVO);
+
+    /**
+     * 更新用户组
+     *
+     * @param updateReqVO 更新用户组请求
+     */
+    void updateUserGroup(@Valid UserGroupSaveReqVO updateReqVO);
 }

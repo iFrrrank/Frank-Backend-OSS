@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_GROUP_NOT_EXISTS;
+
 @Service
 public class UserGroupServiceImpl implements UserGroupService {
 
@@ -26,5 +29,30 @@ public class UserGroupServiceImpl implements UserGroupService {
         UserGroupDO userGroup = BeanUtils.toBean(createReqVO, UserGroupDO.class);
         userGroupMapper.insert(userGroup);
         return userGroup.getId();
+    }
+
+    /**
+     * 更新用户组
+     *
+     * @param updateReqVO 更新用户组请求
+     */
+    @Override
+    public void updateUserGroup(UserGroupSaveReqVO updateReqVO) {
+        // 校验用户组存在
+        validateUserGroupExists(updateReqVO.getId());
+        // 更新
+        UserGroupDO updateObj = BeanUtils.toBean(updateReqVO, UserGroupDO.class);
+        userGroupMapper.updateById(updateObj);
+    }
+
+    /**
+     * 校验用户组存在
+     *
+     * @param id 用户组 Id
+     */
+    private void validateUserGroupExists(Long id) {
+        if (userGroupMapper.selectById(id) == null) {
+            throw exception(USER_GROUP_NOT_EXISTS);
+        }
     }
 }
