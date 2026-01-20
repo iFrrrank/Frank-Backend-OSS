@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_EXPRESSION_NOT_EXISTS;
+
 @Service
 public class ProcessExpressionServiceImpl implements ProcessExpressionService {
 
@@ -28,5 +31,30 @@ public class ProcessExpressionServiceImpl implements ProcessExpressionService {
         processExpressionMapper.insert(processExpression);
         // 返回
         return processExpression.getId();
+    }
+
+    /**
+     * 更新流程表达式
+     *
+     * @param updateReqVO 更新流程表达式请求
+     */
+    @Override
+    public void updateProcessExpression(ProcessExpressionSaveReqVO updateReqVO) {
+        // 校验流程表达式是否存在
+        validateProcessExpressionExists(updateReqVO.getId());
+        // 更新
+        ProcessExpressionDO updateObj = BeanUtils.toBean(updateReqVO, ProcessExpressionDO.class);
+        processExpressionMapper.updateById(updateObj);
+    }
+
+    /**
+     * 校验流程表达式是否存在
+     *
+     * @param id 流程表达式 Id
+     */
+    private void validateProcessExpressionExists(Long id) {
+        if (processExpressionMapper.selectById(id) == null) {
+            throw exception(PROCESS_EXPRESSION_NOT_EXISTS);
+        }
     }
 }

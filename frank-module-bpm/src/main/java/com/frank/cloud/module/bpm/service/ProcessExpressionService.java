@@ -13,4 +13,11 @@ public interface ProcessExpressionService {
      * @return 流程表达式 Id
      */
     Long createProcessExpression(@Valid ProcessExpressionSaveReqVO createReqVO);
+
+    /**
+     * 更新流程表达式
+     *
+     * @param updateReqVO 更新流程表达式请求
+     */
+    void updateProcessExpression(@Valid ProcessExpressionSaveReqVO updateReqVO);
 }

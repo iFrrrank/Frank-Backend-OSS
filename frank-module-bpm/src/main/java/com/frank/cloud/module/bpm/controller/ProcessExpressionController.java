@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,5 +38,19 @@ public class ProcessExpressionController {
     @PreAuthorize("@ss.hasPermission('bpm:process-expression:create')")
     public CommonResult<Long> createProcessExpression(@Valid @RequestBody ProcessExpressionSaveReqVO createReqVO) {
         return success(processExpressionService.createProcessExpression(createReqVO));
+    }
+
+    /**
+     * 更新流程表达式
+     *
+     * @param updateReqVO 更新流程表达式请求
+     * @return 更新流程表达式是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新流程表达式")
+    @PreAuthorize("@ss.hasPermission('bpm:process-expression:update')")
+    public CommonResult<Boolean> updateProcessExpression(@Valid @RequestBody ProcessExpressionSaveReqVO updateReqVO) {
+        processExpressionService.updateProcessExpression(updateReqVO);
+        return success(true);
     }
 }
