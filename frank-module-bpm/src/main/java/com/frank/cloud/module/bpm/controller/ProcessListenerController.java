@@ -1,8 +1,10 @@
 package com.frank.cloud.module.bpm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.ProcessListenerDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessListenerPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessListenerRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessListenerSaveReqVO;
 import com.frank.cloud.module.bpm.service.ProcessListenerService;
@@ -89,5 +91,19 @@ public class ProcessListenerController {
     public CommonResult<ProcessListenerRespVO> getProcessListener(@RequestParam("id") Long id) {
         ProcessListenerDO processListener = processListenerService.getProcessListener(id);
         return success(BeanUtils.toBean(processListener, ProcessListenerRespVO.class));
+    }
+
+    /**
+     * 获取流程监听器分页列表
+     *
+     * @param pageReqVO 流程监听器分页请求
+     * @return 流程监听器分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取流程监听器分页列表")
+    @PreAuthorize("@ss.hasPermission('bpm:process-listener:query')")
+    public CommonResult<PageResult<ProcessListenerRespVO>> getProcessListenerPage(@Valid ProcessListenerPageReqVO pageReqVO) {
+        PageResult<ProcessListenerDO> pageResult = processListenerService.getProcessListenerPage(pageReqVO);
+        return success(BeanUtils.toBean(pageResult, ProcessListenerRespVO.class));
     }
 }

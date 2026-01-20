@@ -1,6 +1,8 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.ProcessListenerDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessListenerPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessListenerSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,4 +38,12 @@ public interface ProcessListenerService {
      * @return 流程监听器
      */
     ProcessListenerDO getProcessListener(Long id);
+
+    /**
+     * 获取流程监听器分页列表
+     *
+     * @param pageReqVO 流程监听器分页请求
+     * @return 流程监听器分页列表
+     */
+    PageResult<ProcessListenerDO> getProcessListenerPage(@Valid ProcessListenerPageReqVO pageReqVO);
 }

@@ -1,8 +1,10 @@
 package com.frank.cloud.module.bpm.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.bpm.entity.ProcessListenerDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessListenerPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessListenerSaveReqVO;
 import com.frank.cloud.module.bpm.mapper.ProcessListenerMapper;
 import com.frank.cloud.module.bpm.service.ProcessListenerService;
@@ -25,7 +27,6 @@ public class ProcessListenerServiceImpl implements ProcessListenerService {
 
     @Resource
     private ProcessListenerMapper processListenerMapper;
-
 
     /**
      * 创建流程监听器
@@ -80,6 +81,17 @@ public class ProcessListenerServiceImpl implements ProcessListenerService {
     @Override
     public ProcessListenerDO getProcessListener(Long id) {
         return processListenerMapper.selectById(id);
+    }
+
+    /**
+     * 获取流程监听器分页列表
+     *
+     * @param pageReqVO 流程监听器分页请求
+     * @return 流程监听器分页列表
+     */
+    @Override
+    public PageResult<ProcessListenerDO> getProcessListenerPage(ProcessListenerPageReqVO pageReqVO) {
+        return processListenerMapper.selectPage(pageReqVO);
     }
 
     /**
