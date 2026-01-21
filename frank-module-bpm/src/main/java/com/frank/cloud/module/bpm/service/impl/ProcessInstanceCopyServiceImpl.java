@@ -1,6 +1,8 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.ProcessInstanceCopyDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCopyPageReqVO;
 import com.frank.cloud.module.bpm.mapper.ProcessInstanceCopyMapper;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
 import com.frank.cloud.module.bpm.service.ProcessInstanceCopyService;
@@ -73,5 +75,17 @@ public class ProcessInstanceCopyServiceImpl implements ProcessInstanceCopyServic
     @Override
     public void deleteProcessInstanceCopy(String processInstanceId) {
         processInstanceCopyMapper.deleteByProcessInstanceId(processInstanceId);
+    }
+
+    /**
+     * 获取抄送流程分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 抄送流程分页请求
+     * @return 抄送流程分页列表
+     */
+    @Override
+    public PageResult<ProcessInstanceCopyDO> getProcessInstanceCopyPage(Long userId, ProcessInstanceCopyPageReqVO pageReqVO) {
+        return processInstanceCopyMapper.selectPage(userId, pageReqVO);
     }
 }
