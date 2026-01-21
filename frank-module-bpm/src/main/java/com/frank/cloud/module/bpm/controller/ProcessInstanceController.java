@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
@@ -12,6 +13,8 @@ import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.ProcessInstanceConvert;
+import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailReqVO;
+import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCancelReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
@@ -138,6 +141,22 @@ public class ProcessInstanceController {
     public CommonResult<Boolean> cancelProcessInstanceByManager(@Valid @RequestBody ProcessInstanceCancelReqVO cancelReqVO) {
         processInstanceService.cancelProcessInstanceByAdmin(getLoginUserId(), cancelReqVO);
         return success(true);
+    }
+
+    /**
+     * 获取审批详情
+     *
+     * @param reqVO 获取审批详情请求
+     * @return 审批详情
+     */
+    @GetMapping("/get-approval-detail")
+    @Operation(summary = "获取审批详情")
+    @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
+    public CommonResult<ApprovalDetailRespVO> getApprovalDetail(@Valid ApprovalDetailReqVO reqVO) {
+        if (StrUtil.isNotEmpty(reqVO.getProcessVariablesStr())) {
+            reqVO.setProcessVariables(JsonUtils.parseObject(reqVO.getProcessVariablesStr(), Map.class));
+        }
+        return success(processInstanceService.getApprovalDetail(getLoginUserId(), reqVO));
     }
 
     /**
