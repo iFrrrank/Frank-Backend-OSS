@@ -1,0 +1,146 @@
+package com.frank.cloud.module.bpm.service;
+
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
+import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import org.flowable.engine.history.HistoricActivityInstance;
+import org.flowable.task.api.Task;
+import org.flowable.task.api.TaskInfo;
+import org.flowable.task.api.history.HistoricTaskInstance;
+
+import javax.validation.Valid;
+import java.util.List;
+import java.util.Map;
+
+public interface BpmTaskService {
+
+    /**
+     * 获取流程任务 Map
+     *
+     * @param processInstanceIds 流程实例 Ids
+     * @return 流程任务 Map
+     */
+    default Map<String, List<Task>> getTaskMapByProcessInstanceIds(List<String> processInstanceIds) {
+        return CollectionUtils.convertMultiMap(getTasksByProcessInstanceIds(processInstanceIds), Task::getProcessInstanceId);
+    }
+
+    /**
+     * 获取流程任务列表
+     *
+     * @param processInstanceIds 流程实例 Ids
+     * @return 流程任务列表
+     */
+    List<Task> getTasksByProcessInstanceIds(List<String> processInstanceIds);
+
+    /**
+     * 获取指定流程实例的活动实例列表
+     *
+     * @param processInstanceId 流程实例 Id
+     * @return 活动实例列表
+     */
+    List<HistoricActivityInstance> getActivityListByProcessInstanceId(String processInstanceId);
+
+    /**
+     * 获取指定流程实例的流程任务列表，包括所有状态的
+     *
+     * @param processInstanceId 流程实例 Id
+     * @param asc               是否升序排列
+     * @return 流程任务列表
+     */
+    List<HistoricTaskInstance> getTaskListByProcessInstanceId(String processInstanceId, Boolean asc);
+
+    /**
+     * 获取任务
+     *
+     * @param id 任务 Id
+     * @return 任务
+     */
+    Task getTask(String id);
+
+    /**
+     * 获取用户（待办）的任务：
+     * 1. 根据 taskId 查询待办任务
+     * 2. 如果任务不存在（或者已审核），获取指定流程下，首个需要处理任务
+     *
+     * @param userId            用户 Id
+     * @param taskId            任务 Id
+     * @param processInstanceId 流程实例 Id
+     * @return 待办任务
+     */
+    TaskRespVO getTodoTask(Long userId, String taskId, String processInstanceId);
+
+    /**
+     * 获取指定任务的子任务列表（多层）
+     *
+     * @param parentTaskId 父任务 Id
+     * @param tasks        任务列表
+     * @return 子任务列表
+     */
+    <T extends TaskInfo> List<T> getAllChildrenTaskListByParentTaskId(String parentTaskId, List<T> tasks);
+
+    /**
+     * 获取历史任务
+     *
+     * @param id 任务 Id
+     * @return 历史任务
+     */
+    HistoricTaskInstance getHistoricTask(String id);
+
+    /**
+     * 将指定流程实例中的【进行中】的流程任务移动到结束节点
+     *
+     * @param processInstanceId 流程实例 Id
+     * @param reason            取消原因
+     */
+    void moveTaskToEnd(String processInstanceId, String reason);
+
+    /**
+     * 获取正在进行中的任务列表
+     *
+     * @param processInstanceId 流程实例 Id，不允许为空
+     * @param assigned          是否分配了审批人，允许空
+     * @param taskDefineKey     任务定义 Key，允许空
+     * @return 正在进行中的任务列表
+     */
+    List<Task> getRunningTaskListByProcessInstanceId(String processInstanceId, Boolean assigned, String taskDefineKey);
+
+    /**
+     * 处理 Task 取消事件，目前是更新它的状态为已取消
+     *
+     * @param taskId 任务 Id
+     */
+    void processTaskCanceled(String taskId);
+
+    /**
+     * 拒绝流程任务
+     *
+     * @param userId 用户 Id
+     * @param reqVO  拒绝流程任务请求
+     */
+    void rejectTask(Long userId, @Valid TaskRejectReqVO reqVO);
+
+    /**
+     * 校验流程任务是否存在，并且是否是分配给自己的任务
+     *
+     * @param userId 用户 Id
+     * @param taskId 流程任务 Id
+     */
+    Task validateTask(Long userId, String taskId);
+
+    /**
+     * 将任务退回到指定的 targetDefinitionKey 位置
+     *
+     * @param userId 用户 Id
+     * @param reqVO  退回的任务 Key 和当前所在的任务 Id
+     */
+    void returnTask(Long userId, TaskReturnReqVO reqVO);
+
+    /**
+     * 获取指定流程实例的已完成的流程任务列表，不包含取消状态
+     *
+     * @param processInstanceId 流程实例 Id
+     * @return 流程任务列表
+     */
+    List<HistoricTaskInstance> getFinishedTaskListByProcessInstanceIdWithoutCancel(String processInstanceId);
+}

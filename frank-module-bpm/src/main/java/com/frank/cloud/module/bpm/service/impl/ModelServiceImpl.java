@@ -367,6 +367,17 @@ public class ModelServiceImpl implements ModelService {
     }
 
     /**
+     * 通过流程定义 Id 获取 BPMN Model
+     *
+     * @param processDefinitionId 流程定义 Id
+     * @return BPMN Model
+     */
+    @Override
+    public BpmnModel getBpmnModelByDefinitionId(String processDefinitionId) {
+        return repositoryService.getBpmnModel(processDefinitionId);
+    }
+
+    /**
      * 校验流程模型是否存在
      *
      * @param id 流程模型 Id

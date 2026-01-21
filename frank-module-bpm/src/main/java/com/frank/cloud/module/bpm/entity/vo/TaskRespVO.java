@@ -12,6 +12,7 @@ import java.util.Map;
 
 @Schema(description = "管理后台 - 流程任务 Response VO")
 @Data
+@Accessors(chain = true)
 public class TaskRespVO {
 
     @Schema(description = "任务 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

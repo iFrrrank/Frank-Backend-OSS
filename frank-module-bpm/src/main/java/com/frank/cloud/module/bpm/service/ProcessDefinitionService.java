@@ -157,4 +157,16 @@ public interface ProcessDefinitionService {
      * @param state 流程定义状态
      */
     void updateProcessDefinitionState(String id, Integer state);
+
+    default Map<String, ProcessDefinition> getProcessDefinitionMap(Set<String> ids) {
+        return convertMap(getProcessDefinitionList(ids), ProcessDefinition::getId);
+    }
+
+    /**
+     * 获取流程定义 Ids 对应的 ProcessDefinition 数组
+     *
+     * @param ids 流程定义 Ids
+     * @return 流程定义数组
+     */
+    List<ProcessDefinition> getProcessDefinitionList(Set<String> ids);
 }

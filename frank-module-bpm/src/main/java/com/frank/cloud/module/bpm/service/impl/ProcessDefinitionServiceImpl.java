@@ -319,4 +319,15 @@ public class ProcessDefinitionServiceImpl implements ProcessDefinitionService {
         }
         log.error("[updateProcessDefinitionState][流程定义({})修改未知状态({})]", id, state);
     }
+
+    /**
+     * 获取流程定义 Ids 对应的 ProcessDefinition 数组
+     *
+     * @param ids 流程定义 Ids
+     * @return 流程定义数组
+     */
+    @Override
+    public List<ProcessDefinition> getProcessDefinitionList(Set<String> ids) {
+        return repositoryService.createProcessDefinitionQuery().processDefinitionIds(ids).list();
+    }
 }
