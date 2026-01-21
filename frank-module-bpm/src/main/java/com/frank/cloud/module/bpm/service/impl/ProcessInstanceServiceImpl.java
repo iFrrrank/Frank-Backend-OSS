@@ -513,6 +513,17 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
     }
 
     /**
+     * 获取历史流程实例列表
+     *
+     * @param ids 流程实例 Id 集合
+     * @return 历史流程实例列表
+     */
+    @Override
+    public List<HistoricProcessInstance> getHistoricProcessInstances(Set<String> ids) {
+        return historyService.createHistoricProcessInstanceQuery().processInstanceIds(ids).includeProcessVariables().list();
+    }
+
+    /**
      * 创建流程实例
      *
      * @param userId                   用户 Id

@@ -13,6 +13,9 @@ import org.flowable.engine.runtime.ProcessInstance;
 import javax.validation.Valid;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface ProcessInstanceService {
 
@@ -108,4 +111,22 @@ public interface ProcessInstanceService {
      * @param reason          流程实例不通过的理由
      */
     void updateProcessInstanceReject(ProcessInstance processInstance, String reason);
+
+    /**
+     * 获取历史流程实例 Map
+     *
+     * @param ids 流程实例 Id 集合
+     * @return 历史流程实例 Map
+     */
+    default Map<String, HistoricProcessInstance> getHistoricProcessInstanceMap(Set<String> ids) {
+        return convertMap(getHistoricProcessInstances(ids), HistoricProcessInstance::getId);
+    }
+
+    /**
+     * 获取历史流程实例列表
+     *
+     * @param ids 流程实例 Id 集合
+     * @return 历史流程实例列表
+     */
+    List<HistoricProcessInstance> getHistoricProcessInstances(Set<String> ids);
 }

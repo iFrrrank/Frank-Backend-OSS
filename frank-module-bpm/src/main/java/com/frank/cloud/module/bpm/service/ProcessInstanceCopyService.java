@@ -1,5 +1,8 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.bpm.entity.ProcessInstanceCopyDO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCopyPageReqVO;
 import org.flowable.bpmn.model.FlowNode;
 
 import java.util.Collection;
@@ -24,4 +27,13 @@ public interface ProcessInstanceCopyService {
      * @param processInstanceId 流程实例 Id
      */
     void deleteProcessInstanceCopy(String processInstanceId);
+
+    /**
+     * 获取抄送流程分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 抄送流程分页请求
+     * @return 抄送流程分页列表
+     */
+    PageResult<ProcessInstanceCopyDO> getProcessInstanceCopyPage(Long userId, ProcessInstanceCopyPageReqVO pageReqVO);
 }
