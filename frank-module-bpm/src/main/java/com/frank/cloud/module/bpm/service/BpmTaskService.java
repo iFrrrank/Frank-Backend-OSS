@@ -135,4 +135,12 @@ public interface BpmTaskService {
      * @param reqVO  退回的任务 Key 和当前所在的任务 Id
      */
     void returnTask(Long userId, TaskReturnReqVO reqVO);
+
+    /**
+     * 获取指定流程实例的已完成的流程任务列表，不包含取消状态
+     *
+     * @param processInstanceId 流程实例 Id
+     * @return 流程任务列表
+     */
+    List<HistoricTaskInstance> getFinishedTaskListByProcessInstanceIdWithoutCancel(String processInstanceId);
 }

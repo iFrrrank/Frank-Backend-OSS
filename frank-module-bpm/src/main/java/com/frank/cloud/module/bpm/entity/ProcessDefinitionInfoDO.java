@@ -170,4 +170,10 @@ public class ProcessDefinitionInfoDO extends BaseDO {
      * 是否允许撤销审批中的申请
      */
     private Boolean allowCancelRunningProcess;
+
+    /**
+     * 自定义打印模板设置
+     */
+    @TableField(typeHandler = JacksonTypeHandler.class)
+    private ModelMetaInfoVO.PrintTemplateSetting printTemplateSetting;
 }

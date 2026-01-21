@@ -401,6 +401,20 @@ public class TaskServiceImpl implements BpmTaskService {
     }
 
     /**
+     * 获取指定流程实例的已完成的流程任务列表，不包含取消状态
+     *
+     * @param processInstanceId 流程实例 Id
+     * @return 流程任务列表
+     */
+    @Override
+    public List<HistoricTaskInstance> getFinishedTaskListByProcessInstanceIdWithoutCancel(String processInstanceId) {
+        return historyService.createHistoricTaskInstanceQuery().finished()
+                .includeTaskLocalVariables().processInstanceId(processInstanceId)
+                .taskVariableValueNotEquals(BpmnVariableConstants.TASK_VARIABLE_STATUS, BpmTaskStatusEnum.CANCEL.getStatus())
+                .orderByHistoricTaskInstanceStartTime().asc().list();
+    }
+
+    /**
      * 将任务退回到指定的 targetDefinitionKey 位置
      *
      * @param userId 用户 Id

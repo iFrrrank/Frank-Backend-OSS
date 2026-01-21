@@ -2,9 +2,11 @@ package com.frank.cloud.module.bpm.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 @Schema(description = "用户精简信息 VO")
 @Data
+@Accessors(chain = true)
 public class UserSimpleBaseVO {
 
     @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

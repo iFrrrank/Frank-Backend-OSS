@@ -20,6 +20,8 @@ import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCancelReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceRespVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessPrintDataRespVO;
+import com.frank.cloud.module.bpm.entity.vo.UserSimpleBaseVO;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.CategoryService;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
@@ -30,6 +32,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.task.api.Task;
+import org.flowable.task.api.history.HistoricTaskInstance;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -46,11 +49,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
 
 @Tag(name = "管理后台 - 流程实例")
 @RestController
@@ -187,6 +192,30 @@ public class ProcessInstanceController {
     @Parameter(name = "id", description = "流程实例 Id", required = true)
     public CommonResult<ProcessInstanceBpmnModelViewRespVO> getProcessInstanceBpmnModelView(@RequestParam(value = "id") String id) {
         return success(processInstanceService.getProcessInstanceBpmnModelView(id));
+    }
+
+    /**
+     * 获取流程实例的打印数据
+     *
+     * @param processInstanceId 流程实例 Id
+     * @return 流程实例的打印数据
+     */
+    @GetMapping("/get-print-data")
+    @Operation(summary = "获取流程实例的打印数据")
+    @Parameter(name = "id", description = "流程实例 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
+    public CommonResult<ProcessPrintDataRespVO> getProcessInstancePrintData(@RequestParam("processInstanceId") String processInstanceId) {
+        HistoricProcessInstance historicProcessInstance = processInstanceService.getHistoricProcessInstance(processInstanceId);
+        if (historicProcessInstance == null) {
+            throw exception(PROCESS_INSTANCE_NOT_EXISTS);
+        }
+        AdminUserRespDTO startUser = adminUserApi.getUser(Long.valueOf(historicProcessInstance.getStartUserId())).getCheckedData();
+        DeptRespDTO dept = deptApi.getDept(startUser.getDeptId()).getCheckedData();
+        List<HistoricTaskInstance> tasks = bpmTaskService.getFinishedTaskListByProcessInstanceIdWithoutCancel(processInstanceId);
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSet(tasks, item -> Long.valueOf(item.getAssignee())));
+        return success(ProcessInstanceConvert.INSTANCE.buildProcessInstancePrintData(historicProcessInstance,
+                processDefinitionService.getProcessDefinitionInfo(historicProcessInstance.getProcessDefinitionId()),
+                tasks, userMap, new UserSimpleBaseVO().setNickname(startUser.getNickname()).setDeptName(dept.getName())));
     }
 
     /**
