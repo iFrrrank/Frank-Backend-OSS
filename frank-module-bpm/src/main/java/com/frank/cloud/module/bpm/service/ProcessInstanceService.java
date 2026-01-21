@@ -10,6 +10,7 @@ import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
 
 import javax.validation.Valid;
+import java.util.List;
 import java.util.Map;
 
 public interface ProcessInstanceService {
@@ -46,6 +47,15 @@ public interface ProcessInstanceService {
      * @param cancelReqVO 管理员取消流程实例请求
      */
     void cancelProcessInstanceByAdmin(Long userId, ProcessInstanceCancelReqVO cancelReqVO);
+
+    /**
+     * 获取下一个执行的流程节点
+     *
+     * @param userId 用户 Id
+     * @param reqVO  审批请求
+     * @return 流程节点列表
+     */
+    List<ApprovalDetailRespVO.ActivityNode> getNextApprovalNodes(Long userId, @Valid ApprovalDetailReqVO reqVO);
 
     /**
      * 更新 ProcessInstance 变量

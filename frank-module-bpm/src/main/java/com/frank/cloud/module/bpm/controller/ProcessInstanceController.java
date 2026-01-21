@@ -160,6 +160,22 @@ public class ProcessInstanceController {
     }
 
     /**
+     * 获取下一个执行的流程节点
+     *
+     * @param reqVO 审批请求
+     * @return 流程节点列表
+     */
+    @GetMapping("/get-next-approval-nodes")
+    @Operation(summary = "获取下一个执行的流程节点")
+    @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
+    public CommonResult<List<ApprovalDetailRespVO.ActivityNode>> getNextApprovalNodes(@Valid ApprovalDetailReqVO reqVO) {
+        if (StrUtil.isNotEmpty(reqVO.getProcessVariablesStr())) {
+            reqVO.setProcessVariables(JsonUtils.parseObject(reqVO.getProcessVariablesStr(), Map.class));
+        }
+        return success(processInstanceService.getNextApprovalNodes(getLoginUserId(), reqVO));
+    }
+
+    /**
      * 获取我的实例分页列表
      *
      * @param pageReqVO 我的实例分页请求
