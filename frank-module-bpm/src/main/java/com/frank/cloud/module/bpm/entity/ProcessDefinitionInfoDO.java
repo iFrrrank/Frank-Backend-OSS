@@ -165,4 +165,9 @@ public class ProcessDefinitionInfoDO extends BaseDO {
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private ModelMetaInfoVO.TitleSetting titleSetting;
+
+    /**
+     * 是否允许撤销审批中的申请
+     */
+    private Boolean allowCancelRunningProcess;
 }

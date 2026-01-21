@@ -3,6 +3,7 @@ package com.frank.cloud.module.bpm.service;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailRespVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCancelReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
 import org.flowable.engine.history.HistoricProcessInstance;
@@ -29,6 +30,14 @@ public interface ProcessInstanceService {
      * @return 流程实例
      */
     ProcessInstance getProcessInstance(String id);
+
+    /**
+     * 用户取消流程实例
+     *
+     * @param userId      用户 Id
+     * @param cancelReqVO 取消流程实例请求
+     */
+    void cancelProcessInstanceByStartUser(Long userId, @Valid ProcessInstanceCancelReqVO cancelReqVO);
 
     /**
      * 更新 ProcessInstance 变量
@@ -64,4 +73,12 @@ public interface ProcessInstanceService {
      * @return 历史流程实例
      */
     HistoricProcessInstance getHistoricProcessInstance(String id);
+
+    /**
+     * 更新流程实例状态为不通过
+     *
+     * @param processInstance 流程实例
+     * @param reason          流程实例不通过的理由
+     */
+    void updateProcessInstanceReject(ProcessInstance processInstance, String reason);
 }

@@ -12,6 +12,7 @@ import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.ProcessInstanceConvert;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCancelReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceRespVO;
@@ -27,6 +28,7 @@ import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.task.api.Task;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -108,6 +110,20 @@ public class ProcessInstanceController {
             dept = deptApi.getDept(startUser.getDeptId()).getCheckedData();
         }
         return success(ProcessInstanceConvert.INSTANCE.buildProcessInstance(processInstance, processDefinition, processDefinitionInfo, startUser, dept));
+    }
+
+    /**
+     * 用户取消流程实例
+     *
+     * @param cancelReqVO 取消流程实例请求
+     * @return 取消流程实例是否成功
+     */
+    @DeleteMapping("/cancel-by-start-user")
+    @Operation(summary = "用户取消流程实例", description = "取消发起的流程")
+    @PreAuthorize("@ss.hasPermission('bpm:process-instance:cancel')")
+    public CommonResult<Boolean> cancelProcessInstanceByStartUser(@Valid @RequestBody ProcessInstanceCancelReqVO cancelReqVO) {
+        processInstanceService.cancelProcessInstanceByStartUser(getLoginUserId(), cancelReqVO);
+        return success(true);
     }
 
     /**

@@ -25,6 +25,7 @@ import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailRespVO.ActivityNodeTask;
 import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCancelReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
@@ -42,6 +43,7 @@ import com.frank.cloud.module.bpm.service.ProcessInstanceService;
 import com.frank.cloud.module.constants.ErrorCodeConstants;
 import com.frank.cloud.module.enums.BpmModelTypeEnum;
 import com.frank.cloud.module.enums.BpmProcessInstanceStatusEnum;
+import com.frank.cloud.module.enums.BpmReasonEnum;
 import com.frank.cloud.module.enums.BpmSimpleModelNodeTypeEnum;
 import com.frank.cloud.module.enums.BpmTaskStatusEnum;
 import org.flowable.bpmn.model.BpmnModel;
@@ -86,6 +88,10 @@ import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVaria
 import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseNodeType;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_DEFINITION_IS_SUSPENDED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_DEFINITION_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_CANCEL_CHILD_FAIL_NOT_ALLOW;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_CANCEL_FAIL_NOT_ALLOW;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_CANCEL_FAIL_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_CANCEL_FAIL_NOT_SELF;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_CAN_START;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_CONFIG;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_EXISTS;
@@ -149,6 +155,39 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
     @Override
     public ProcessInstance getProcessInstance(String id) {
         return runtimeService.createProcessInstanceQuery().includeProcessVariables().processInstanceId(id).singleResult();
+    }
+
+    /**
+     * 用户取消流程实例
+     *
+     * @param userId      用户 Id
+     * @param cancelReqVO 取消流程实例请求
+     */
+    @Override
+    public void cancelProcessInstanceByStartUser(Long userId, ProcessInstanceCancelReqVO cancelReqVO) {
+        // 1.1 校验流程实例是否存在
+        ProcessInstance instance = getProcessInstance(cancelReqVO.getId());
+        if (instance == null) {
+            throw exception(PROCESS_INSTANCE_CANCEL_FAIL_NOT_EXISTS);
+        }
+        // 1.2 只能取消自己的流程实例
+        if (!Objects.equals(instance.getStartUserId(), String.valueOf(userId))) {
+            throw exception(PROCESS_INSTANCE_CANCEL_FAIL_NOT_SELF);
+        }
+        // 1.3 校验允许撤销审批中的申请
+        ProcessDefinitionInfoDO processDefinitionInfo = processDefinitionService.getProcessDefinitionInfo(instance.getProcessDefinitionId());
+        Assert.notNull(processDefinitionInfo, "流程定义({})不存在", processDefinitionInfo);
+        // 防止未配置 AllowCancelRunningProcess，默认为可取消
+        if (processDefinitionInfo.getAllowCancelRunningProcess() != null && BooleanUtil.isFalse(processDefinitionInfo.getAllowCancelRunningProcess())) {
+            throw exception(PROCESS_INSTANCE_CANCEL_FAIL_NOT_ALLOW);
+        }
+        // 1.4 子流程不允许取消
+        if (StrUtil.isNotBlank(instance.getSuperExecutionId())) {
+            throw exception(PROCESS_INSTANCE_CANCEL_CHILD_FAIL_NOT_ALLOW);
+        }
+
+        // 2. 取消流程
+        updateProcessInstanceCancel(cancelReqVO.getId(), BpmReasonEnum.CANCEL_PROCESS_INSTANCE_BY_START_USER.format(cancelReqVO.getReason()));
     }
 
     /**
@@ -315,6 +354,18 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
     @Override
     public HistoricProcessInstance getHistoricProcessInstance(String id) {
         return historyService.createHistoricProcessInstanceQuery().processInstanceId(id).includeProcessVariables().singleResult();
+    }
+
+    /**
+     * 更新流程实例状态为不通过
+     *
+     * @param processInstance 流程实例
+     * @param reason          流程实例不通过的理由
+     */
+    @Override
+    public void updateProcessInstanceReject(ProcessInstance processInstance, String reason) {
+        runtimeService.setVariable(processInstance.getProcessInstanceId(), BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS, BpmProcessInstanceStatusEnum.REJECT.getStatus());
+        runtimeService.setVariable(processInstance.getProcessInstanceId(), BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_REASON, BpmReasonEnum.REJECT_TASK.format(reason));
     }
 
     /**
@@ -745,5 +796,24 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
             return activityNode;
         }
         return null;
+    }
+
+    /**
+     * 取消流程实例
+     *
+     * @param id     流程实例 Id
+     * @param reason 取消原因
+     */
+    private void updateProcessInstanceCancel(String id, String reason) {
+        // 1. 更新流程实例 status
+        runtimeService.setVariable(id, BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_STATUS, BpmProcessInstanceStatusEnum.CANCEL.getStatus());
+        runtimeService.setVariable(id, BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_REASON, reason);
+
+        // 2. 取消所有子流程
+        List<ProcessInstance> childProcessInstances = runtimeService.createProcessInstanceQuery().superProcessInstanceId(id).list();
+        childProcessInstances.forEach(processInstance -> updateProcessInstanceCancel(processInstance.getProcessInstanceId(), BpmReasonEnum.CANCEL_CHILD_PROCESS_INSTANCE_BY_MAIN_PROCESS.getReason()));
+
+        // 3. 结束流程
+        bpmTaskService.moveTaskToEnd(id, reason);
     }
 }

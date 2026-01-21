@@ -3,6 +3,7 @@ package com.frank.cloud.module.bpm.service;
 import com.frank.cloud.module.bpm.entity.vo.ModelSaveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.entity.vo.SimpleModelUpdateReqVO;
+import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.engine.repository.Model;
 
 import javax.validation.Valid;
@@ -123,4 +124,12 @@ public interface ModelService {
      * @return 仿钉钉流程设计模型结构
      */
     SimpleModelNodeVO getSimpleModel(String modelId);
+
+    /**
+     * 通过流程定义 Id 获取 BPMN Model
+     *
+     * @param processDefinitionId 流程定义 Id
+     * @return BPMN Model
+     */
+    BpmnModel getBpmnModelByDefinitionId(String processDefinitionId);
 }

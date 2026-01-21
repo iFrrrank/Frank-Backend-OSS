@@ -1,12 +1,15 @@
 package com.frank.cloud.module.bpm.service;
 
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
+import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskInfo;
 import org.flowable.task.api.history.HistoricTaskInstance;
 
+import javax.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
@@ -83,4 +86,53 @@ public interface BpmTaskService {
      * @return 历史任务
      */
     HistoricTaskInstance getHistoricTask(String id);
+
+    /**
+     * 将指定流程实例中的【进行中】的流程任务移动到结束节点
+     *
+     * @param processInstanceId 流程实例 Id
+     * @param reason            取消原因
+     */
+    void moveTaskToEnd(String processInstanceId, String reason);
+
+    /**
+     * 获取正在进行中的任务列表
+     *
+     * @param processInstanceId 流程实例 Id，不允许为空
+     * @param assigned          是否分配了审批人，允许空
+     * @param taskDefineKey     任务定义 Key，允许空
+     * @return 正在进行中的任务列表
+     */
+    List<Task> getRunningTaskListByProcessInstanceId(String processInstanceId, Boolean assigned, String taskDefineKey);
+
+    /**
+     * 处理 Task 取消事件，目前是更新它的状态为已取消
+     *
+     * @param taskId 任务 Id
+     */
+    void processTaskCanceled(String taskId);
+
+    /**
+     * 拒绝流程任务
+     *
+     * @param userId 用户 Id
+     * @param reqVO  拒绝流程任务请求
+     */
+    void rejectTask(Long userId, @Valid TaskRejectReqVO reqVO);
+
+    /**
+     * 校验流程任务是否存在，并且是否是分配给自己的任务
+     *
+     * @param userId 用户 Id
+     * @param taskId 流程任务 Id
+     */
+    Task validateTask(Long userId, String taskId);
+
+    /**
+     * 将任务退回到指定的 targetDefinitionKey 位置
+     *
+     * @param userId 用户 Id
+     * @param reqVO  退回的任务 Key 和当前所在的任务 Id
+     */
+    void returnTask(Long userId, TaskReturnReqVO reqVO);
 }
