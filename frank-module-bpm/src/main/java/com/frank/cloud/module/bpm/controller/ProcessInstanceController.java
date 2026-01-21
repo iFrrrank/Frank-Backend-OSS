@@ -15,6 +15,7 @@ import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.ProcessInstanceConvert;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailRespVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceBpmnModelViewRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCancelReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
@@ -173,6 +174,19 @@ public class ProcessInstanceController {
             reqVO.setProcessVariables(JsonUtils.parseObject(reqVO.getProcessVariablesStr(), Map.class));
         }
         return success(processInstanceService.getNextApprovalNodes(getLoginUserId(), reqVO));
+    }
+
+    /**
+     * 获取流程实例的 BPMN 模型视图
+     *
+     * @param id 流程实例 Id
+     * @return BPMN 模型视图
+     */
+    @GetMapping("/get-bpmn-model-view")
+    @Operation(summary = "获取流程实例的 BPMN 模型视图", description = "在【流程详细】界面中，进行调用")
+    @Parameter(name = "id", description = "流程实例 Id", required = true)
+    public CommonResult<ProcessInstanceBpmnModelViewRespVO> getProcessInstanceBpmnModelView(@RequestParam(value = "id") String id) {
+        return success(processInstanceService.getProcessInstanceBpmnModelView(id));
     }
 
     /**

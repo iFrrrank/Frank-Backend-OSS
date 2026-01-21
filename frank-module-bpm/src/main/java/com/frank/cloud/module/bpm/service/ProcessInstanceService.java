@@ -3,6 +3,7 @@ package com.frank.cloud.module.bpm.service;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailRespVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceBpmnModelViewRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCancelReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstancePageReqVO;
@@ -56,6 +57,14 @@ public interface ProcessInstanceService {
      * @return 流程节点列表
      */
     List<ApprovalDetailRespVO.ActivityNode> getNextApprovalNodes(Long userId, @Valid ApprovalDetailReqVO reqVO);
+
+    /**
+     * 获取流程实例的 BPMN 模型视图
+     *
+     * @param id 流程实例 Id
+     * @return BPMN 模型视图
+     */
+    ProcessInstanceBpmnModelViewRespVO getProcessInstanceBpmnModelView(String id);
 
     /**
      * 更新 ProcessInstance 变量

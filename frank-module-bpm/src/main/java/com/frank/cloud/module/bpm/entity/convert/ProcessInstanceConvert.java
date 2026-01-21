@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
+import com.frank.cloud.framework.common.util.collection.SetUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
@@ -12,9 +13,12 @@ import com.frank.cloud.module.bpm.entity.CategoryDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.vo.ApprovalDetailRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessDefinitionRespVO;
+import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceBpmnModelViewRespVO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceRespVO;
+import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.UserSimpleBaseVO;
+import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.FlowableUtils;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.engine.history.HistoricProcessInstance;
@@ -191,5 +195,33 @@ public interface ProcessInstanceConvert {
             }
         }
         return userIds;
+    }
+
+    default Set<Long> parseUserIds02(HistoricProcessInstance processInstance, List<HistoricTaskInstance> tasks) {
+        Set<Long> userIds = SetUtils.asSet(Long.valueOf(processInstance.getStartUserId()));
+        tasks.forEach(task -> {
+            CollUtil.addIfAbsent(userIds, NumberUtils.parseLong((task.getAssignee())));
+            CollUtil.addIfAbsent(userIds, NumberUtils.parseLong((task.getOwner())));
+        });
+        return userIds;
+    }
+
+    default ProcessInstanceBpmnModelViewRespVO buildProcessInstanceBpmnModelView(HistoricProcessInstance processInstance, List<HistoricTaskInstance> taskInstances, BpmnModel bpmnModel,
+                                                                                 SimpleModelNodeVO simpleModel, Set<String> unfinishedTaskActivityIds, Set<String> finishedTaskActivityIds,
+                                                                                 Set<String> finishedSequenceFlowActivityIds, Set<String> rejectTaskActivityIds, Map<Long, AdminUserRespDTO> userMap,
+                                                                                 Map<Long, DeptRespDTO> deptMap) {
+        ProcessInstanceBpmnModelViewRespVO respVO = new ProcessInstanceBpmnModelViewRespVO();
+        // 基本信息
+        respVO.setProcessInstance(BeanUtils.toBean(processInstance, ProcessInstanceRespVO.class, o -> o.setStatus(FlowableUtils.getProcessInstanceStatus(processInstance)))
+                .setStartUser(buildUser(processInstance.getStartUserId(), userMap, deptMap)));
+        respVO.setTasks(convertList(taskInstances, task -> BeanUtils.toBean(task, TaskRespVO.class)
+                .setStatus(FlowableUtils.getTaskStatus(task)).setReason(FlowableUtils.getTaskReason(task))
+                .setAssigneeUser(buildUser(task.getAssignee(), userMap, deptMap)).setOwnerUser(buildUser(task.getOwner(), userMap, deptMap))));
+        respVO.setBpmnXml(BpmnModelUtils.getBpmnXml(bpmnModel));
+        respVO.setSimpleModel(simpleModel);
+        // 进度信息
+        respVO.setUnfinishedTaskActivityIds(unfinishedTaskActivityIds).setFinishedTaskActivityIds(finishedTaskActivityIds)
+                .setFinishedSequenceFlowActivityIds(finishedSequenceFlowActivityIds).setRejectedTaskActivityIds(rejectTaskActivityIds);
+        return respVO;
     }
 }
