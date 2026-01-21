@@ -40,6 +40,14 @@ public interface ProcessInstanceService {
     void cancelProcessInstanceByStartUser(Long userId, @Valid ProcessInstanceCancelReqVO cancelReqVO);
 
     /**
+     * 管理员取消流程实例
+     *
+     * @param userId      用户 Id
+     * @param cancelReqVO 管理员取消流程实例请求
+     */
+    void cancelProcessInstanceByAdmin(Long userId, ProcessInstanceCancelReqVO cancelReqVO);
+
+    /**
      * 更新 ProcessInstance 变量
      *
      * @param id        流程 Id

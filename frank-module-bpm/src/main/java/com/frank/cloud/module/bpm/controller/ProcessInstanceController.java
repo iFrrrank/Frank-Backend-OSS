@@ -127,6 +127,20 @@ public class ProcessInstanceController {
     }
 
     /**
+     * 管理员取消流程实例
+     *
+     * @param cancelReqVO 管理员取消流程实例请求
+     * @return 取消流程实例是否成功
+     */
+    @DeleteMapping("/cancel-by-admin")
+    @Operation(summary = "管理员取消流程实例", description = "管理员撤回流程")
+    @PreAuthorize("@ss.hasPermission('bpm:process-instance:cancel-by-admin')")
+    public CommonResult<Boolean> cancelProcessInstanceByManager(@Valid @RequestBody ProcessInstanceCancelReqVO cancelReqVO) {
+        processInstanceService.cancelProcessInstanceByAdmin(getLoginUserId(), cancelReqVO);
+        return success(true);
+    }
+
+    /**
      * 获取我的实例分页列表
      *
      * @param pageReqVO 我的实例分页请求

@@ -191,6 +191,25 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
     }
 
     /**
+     * 管理员取消流程实例
+     *
+     * @param userId      用户 Id
+     * @param cancelReqVO 管理员取消流程实例请求
+     */
+    @Override
+    public void cancelProcessInstanceByAdmin(Long userId, ProcessInstanceCancelReqVO cancelReqVO) {
+        // 1.1 校验流程实例存在
+        ProcessInstance instance = getProcessInstance(cancelReqVO.getId());
+        if (instance == null) {
+            throw exception(PROCESS_INSTANCE_CANCEL_FAIL_NOT_EXISTS);
+        }
+
+        // 2. 取消流程
+        AdminUserRespDTO user = adminUserApi.getUser(userId).getCheckedData();
+        updateProcessInstanceCancel(cancelReqVO.getId(), BpmReasonEnum.CANCEL_PROCESS_INSTANCE_BY_ADMIN.format(user.getNickname(), cancelReqVO.getReason()));
+    }
+
+    /**
      * 更新 ProcessInstance 变量
      *
      * @param id        流程 Id
