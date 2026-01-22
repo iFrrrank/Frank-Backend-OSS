@@ -1,17 +1,21 @@
 package com.frank.cloud.module.bpm.entity.convert;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.date.DateUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.UserSimpleBaseVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.FlowableUtils;
+import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
+import org.flowable.task.api.history.HistoricTaskInstance;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -19,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
 
 @Mapper
 public interface TaskConvert {
@@ -50,5 +55,32 @@ public interface TaskConvert {
             taskVO.getProcessInstance().setSummary(FlowableUtils.getSummary(
                     processDefinitionInfoMap.get(processInstance.getProcessDefinitionId()), processInstance.getProcessVariables()));
         });
+    }
+
+    default PageResult<TaskRespVO> buildTaskPage(PageResult<HistoricTaskInstance> pageResult, Map<String, HistoricProcessInstance> processInstanceMap,
+                                                 Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap,
+                                                 Map<String, ProcessDefinitionInfoDO> processDefinitionInfoMap) {
+        List<TaskRespVO> taskVOList = CollectionUtils.convertList(pageResult.getList(), task -> {
+            TaskRespVO taskVO = BeanUtils.toBean(task, TaskRespVO.class);
+            taskVO.setStatus(FlowableUtils.getTaskStatus(task)).setReason(FlowableUtils.getTaskReason(task));
+            // 用户信息
+            AdminUserRespDTO assignUser = userMap.get(NumberUtils.parseLong(task.getAssignee()));
+            if (assignUser != null) {
+                taskVO.setAssigneeUser(BeanUtils.toBean(assignUser, UserSimpleBaseVO.class));
+                findAndThen(deptMap, assignUser.getDeptId(), dept -> taskVO.getAssigneeUser().setDeptName(dept.getName()));
+            }
+            // 流程实例
+            HistoricProcessInstance processInstance = processInstanceMap.get(taskVO.getProcessInstanceId());
+            if (processInstance != null) {
+                AdminUserRespDTO startUser = userMap.get(NumberUtils.parseLong(processInstance.getStartUserId()));
+                taskVO.setProcessInstance(BeanUtils.toBean(processInstance, TaskRespVO.ProcessInstance.class));
+                taskVO.getProcessInstance().setStartUser(BeanUtils.toBean(startUser, UserSimpleBaseVO.class));
+                // 摘要
+                taskVO.getProcessInstance().setSummary(FlowableUtils.getSummary(processDefinitionInfoMap.get(
+                        processInstance.getProcessDefinitionId()), processInstance.getProcessVariables()));
+            }
+            return taskVO;
+        });
+        return new PageResult<>(taskVOList, pageResult.getTotal());
     }
 }

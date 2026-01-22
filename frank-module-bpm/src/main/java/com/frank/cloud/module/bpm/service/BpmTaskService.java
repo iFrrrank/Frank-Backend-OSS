@@ -154,4 +154,13 @@ public interface BpmTaskService {
      * @return 待办任务分页列表
      */
     PageResult<Task> getTaskTodoPage(Long userId, TaskPageReqVO pageReqVO);
+
+    /**
+     * 获取 Done 已办任务分页列表
+     *
+     * @param userId 用户 Id
+     * @param pageVO 已办任务分页列请求
+     * @return 已办任务分页列表
+     */
+    PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, @Valid TaskPageReqVO pageVO);
 }
