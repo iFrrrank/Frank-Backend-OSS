@@ -6,6 +6,7 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
@@ -13,14 +14,20 @@ import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.date.DateUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.PageUtils;
+import com.frank.cloud.framework.web.core.util.WebFrameworkUtils;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
+import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmTaskCandidateStrategyEnum;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVariableConstants;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
+import com.frank.cloud.module.bpm.framework.flowable.core.util.FlowableUtils;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.FormService;
 import com.frank.cloud.module.bpm.service.ModelService;
@@ -35,18 +42,23 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.bpmn.model.EndEvent;
 import org.flowable.bpmn.model.FlowElement;
+import org.flowable.bpmn.model.FlowNode;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.HistoryService;
+import org.flowable.engine.ManagementService;
 import org.flowable.engine.RuntimeService;
 import org.flowable.engine.TaskService;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
+import org.flowable.task.api.DelegationState;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskInfo;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.task.api.history.HistoricTaskInstanceQuery;
+import org.flowable.task.service.impl.persistence.entity.TaskEntity;
+import org.flowable.task.service.impl.persistence.entity.TaskEntityImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,8 +66,10 @@ import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Stack;
 
@@ -68,14 +82,20 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.f
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.findFirst;
 import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.START_USER_NODE_ID;
 import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.getFlowElementById;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.getNextFlowNodes;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseCandidateStrategy;
 import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseNodeType;
 import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseReasonRequire;
 import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseSignEnable;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_APPROVE_USER_SELECT_ASSIGNEES_NOT_CONFIG;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_CONFIG;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_IS_PENDING;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_OPERATE_FAIL_ASSIGN_NOT_SELF;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_REASON_REQUIRE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_RETURN_FAIL_SOURCE_TARGET_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGNATURE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TARGET_NODE_NOT_EXISTS;
 
 @Slf4j
@@ -102,6 +122,12 @@ public class TaskServiceImpl implements BpmTaskService {
 
     @Resource
     private ProcessInstanceService processInstanceService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private ManagementService managementService;
 
     /**
      * 获取流程任务列表
@@ -517,6 +543,97 @@ public class TaskServiceImpl implements BpmTaskService {
     }
 
     /**
+     * 审批通过流程任务
+     *
+     * @param userId 用户 Id
+     * @param reqVO  流程任务请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void approveTask(Long userId, TaskApproveReqVO reqVO) {
+        // 1.1 校验任务存在
+        Task task = validateTask(userId, reqVO.getId());
+        // 1.2 校验流程实例存在
+        ProcessInstance instance = processInstanceService.getProcessInstance(task.getProcessInstanceId());
+        if (instance == null) {
+            throw exception(PROCESS_INSTANCE_NOT_EXISTS);
+        }
+        // 1.3 校验签名
+        BpmnModel bpmnModel = modelService.getBpmnModelByDefinitionId(task.getProcessDefinitionId());
+        Boolean signEnable = parseSignEnable(bpmnModel, task.getTaskDefinitionKey());
+        if (signEnable && StrUtil.isEmpty(reqVO.getSignPicUrl())) {
+            throw exception(TASK_SIGNATURE_NOT_EXISTS);
+        }
+        // 1.4 校验审批意见
+        Boolean reasonRequire = parseReasonRequire(bpmnModel, task.getTaskDefinitionKey());
+        if (reasonRequire && StrUtil.isEmpty(reqVO.getReason())) {
+            throw exception(TASK_REASON_REQUIRE);
+        }
+
+        // 情况一：被委派的任务，不调用 complete 去完成任务
+        if (DelegationState.PENDING.equals(task.getDelegationState())) {
+            approveDelegateTask(reqVO, task);
+            return;
+        }
+
+        // 情况二：审批有【后】加签的任务
+        if (BpmTaskSignTypeEnum.AFTER.getType().equals(task.getScopeType())) {
+            approveAfterSignTask(task, reqVO);
+            return;
+        }
+
+        // 情况三：审批普通的任务。大多数情况下，都是这样
+        // 2.1 更新 task 状态、原因、签字
+        updateTaskStatusAndReason(task.getId(), BpmTaskStatusEnum.APPROVE.getStatus(), reqVO.getReason());
+        if (signEnable) {
+            taskService.setVariableLocal(task.getId(), BpmnVariableConstants.TASK_SIGN_PIC_URL, reqVO.getSignPicUrl());
+        }
+        // 2.2 添加评论
+        taskService.addComment(task.getId(), task.getProcessInstanceId(), BpmCommentTypeEnum.APPROVE.getType(), BpmCommentTypeEnum.APPROVE.formatComment(reqVO.getReason()));
+
+        // 3. 设置流程变量。如果流程变量前端传空，需要从历史实例中获取，原因：前端表单如果在当前节点无可编辑的字段时 variables 一定会为空
+        // 场景一：A 节点发起，B 节点表单无可编辑字段，审批通过时，C 节点需要流程变量获取下一个执行节点，但因为 B 节点无可编辑的字段，variables 为空，流程可能出现问题。
+        // 场景二：A 节点发起，B 节点只有某一个字段可编辑（比如 day），但 C 节点需要多个节点。（比如 work + day 变量，在发起时填写，因为 B 节点只有 day 的编辑权限，在审批后，variables 会缺少 work 的值）
+        Map<String, Object> processVariables = new HashMap<>();
+        // 获取历史中流程变量
+        if (CollUtil.isNotEmpty(instance.getProcessVariables())) {
+            processVariables.putAll(instance.getProcessVariables());
+        }
+        // 合并前端传递的流程变量，以前端为准
+        if (CollUtil.isNotEmpty(reqVO.getVariables())) {
+            processVariables.putAll(reqVO.getVariables());
+        }
+
+        // 4. 校验并处理 APPROVE_USER_SELECT 当前审批人，选择下一节点审批人的逻辑
+        Map<String, Object> variables = validateAndSetNextAssignees(task.getTaskDefinitionKey(), processVariables, bpmnModel, reqVO.getNextAssignees(), instance);
+        runtimeService.setVariables(task.getProcessInstanceId(), variables);
+
+        // 5. 移除辅助预测的流程变量，这些变量在回退操作中设置
+        String simulateVariableName = StrUtil.concat(false, BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_NEED_SIMULATE_PREFIX, task.getTaskDefinitionKey());
+        runtimeService.removeVariable(task.getProcessInstanceId(), simulateVariableName);
+
+        // 6. 调用 BPM complete 去完成任务
+        taskService.complete(task.getId(), variables, true);
+
+        // 【加签专属】处理加签任务
+        handleParentTaskIfSign(task.getParentTaskId());
+    }
+
+    /**
+     * 获取指定任务的子任务列表
+     *
+     * @param parentTaskId 父任务 Id
+     * @return 子任务列表
+     */
+    @Override
+    public List<Task> getTaskListByParentTaskId(String parentTaskId) {
+        String tableName = managementService.getTableName(TaskEntity.class);
+        // taskService.createTaskQuery() 没有 parentId 参数，所以写 sql 查询
+        String sql = "select ID_,NAME_,OWNER_,ASSIGNEE_ from " + tableName + " where PARENT_TASK_ID_=#{parentTaskId}";
+        return taskService.createNativeTaskQuery().sql(sql).parameter("parentTaskId", parentTaskId).list();
+    }
+
+    /**
      * 将任务退回到指定的 targetDefinitionKey 位置
      *
      * @param userId 用户 Id
@@ -785,5 +902,181 @@ public class TaskServiceImpl implements BpmTaskService {
             }
         });
         return taskDefinitionKeys;
+    }
+
+    /**
+     * 审批被委派的任务
+     *
+     * @param reqVO 审批委派任务请求
+     * @param task  当前被审批的任务
+     */
+    private void approveDelegateTask(TaskApproveReqVO reqVO, Task task) {
+        // 1. 添加审批意见
+        AdminUserRespDTO currentUser = adminUserApi.getUser(WebFrameworkUtils.getLoginUserId()).getCheckedData();
+        // 发起委托的用户
+        AdminUserRespDTO ownerUser = adminUserApi.getUser(NumberUtils.parseLong(task.getOwner())).getCheckedData();
+        Assert.notNull(ownerUser, "委派任务找不到原审批人，需要检查数据");
+        taskService.addComment(reqVO.getId(), task.getProcessInstanceId(), BpmCommentTypeEnum.DELEGATE_END.getType(),
+                BpmCommentTypeEnum.DELEGATE_END.formatComment(currentUser.getNickname(), ownerUser.getNickname(), reqVO.getReason()));
+
+        // 2.1 调用 resolveTask 完成任务。
+        // 底层调用 TaskHelper.changeTaskAssignee(task, task.getOwner())：将 owner 设置为 assignee
+        taskService.resolveTask(task.getId());
+        // 2.2 更新 task 状态 + 原因
+        updateTaskStatusAndReason(task.getId(), BpmTaskStatusEnum.RUNNING.getStatus(), reqVO.getReason());
+    }
+
+    /**
+     * 审批通过存在“后加签”的任务
+     * 注意：该任务不能马上完成，需要一个中间状态（APPROVING），并激活剩余所有子任务（PROCESS）为可审批处理
+     * 如果马上完成，则会触发下一个任务，甚至如果没有下一个任务则流程实例就直接结束了！
+     *
+     * @param task  当前的任务
+     * @param reqVO 任务加签请求
+     */
+    private void approveAfterSignTask(Task task, TaskApproveReqVO reqVO) {
+        // 更新父 task 状态 + 原因
+        updateTaskStatusAndReason(task.getId(), BpmTaskStatusEnum.APPROVING.getStatus(), reqVO.getReason());
+
+        // 2. 激活子任务
+        List<Task> childrenTaskList = getTaskListByParentTaskId(task.getId());
+        for (Task childrenTask : childrenTaskList) {
+            taskService.resolveTask(childrenTask.getId());
+            // 更新子 task 状态
+            updateTaskStatus(childrenTask.getId(), BpmTaskStatusEnum.RUNNING.getStatus());
+        }
+    }
+
+    /**
+     * 校验选择的下一个节点的审批人是否合法
+     * 1. 是否有漏选：没有选择审批人
+     * 2. 是否有多选：非下一个节点
+     *
+     * @param taskDefinitionKey 当前任务节点标识
+     * @param variables         流程变量
+     * @param bpmnModel         流程模型
+     * @param nextAssignees     下一个节点审批人集合（参数）
+     * @param processInstance   流程实例
+     */
+    private Map<String, Object> validateAndSetNextAssignees(String taskDefinitionKey, Map<String, Object> variables, BpmnModel bpmnModel,
+                                                            Map<String, List<Long>> nextAssignees, ProcessInstance processInstance) {
+        // simple 设计器第一个节点默认为发起人节点，不校验是否存在审批人
+        if (Objects.equals(taskDefinitionKey, START_USER_NODE_ID)) {
+            return variables;
+        }
+        // 1. 获取下一个将要执行的节点集合
+        FlowElement flowElement = bpmnModel.getFlowElement(taskDefinitionKey);
+        List<FlowNode> nextFlowNodes = getNextFlowNodes(flowElement, bpmnModel, variables);
+
+        // 2. 校验选择的下一个节点的审批人，是否合法
+        for (FlowNode nextFlowNode : nextFlowNodes) {
+            Integer candidateStrategy = parseCandidateStrategy(nextFlowNode);
+            // 2.1 情况一：如果节点中的审批人策略为 发起人自选
+            if (ObjUtil.equals(candidateStrategy, BpmTaskCandidateStrategyEnum.START_USER_SELECT.getStrategy())) {
+                // 特殊：如果当前节点已经存在审批人，则不允许覆盖
+                Map<String, List<Long>> startUserSelectAssignees = FlowableUtils.getStartUserSelectAssignees(processInstance.getProcessVariables());
+                if (startUserSelectAssignees != null && CollUtil.isNotEmpty(startUserSelectAssignees.get(nextFlowNode.getId()))) {
+                    continue;
+                }
+                // 如果节点存在，但未配置审批人
+                List<Long> assignees = nextAssignees != null ? nextAssignees.get(nextFlowNode.getId()) : null;
+                if (CollUtil.isEmpty(assignees)) {
+                    throw exception(PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_CONFIG, nextFlowNode.getName());
+                }
+
+                // 设置 PROCESS_INSTANCE_VARIABLE_START_USER_SELECT_ASSIGNEES
+                if (startUserSelectAssignees == null) {
+                    startUserSelectAssignees = new HashMap<>();
+                }
+                startUserSelectAssignees.put(nextFlowNode.getId(), assignees);
+                variables.put(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_START_USER_SELECT_ASSIGNEES, startUserSelectAssignees);
+                continue;
+            }
+
+            // 2.2 情况二：如果节点中的审批人策略为 审批人，在审批时选择下一个节点的审批人，并且该节点的审批人为空
+            if (ObjUtil.equals(candidateStrategy, BpmTaskCandidateStrategyEnum.APPROVE_USER_SELECT.getStrategy())) {
+                // 如果节点存在，但未配置审批人
+                Map<String, List<Long>> approveUserSelectAssignees = FlowableUtils.getApproveUserSelectAssignees(processInstance.getProcessVariables());
+                List<Long> assignees = nextAssignees != null ? nextAssignees.get(nextFlowNode.getId()) : null;
+                if (CollUtil.isEmpty(assignees)) {
+                    throw exception(PROCESS_INSTANCE_APPROVE_USER_SELECT_ASSIGNEES_NOT_CONFIG, nextFlowNode.getName());
+                }
+
+                // 设置 PROCESS_INSTANCE_VARIABLE_APPROVE_USER_SELECT_ASSIGNEES
+                if (approveUserSelectAssignees == null) {
+                    approveUserSelectAssignees = new HashMap<>();
+                }
+                approveUserSelectAssignees.put(nextFlowNode.getId(), assignees);
+                Map<String, List<Long>> existingApproveUserSelectAssignees = (Map<String, List<Long>>) variables.get(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_APPROVE_USER_SELECT_ASSIGNEES);
+                if (CollUtil.isNotEmpty(existingApproveUserSelectAssignees)) {
+                    approveUserSelectAssignees.putAll(existingApproveUserSelectAssignees);
+                }
+                variables.put(BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_APPROVE_USER_SELECT_ASSIGNEES, approveUserSelectAssignees);
+            }
+        }
+        return variables;
+    }
+
+    /**
+     * 如果父任务是有前后【加签】的任务，如果它【加签】出来的子任务都被处理，需要处理父任务：
+     * 1. 如果是【向前】加签，则需要重新激活父任务，让它可以被审批
+     * 2. 如果是【向后】加签，则需要完成父任务，让它完成审批
+     *
+     * @param parentTaskId 父任务 Id
+     */
+    private void handleParentTaskIfSign(String parentTaskId) {
+        if (StrUtil.isBlank(parentTaskId)) {
+            return;
+        }
+        // 1.1 判断是否还有子任务。如果没有，就不处理
+        Long childrenTaskCount = getTaskCountByParentTaskId(parentTaskId);
+        if (childrenTaskCount > 0) {
+            return;
+        }
+        // 1.2 只处理加签的父任务
+        Task parentTask = validateTaskExist(parentTaskId);
+        String scopeType = parentTask.getScopeType();
+        if (BpmTaskSignTypeEnum.of(scopeType) == null) {
+            return;
+        }
+
+        // 2. 子任务已处理完成，清空 scopeType 字段，修改 parentTask 信息，方便后续可以继续向前后向后加签
+        TaskEntityImpl parentTaskImpl = (TaskEntityImpl) parentTask;
+        parentTaskImpl.setScopeType(null);
+        taskService.saveTask(parentTaskImpl);
+
+        // 3.1 情况一：处理向【向前】加签
+        if (BpmTaskSignTypeEnum.BEFORE.getType().equals(scopeType)) {
+            // 3.1.1 owner 重新赋值给父任务的 assignee，这样它就可以被审批
+            taskService.resolveTask(parentTaskId);
+            // 3.1.2 更新流程任务 status
+            updateTaskStatus(parentTaskId, BpmTaskStatusEnum.RUNNING.getStatus());
+            // 3.2 情况二：处理向【向后】加签
+        } else if (BpmTaskSignTypeEnum.AFTER.getType().equals(scopeType)) {
+            // 只有 parentTask 处于 APPROVING 的情况下，才可以继续 complete 完成
+            // 否则，一个未审批的 parentTask 任务，在加签出来的任务都被减签的情况下，就直接完成审批，这样会存在问题
+            Integer status = (Integer) parentTask.getTaskLocalVariables().get(BpmnVariableConstants.TASK_VARIABLE_STATUS);
+            if (ObjectUtil.notEqual(status, BpmTaskStatusEnum.APPROVING.getStatus())) {
+                return;
+            }
+            // 3.2.2 完成自己（因为它已经没有子任务，所以也可以完成）
+            updateTaskStatus(parentTaskId, BpmTaskStatusEnum.APPROVE.getStatus());
+            taskService.complete(parentTaskId);
+        }
+
+        // 4. 递归处理父任务
+        handleParentTaskIfSign(parentTask.getParentTaskId());
+    }
+
+    /**
+     * 获取子任务个数
+     *
+     * @param parentTaskId 父任务 Id
+     * @return 剩余子任务个数
+     */
+    private Long getTaskCountByParentTaskId(String parentTaskId) {
+        String tableName = managementService.getTableName(TaskEntity.class);
+        String sql = "SELECT COUNT(1) from " + tableName + " WHERE PARENT_TASK_ID_=#{parentTaskId}";
+        return taskService.createNativeTaskQuery().sql(sql).parameter("parentTaskId", parentTaskId).count();
     }
 }

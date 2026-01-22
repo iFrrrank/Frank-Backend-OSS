@@ -2,6 +2,7 @@ package com.frank.cloud.module.bpm.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
+import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
@@ -172,4 +173,20 @@ public interface BpmTaskService {
      * @return 全部任务分页列表
      */
     PageResult<HistoricTaskInstance> getTaskPage(Long userId, TaskPageReqVO pageReqVO);
+
+    /**
+     * 审批通过流程任务
+     *
+     * @param userId 用户 Id
+     * @param reqVO  流程任务请求
+     */
+    void approveTask(Long userId, @Valid TaskApproveReqVO reqVO);
+
+    /**
+     * 获取指定任务的子任务列表
+     *
+     * @param parentTaskId 父任务 Id
+     * @return 子任务列表
+     */
+    List<Task> getTaskListByParentTaskId(String parentTaskId);
 }

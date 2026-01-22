@@ -11,6 +11,7 @@ import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
+import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
@@ -27,6 +28,8 @@ import org.flowable.task.api.history.HistoricTaskInstance;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -163,5 +166,19 @@ public class TaskController {
         // 获得 Form Map
         Map<Long, FormDO> formMap = formService.getFormMap(convertSet(taskList, task -> NumberUtils.parseLong(task.getFormKey())));
         return success(TaskConvert.INSTANCE.buildTaskListByProcessInstanceId(taskList, formMap, userMap, deptMap));
+    }
+
+    /**
+     * 审批通过流程任务
+     *
+     * @param reqVO 流程任务请求
+     * @return 是否审批通过流程任务
+     */
+    @PutMapping("/approve")
+    @Operation(summary = "审批通过流程任务")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> approveTask(@Valid @RequestBody TaskApproveReqVO reqVO) {
+        bpmTaskService.approveTask(getLoginUserId(), reqVO);
+        return success(true);
     }
 }
