@@ -15,6 +15,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.FormService;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
@@ -213,5 +214,19 @@ public class TaskController {
         List<UserTask> userTaskList = bpmTaskService.getUserTaskListByReturn(id);
         // 只返回 id 和 name
         return success(convertList(userTaskList, userTask -> new TaskRespVO().setName(userTask.getName()).setTaskDefinitionKey(userTask.getId())));
+    }
+
+    /**
+     * 退回任务
+     *
+     * @param reqVO 退回任务请求
+     * @return 退回任务是否成功
+     */
+    @PutMapping("/return")
+    @Operation(summary = "退回任务", description = "用于【流程详情】的【退回】按钮")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> returnTask(@Valid @RequestBody TaskReturnReqVO reqVO) {
+        bpmTaskService.returnTask(getLoginUserId(), reqVO);
+        return success(true);
     }
 }
