@@ -1,0 +1,80 @@
+package com.frank.cloud.module.bpm.controller;
+
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
+import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
+import com.frank.cloud.module.bpm.service.BpmTaskService;
+import com.frank.cloud.module.bpm.service.FormService;
+import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import com.frank.cloud.module.bpm.service.ProcessInstanceService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.flowable.engine.runtime.ProcessInstance;
+import org.flowable.task.api.Task;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+
+@Tag(name = "管理后台 - 流程任务实例")
+@RestController
+@RequestMapping("/bpm/task")
+@Validated
+public class TaskController {
+
+    @Resource
+    private BpmTaskService bpmTaskService;
+
+    @Resource
+    private FormService formService;
+
+    @Resource
+    private ProcessInstanceService processInstanceService;
+
+    @Resource
+    private ProcessDefinitionService processDefinitionService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private DeptApi deptApi;
+
+    /**
+     * 获取待办任务分页列表
+     *
+     * @param pageVO 待办任务分页请求
+     * @return 待办任务分页列表
+     */
+    @GetMapping("todo-page")
+    @Operation(summary = "获取 Todo 待办任务分页列表")
+    @PreAuthorize("@ss.hasPermission('bpm:task:query')")
+    public CommonResult<PageResult<TaskRespVO>> getTaskTodoPage(@Valid TaskPageReqVO pageVO) {
+        PageResult<Task> pageResult = bpmTaskService.getTaskTodoPage(getLoginUserId(), pageVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty());
+        }
+
+        // 拼接数据
+        Map<String, ProcessInstance> processInstanceMap = processInstanceService.getProcessInstanceMap(convertSet(pageResult.getList(), Task::getProcessInstanceId));
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSet(processInstanceMap.values(), instance -> Long.valueOf(instance.getStartUserId())));
+        Map<String, ProcessDefinitionInfoDO> processDefinitionInfoMap = processDefinitionService.getProcessDefinitionInfoMap(convertSet(pageResult.getList(), Task::getProcessDefinitionId));
+        return success(TaskConvert.INSTANCE.buildTodoTaskPage(pageResult, processInstanceMap, userMap, processDefinitionInfoMap));
+    }
+}

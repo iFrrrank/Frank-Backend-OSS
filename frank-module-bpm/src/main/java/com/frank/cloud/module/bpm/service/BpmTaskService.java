@@ -1,6 +1,8 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
+import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
@@ -143,4 +145,13 @@ public interface BpmTaskService {
      * @return 流程任务列表
      */
     List<HistoricTaskInstance> getFinishedTaskListByProcessInstanceIdWithoutCancel(String processInstanceId);
+
+    /**
+     * 获取待办任务分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 待办任务分页请求
+     * @return 待办任务分页列表
+     */
+    PageResult<Task> getTaskTodoPage(Long userId, TaskPageReqVO pageReqVO);
 }

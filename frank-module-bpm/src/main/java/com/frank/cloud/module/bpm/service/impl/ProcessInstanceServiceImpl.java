@@ -524,6 +524,17 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceService {
     }
 
     /**
+     * 获取流程实例列表
+     *
+     * @param ids 流程实例 Id 集合
+     * @return 流程实例列表
+     */
+    @Override
+    public List<ProcessInstance> getProcessInstances(Set<String> ids) {
+        return runtimeService.createProcessInstanceQuery().processInstanceIds(ids).includeProcessVariables().list();
+    }
+
+    /**
      * 创建流程实例
      *
      * @param userId                   用户 Id

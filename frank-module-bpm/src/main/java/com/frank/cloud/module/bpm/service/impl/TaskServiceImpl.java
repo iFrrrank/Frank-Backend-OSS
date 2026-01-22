@@ -3,14 +3,19 @@ package com.frank.cloud.module.bpm.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
+import com.frank.cloud.framework.common.util.date.DateUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
+import com.frank.cloud.framework.common.util.object.PageUtils;
 import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
+import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
@@ -412,6 +417,38 @@ public class TaskServiceImpl implements BpmTaskService {
                 .includeTaskLocalVariables().processInstanceId(processInstanceId)
                 .taskVariableValueNotEquals(BpmnVariableConstants.TASK_VARIABLE_STATUS, BpmTaskStatusEnum.CANCEL.getStatus())
                 .orderByHistoricTaskInstanceStartTime().asc().list();
+    }
+
+    /**
+     * 获取待办任务分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 待办任务分页请求
+     * @return 待办任务分页列表
+     */
+    @Override
+    public PageResult<Task> getTaskTodoPage(Long userId, TaskPageReqVO pageReqVO) {
+        TaskQuery taskQuery = taskService.createTaskQuery().taskAssignee(String.valueOf(userId)) // 分配给自己
+                .active().includeProcessVariables().orderByTaskCreateTime().desc(); // 创建时间倒序
+        if (StrUtil.isNotBlank(pageReqVO.getName())) {
+            taskQuery.taskNameLike("%" + pageReqVO.getName() + "%");
+        }
+        if (StrUtil.isNotEmpty(pageReqVO.getCategory())) {
+            taskQuery.taskCategory(pageReqVO.getCategory());
+        }
+        if (StrUtil.isNotEmpty(pageReqVO.getProcessDefinitionKey())) {
+            taskQuery.processDefinitionKey(pageReqVO.getProcessDefinitionKey());
+        }
+        if (ArrayUtil.isNotEmpty(pageReqVO.getCreateTime())) {
+            taskQuery.taskCreatedAfter(DateUtils.of(pageReqVO.getCreateTime()[0]));
+            taskQuery.taskCreatedBefore(DateUtils.of(pageReqVO.getCreateTime()[1]));
+        }
+        long count = taskQuery.count();
+        if (count == 0) {
+            return PageResult.empty();
+        }
+        List<Task> tasks = taskQuery.listPage(PageUtils.getStart(pageReqVO), pageReqVO.getPageSize());
+        return new PageResult<>(tasks, count);
     }
 
     /**
