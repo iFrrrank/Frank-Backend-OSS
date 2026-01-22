@@ -20,6 +20,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
 import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskDelegateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
@@ -90,6 +91,8 @@ import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelU
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_APPROVE_USER_SELECT_ASSIGNEES_NOT_CONFIG;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_CONFIG;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_DELEGATE_FAIL_USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_DELEGATE_FAIL_USER_REPEAT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_IS_PENDING;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_OPERATE_FAIL_ASSIGN_NOT_SELF;
@@ -658,6 +661,43 @@ public class TaskServiceImpl implements BpmTaskService {
         // 2.2 过滤：只有串行可到达的节点，才可以退回。类似非串行、子流程无法退回
         previousUserList.removeIf(userTask -> !BpmnModelUtils.isSequentialReachable(source, userTask, null));
         return previousUserList;
+    }
+
+    /**
+     * 将指定任务委派给其他人处理，等接收人处理后再回到原审批人手中审批
+     *
+     * @param userId 用户 Id
+     * @param reqVO  委派任务请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delegateTask(Long userId, TaskDelegateReqVO reqVO) {
+        String taskId = reqVO.getId();
+        // 1.1 校验任务
+        Task task = validateTask(userId, reqVO.getId());
+        // 校验当前审批人和被委派人不是同一人
+        if (task.getAssignee().equals(reqVO.getDelegateUserId().toString())) {
+            throw exception(TASK_DELEGATE_FAIL_USER_REPEAT);
+        }
+        // 1.2 校验目标用户存在
+        AdminUserRespDTO delegateUser = adminUserApi.getUser(reqVO.getDelegateUserId()).getCheckedData();
+        if (delegateUser == null) {
+            throw exception(TASK_DELEGATE_FAIL_USER_NOT_EXISTS);
+        }
+
+        // 2. 添加委托意见
+        AdminUserRespDTO currentUser = adminUserApi.getUser(userId).getCheckedData();
+        taskService.addComment(taskId, task.getProcessInstanceId(), BpmCommentTypeEnum.DELEGATE_START.getType(),
+                BpmCommentTypeEnum.DELEGATE_START.formatComment(currentUser.getNickname(), delegateUser.getNickname(), reqVO.getReason()));
+
+        // 3.1 设置任务所有人 (owner) 为原任务的处理人 (assignee)
+        // 特殊：如果已经被委派（owner 非空），则不需要更新 owner
+        if (StrUtil.isEmpty(task.getOwner())) {
+            taskService.setOwner(taskId, task.getAssignee());
+        }
+        // 3.2 执行委派，将任务委派给 delegateUser
+        taskService.delegateTask(taskId, reqVO.getDelegateUserId().toString());
+        // 补充说明：委托不单独设置状态。如果需要，可通过 Task 的 DelegationState 字段，判断是否为 DelegationState.PENDING 委托中
     }
 
     /**

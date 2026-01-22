@@ -3,6 +3,7 @@ package com.frank.cloud.module.bpm.service;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskDelegateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
@@ -198,4 +199,12 @@ public interface BpmTaskService {
      * @return 可退回的任务节点列表
      */
     List<UserTask> getUserTaskListByReturn(String id);
+
+    /**
+     * 将指定任务委派给其他人处理，等接收人处理后再回到原审批人手中审批
+     *
+     * @param userId 用户 Id
+     * @param reqVO  委派任务请求
+     */
+    void delegateTask(Long userId, @Valid TaskDelegateReqVO reqVO);
 }

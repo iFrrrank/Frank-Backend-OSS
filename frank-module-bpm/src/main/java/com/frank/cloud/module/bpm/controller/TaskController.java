@@ -12,6 +12,7 @@ import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
 import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskDelegateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
@@ -227,6 +228,20 @@ public class TaskController {
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> returnTask(@Valid @RequestBody TaskReturnReqVO reqVO) {
         bpmTaskService.returnTask(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+    /**
+     * 委派任务
+     *
+     * @param reqVO 委派任务请求
+     * @return 委派任务是否成功
+     */
+    @PutMapping("/delegate")
+    @Operation(summary = "委派任务", description = "用于【流程详情】的【委派】按钮")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> delegateTask(@Valid @RequestBody TaskDelegateReqVO reqVO) {
+        bpmTaskService.delegateTask(getLoginUserId(), reqVO);
         return success(true);
     }
 }
