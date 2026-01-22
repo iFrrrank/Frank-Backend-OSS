@@ -5,6 +5,7 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.BooleanUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -25,6 +26,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskSignCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmTaskCandidateStrategyEnum;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVariableConstants;
@@ -74,9 +76,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.Stack;
+import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
@@ -100,6 +104,9 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_OPERATE_F
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_REASON_REQUIRE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_RETURN_FAIL_SOURCE_TARGET_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGNATURE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_TYPE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_USER_NOT_EXIST;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_USER_REPEAT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TARGET_NODE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_REPEAT;
@@ -740,6 +747,77 @@ public class TaskServiceImpl implements BpmTaskService {
     }
 
     /**
+     * 任务加签
+     *
+     * @param userId 用户 Id
+     * @param reqVO  任务加签请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void createSignTask(Long userId, TaskSignCreateReqVO reqVO) {
+        // 1. 获取和校验任务
+        TaskEntityImpl taskEntity = validateTaskCanCreateSign(userId, reqVO);
+        List<AdminUserRespDTO> userList = adminUserApi.getUserList(reqVO.getUserIds()).getCheckedData();
+        if (CollUtil.isEmpty(userList)) {
+            throw exception(TASK_SIGN_CREATE_USER_NOT_EXIST);
+        }
+
+        // 2. 处理当前任务
+        // 2.1 开启计数功能，主要用于为了让表 ACT_RU_TASK 中的 SUB_TASK_COUNT_ 字段记录下总共有多少子任务，后续可能有用
+        taskEntity.setCountEnabled(true);
+        // 2.2 向前加签，设置 owner，置空 assign。等子任务都完成后，再调用 resolveTask 重新将 owner 设置为 assign
+        // 原因是：不能和向前加签的子任务一起审批，需要等前面的子任务都完成才能审批
+        if (reqVO.getType().equals(BpmTaskSignTypeEnum.BEFORE.getType())) {
+            taskEntity.setOwner(taskEntity.getAssignee());
+            taskEntity.setAssignee(null);
+        }
+        // 2.4 记录加签方式，完成任务时需要用到判断
+        taskEntity.setScopeType(reqVO.getType());
+        // 2.5 保存当前任务修改后的值
+        taskService.saveTask(taskEntity);
+        // 2.6 更新 task 状态为 WAIT，只有在向前加签的时候
+        if (reqVO.getType().equals(BpmTaskSignTypeEnum.BEFORE.getType())) {
+            updateTaskStatus(taskEntity.getId(), BpmTaskStatusEnum.WAIT.getStatus());
+        }
+
+        // 3. 创建加签任务
+        createSignTaskList(convertList(reqVO.getUserIds(), String::valueOf), taskEntity);
+
+        // 4. 记录加签的评论到 task 任务
+        AdminUserRespDTO currentUser = adminUserApi.getUser(userId).getCheckedData();
+        String comment = StrUtil.format(BpmCommentTypeEnum.ADD_SIGN.getComment(), currentUser.getNickname(), BpmTaskSignTypeEnum.nameOfType(reqVO.getType()),
+                String.join(",", convertList(userList, AdminUserRespDTO::getNickname)), reqVO.getReason());
+        taskService.addComment(reqVO.getId(), taskEntity.getProcessInstanceId(), BpmCommentTypeEnum.ADD_SIGN.getType(), comment);
+    }
+
+    /**
+     * 创建加签子任务
+     *
+     * @param parentTask 父任务
+     * @param assignee   子任务的执行人
+     */
+    private void createSignTask(TaskEntityImpl parentTask, String assignee) {
+        // 1. 生成子任务
+        TaskEntityImpl task = (TaskEntityImpl) taskService.newTask(IdUtil.fastSimpleUUID());
+        TaskConvert.INSTANCE.copyTo(parentTask, task);
+
+        // 2.1 向前加签，设置审批人
+        if (BpmTaskSignTypeEnum.BEFORE.getType().equals(parentTask.getScopeType())) {
+            task.setAssignee(assignee);
+            // 2.2 向后加签，设置 owner 不设置 assignee 是因为不能同时审批，需要等父任务完成
+        } else {
+            task.setOwner(assignee);
+        }
+        // 2.3 保存子任务
+        taskService.saveTask(task);
+
+        // 3. 向后前签，设置子任务的状态为 WAIT，因为需要等父任务审批完
+        if (BpmTaskSignTypeEnum.AFTER.getType().equals(parentTask.getScopeType())) {
+            updateTaskStatus(task.getId(), BpmTaskStatusEnum.WAIT.getStatus());
+        }
+    }
+
+    /**
      * 将任务退回到指定的 targetDefinitionKey 位置
      *
      * @param userId 用户 Id
@@ -1184,5 +1262,53 @@ public class TaskServiceImpl implements BpmTaskService {
         String tableName = managementService.getTableName(TaskEntity.class);
         String sql = "SELECT COUNT(1) from " + tableName + " WHERE PARENT_TASK_ID_=#{parentTaskId}";
         return taskService.createNativeTaskQuery().sql(sql).parameter("parentTaskId", parentTaskId).count();
+    }
+
+    /**
+     * 校验任务是否可以加签，主要校验加签类型是否一致：
+     * 1. 如果存在“向前加签”的任务，则不能“向后加签”
+     * 2. 如果存在“向后加签”的任务，则不能“向前加签”
+     *
+     * @param userId 当前用户 Id
+     * @param reqVO  任务加签请求
+     * @return 当前任务
+     */
+    private TaskEntityImpl validateTaskCanCreateSign(Long userId, TaskSignCreateReqVO reqVO) {
+        TaskEntityImpl taskEntity = (TaskEntityImpl) validateTask(userId, reqVO.getId());
+        // 向前加签和向后加签不能同时存在
+        if (taskEntity.getScopeType() != null
+                && ObjectUtil.notEqual(taskEntity.getScopeType(), reqVO.getType())) {
+            throw exception(TASK_SIGN_CREATE_TYPE_ERROR, BpmTaskSignTypeEnum.nameOfType(taskEntity.getScopeType()), BpmTaskSignTypeEnum.nameOfType(reqVO.getType()));
+        }
+
+        // 同一个 key 的任务，审批人不重复
+        List<Task> taskList = taskService.createTaskQuery().processInstanceId(taskEntity.getProcessInstanceId()).taskDefinitionKey(taskEntity.getTaskDefinitionKey()).list();
+        // 需要考虑 owner 的情况，因为向后加签时，它暂时没 assignee 而是 owner
+        List<Long> currentAssigneeList = convertListByFlatMap(taskList, task ->
+                Stream.of(NumberUtils.parseLong(task.getAssignee()), NumberUtils.parseLong(task.getOwner())));
+        if (CollUtil.containsAny(currentAssigneeList, reqVO.getUserIds())) {
+            List<AdminUserRespDTO> userList = adminUserApi.getUserList(CollUtil.intersection(currentAssigneeList, reqVO.getUserIds())).getCheckedData();
+            throw exception(TASK_SIGN_CREATE_USER_REPEAT, String.join(",", convertList(userList, AdminUserRespDTO::getNickname)));
+        }
+        return taskEntity;
+    }
+
+    /**
+     * 创建加签子任务
+     *
+     * @param userIds    被加签的用户 Id
+     * @param taskEntity 被加签的任务
+     */
+    private void createSignTaskList(List<String> userIds, TaskEntityImpl taskEntity) {
+        if (CollUtil.isEmpty(userIds)) {
+            return;
+        }
+        // 创建加签人的新任务，全部基于 taskEntity 为父任务来创建
+        for (String addSignId : userIds) {
+            if (StrUtil.isBlank(addSignId)) {
+                continue;
+            }
+            createSignTask(taskEntity, addSignId);
+        }
     }
 }

@@ -8,6 +8,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskSignCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.history.HistoricActivityInstance;
@@ -216,4 +217,12 @@ public interface BpmTaskService {
      * @param reqVO  分配请求
      */
     void transferTask(Long userId, @Valid TaskTransferReqVO reqVO);
+
+    /**
+     * 任务加签
+     *
+     * @param userId 用户 Id
+     * @param reqVO  任务加签请求
+     */
+    void createSignTask(Long userId, @Valid TaskSignCreateReqVO reqVO);
 }

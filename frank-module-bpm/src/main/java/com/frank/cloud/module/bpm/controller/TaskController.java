@@ -17,6 +17,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskSignCreateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.FormService;
@@ -257,6 +258,20 @@ public class TaskController {
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> transferTask(@Valid @RequestBody TaskTransferReqVO reqVO) {
         bpmTaskService.transferTask(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+    /**
+     * 任务加签
+     *
+     * @param reqVO 任务加签请求
+     * @return 任务加签是否成功
+     */
+    @PutMapping("/create-sign")
+    @Operation(summary = "任务加签", description = "before 前加签，after 后加签")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> createSignTask(@Valid @RequestBody TaskSignCreateReqVO reqVO) {
+        bpmTaskService.createSignTask(getLoginUserId(), reqVO);
         return success(true);
     }
 }
