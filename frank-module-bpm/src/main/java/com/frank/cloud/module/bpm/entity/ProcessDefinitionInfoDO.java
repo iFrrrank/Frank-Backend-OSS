@@ -176,4 +176,9 @@ public class ProcessDefinitionInfoDO extends BaseDO {
      */
     @TableField(typeHandler = JacksonTypeHandler.class)
     private ModelMetaInfoVO.PrintTemplateSetting printTemplateSetting;
+
+    /**
+     * 是否允许审批人撤回任务
+     */
+    private Boolean allowWithdrawTask;
 }

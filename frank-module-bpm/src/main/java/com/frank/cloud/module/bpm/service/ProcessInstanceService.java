@@ -129,4 +129,22 @@ public interface ProcessInstanceService {
      * @return 历史流程实例列表
      */
     List<HistoricProcessInstance> getHistoricProcessInstances(Set<String> ids);
+
+    /**
+     * 获取流程实例列表 Map
+     *
+     * @param ids 流程实例 Id 集合
+     * @return 流程实例列表 Map
+     */
+    default Map<String, ProcessInstance> getProcessInstanceMap(Set<String> ids) {
+        return convertMap(getProcessInstances(ids), ProcessInstance::getProcessInstanceId);
+    }
+
+    /**
+     * 获取流程实例列表
+     *
+     * @param ids 流程实例 Id 集合
+     * @return 流程实例列表
+     */
+    List<ProcessInstance> getProcessInstances(Set<String> ids);
 }

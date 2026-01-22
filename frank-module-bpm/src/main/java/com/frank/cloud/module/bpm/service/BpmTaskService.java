@@ -1,9 +1,18 @@
 package com.frank.cloud.module.bpm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
+import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskCopyReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskDelegateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskSignCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskSignDeleteReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
+import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskInfo;
@@ -143,4 +152,103 @@ public interface BpmTaskService {
      * @return 流程任务列表
      */
     List<HistoricTaskInstance> getFinishedTaskListByProcessInstanceIdWithoutCancel(String processInstanceId);
+
+    /**
+     * 获取待办任务分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 待办任务分页请求
+     * @return 待办任务分页列表
+     */
+    PageResult<Task> getTaskTodoPage(Long userId, TaskPageReqVO pageReqVO);
+
+    /**
+     * 获取 Done 已办任务分页列表
+     *
+     * @param userId 用户 Id
+     * @param pageVO 已办任务分页列请求
+     * @return 已办任务分页列表
+     */
+    PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, @Valid TaskPageReqVO pageVO);
+
+    /**
+     * 获取全部任务分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 全部任务分页请求
+     * @return 全部任务分页列表
+     */
+    PageResult<HistoricTaskInstance> getTaskPage(Long userId, TaskPageReqVO pageReqVO);
+
+    /**
+     * 审批通过流程任务
+     *
+     * @param userId 用户 Id
+     * @param reqVO  流程任务请求
+     */
+    void approveTask(Long userId, @Valid TaskApproveReqVO reqVO);
+
+    /**
+     * 获取指定任务的子任务列表
+     *
+     * @param parentTaskId 父任务 Id
+     * @return 子任务列表
+     */
+    List<Task> getTaskListByParentTaskId(String parentTaskId);
+
+    /**
+     * 获取当前任务的可退回的任务集合
+     *
+     * @param id 当前任务 Id
+     * @return 可退回的任务节点列表
+     */
+    List<UserTask> getUserTaskListByReturn(String id);
+
+    /**
+     * 将指定任务委派给其他人处理，等接收人处理后再回到原审批人手中审批
+     *
+     * @param userId 用户 Id
+     * @param reqVO  委派任务请求
+     */
+    void delegateTask(Long userId, @Valid TaskDelegateReqVO reqVO);
+
+    /**
+     * 转派任务：将流程任务分配给指定用户
+     *
+     * @param userId 用户 Id
+     * @param reqVO  分配请求
+     */
+    void transferTask(Long userId, @Valid TaskTransferReqVO reqVO);
+
+    /**
+     * 任务加签
+     *
+     * @param userId 用户 Id
+     * @param reqVO  任务加签请求
+     */
+    void createSignTask(Long userId, @Valid TaskSignCreateReqVO reqVO);
+
+    /**
+     * 任务减签
+     *
+     * @param userId 用户 Id
+     * @param reqVO  任务减签是否成功
+     */
+    void deleteSignTask(Long userId, @Valid TaskSignDeleteReqVO reqVO);
+
+    /**
+     * 抄送任务
+     *
+     * @param userId 用户 Id
+     * @param reqVO  抄送任务请求
+     */
+    void copyTask(Long userId, @Valid TaskCopyReqVO reqVO);
+
+    /**
+     * 撤回任务
+     *
+     * @param userId 用户 Id
+     * @param taskId 任务 Id
+     */
+    void withdrawTask(Long userId, String taskId);
 }

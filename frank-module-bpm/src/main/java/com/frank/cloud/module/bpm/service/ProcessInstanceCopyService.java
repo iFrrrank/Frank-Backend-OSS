@@ -22,6 +22,15 @@ public interface ProcessInstanceCopyService {
     void createProcessInstanceCopy(Collection<Long> userIds, String reason, String processInstanceId, String activityId, String activityName, String taskId);
 
     /**
+     * 【管理员】流程实例的抄送
+     *
+     * @param userIds 抄送的用户 Id
+     * @param reason  抄送意见
+     * @param taskId  流程任务 Id
+     */
+    void createProcessInstanceCopy(Collection<Long> userIds, String reason, String taskId);
+
+    /**
      * 删除抄送流程
      *
      * @param processInstanceId 流程实例 Id

@@ -1,9 +1,11 @@
 package com.frank.cloud.module.bpm.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.bpm.entity.ProcessInstanceCopyDO;
 import com.frank.cloud.module.bpm.entity.vo.ProcessInstanceCopyPageReqVO;
 import com.frank.cloud.module.bpm.mapper.ProcessInstanceCopyMapper;
+import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
 import com.frank.cloud.module.bpm.service.ProcessInstanceCopyService;
 import com.frank.cloud.module.bpm.service.ProcessInstanceService;
@@ -11,6 +13,8 @@ import com.frank.cloud.module.constants.ErrorCodeConstants;
 import org.flowable.bpmn.model.FlowNode;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.runtime.ProcessInstance;
+import org.flowable.task.api.Task;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -34,6 +38,8 @@ public class ProcessInstanceCopyServiceImpl implements ProcessInstanceCopyServic
     @Resource
     @Lazy
     private ProcessDefinitionService processDefinitionService;
+    @Autowired
+    private BpmTaskService bpmTaskService;
 
     /**
      * 【自动抄送】流程实例的抄送
@@ -65,6 +71,23 @@ public class ProcessInstanceCopyServiceImpl implements ProcessInstanceCopyServic
                 .setCategory(processDefinition.getCategory()).setTaskId(taskId).setActivityId(activityId)
                 .setActivityName(activityName).setProcessDefinitionId(processInstance.getProcessDefinitionId()));
         processInstanceCopyMapper.insertBatch(copyList);
+    }
+
+    /**
+     * 【管理员】流程实例的抄送
+     *
+     * @param userIds 抄送的用户 Id
+     * @param reason  抄送意见
+     * @param taskId  流程任务 Id
+     */
+    @Override
+    public void createProcessInstanceCopy(Collection<Long> userIds, String reason, String taskId) {
+        Task task = bpmTaskService.getTask(taskId);
+        if (ObjectUtil.isNull(task)) {
+            throw exception(ErrorCodeConstants.TASK_NOT_EXISTS);
+        }
+        // 执行抄送
+        createProcessInstanceCopy(userIds, reason, task.getProcessInstanceId(), task.getTaskDefinitionKey(), task.getId(), task.getName());
     }
 
     /**
