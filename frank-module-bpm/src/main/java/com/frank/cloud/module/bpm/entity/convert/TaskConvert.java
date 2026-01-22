@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.entity.convert;
 
+import cn.hutool.core.map.MapUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.date.DateUtils;
@@ -12,6 +13,7 @@ import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.UserSimpleBaseVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.FlowableUtils;
+import com.frank.cloud.module.enums.BpmTaskStatusEnum;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
@@ -82,5 +84,44 @@ public interface TaskConvert {
             return taskVO;
         });
         return new PageResult<>(taskVOList, pageResult.getTotal());
+    }
+
+    default List<TaskRespVO> buildTaskListByProcessInstanceId(List<HistoricTaskInstance> taskList, Map<Long, FormDO> formMap,
+                                                              Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap) {
+        return CollectionUtils.convertList(taskList, task -> {
+            // 特殊：已取消的任务，不返回
+            TaskRespVO taskVO = BeanUtils.toBean(task, TaskRespVO.class);
+            Integer taskStatus = FlowableUtils.getTaskStatus(task);
+            if (BpmTaskStatusEnum.isCancelStatus(taskStatus)) {
+                return null;
+            }
+            taskVO.setStatus(taskStatus).setReason(FlowableUtils.getTaskReason(task));
+            // 表单信息
+            FormDO form = MapUtil.get(formMap, NumberUtils.parseLong(task.getFormKey()), FormDO.class);
+            if (form != null) {
+                taskVO.setFormId(form.getId()).setFormName(form.getName()).setFormConf(form.getConf())
+                        .setFormFields(form.getFields()).setFormVariables(FlowableUtils.getTaskFormVariable(task));
+            }
+            // 用户信息
+            buildTaskAssignee(taskVO, task.getAssignee(), userMap, deptMap);
+            buildTaskOwner(taskVO, task.getOwner(), userMap, deptMap);
+            return taskVO;
+        });
+    }
+
+    default void buildTaskAssignee(TaskRespVO task, String taskAssignee, Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap) {
+        AdminUserRespDTO assignUser = userMap.get(NumberUtils.parseLong(taskAssignee));
+        if (assignUser != null) {
+            task.setAssigneeUser(BeanUtils.toBean(assignUser, UserSimpleBaseVO.class));
+            findAndThen(deptMap, assignUser.getDeptId(), dept -> task.getAssigneeUser().setDeptName(dept.getName()));
+        }
+    }
+
+    default void buildTaskOwner(TaskRespVO task, String taskOwner, Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap) {
+        AdminUserRespDTO ownerUser = userMap.get(NumberUtils.parseLong(taskOwner));
+        if (ownerUser != null) {
+            task.setOwnerUser(BeanUtils.toBean(ownerUser, UserSimpleBaseVO.class));
+            findAndThen(deptMap, ownerUser.getDeptId(), dept -> task.getOwnerUser().setDeptName(dept.getName()));
+        }
     }
 }
