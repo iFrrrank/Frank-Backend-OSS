@@ -3,6 +3,7 @@ package com.frank.cloud.module.bpm.service;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskCopyReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskDelegateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
@@ -234,4 +235,12 @@ public interface BpmTaskService {
      * @param reqVO  任务减签是否成功
      */
     void deleteSignTask(Long userId, @Valid TaskSignDeleteReqVO reqVO);
+
+    /**
+     * 抄送任务
+     *
+     * @param userId 用户 Id
+     * @param reqVO  抄送任务请求
+     */
+    void copyTask(Long userId, @Valid TaskCopyReqVO reqVO);
 }

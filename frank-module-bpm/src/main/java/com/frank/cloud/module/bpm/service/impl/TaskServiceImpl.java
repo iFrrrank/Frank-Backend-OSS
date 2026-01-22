@@ -21,6 +21,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
 import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskCopyReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskDelegateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
@@ -37,6 +38,7 @@ import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.FormService;
 import com.frank.cloud.module.bpm.service.ModelService;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
+import com.frank.cloud.module.bpm.service.ProcessInstanceCopyService;
 import com.frank.cloud.module.bpm.service.ProcessInstanceService;
 import com.frank.cloud.module.enums.BpmCommentTypeEnum;
 import com.frank.cloud.module.enums.BpmReasonEnum;
@@ -137,6 +139,9 @@ public class TaskServiceImpl implements BpmTaskService {
 
     @Resource
     private ProcessInstanceService processInstanceService;
+
+    @Resource
+    private ProcessInstanceCopyService processInstanceCopyService;
 
     @Resource
     private AdminUserApi adminUserApi;
@@ -856,6 +861,17 @@ public class TaskServiceImpl implements BpmTaskService {
 
         // 4. 处理当前任务的父任务
         handleParentTaskIfSign(task.getParentTaskId());
+    }
+
+    /**
+     * 抄送任务
+     *
+     * @param userId 用户 Id
+     * @param reqVO  抄送任务请求
+     */
+    @Override
+    public void copyTask(Long userId, TaskCopyReqVO reqVO) {
+        processInstanceCopyService.createProcessInstanceCopy(reqVO.getCopyUserIds(), reqVO.getReason(), reqVO.getId());
     }
 
     /**

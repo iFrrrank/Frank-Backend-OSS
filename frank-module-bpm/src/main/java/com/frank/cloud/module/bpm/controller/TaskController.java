@@ -12,6 +12,7 @@ import com.frank.cloud.module.bpm.entity.FormDO;
 import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
 import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskCopyReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskDelegateReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
@@ -288,6 +289,20 @@ public class TaskController {
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> deleteSignTask(@Valid @RequestBody TaskSignDeleteReqVO reqVO) {
         bpmTaskService.deleteSignTask(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+    /**
+     * 抄送任务
+     *
+     * @param reqVO 抄送任务请求
+     * @return 抄送任务是否成功
+     */
+    @PutMapping("/copy")
+    @Operation(summary = "抄送任务")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> copyTask(@Valid @RequestBody TaskCopyReqVO reqVO) {
+        bpmTaskService.copyTask(getLoginUserId(), reqVO);
         return success(true);
     }
 }
