@@ -8,6 +8,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.task.api.Task;
@@ -207,4 +208,12 @@ public interface BpmTaskService {
      * @param reqVO  委派任务请求
      */
     void delegateTask(Long userId, @Valid TaskDelegateReqVO reqVO);
+
+    /**
+     * 转派任务：将流程任务分配给指定用户
+     *
+     * @param userId 用户 Id
+     * @param reqVO  分配请求
+     */
+    void transferTask(Long userId, @Valid TaskTransferReqVO reqVO);
 }

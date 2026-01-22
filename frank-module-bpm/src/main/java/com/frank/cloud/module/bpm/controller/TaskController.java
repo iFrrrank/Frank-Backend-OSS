@@ -17,6 +17,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.FormService;
 import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
@@ -242,6 +243,20 @@ public class TaskController {
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> delegateTask(@Valid @RequestBody TaskDelegateReqVO reqVO) {
         bpmTaskService.delegateTask(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+    /**
+     * 转派任务：将流程任务分配给指定用户
+     *
+     * @param reqVO 转派任务请求
+     * @return 转派任务是否成功
+     */
+    @PutMapping("/transfer")
+    @Operation(summary = "转派任务", description = "用于【流程详情】的【转派】按钮")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> transferTask(@Valid @RequestBody TaskTransferReqVO reqVO) {
+        bpmTaskService.transferTask(getLoginUserId(), reqVO);
         return success(true);
     }
 }

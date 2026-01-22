@@ -25,6 +25,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmTaskCandidateStrategyEnum;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVariableConstants;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
@@ -100,6 +101,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_REASON_RE
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_RETURN_FAIL_SOURCE_TARGET_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGNATURE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TARGET_NODE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_REPEAT;
 
 @Slf4j
 @Service
@@ -698,6 +701,42 @@ public class TaskServiceImpl implements BpmTaskService {
         // 3.2 执行委派，将任务委派给 delegateUser
         taskService.delegateTask(taskId, reqVO.getDelegateUserId().toString());
         // 补充说明：委托不单独设置状态。如果需要，可通过 Task 的 DelegationState 字段，判断是否为 DelegationState.PENDING 委托中
+    }
+
+    /**
+     * 转派任务：将流程任务分配给指定用户
+     *
+     * @param userId 用户 Id
+     * @param reqVO  分配请求
+     */
+    @Override
+    public void transferTask(Long userId, TaskTransferReqVO reqVO) {
+        String taskId = reqVO.getId();
+        // 1.1 校验任务
+        Task task = validateTask(userId, reqVO.getId());
+        // 校验当前审批人和被转派人不是同一人
+        if (task.getAssignee().equals(reqVO.getAssigneeUserId().toString())) {
+            throw exception(TASK_TRANSFER_FAIL_USER_REPEAT);
+        }
+        // 1.2 校验目标用户存在
+        AdminUserRespDTO assigneeUser = adminUserApi.getUser(reqVO.getAssigneeUserId()).getCheckedData();
+        if (assigneeUser == null) {
+            throw exception(TASK_TRANSFER_FAIL_USER_NOT_EXISTS);
+        }
+
+        // 2. 添加委托意见
+        AdminUserRespDTO currentUser = adminUserApi.getUser(userId).getCheckedData();
+        taskService.addComment(taskId, task.getProcessInstanceId(), BpmCommentTypeEnum.TRANSFER.getType(),
+                BpmCommentTypeEnum.TRANSFER.formatComment(currentUser.getNickname(), assigneeUser.getNickname(), reqVO.getReason()));
+
+        // 3.1 设置任务所有人 (owner) 为原任务的处理人 (assignee)
+        // 特殊：如果已经被转派（owner 非空），则不需要更新 owner
+        if (StrUtil.isEmpty(task.getOwner())) {
+            taskService.setOwner(taskId, task.getAssignee());
+        }
+        // 3.2 执行转派（审批人），将任务转派给 assigneeUser
+        // 委托（ delegate）和转派（transfer）的差别，就在这块的调用！！！！
+        taskService.setAssignee(taskId, reqVO.getAssigneeUserId().toString());
     }
 
     /**
