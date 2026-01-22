@@ -27,6 +27,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskSignCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskSignDeleteReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmTaskCandidateStrategyEnum;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVariableConstants;
@@ -107,6 +108,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGNATURE
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_TYPE_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_USER_NOT_EXIST;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_USER_REPEAT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_DELETE_NO_PARENT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TARGET_NODE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_REPEAT;
@@ -818,6 +820,45 @@ public class TaskServiceImpl implements BpmTaskService {
     }
 
     /**
+     * 任务减签
+     *
+     * @param userId 用户 Id
+     * @param reqVO  任务减签是否成功
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteSignTask(Long userId, TaskSignDeleteReqVO reqVO) {
+        // 1.1 校验 task 可以被减签
+        Task task = validateTaskCanSignDelete(reqVO.getId());
+        // 1.2 校验取消人存在
+        AdminUserRespDTO cancelUser = null;
+        if (StrUtil.isNotBlank(task.getAssignee())) {
+            cancelUser = adminUserApi.getUser(NumberUtils.parseLong(task.getAssignee())).getCheckedData();
+        }
+        if (cancelUser == null && StrUtil.isNotBlank(task.getOwner())) {
+            cancelUser = adminUserApi.getUser(NumberUtils.parseLong(task.getOwner())).getCheckedData();
+        }
+        Assert.notNull(cancelUser, "任务中没有所有者和审批人，数据错误");
+
+        // 2.1 获得子任务列表，包括子任务的子任务
+        List<Task> childTaskList = getAllChildTaskList(task);
+        childTaskList.add(task);
+        // 2.2 更新子任务为已取消
+        String cancelReason = StrUtil.format("任务被取消，原因：由于[{}]操作[减签]，", cancelUser.getNickname());
+        childTaskList.forEach(childTask -> updateTaskStatusAndReason(childTask.getId(), BpmTaskStatusEnum.CANCEL.getStatus(), cancelReason));
+        // 2.3 删除任务和所有子任务
+        taskService.deleteTasks(convertList(childTaskList, Task::getId));
+
+        // 3. 记录日志到父任务中。先记录日志是因为，通过 handleParentTask 方法之后，任务可能被完成了，并且不存在了，会报异常，所以先记录
+        AdminUserRespDTO user = adminUserApi.getUser(userId).getCheckedData();
+        taskService.addComment(task.getParentTaskId(), task.getProcessInstanceId(), BpmCommentTypeEnum.SUB_SIGN.getType(),
+                StrUtil.format(BpmCommentTypeEnum.SUB_SIGN.getComment(), user.getNickname(), cancelUser.getNickname()));
+
+        // 4. 处理当前任务的父任务
+        handleParentTaskIfSign(task.getParentTaskId());
+    }
+
+    /**
      * 将任务退回到指定的 targetDefinitionKey 位置
      *
      * @param userId 用户 Id
@@ -1310,5 +1351,54 @@ public class TaskServiceImpl implements BpmTaskService {
             }
             createSignTask(taskEntity, addSignId);
         }
+    }
+
+    /**
+     * 校验任务是否能被减签
+     *
+     * @param id 任务 Id
+     * @return 流程任务详情
+     */
+    private Task validateTaskCanSignDelete(String id) {
+        Task task = validateTaskExist(id);
+        if (task.getParentTaskId() == null) {
+            throw exception(TASK_SIGN_DELETE_NO_PARENT);
+        }
+        Task parentTask = getTask(task.getParentTaskId());
+        if (parentTask == null) {
+            throw exception(TASK_SIGN_DELETE_NO_PARENT);
+        }
+        if (BpmTaskSignTypeEnum.of(parentTask.getScopeType()) == null) {
+            throw exception(TASK_SIGN_DELETE_NO_PARENT);
+        }
+        return task;
+    }
+
+    /**
+     * 获取所有子任务列表
+     *
+     * @param parentTask 父任务
+     * @return 所有子任务列表
+     */
+    private List<Task> getAllChildTaskList(Task parentTask) {
+        List<Task> result = new ArrayList<>();
+        // 1. 递归获取子级
+        Stack<Task> stack = new Stack<>();
+        stack.push(parentTask);
+        // 2. 递归遍历
+        for (int i = 0; i < Short.MAX_VALUE; i++) {
+            if (stack.isEmpty()) {
+                break;
+            }
+            // 2.1 获取子任务们
+            Task task = stack.pop();
+            List<Task> childTaskList = getTaskListByParentTaskId(task.getId());
+            // 2.2 如果非空，则添加到 stack 进一步递归
+            if (CollUtil.isNotEmpty(childTaskList)) {
+                stack.addAll(childTaskList);
+                result.addAll(childTaskList);
+            }
+        }
+        return result;
     }
 }

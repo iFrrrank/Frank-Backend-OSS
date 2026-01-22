@@ -18,6 +18,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskSignCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskSignDeleteReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.FormService;
@@ -33,6 +34,7 @@ import org.flowable.task.api.Task;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -272,6 +274,20 @@ public class TaskController {
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> createSignTask(@Valid @RequestBody TaskSignCreateReqVO reqVO) {
         bpmTaskService.createSignTask(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+    /**
+     * 任务减签
+     *
+     * @param reqVO 任务减签请求
+     * @return 任务减签是否成功
+     */
+    @DeleteMapping("/delete-sign")
+    @Operation(summary = "任务减签")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> deleteSignTask(@Valid @RequestBody TaskSignDeleteReqVO reqVO) {
+        bpmTaskService.deleteSignTask(getLoginUserId(), reqVO);
         return success(true);
     }
 }

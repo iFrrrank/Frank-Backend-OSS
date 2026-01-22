@@ -9,6 +9,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskSignCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskSignDeleteReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.history.HistoricActivityInstance;
@@ -225,4 +226,12 @@ public interface BpmTaskService {
      * @param reqVO  任务加签请求
      */
     void createSignTask(Long userId, @Valid TaskSignCreateReqVO reqVO);
+
+    /**
+     * 任务减签
+     *
+     * @param userId 用户 Id
+     * @param reqVO  任务减签是否成功
+     */
+    void deleteSignTask(Long userId, @Valid TaskSignDeleteReqVO reqVO);
 }
