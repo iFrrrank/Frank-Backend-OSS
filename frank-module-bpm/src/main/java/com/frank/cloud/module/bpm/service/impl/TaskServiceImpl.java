@@ -488,6 +488,35 @@ public class TaskServiceImpl implements BpmTaskService {
     }
 
     /**
+     * 获取全部任务分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 全部任务分页请求
+     * @return 全部任务分页列表
+     */
+    @Override
+    public PageResult<HistoricTaskInstance> getTaskPage(Long userId, TaskPageReqVO pageReqVO) {
+        HistoricTaskInstanceQuery taskQuery = historyService.createHistoricTaskInstanceQuery()
+                .includeTaskLocalVariables().orderByHistoricTaskInstanceEndTime().desc(); // 审批时间倒序
+        if (StrUtil.isNotBlank(pageReqVO.getName())) {
+            taskQuery.taskNameLike("%" + pageReqVO.getName() + "%");
+        }
+        if (StrUtil.isNotEmpty(pageReqVO.getCategory())) {
+            taskQuery.taskCategory(pageReqVO.getCategory());
+        }
+        long count = taskQuery.count();
+        if (count == 0) {
+            return PageResult.empty();
+        }
+        List<HistoricTaskInstance> tasks = taskQuery.listPage(PageUtils.getStart(pageReqVO), pageReqVO.getPageSize());
+        if (ArrayUtil.isNotEmpty(pageReqVO.getCreateTime())) {
+            tasks.removeIf(task -> task.getCreateTime() == null || task.getCreateTime().before(DateUtils.of(pageReqVO.getCreateTime()[0]))
+                    || task.getCreateTime().after(DateUtils.of(pageReqVO.getCreateTime()[1])));
+        }
+        return new PageResult<>(tasks, count);
+    }
+
+    /**
      * 将任务退回到指定的 targetDefinitionKey 位置
      *
      * @param userId 用户 Id

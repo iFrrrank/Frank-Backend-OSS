@@ -163,4 +163,13 @@ public interface BpmTaskService {
      * @return 已办任务分页列表
      */
     PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, @Valid TaskPageReqVO pageVO);
+
+    /**
+     * 获取全部任务分页列表
+     *
+     * @param userId    用户 Id
+     * @param pageReqVO 全部任务分页请求
+     * @return 全部任务分页列表
+     */
+    PageResult<HistoricTaskInstance> getTaskPage(Long userId, TaskPageReqVO pageReqVO);
 }
