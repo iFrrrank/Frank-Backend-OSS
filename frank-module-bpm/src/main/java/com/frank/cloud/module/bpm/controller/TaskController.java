@@ -13,6 +13,7 @@ import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
 import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
+import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.service.BpmTaskService;
 import com.frank.cloud.module.bpm.service.FormService;
@@ -179,6 +180,20 @@ public class TaskController {
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<Boolean> approveTask(@Valid @RequestBody TaskApproveReqVO reqVO) {
         bpmTaskService.approveTask(getLoginUserId(), reqVO);
+        return success(true);
+    }
+
+    /**
+     * 审批驳回流程任务
+     *
+     * @param reqVO 流程任务请求
+     * @return 是否审批驳回流程任务
+     */
+    @PutMapping("/reject")
+    @Operation(summary = "审批驳回流程任务")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> rejectTask(@Valid @RequestBody TaskRejectReqVO reqVO) {
+        bpmTaskService.rejectTask(getLoginUserId(), reqVO);
         return success(true);
     }
 }
