@@ -319,4 +319,27 @@ public class TaskController {
         bpmTaskService.withdrawTask(getLoginUserId(), taskId);
         return success(true);
     }
+
+    /**
+     * 获取指定父级任务的子任务列表
+     * 目前用于，减签的时候，获得子任务列表
+     *
+     * @param parentTaskId 父任务 Id
+     * @return 流程任务列表
+     */
+    @GetMapping("/list-by-parent-task-id")
+    @Operation(summary = "获取指定父级任务的子任务列表")
+    @Parameter(name = "parentTaskId", description = "父任务 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('bpm:task:query')")
+    public CommonResult<List<TaskRespVO>> getTaskListByParentTaskId(@RequestParam("parentTaskId") String parentTaskId) {
+        List<Task> taskList = bpmTaskService.getTaskListByParentTaskId(parentTaskId);
+        if (CollUtil.isEmpty(taskList)) {
+            return success(Collections.emptyList());
+        }
+        // 拼接数据
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSetByFlatMap(taskList,
+                user -> Stream.of(NumberUtils.parseLong(user.getAssignee()), NumberUtils.parseLong(user.getOwner()))));
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(convertSet(userMap.values(), AdminUserRespDTO::getDeptId));
+        return success(TaskConvert.INSTANCE.buildTaskListByParentTaskId(taskList, userMap, deptMap));
+    }
 }
