@@ -7,6 +7,7 @@ import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
+import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskInfo;
@@ -189,4 +190,12 @@ public interface BpmTaskService {
      * @return 子任务列表
      */
     List<Task> getTaskListByParentTaskId(String parentTaskId);
+
+    /**
+     * 获取当前任务的可退回的任务集合
+     *
+     * @param id 当前任务 Id
+     * @return 可退回的任务节点列表
+     */
+    List<UserTask> getUserTaskListByReturn(String id);
 }

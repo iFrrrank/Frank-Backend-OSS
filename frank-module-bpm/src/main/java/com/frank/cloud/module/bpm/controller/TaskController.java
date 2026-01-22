@@ -22,6 +22,7 @@ import com.frank.cloud.module.bpm.service.ProcessInstanceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
@@ -44,6 +45,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -195,5 +197,21 @@ public class TaskController {
     public CommonResult<Boolean> rejectTask(@Valid @RequestBody TaskRejectReqVO reqVO) {
         bpmTaskService.rejectTask(getLoginUserId(), reqVO);
         return success(true);
+    }
+
+    /**
+     * 获取所有可退回的节点
+     *
+     * @param id 当前任务 Id
+     * @return 可退回的任务节点列表
+     */
+    @GetMapping("/list-by-return")
+    @Operation(summary = "获取所有可退回的节点", description = "用于【流程详情】的【退回】按钮")
+    @Parameter(name = "taskId", description = "当前任务 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<List<TaskRespVO>> getTaskListByReturn(@RequestParam("id") String id) {
+        List<UserTask> userTaskList = bpmTaskService.getUserTaskListByReturn(id);
+        // 只返回 id 和 name
+        return success(convertList(userTaskList, userTask -> new TaskRespVO().setName(userTask.getName()).setTaskDefinitionKey(userTask.getId())));
     }
 }
