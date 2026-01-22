@@ -243,4 +243,12 @@ public interface BpmTaskService {
      * @param reqVO  抄送任务请求
      */
     void copyTask(Long userId, @Valid TaskCopyReqVO reqVO);
+
+    /**
+     * 撤回任务
+     *
+     * @param userId 用户 Id
+     * @param taskId 任务 Id
+     */
+    void withdrawTask(Long userId, String taskId);
 }

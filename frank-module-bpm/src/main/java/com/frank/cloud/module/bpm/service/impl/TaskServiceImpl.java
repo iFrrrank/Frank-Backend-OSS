@@ -19,6 +19,7 @@ import com.frank.cloud.framework.web.core.util.WebFrameworkUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.entity.FormDO;
+import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.convert.TaskConvert;
 import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
 import com.frank.cloud.module.bpm.entity.vo.TaskCopyReqVO;
@@ -114,6 +115,10 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_DELE
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TARGET_NODE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_REPEAT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_NOT_ALLOW;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_PROCESS_NOT_RUNNING;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_TASK_NOT_EXISTS;
 
 @Slf4j
 @Service
@@ -872,6 +877,63 @@ public class TaskServiceImpl implements BpmTaskService {
     @Override
     public void copyTask(Long userId, TaskCopyReqVO reqVO) {
         processInstanceCopyService.createProcessInstanceCopy(reqVO.getCopyUserIds(), reqVO.getReason(), reqVO.getId());
+    }
+
+    /**
+     * 撤回任务
+     *
+     * @param userId 用户 Id
+     * @param taskId 任务 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void withdrawTask(Long userId, String taskId) {
+        // 1.1 查询本人已办任务
+        HistoricTaskInstance taskInstance = historyService.createHistoricTaskInstanceQuery().taskId(taskId).taskAssignee(userId.toString()).finished().singleResult();
+        if (ObjUtil.isNull(taskInstance)) {
+            throw exception(TASK_WITHDRAW_FAIL_TASK_NOT_EXISTS);
+        }
+        // 1.2 校验流程是否结束
+        ProcessInstance processInstance = processInstanceService.getProcessInstance(taskInstance.getProcessInstanceId());
+        if (ObjUtil.isNull(processInstance)) {
+            throw exception(TASK_WITHDRAW_FAIL_PROCESS_NOT_RUNNING);
+        }
+        // 1.3 判断此流程是否允许撤回
+        ProcessDefinitionInfoDO processDefinitionInfo = processDefinitionService.getProcessDefinitionInfo(processInstance.getProcessDefinitionId());
+        if (ObjUtil.isNull(processDefinitionInfo) || !Boolean.TRUE.equals(processDefinitionInfo.getAllowWithdrawTask())) {
+            throw exception(TASK_WITHDRAW_FAIL_NOT_ALLOW);
+        }
+        // 1.4 判断下一个节点是否被审批过，如果是则无法撤回
+        BpmnModel bpmnModel = modelService.getBpmnModelByDefinitionId(taskInstance.getProcessDefinitionId());
+        UserTask userTask = (UserTask) BpmnModelUtils.getFlowElementById(bpmnModel, taskInstance.getTaskDefinitionKey());
+        List<String> nextUserTaskKeys = convertList(BpmnModelUtils.getNextUserTasks(userTask), UserTask::getId);
+        if (CollUtil.isEmpty(nextUserTaskKeys)) {
+            throw exception(TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW);
+        }
+        long nextUserTaskFinishedCount = historyService.createHistoricTaskInstanceQuery()
+                .processInstanceId(processInstance.getProcessInstanceId()).taskDefinitionKeys(nextUserTaskKeys)
+                .taskCreatedAfter(taskInstance.getEndTime()).finished().count();
+        if (nextUserTaskFinishedCount > 0) {
+            throw exception(TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW);
+        }
+        // 1.5 获取需要撤回的运行任务
+        List<Task> runningTasks = taskService.createTaskQuery().processInstanceId(processInstance.getProcessInstanceId())
+                .taskDefinitionKeys(nextUserTaskKeys).active().list();
+        if (CollUtil.isEmpty(runningTasks)) {
+            throw exception(TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW);
+        }
+
+        // 2.1 取消当前任务
+        List<String> withdrawExecutionIds = new ArrayList<>();
+        for (Task task : runningTasks) {
+            // 标记撤回任务为取消
+            taskService.addComment(task.getId(), taskInstance.getProcessInstanceId(), BpmCommentTypeEnum.CANCEL.getType(), BpmCommentTypeEnum.CANCEL.formatComment("前一节点撤回"));
+            updateTaskStatusAndReason(task.getId(), BpmTaskStatusEnum.CANCEL.getStatus(), BpmReasonEnum.CANCEL_BY_WITHDRAW.getReason());
+            withdrawExecutionIds.add(task.getExecutionId());
+        }
+        // 2.2 执行撤回操作
+        runtimeService.createChangeActivityStateBuilder().processInstanceId(processInstance.getProcessInstanceId())
+                .moveExecutionsToSingleActivityId(withdrawExecutionIds, taskInstance.getTaskDefinitionKey()).changeState();
     }
 
     /**

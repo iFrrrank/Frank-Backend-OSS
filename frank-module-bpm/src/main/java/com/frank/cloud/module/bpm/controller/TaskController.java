@@ -305,4 +305,18 @@ public class TaskController {
         bpmTaskService.copyTask(getLoginUserId(), reqVO);
         return success(true);
     }
+
+    /**
+     * 撤回任务
+     *
+     * @param taskId 任务 Id
+     * @return 撤回任务是否成功
+     */
+    @PutMapping("/withdraw")
+    @Operation(summary = "撤回任务")
+    @PreAuthorize("@ss.hasPermission('bpm:task:update')")
+    public CommonResult<Boolean> withdrawTask(@RequestParam("taskId") String taskId) {
+        bpmTaskService.withdrawTask(getLoginUserId(), taskId);
+        return success(true);
+    }
 }
