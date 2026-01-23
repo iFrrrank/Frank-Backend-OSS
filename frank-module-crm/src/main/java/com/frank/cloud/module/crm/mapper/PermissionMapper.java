@@ -1,10 +1,19 @@
 package com.frank.cloud.module.crm.mapper;
 
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.crm.entity.PermissionDO;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.Collection;
 
 @Mapper
 public interface PermissionMapper extends BaseMapperX<PermissionDO> {
 
+    default Long selectListByBiz(Collection<Integer> bizTypes, Collection<Long> bizIds, Collection<Long> userIds) {
+        return selectCount(new LambdaQueryWrapperX<PermissionDO>()
+                .in(PermissionDO::getBizType, bizTypes)
+                .in(PermissionDO::getBizId, bizIds)
+                .in(PermissionDO::getUserId, userIds));
+    }
 }

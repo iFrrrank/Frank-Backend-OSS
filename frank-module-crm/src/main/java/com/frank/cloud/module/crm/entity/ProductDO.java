@@ -53,7 +53,7 @@ public class ProductDO extends BaseDO {
      * 状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 产品分类 Id

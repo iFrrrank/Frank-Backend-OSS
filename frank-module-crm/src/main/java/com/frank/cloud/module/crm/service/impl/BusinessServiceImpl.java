@@ -1,9 +1,182 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.util.number.MoneyUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.crm.entity.BusinessDO;
+import com.frank.cloud.module.crm.entity.BusinessProductDO;
+import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
+import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
+import com.frank.cloud.module.crm.mapper.BusinessMapper;
+import com.frank.cloud.module.crm.mapper.BusinessProductMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
+import com.frank.cloud.module.crm.service.BusinessStatusService;
+import com.frank.cloud.module.crm.service.ContactBusinessService;
+import com.frank.cloud.module.crm.service.ContactService;
+import com.frank.cloud.module.crm.service.ContractService;
+import com.frank.cloud.module.crm.service.CustomerService;
+import com.frank.cloud.module.crm.service.PermissionService;
+import com.frank.cloud.module.crm.service.ProductService;
+import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.starter.annotation.LogRecord;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TYPE;
 
 @Service
 public class BusinessServiceImpl implements BusinessService {
 
+    @Resource
+    private BusinessMapper businessMapper;
+
+    @Resource
+    private BusinessProductMapper businessProductMapper;
+
+    @Resource
+    private BusinessStatusService businessStatusService;
+
+    @Resource
+    @Lazy
+    private ContractService contractService;
+
+    @Resource
+    private CustomerService customerService;
+
+    @Resource
+    @Lazy
+    private ContactService contactService;
+
+    @Resource
+    private PermissionService permissionService;
+
+    @Resource
+    private ContactBusinessService contactBusinessService;
+
+    @Resource
+    private ProductService productService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    /**
+     * 创建商机
+     *
+     * @param createReqVO 创建商机请求
+     * @param userId      用户 Id
+     * @return 商机 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_BUSINESS_TYPE, subType = CRM_BUSINESS_CREATE_SUB_TYPE, bizNo = "{{#business.id}}", success = CRM_BUSINESS_CREATE_SUCCESS)
+    public Long createBusiness(BusinessSaveReqVO createReqVO, Long userId) {
+        // 1.1 校验产品项的有效性
+        List<BusinessProductDO> businessProducts = validateBusinessProducts(createReqVO.getProducts());
+        // 1.2 校验关联字段
+        validateRelationDataExists(createReqVO);
+
+        // 2.1 插入商机
+        BusinessDO business = BeanUtils.toBean(createReqVO, BusinessDO.class);
+        // 默认状态
+        business.setStatusId(businessStatusService.getBusinessStatusListByTypeId(createReqVO.getStatusTypeId()).get(0).getId());
+        calculateTotalPrice(business, businessProducts);
+        businessMapper.insert(business);
+        // 2.2 插入商机关联商品
+        if (CollUtil.isNotEmpty(businessProducts)) {
+            businessProducts.forEach(item -> item.setBusinessId(business.getId()));
+            businessProductMapper.insertBatch(businessProducts);
+        }
+
+        // 3. 创建数据权限
+        permissionService.createPermission(new PermissionCreateReqBO().setUserId(business.getOwnerUserId())
+                .setBizType(CrmBizTypeEnum.CRM_BUSINESS.getType()).setBizId(business.getId())
+                .setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
+
+        // 4. 在联系人的详情页，如果直接【新建商机】，则需要关联下
+        if (createReqVO.getContactId() != null) {
+            contactBusinessService.createContactBusinessList(new ContactBusinessReqVO().setContactId(createReqVO.getContactId())
+                    .setBusinessIds(Collections.singletonList(business.getId())));
+        }
+
+        // 5. 记录操作日志上下文
+        LogRecordContext.putVariable("business", business);
+        return business.getId();
+    }
+
+    /**
+     * 获取商机详情
+     *
+     * @param id 商机 Id
+     * @return 商机详情
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#id", level = CrmPermissionLevelEnum.READ)
+    public BusinessDO getBusiness(Long id) {
+        return businessMapper.selectById(id);
+    }
+
+    /**
+     * 校验产品项的有效性
+     *
+     * @param list 产品列表
+     * @return 产品详情列表
+     */
+    private List<BusinessProductDO> validateBusinessProducts(List<BusinessSaveReqVO.BusinessProduct> list) {
+        // 1. 校验产品存在
+        productService.validProductList(convertSet(list, BusinessSaveReqVO.BusinessProduct::getProductId));
+        // 2. 转化为 BusinessProductDO 列表
+        return convertList(list, o -> BeanUtils.toBean(o, BusinessProductDO.class, item -> item.setTotalPrice(MoneyUtils.priceMultiply(item.getBusinessPrice(), item.getCount()))));
+    }
+
+    /**
+     * 校验产品关联字段
+     *
+     * @param saveReqVO 商机产品请求
+     */
+    private void validateRelationDataExists(BusinessSaveReqVO saveReqVO) {
+        // 校验商机状态
+        if (saveReqVO.getStatusTypeId() != null) {
+            businessStatusService.validateBusinessStatusType(saveReqVO.getStatusTypeId());
+        }
+        // 校验客户
+        if (saveReqVO.getCustomerId() != null) {
+            customerService.validateCustomer(saveReqVO.getCustomerId());
+        }
+        // 校验联系人
+        if (saveReqVO.getContactId() != null) {
+            contactService.validateContact(saveReqVO.getContactId());
+        }
+        // 校验负责人
+        if (saveReqVO.getOwnerUserId() != null) {
+            adminUserApi.validateUser(saveReqVO.getOwnerUserId());
+        }
+    }
+
+    /**
+     * 计算产品总价
+     *
+     * @param business         商机
+     * @param businessProducts 商机产品列表
+     */
+    private void calculateTotalPrice(BusinessDO business, List<BusinessProductDO> businessProducts) {
+        business.setTotalProductPrice(getSumValue(businessProducts, BusinessProductDO::getTotalPrice, BigDecimal::add, BigDecimal.ZERO));
+        BigDecimal discountPrice = MoneyUtils.priceMultiplyPercent(business.getTotalProductPrice(), business.getDiscountPercent());
+        business.setTotalPrice(business.getTotalProductPrice().subtract(discountPrice));
+    }
 }
