@@ -36,6 +36,14 @@ public interface BusinessStatusService {
     void deleteBusinessStatusType(Long id);
 
     /**
+     * 获取商机状态
+     *
+     * @param id 商机状态 Id
+     * @return 商机状态
+     */
+    BusinessStatusTypeDO getBusinessStatusType(Long id);
+
+    /**
      * 获取指定类型的商机状态列表
      *
      * @param typeId 商机状态组 Id

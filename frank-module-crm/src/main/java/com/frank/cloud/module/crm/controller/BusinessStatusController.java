@@ -1,8 +1,12 @@
 package com.frank.cloud.module.crm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.crm.entity.BusinessStatusDO;
+import com.frank.cloud.module.crm.entity.BusinessStatusTypeDO;
+import com.frank.cloud.module.crm.entity.vo.BusinessStatusRespVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessStatusSaveReqVO;
 import com.frank.cloud.module.crm.service.BusinessStatusService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -78,5 +84,24 @@ public class BusinessStatusController {
     public CommonResult<Boolean> deleteBusinessStatusType(@RequestParam("id") Long id) {
         businessStatusTypeService.deleteBusinessStatusType(id);
         return success(true);
+    }
+
+    /**
+     * 获取商机状态
+     *
+     * @param id 商机状态 Id
+     * @return 商机状态
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取商机状态")
+    @Parameter(name = "id", description = "商机状态 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('crm:business-status:query')")
+    public CommonResult<BusinessStatusRespVO> getBusinessStatusType(@RequestParam("id") Long id) {
+        BusinessStatusTypeDO statusType = businessStatusTypeService.getBusinessStatusType(id);
+        if (statusType == null) {
+            return success(null);
+        }
+        List<BusinessStatusDO> statuses = businessStatusTypeService.getBusinessStatusListByTypeId(id);
+        return success(BeanUtils.toBean(statusType, BusinessStatusRespVO.class, statusTypeVO -> statusTypeVO.setStatuses(BeanUtils.toBean(statuses, BusinessStatusRespVO.Status.class))));
     }
 }
