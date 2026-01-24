@@ -13,4 +13,11 @@ public interface ClueService {
      * @return 线索 Id
      */
     Long createClue(@Valid ClueSaveReqVO createReqVO);
+
+    /**
+     * 更新线索
+     *
+     * @param updateReqVO 更新线索请求
+     */
+    void updateClue(@Valid ClueSaveReqVO updateReqVO);
 }

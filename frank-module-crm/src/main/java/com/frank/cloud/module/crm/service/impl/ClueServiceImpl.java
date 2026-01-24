@@ -1,10 +1,12 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ClueDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
+import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ClueMapper;
 import com.frank.cloud.module.crm.service.ClueService;
 import com.frank.cloud.module.crm.service.CustomerService;
@@ -13,6 +15,7 @@ import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,9 +24,12 @@ import javax.annotation.Resource;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CLUE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 
 @Service
@@ -74,6 +80,33 @@ public class ClueServiceImpl implements ClueService {
     }
 
     /**
+     * 更新线索
+     *
+     * @param updateReqVO 更新线索请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CLUE_TYPE, subType = CRM_CLUE_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_CLUE_UPDATE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CLUE, bizId = "#updateReqVO.id", level = CrmPermissionLevelEnum.OWNER)
+    public void updateClue(ClueSaveReqVO updateReqVO) {
+        Assert.notNull(updateReqVO.getId(), "线索 Id 不能为空");
+        // 1.1 校验线索是否存在
+        ClueDO oldClue = validateClueExists(updateReqVO.getId());
+        // 1.2 校验关联数据
+        validateRelationDataExists(updateReqVO);
+
+        // 2. 更新线索
+        ClueDO updateObj = BeanUtils.toBean(updateReqVO, ClueDO.class);
+        clueMapper.updateById(updateObj);
+
+        // 3. 记录操作日志上下文
+        // 避免操作日志出现“删除负责人”的情况
+        updateReqVO.setOwnerUserId(oldClue.getOwnerUserId());
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldClue, ClueSaveReqVO.class));
+        LogRecordContext.putVariable("clueName", oldClue.getName());
+    }
+
+    /**
      * 校验关联数据是否存在
      *
      * @param reqVO 创建线索请求
@@ -83,5 +116,19 @@ public class ClueServiceImpl implements ClueService {
         if (Objects.nonNull(reqVO.getOwnerUserId()) && Objects.isNull(adminUserApi.getUser(reqVO.getOwnerUserId()).getCheckedData())) {
             throw exception(USER_NOT_EXISTS);
         }
+    }
+
+    /**
+     * 校验线索是否存在
+     *
+     * @param id 线索 Id
+     * @return 线索
+     */
+    private ClueDO validateClueExists(Long id) {
+        ClueDO crmClueDO = clueMapper.selectById(id);
+        if (crmClueDO == null) {
+            throw exception(CLUE_NOT_EXISTS);
+        }
+        return crmClueDO;
     }
 }

@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -49,5 +50,19 @@ public class ClueController {
     @PreAuthorize("@ss.hasPermission('crm:clue:create')")
     public CommonResult<Long> createClue(@Valid @RequestBody ClueSaveReqVO createReqVO) {
         return success(clueService.createClue(createReqVO));
+    }
+
+    /**
+     * 更新线索
+     *
+     * @param updateReqVO 更新线索请求
+     * @return 更新线索是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新线索")
+    @PreAuthorize("@ss.hasPermission('crm:clue:update')")
+    public CommonResult<Boolean> updateClue(@Valid @RequestBody ClueSaveReqVO updateReqVO) {
+        clueService.updateClue(updateReqVO);
+        return success(true);
     }
 }
