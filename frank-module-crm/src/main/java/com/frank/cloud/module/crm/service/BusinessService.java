@@ -1,12 +1,14 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.BusinessDO;
+import com.frank.cloud.module.crm.entity.BusinessProductDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface BusinessService {
 
@@ -61,4 +63,12 @@ public interface BusinessService {
         }
         return status.getName();
     }
+
+    /**
+     * 通过商机 Id 获取商机产品列表
+     *
+     * @param businessId 商机 Id
+     * @return 商机产品列表
+     */
+    List<BusinessProductDO> getBusinessProductListByBusinessId(Long businessId);
 }

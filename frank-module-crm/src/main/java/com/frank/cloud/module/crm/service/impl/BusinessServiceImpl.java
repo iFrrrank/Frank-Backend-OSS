@@ -238,6 +238,17 @@ public class BusinessServiceImpl implements BusinessService {
     }
 
     /**
+     * 通过商机 Id 获取商机产品列表
+     *
+     * @param businessId 商机 Id
+     * @return 商机产品列表
+     */
+    @Override
+    public List<BusinessProductDO> getBusinessProductListByBusinessId(Long businessId) {
+        return businessProductMapper.selectListByBusinessId(businessId);
+    }
+
+    /**
      * 校验产品项的有效性
      *
      * @param list 产品列表

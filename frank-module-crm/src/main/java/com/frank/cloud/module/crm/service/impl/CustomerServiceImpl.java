@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.CustomerMapper;
@@ -9,6 +10,9 @@ import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
@@ -39,6 +43,20 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public void validateCustomer(Long id) {
         validateCustomerExists(id);
+    }
+
+    /**
+     * 获取客户列表
+     *
+     * @param ids 客户 Ids
+     * @return 客户列表
+     */
+    @Override
+    public List<CustomerDO> getCustomerList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return customerMapper.selectByIds(ids);
     }
 
     /**

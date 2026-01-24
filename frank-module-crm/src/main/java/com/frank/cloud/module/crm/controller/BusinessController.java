@@ -1,8 +1,21 @@
 package com.frank.cloud.module.crm.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.collection.MapUtils;
+import com.frank.cloud.framework.common.util.number.NumberUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.crm.entity.BusinessDO;
+import com.frank.cloud.module.crm.entity.BusinessProductDO;
+import com.frank.cloud.module.crm.entity.BusinessStatusDO;
+import com.frank.cloud.module.crm.entity.BusinessStatusTypeDO;
+import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.ProductDO;
+import com.frank.cloud.module.crm.entity.vo.BusinessRespVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -15,6 +28,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,8 +38,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - CRM 商机")
@@ -109,5 +129,74 @@ public class BusinessController {
     public CommonResult<Boolean> deleteBusiness(@RequestParam("id") Long id) {
         businessService.deleteBusiness(id);
         return success(true);
+    }
+
+    /**
+     * 获取商机详情
+     *
+     * @param id 商机 Id
+     * @return 商机详情
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取商机详情")
+    @Parameter(name = "id", description = "商机 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('crm:business:query')")
+    public CommonResult<BusinessRespVO> getBusiness(@RequestParam("id") Long id) {
+        BusinessDO business = businessService.getBusiness(id);
+        return success(buildBusinessDetail(business));
+    }
+
+    /**
+     * 构建商机详情
+     *
+     * @param business 商机
+     * @return 商机详情
+     */
+    private BusinessRespVO buildBusinessDetail(BusinessDO business) {
+        if (business == null) {
+            return null;
+        }
+        BusinessRespVO businessVO = buildBusinessDetailList(Collections.singletonList(business)).get(0);
+        // 拼接产品项
+        List<BusinessProductDO> businessProducts = businessService.getBusinessProductListByBusinessId(businessVO.getId());
+        Map<Long, ProductDO> productMap = productService.getProductMap(convertSet(businessProducts, BusinessProductDO::getProductId));
+        businessVO.setProducts(BeanUtils.toBean(businessProducts, BusinessRespVO.Product.class, businessProductVO ->
+                MapUtils.findAndThen(productMap, businessProductVO.getProductId(), product -> businessProductVO.setProductName(product.getName())
+                        .setProductNo(product.getNo()).setProductUnit(product.getUnit()))));
+        return businessVO;
+    }
+
+    /**
+     * 构建商机列表
+     *
+     * @param list 商机列表
+     * @return 商机列表
+     */
+    public List<BusinessRespVO> buildBusinessDetailList(List<BusinessDO> list) {
+        if (CollUtil.isEmpty(list)) {
+            return Collections.emptyList();
+        }
+        // 1.1 获取客户列表
+        Map<Long, CustomerDO> customerMap = customerService.getCustomerMap(convertSet(list, BusinessDO::getCustomerId));
+        // 1.2 获取创建人、负责人列表
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertListByFlatMap(list, contact -> Stream.of(NumberUtils.parseLong(contact.getCreator()), contact.getOwnerUserId())));
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(convertSet(userMap.values(), AdminUserRespDTO::getDeptId));
+        // 1.3 获得商机状态组
+        Map<Long, BusinessStatusTypeDO> statusTypeMap = businessStatusTypeService.getBusinessStatusTypeMap(convertSet(list, BusinessDO::getStatusTypeId));
+        Map<Long, BusinessStatusDO> statusMap = businessStatusService.getBusinessStatusMap(convertSet(list, BusinessDO::getStatusId));
+        // 2. 拼接数据
+        return BeanUtils.toBean(list, BusinessRespVO.class, businessVO -> {
+            // 2.1 设置客户名称
+            MapUtils.findAndThen(customerMap, businessVO.getCustomerId(), customer -> businessVO.setCustomerName(customer.getName()));
+            // 2.2 设置创建人、负责人名称
+            MapUtils.findAndThen(userMap, NumberUtils.parseLong(businessVO.getCreator()), user -> businessVO.setCreatorName(user.getNickname()));
+            MapUtils.findAndThen(userMap, businessVO.getOwnerUserId(), user -> {
+                businessVO.setOwnerUserName(user.getNickname());
+                MapUtils.findAndThen(deptMap, user.getDeptId(), dept -> businessVO.setOwnerUserDeptName(dept.getName()));
+            });
+            // 2.3 设置商机状态
+            MapUtils.findAndThen(statusTypeMap, businessVO.getStatusTypeId(), statusType -> businessVO.setStatusTypeName(statusType.getName()));
+            MapUtils.findAndThen(statusMap, businessVO.getStatusId(), status -> businessVO.setStatusName(businessService.getBusinessStatusName(businessVO.getEndStatus(), status)));
+        });
     }
 }

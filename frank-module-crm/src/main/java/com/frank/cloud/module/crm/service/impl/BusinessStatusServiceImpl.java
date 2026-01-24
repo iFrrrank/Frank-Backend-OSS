@@ -1,6 +1,8 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
+import com.frank.cloud.module.crm.entity.BusinessStatusTypeDO;
 import com.frank.cloud.module.crm.mapper.BusinessStatusMapper;
 import com.frank.cloud.module.crm.mapper.BusinessStatusTypeMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -9,6 +11,8 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -77,6 +81,34 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
     @Override
     public BusinessStatusDO getBusinessStatus(Long id) {
         return businessStatusMapper.selectById(id);
+    }
+
+    /**
+     * 获取商机状态组列表
+     *
+     * @param ids 商机状态组 Ids
+     * @return 商机状态组列表
+     */
+    @Override
+    public List<BusinessStatusTypeDO> getBusinessStatusTypeList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return businessStatusTypeMapper.selectByIds(ids);
+    }
+
+    /**
+     * 获取商机状态列表
+     *
+     * @param ids 商机状态 Ids
+     * @return 商机状态列表
+     */
+    @Override
+    public List<BusinessStatusDO> getBusinessStatusList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return businessStatusMapper.selectByIds(ids);
     }
 
     /**

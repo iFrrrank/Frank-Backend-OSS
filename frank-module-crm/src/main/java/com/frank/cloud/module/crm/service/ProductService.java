@@ -4,6 +4,9 @@ import com.frank.cloud.module.crm.entity.ProductDO;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface ProductService {
 
@@ -14,4 +17,22 @@ public interface ProductService {
      * @return 产品列表
      */
     List<ProductDO> validProductList(Collection<Long> ids);
+
+    /**
+     * 获取产品 Map
+     *
+     * @param ids 产品 Ids
+     * @return 产品 Map
+     */
+    default Map<Long, ProductDO> getProductMap(Collection<Long> ids) {
+        return convertMap(getProductList(ids), ProductDO::getId);
+    }
+
+    /**
+     * 获取产品列表
+     *
+     * @param ids 产品 Ids
+     * @return 产品列表
+     */
+    List<ProductDO> getProductList(Collection<Long> ids);
 }

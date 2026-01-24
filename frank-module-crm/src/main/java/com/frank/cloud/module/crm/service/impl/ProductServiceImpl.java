@@ -60,4 +60,18 @@ public class ProductServiceImpl implements ProductService {
         }
         return list;
     }
+
+    /**
+     * 获取产品列表
+     *
+     * @param ids 产品 Ids
+     * @return 产品列表
+     */
+    @Override
+    public List<ProductDO> getProductList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return productMapper.selectByIds(ids);
+    }
 }
