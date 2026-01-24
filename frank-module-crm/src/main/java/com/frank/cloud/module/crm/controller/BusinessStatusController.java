@@ -155,4 +155,18 @@ public class BusinessStatusController {
         list.removeIf(statusType -> CollUtil.isNotEmpty(statusType.getDeptIds()) && !statusType.getDeptIds().contains(deptId));
         return success(BeanUtils.toBean(list, BusinessStatusRespVO.class));
     }
+
+    /**
+     * 获取商机状态列表
+     *
+     * @param typeId 商机状态类型 Id
+     * @return 商机状态列表
+     */
+    @GetMapping("/status-simple-list")
+    @Operation(summary = "获取商机状态列表")
+    @Parameter(name = "typeId", description = "商机状态类型 Id", required = true, example = "1024")
+    public CommonResult<List<BusinessStatusRespVO.Status>> getBusinessStatusSimpleList(@RequestParam("typeId") Long typeId) {
+        List<BusinessStatusDO> list = businessStatusTypeService.getBusinessStatusListByTypeId(typeId);
+        return success(BeanUtils.toBean(list, BusinessStatusRespVO.Status.class));
+    }
 }
