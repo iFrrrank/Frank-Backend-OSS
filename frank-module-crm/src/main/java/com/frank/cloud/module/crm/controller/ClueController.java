@@ -18,6 +18,7 @@ import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.vo.CluePageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ClueRespVO;
 import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ClueTransferReqVO;
 import com.frank.cloud.module.crm.service.ClueService;
 import com.frank.cloud.module.crm.service.CustomerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -156,6 +157,20 @@ public class ClueController {
         List<ClueDO> list = clueService.getCluePage(pageReqVO, getLoginUserId()).getList();
         // 导出 Excel
         ExcelUtils.write(response, "线索.xls", "数据", ClueRespVO.class, buildClueDetailList(list));
+    }
+
+    /**
+     * 线索转移
+     *
+     * @param reqVO 线索转移请求
+     * @return 线索转移是否成功
+     */
+    @PutMapping("/transfer")
+    @Operation(summary = "线索转移")
+    @PreAuthorize("@ss.hasPermission('crm:clue:update')")
+    public CommonResult<Boolean> transferClue(@Valid @RequestBody ClueTransferReqVO reqVO) {
+        clueService.transferClue(reqVO, getLoginUserId());
+        return success(true);
     }
 
     /**

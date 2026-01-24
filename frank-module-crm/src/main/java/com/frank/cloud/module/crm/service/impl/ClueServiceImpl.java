@@ -6,8 +6,10 @@ import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ClueDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
 import com.frank.cloud.module.crm.entity.vo.CluePageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ClueTransferReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ClueMapper;
 import com.frank.cloud.module.crm.service.ClueService;
@@ -31,6 +33,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREAT
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUCCESS;
@@ -158,6 +162,29 @@ public class ClueServiceImpl implements ClueService {
     @Override
     public PageResult<ClueDO> getCluePage(CluePageReqVO pageVO, Long userId) {
         return clueMapper.selectPage(pageVO, userId);
+    }
+
+    /**
+     * 线索转移
+     *
+     * @param reqVO  线索转移请求
+     * @param userId 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CLUE_TYPE, subType = CRM_CLUE_TRANSFER_SUB_TYPE, bizNo = "{{#reqVO.id}}", success = CRM_CLUE_TRANSFER_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CLUE, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER)
+    public void transferClue(ClueTransferReqVO reqVO, Long userId) {
+        // 1 校验线索是否存在
+        ClueDO clue = validateClueExists(reqVO.getId());
+
+        // 2.1 数据权限转移
+        permissionService.transferPermission(new PermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CLUE.getType(), reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+        // 2.2 设置新的负责人
+        clueMapper.updateById(new ClueDO().setId(reqVO.getId()).setOwnerUserId(reqVO.getNewOwnerUserId()));
+
+        // 3. 记录转移日志
+        LogRecordContext.putVariable("clue", clue);
     }
 
     /**
