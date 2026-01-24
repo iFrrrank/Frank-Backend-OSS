@@ -189,6 +189,18 @@ public class ClueController {
     }
 
     /**
+     * 获取分配给我的、待跟进的线索数量
+     *
+     * @return 线索数量
+     */
+    @GetMapping("/follow-count")
+    @Operation(summary = "获取分配给我的、待跟进的线索数量")
+    @PreAuthorize("@ss.hasPermission('crm:clue:query')")
+    public CommonResult<Long> getFollowClueCount() {
+        return success(clueService.getFollowClueCount(getLoginUserId()));
+    }
+
+    /**
      * 构建线索详情
      *
      * @param clue 线索

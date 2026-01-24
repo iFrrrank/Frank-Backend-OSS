@@ -231,6 +231,17 @@ public class ClueServiceImpl implements ClueService {
     }
 
     /**
+     * 获取分配给我的、待跟进的线索数量
+     *
+     * @param userId 用户 Id
+     * @return 线索数量
+     */
+    @Override
+    public Long getFollowClueCount(Long userId) {
+        return clueMapper.selectCountByFollow(userId);
+    }
+
+    /**
      * 校验关联数据是否存在
      *
      * @param reqVO 创建线索请求

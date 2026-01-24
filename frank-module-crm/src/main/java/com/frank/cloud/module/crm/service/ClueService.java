@@ -64,4 +64,12 @@ public interface ClueService {
      * @param userId 用户 Id
      */
     void transformClue(Long id, Long userId);
+
+    /**
+     * 获取分配给我的、待跟进的线索数量
+     *
+     * @param userId 用户 Id
+     * @return 线索数量
+     */
+    Long getFollowClueCount(Long userId);
 }

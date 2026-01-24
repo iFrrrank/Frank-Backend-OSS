@@ -7,6 +7,7 @@ import com.frank.cloud.module.crm.entity.ClueDO;
 import com.frank.cloud.module.crm.entity.vo.CluePageReqVO;
 import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmSceneTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -29,5 +30,14 @@ public interface ClueMapper extends BaseMapperX<ClueDO> {
                 .betweenIfPresent(ClueDO::getCreateTime, pageReqVO.getCreateTime())
                 .orderByDesc(ClueDO::getId);
         return selectJoinPage(pageReqVO, ClueDO.class, query);
+    }
+
+    default Long selectCountByFollow(Long userId) {
+        MPJLambdaWrapperX<ClueDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CLUE.getType(), ClueDO::getId, userId, CrmSceneTypeEnum.OWNER.getType());
+        // 未跟进 + 未转化
+        query.eq(ClueDO::getFollowUpStatus, false).eq(ClueDO::getTransformStatus, false);
+        return selectCount(query);
     }
 }
