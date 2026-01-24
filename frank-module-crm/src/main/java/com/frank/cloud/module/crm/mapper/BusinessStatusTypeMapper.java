@@ -7,4 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface BusinessStatusTypeMapper extends BaseMapperX<BusinessStatusTypeDO> {
 
+    default BusinessStatusTypeDO selectByName(String name) {
+        return selectOne(BusinessStatusTypeDO::getName, name);
+    }
 }

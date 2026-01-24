@@ -1,14 +1,17 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusTypeDO;
+import com.frank.cloud.module.crm.entity.vo.BusinessStatusSaveReqVO;
 import com.frank.cloud.module.crm.mapper.BusinessStatusMapper;
 import com.frank.cloud.module.crm.mapper.BusinessStatusTypeMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
 import com.frank.cloud.module.crm.service.BusinessStatusService;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.Collection;
@@ -18,6 +21,7 @@ import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_TYPE_NAME_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_TYPE_NOT_EXISTS;
 
 @Service
@@ -32,6 +36,32 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
     @Resource
     @Lazy
     private BusinessService businessService;
+
+    /**
+     * 创建商机状态
+     *
+     * @param createReqVO 创建商机状态请求
+     * @return 商机状态 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long createBusinessStatus(BusinessStatusSaveReqVO createReqVO) {
+        // 1.1 校验商机状态类型名称是否唯一
+        validateBusinessStatusTypeNameUnique(createReqVO.getName(), null);
+        // 1.2 设置状态的排序
+        int sort = 0;
+        for (BusinessStatusSaveReqVO.Status status : createReqVO.getStatuses()) {
+            status.setSort(sort++);
+        }
+
+        // 2.1 插入类型
+        BusinessStatusTypeDO statusType = BeanUtils.toBean(createReqVO, BusinessStatusTypeDO.class);
+        businessStatusTypeMapper.insert(statusType);
+        // 2.2 插入状态
+        List<BusinessStatusDO> statuses = BeanUtils.toBean(createReqVO.getStatuses(), BusinessStatusDO.class, status -> status.setTypeId(statusType.getId()));
+        businessStatusMapper.insertBatch(statuses);
+        return statusType.getId();
+    }
 
     /**
      * 获取指定类型的商机状态列表
@@ -109,6 +139,21 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
             return Collections.emptyList();
         }
         return businessStatusMapper.selectByIds(ids);
+    }
+
+    /**
+     * 校验商机状态类型名称是否唯一
+     *
+     * @param name 商机状态类型名称
+     * @param id   商机状态 Id
+     */
+    private void validateBusinessStatusTypeNameUnique(String name, Long id) {
+        BusinessStatusTypeDO statusType = businessStatusTypeMapper.selectByName(name);
+        if (statusType == null
+                || statusType.getId().equals(id)) {
+            return;
+        }
+        throw exception(BUSINESS_STATUS_TYPE_NAME_EXISTS);
     }
 
     /**

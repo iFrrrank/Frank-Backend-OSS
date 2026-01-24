@@ -2,7 +2,9 @@ package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusTypeDO;
+import com.frank.cloud.module.crm.entity.vo.BusinessStatusSaveReqVO;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +12,14 @@ import java.util.Map;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface BusinessStatusService {
+
+    /**
+     * 创建商机状态
+     *
+     * @param createReqVO 创建商机状态请求
+     * @return 商机状态 Id
+     */
+    Long createBusinessStatus(@Valid BusinessStatusSaveReqVO createReqVO);
 
     /**
      * 获取指定类型的商机状态列表
