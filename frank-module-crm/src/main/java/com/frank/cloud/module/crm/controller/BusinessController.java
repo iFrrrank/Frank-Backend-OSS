@@ -1,11 +1,13 @@
 package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
@@ -39,12 +41,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
@@ -211,6 +216,24 @@ public class BusinessController {
     public CommonResult<PageResult<BusinessRespVO>> getBusinessContactPage(@Valid BusinessPageReqVO pageReqVO) {
         PageResult<BusinessDO> pageResult = businessService.getBusinessPageByContact(pageReqVO);
         return success(new PageResult<>(buildBusinessDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
+     * 导出商机 Excel
+     *
+     * @param exportReqVO 导出商机 Excel 请求
+     * @param response    导出商机 Excel 响应
+     * @throws IOException 导出商机 Excel 异常
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出商机 Excel")
+    @PreAuthorize("@ss.hasPermission('crm:business:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportBusinessExcel(@Valid BusinessPageReqVO exportReqVO, HttpServletResponse response) throws IOException {
+        exportReqVO.setPageSize(PAGE_SIZE_NONE);
+        List<BusinessDO> list = businessService.getBusinessPage(exportReqVO, getLoginUserId()).getList();
+        // 导出 Excel
+        ExcelUtils.write(response, "商机.xls", "数据", BusinessRespVO.class, buildBusinessDetailList(list));
     }
 
     /**
