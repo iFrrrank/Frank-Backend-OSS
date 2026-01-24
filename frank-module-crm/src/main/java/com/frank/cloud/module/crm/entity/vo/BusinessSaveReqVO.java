@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.validation.constraints.NotNull;
@@ -18,6 +19,7 @@ import static com.frank.cloud.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 
 @Schema(description = "管理后台 - CRM 商机创建/更新 Request VO")
 @Data
+@Accessors(chain = true)
 public class BusinessSaveReqVO {
 
     @Schema(description = "商机 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

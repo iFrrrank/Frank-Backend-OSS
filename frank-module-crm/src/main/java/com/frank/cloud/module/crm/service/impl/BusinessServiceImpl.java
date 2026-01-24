@@ -23,6 +23,7 @@ import com.frank.cloud.module.crm.service.ProductService;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -33,12 +34,17 @@ import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_SUCCESS;
 
 @Service
 public class BusinessServiceImpl implements BusinessService {
@@ -120,6 +126,38 @@ public class BusinessServiceImpl implements BusinessService {
     }
 
     /**
+     * 更新商机
+     *
+     * @param updateReqVO 更新商机请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_BUSINESS_TYPE, subType = CRM_BUSINESS_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_BUSINESS_UPDATE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#updateReqVO.id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateBusiness(BusinessSaveReqVO updateReqVO) {
+        // 不允许更新的字段
+        updateReqVO.setOwnerUserId(null).setStatusTypeId(null);
+        // 1.1 校验商机是否存在
+        BusinessDO oldBusiness = validateBusinessExists(updateReqVO.getId());
+        // 1.2 校验产品项的有效性
+        List<BusinessProductDO> businessProducts = validateBusinessProducts(updateReqVO.getProducts());
+        // 1.3 校验关联字段
+        validateRelationDataExists(updateReqVO);
+
+        // 2.1 更新商机
+        BusinessDO updateObj = BeanUtils.toBean(updateReqVO, BusinessDO.class);
+        calculateTotalPrice(updateObj, businessProducts);
+        businessMapper.updateById(updateObj);
+        // 2.2 更新商机关联商品
+        updateBusinessProduct(updateObj.getId(), businessProducts);
+
+        // 3. 记录操作日志上下文
+        updateReqVO.setOwnerUserId(oldBusiness.getOwnerUserId()); // 避免操作日志出现“删除负责人”的情况
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldBusiness, BusinessSaveReqVO.class));
+        LogRecordContext.putVariable("businessName", oldBusiness.getName());
+    }
+
+    /**
      * 获取商机详情
      *
      * @param id 商机 Id
@@ -178,5 +216,41 @@ public class BusinessServiceImpl implements BusinessService {
         business.setTotalProductPrice(getSumValue(businessProducts, BusinessProductDO::getTotalPrice, BigDecimal::add, BigDecimal.ZERO));
         BigDecimal discountPrice = MoneyUtils.priceMultiplyPercent(business.getTotalProductPrice(), business.getDiscountPercent());
         business.setTotalPrice(business.getTotalProductPrice().subtract(discountPrice));
+    }
+
+    /**
+     * 校验商机是否存在
+     *
+     * @param id 商机 Id
+     * @return 商机
+     */
+    private BusinessDO validateBusinessExists(Long id) {
+        BusinessDO crmBusiness = businessMapper.selectById(id);
+        if (crmBusiness == null) {
+            throw exception(BUSINESS_NOT_EXISTS);
+        }
+        return crmBusiness;
+    }
+
+    /**
+     * 更新商机产品
+     *
+     * @param id      商机产品 Id
+     * @param newList 新的商机产品列表
+     */
+    private void updateBusinessProduct(Long id, List<BusinessProductDO> newList) {
+        List<BusinessProductDO> oldList = businessProductMapper.selectListByBusinessId(id);
+        // id 不同，就认为是不同的记录
+        List<List<BusinessProductDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
+        if (CollUtil.isNotEmpty(diffList.get(0))) {
+            diffList.get(0).forEach(o -> o.setBusinessId(id));
+            businessProductMapper.insertBatch(diffList.get(0));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(1))) {
+            businessProductMapper.updateBatch(diffList.get(1));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(2))) {
+            businessProductMapper.deleteByIds(convertSet(diffList.get(2), BusinessProductDO::getId));
+        }
     }
 }

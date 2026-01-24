@@ -17,6 +17,13 @@ public interface BusinessService {
     Long createBusiness(@Valid BusinessSaveReqVO createReqVO, Long userId);
 
     /**
+     * 更新商机
+     *
+     * @param updateReqVO 更新商机请求
+     */
+    void updateBusiness(@Valid BusinessSaveReqVO updateReqVO);
+
+    /**
      * 获取商机详情
      *
      * @param id 商机 Id
