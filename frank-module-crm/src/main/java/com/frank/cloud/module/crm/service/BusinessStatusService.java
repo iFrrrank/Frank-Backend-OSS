@@ -20,4 +20,21 @@ public interface BusinessStatusService {
      * @param id 商机状态组 Id
      */
     void validateBusinessStatusType(Long id);
+
+    /**
+     * 校验商机状态
+     *
+     * @param statusTypeId 商机状态组 Id
+     * @param statusId     商机状态 Id
+     * @return 商机状态
+     */
+    BusinessStatusDO validateBusinessStatus(Long statusTypeId, Long statusId);
+
+    /**
+     * 获取商机状态
+     *
+     * @param id 商机状态 Id
+     * @return 商机状态
+     */
+    BusinessStatusDO getBusinessStatus(Long id);
 }

@@ -1,7 +1,10 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.BusinessDO;
+import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
+import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
 
 import javax.validation.Valid;
 
@@ -24,10 +27,31 @@ public interface BusinessService {
     void updateBusiness(@Valid BusinessSaveReqVO updateReqVO);
 
     /**
+     * 更新商机状态
+     *
+     * @param updateStatusReqVO 更新商机状态请求
+     */
+    void updateBusinessStatus(@Valid BusinessUpdateStatusReqVO updateStatusReqVO);
+
+    /**
      * 获取商机详情
      *
      * @param id 商机 Id
      * @return 商机详情
      */
     BusinessDO getBusiness(Long id);
+
+    /**
+     * 获取商机状态名称
+     *
+     * @param endStatus 结束状态
+     * @param status    商机状态
+     * @return 商机状态名称
+     */
+    default String getBusinessStatusName(Integer endStatus, BusinessStatusDO status) {
+        if (endStatus != null) {
+            return CrmBusinessEndStatusEnum.fromStatus(endStatus).getName();
+        }
+        return status.getName();
+    }
 }

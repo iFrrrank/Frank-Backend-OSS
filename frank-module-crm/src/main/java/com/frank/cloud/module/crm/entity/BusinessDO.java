@@ -78,7 +78,7 @@ public class BusinessDO extends BaseDO {
      * 结束状态，1：赢单；2：输单；3：无效
      */
     @TableField("end_status")
-    private Byte endStatus;
+    private Integer endStatus;
 
     /**
      * 预计成交日期

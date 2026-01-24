@@ -6,8 +6,10 @@ import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.BusinessProductDO;
+import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.BusinessMapper;
@@ -40,9 +42,13 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_UPDATE_STATUS_FAIL_END_STATUS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_UPDATE_STATUS_FAIL_STATUS_EQUALS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_STATUS_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_STATUS_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_SUCCESS;
 
@@ -155,6 +161,41 @@ public class BusinessServiceImpl implements BusinessService {
         updateReqVO.setOwnerUserId(oldBusiness.getOwnerUserId()); // 避免操作日志出现“删除负责人”的情况
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldBusiness, BusinessSaveReqVO.class));
         LogRecordContext.putVariable("businessName", oldBusiness.getName());
+    }
+
+    /**
+     * 更新商机状态
+     *
+     * @param updateStatusReqVO 更新商机状态请求
+     */
+    @Override
+    @LogRecord(type = CRM_BUSINESS_TYPE, subType = CRM_BUSINESS_UPDATE_STATUS_SUB_TYPE, bizNo = "{{#reqVO.id}}", success = CRM_BUSINESS_UPDATE_STATUS_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateBusinessStatus(BusinessUpdateStatusReqVO updateStatusReqVO) {
+        // 1.1 校验存在
+        BusinessDO business = validateBusinessExists(updateStatusReqVO.getId());
+        // 1.2 校验商机未结束
+        if (business.getEndStatus() != null) {
+            throw exception(BUSINESS_UPDATE_STATUS_FAIL_END_STATUS);
+        }
+        // 1.3 校验商机状态
+        BusinessStatusDO status = null;
+        if (updateStatusReqVO.getStatusId() != null) {
+            status = businessStatusService.validateBusinessStatus(business.getStatusTypeId(), updateStatusReqVO.getStatusId());
+        }
+        // 1.4 校验是不是状态没变更
+        if ((updateStatusReqVO.getStatusId() != null && updateStatusReqVO.getStatusId().equals(business.getStatusId()))
+                || (updateStatusReqVO.getEndStatus() != null && updateStatusReqVO.getEndStatus().equals(business.getEndStatus()))) {
+            throw exception(BUSINESS_UPDATE_STATUS_FAIL_STATUS_EQUALS);
+        }
+
+        // 2. 更新商机状态
+        businessMapper.updateById(new BusinessDO().setId(updateStatusReqVO.getId()).setStatusId(updateStatusReqVO.getStatusId()).setEndStatus(updateStatusReqVO.getEndStatus()));
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("businessName", business.getName());
+        LogRecordContext.putVariable("oldStatusName", getBusinessStatusName(business.getEndStatus(), businessStatusService.getBusinessStatus(business.getStatusId())));
+        LogRecordContext.putVariable("newStatusName", getBusinessStatusName(updateStatusReqVO.getEndStatus(), status));
     }
 
     /**

@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.crm.service.BusinessService;
 import com.frank.cloud.module.crm.service.BusinessStatusService;
 import com.frank.cloud.module.crm.service.CustomerService;
@@ -75,6 +76,20 @@ public class BusinessController {
     @PreAuthorize("@ss.hasPermission('crm:business:update')")
     public CommonResult<Boolean> updateBusiness(@Valid @RequestBody BusinessSaveReqVO updateReqVO) {
         businessService.updateBusiness(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 更新商机状态
+     *
+     * @param updateStatusReqVO 更新商机状态请求
+     * @return 更新商机状态是否成功
+     */
+    @PutMapping("/update-status")
+    @Operation(summary = "更新商机状态")
+    @PreAuthorize("@ss.hasPermission('crm:business:update')")
+    public CommonResult<Boolean> updateBusinessStatus(@Valid @RequestBody BusinessUpdateStatusReqVO updateStatusReqVO) {
+        businessService.updateBusinessStatus(updateStatusReqVO);
         return success(true);
     }
 }

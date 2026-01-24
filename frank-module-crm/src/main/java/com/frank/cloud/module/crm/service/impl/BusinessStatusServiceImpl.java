@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_TYPE_NOT_EXISTS;
 
 @Service
@@ -49,6 +50,33 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
     @Override
     public void validateBusinessStatusType(Long id) {
         validateBusinessStatusTypeExists(id);
+    }
+
+    /**
+     * 校验商机状态
+     *
+     * @param statusTypeId 商机状态组 Id
+     * @param statusId     商机状态 Id
+     * @return 商机状态
+     */
+    @Override
+    public BusinessStatusDO validateBusinessStatus(Long statusTypeId, Long statusId) {
+        BusinessStatusDO status = businessStatusMapper.selectByTypeIdAndId(statusTypeId, statusId);
+        if (status == null) {
+            throw exception(BUSINESS_STATUS_NOT_EXISTS);
+        }
+        return status;
+    }
+
+    /**
+     * 获取商机状态
+     *
+     * @param id 商机状态 Id
+     * @return 商机状态
+     */
+    @Override
+    public BusinessStatusDO getBusinessStatus(Long id) {
+        return businessStatusMapper.selectById(id);
     }
 
     /**
