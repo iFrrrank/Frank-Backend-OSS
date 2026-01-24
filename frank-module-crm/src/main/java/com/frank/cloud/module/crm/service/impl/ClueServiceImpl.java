@@ -1,10 +1,14 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ClueDO;
+import com.frank.cloud.module.crm.entity.FollowUpRecordDO;
+import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
+import com.frank.cloud.module.crm.entity.bo.FollowUpCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
 import com.frank.cloud.module.crm.entity.vo.CluePageReqVO;
@@ -25,16 +29,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CLUE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CLUE_TRANSFORM_FAIL_ALREADY;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSFER_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSLATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSLATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUCCESS;
@@ -185,6 +195,39 @@ public class ClueServiceImpl implements ClueService {
 
         // 3. 记录转移日志
         LogRecordContext.putVariable("clue", clue);
+    }
+
+    /**
+     * 线索转化为客户
+     *
+     * @param id     线索 Id
+     * @param userId 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CLUE_TYPE, subType = CRM_CLUE_TRANSLATE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CLUE_TRANSLATE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CLUE, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void transformClue(Long id, Long userId) {
+        // 1.1 校验线索都存在
+        ClueDO clue = validateClueExists(id);
+        // 1.2 存在已经转化的
+        if (clue.getTransformStatus()) {
+            throw exception(CLUE_TRANSFORM_FAIL_ALREADY);
+        }
+
+        // 2.1 遍历线索（未转化的线索），创建对应的客户
+        Long customerId = customerService.createCustomer(BeanUtils.toBean(clue, CustomerCreateReqBO.class), userId);
+        // 2.2 更新线索
+        clueMapper.updateById(new ClueDO().setId(id).setTransformStatus(Boolean.TRUE).setCustomerId(customerId));
+        // 2.3 复制跟进记录
+        List<FollowUpRecordDO> followUpRecords = followUpRecordService.getFollowUpRecordByBiz(CrmBizTypeEnum.CRM_CLUE.getType(), singleton(clue.getId()));
+        if (CollUtil.isNotEmpty(followUpRecords)) {
+            followUpRecordService.createFollowUpRecordBatch(convertList(followUpRecords, record ->
+                    BeanUtils.toBean(record, FollowUpCreateReqBO.class).setBizType(CrmBizTypeEnum.CRM_CUSTOMER.getType()).setBizId(customerId)));
+        }
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("clueName", clue.getName());
     }
 
     /**

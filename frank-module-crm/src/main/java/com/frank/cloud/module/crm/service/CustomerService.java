@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
 
 import java.util.Collection;
 import java.util.List;
@@ -42,4 +43,13 @@ public interface CustomerService {
      * @return 客户列表
      */
     List<CustomerDO> getCustomerList(Collection<Long> ids);
+
+    /**
+     * 创建客户
+     *
+     * @param customerCreateReq 创建客户请求
+     * @param userId            用户 Id
+     * @return 客户 Id
+     */
+    Long createCustomer(CustomerCreateReqBO customerCreateReq, Long userId);
 }

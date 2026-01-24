@@ -174,6 +174,21 @@ public class ClueController {
     }
 
     /**
+     * 线索转化为客户
+     *
+     * @param id 线索 Id
+     * @return 线索转化为客户是否成功
+     */
+    @PutMapping("/transform")
+    @Operation(summary = "线索转化为客户")
+    @Parameter(name = "id", description = "线索 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:clue:update')")
+    public CommonResult<Boolean> transformClue(@RequestParam("id") Long id) {
+        clueService.transformClue(id, getLoginUserId());
+        return success(Boolean.TRUE);
+    }
+
+    /**
      * 构建线索详情
      *
      * @param clue 线索

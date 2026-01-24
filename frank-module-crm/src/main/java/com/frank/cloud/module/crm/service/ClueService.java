@@ -56,4 +56,12 @@ public interface ClueService {
      * @param userId 用户 Id
      */
     void transferClue(@Valid ClueTransferReqVO reqVO, Long userId);
+
+    /**
+     * 线索转化为客户
+     *
+     * @param id     线索 Id
+     * @param userId 用户 Id
+     */
+    void transformClue(Long id, Long userId);
 }

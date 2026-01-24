@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Data
@@ -65,7 +66,7 @@ public class CustomerDO extends BaseDO {
      * 成为负责人的时间
      */
     @TableField("owner_time")
-    private Date ownerTime;
+    private LocalDateTime ownerTime;
 
     /**
      * 锁定状态

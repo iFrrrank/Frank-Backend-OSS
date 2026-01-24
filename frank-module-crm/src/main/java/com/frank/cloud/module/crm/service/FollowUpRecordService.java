@@ -1,5 +1,11 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.FollowUpRecordDO;
+import com.frank.cloud.module.crm.entity.bo.FollowUpCreateReqBO;
+
+import java.util.Collection;
+import java.util.List;
+
 public interface FollowUpRecordService {
 
     /**
@@ -9,4 +15,20 @@ public interface FollowUpRecordService {
      * @param bizId   模块数据 Id
      */
     void deleteFollowUpRecordByBiz(Integer bizType, Long bizId);
+
+    /**
+     * 获取跟进记录
+     *
+     * @param bizType 模块类型
+     * @param bizIds  模块数据 Id
+     * @return 跟进列表
+     */
+    List<FollowUpRecordDO> getFollowUpRecordByBiz(Integer bizType, Collection<Long> bizIds);
+
+    /**
+     * 创建更进
+     *
+     * @param list 创建更进请求
+     */
+    void createFollowUpRecordBatch(List<FollowUpCreateReqBO> list);
 }
