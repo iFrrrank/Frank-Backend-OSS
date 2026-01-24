@@ -1,11 +1,13 @@
 package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.framework.ip.utils.AreaUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
@@ -33,13 +35,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -132,6 +138,24 @@ public class ClueController {
     public CommonResult<PageResult<ClueRespVO>> getCluePage(@Valid CluePageReqVO pageVO) {
         PageResult<ClueDO> pageResult = clueService.getCluePage(pageVO, getLoginUserId());
         return success(new PageResult<>(buildClueDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
+     * 导出线索 Excel
+     *
+     * @param pageReqVO 导出线索请求
+     * @param response  导出线索响应
+     * @throws IOException 导出线索异常
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出线索 Excel")
+    @PreAuthorize("@ss.hasPermission('crm:clue:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportClueExcel(@Valid CluePageReqVO pageReqVO, HttpServletResponse response) throws IOException {
+        pageReqVO.setPageSize(PAGE_SIZE_NONE);
+        List<ClueDO> list = clueService.getCluePage(pageReqVO, getLoginUserId()).getList();
+        // 导出 Excel
+        ExcelUtils.write(response, "线索.xls", "数据", ClueRespVO.class, buildClueDetailList(list));
     }
 
     /**
