@@ -39,6 +39,7 @@ import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - CRM 商机状态")
 @RestController
@@ -138,5 +139,20 @@ public class BusinessStatusController {
             statusTypeVO.setCreator(userMap.get(NumberUtils.parseLong(statusTypeVO.getCreator())).getNickname());
             statusTypeVO.setDeptNames(convertList(statusTypeVO.getDeptIds(), deptId -> deptMap.containsKey(deptId) ? deptMap.get(deptId).getName() : null));
         }));
+    }
+
+    /**
+     * 获取商机状态组列表
+     *
+     * @return 商机状态组列表
+     */
+    @GetMapping("/type-simple-list")
+    @Operation(summary = "获取商机状态组列表")
+    public CommonResult<List<BusinessStatusRespVO>> getBusinessStatusTypeSimpleList() {
+        List<BusinessStatusTypeDO> list = businessStatusTypeService.getBusinessStatusTypeList();
+        // 过滤掉部门不匹配的
+        Long deptId = adminUserApi.getUser(getLoginUserId()).getCheckedData().getDeptId();
+        list.removeIf(statusType -> CollUtil.isNotEmpty(statusType.getDeptIds()) && !statusType.getDeptIds().contains(deptId));
+        return success(BeanUtils.toBean(list, BusinessStatusRespVO.class));
     }
 }

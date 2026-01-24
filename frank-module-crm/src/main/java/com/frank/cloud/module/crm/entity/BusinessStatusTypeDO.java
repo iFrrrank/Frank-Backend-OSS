@@ -5,10 +5,13 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Data
 @ToString
@@ -32,6 +35,6 @@ public class BusinessStatusTypeDO extends BaseDO {
     /**
      * 使用的部门 Id
      */
-    @TableField("dept_ids")
-    private String deptIds;
+    @TableField(value = "dept_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> deptIds;
 }

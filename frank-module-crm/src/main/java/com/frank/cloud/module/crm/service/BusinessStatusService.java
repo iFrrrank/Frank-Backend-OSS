@@ -104,6 +104,13 @@ public interface BusinessStatusService {
     List<BusinessStatusTypeDO> getBusinessStatusTypeList(Collection<Long> ids);
 
     /**
+     * 获取商机状态组列表
+     *
+     * @return 商机状态组列表
+     */
+    List<BusinessStatusTypeDO> getBusinessStatusTypeList();
+
+    /**
      * 获取商机状态 Map
      *
      * @param ids 商机状态 Ids

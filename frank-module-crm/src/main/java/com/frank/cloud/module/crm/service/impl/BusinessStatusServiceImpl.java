@@ -228,6 +228,16 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
     }
 
     /**
+     * 获取商机状态组列表
+     *
+     * @return 商机状态组列表
+     */
+    @Override
+    public List<BusinessStatusTypeDO> getBusinessStatusTypeList() {
+        return businessStatusTypeMapper.selectList();
+    }
+
+    /**
      * 获取商机状态列表
      *
      * @param ids 商机状态 Ids
