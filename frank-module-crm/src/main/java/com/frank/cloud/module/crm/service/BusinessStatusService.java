@@ -29,6 +29,13 @@ public interface BusinessStatusService {
     void updateBusinessStatus(@Valid BusinessStatusSaveReqVO updateReqVO);
 
     /**
+     * 删除商机状态
+     *
+     * @param id 商机状态 Id
+     */
+    void deleteBusinessStatusType(Long id);
+
+    /**
      * 获取指定类型的商机状态列表
      *
      * @param typeId 商机状态组 Id

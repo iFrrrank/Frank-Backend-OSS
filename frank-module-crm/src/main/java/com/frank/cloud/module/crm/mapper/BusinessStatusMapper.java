@@ -16,4 +16,8 @@ public interface BusinessStatusMapper extends BaseMapperX<BusinessStatusDO> {
     default BusinessStatusDO selectByTypeIdAndId(Long statusTypeId, Long statusId) {
         return selectOne(BusinessStatusDO::getTypeId, statusTypeId, BusinessStatusDO::getId, statusId);
     }
+
+    default void deleteByTypeId(Long typeId) {
+        delete(BusinessStatusDO::getTypeId, typeId);
+    }
 }

@@ -22,6 +22,7 @@ import java.util.List;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_DELETE_FAIL_USED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_TYPE_NAME_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_TYPE_NOT_EXISTS;
@@ -115,6 +116,27 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
         if (CollUtil.isNotEmpty(diffList.get(2))) {
             businessStatusMapper.deleteByIds(convertSet(diffList.get(2), BusinessStatusDO::getId));
         }
+    }
+
+    /**
+     * 删除商机状态
+     *
+     * @param id 商机状态 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteBusinessStatusType(Long id) {
+        // 1.1 校验商机状态组是否存在
+        validateBusinessStatusTypeExists(id);
+        // 1.2 已经使用，无法更新
+        if (businessService.getBusinessCountByStatusTypeId(id) > 0) {
+            throw exception(BUSINESS_STATUS_DELETE_FAIL_USED);
+        }
+
+        // 2.1 删除类型
+        businessStatusTypeMapper.deleteById(id);
+        // 2.2 删除状态
+        businessStatusMapper.deleteByTypeId(id);
     }
 
     /**

@@ -6,13 +6,16 @@ import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.crm.entity.vo.BusinessStatusSaveReqVO;
 import com.frank.cloud.module.crm.service.BusinessStatusService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -59,6 +62,21 @@ public class BusinessStatusController {
     @PreAuthorize("@ss.hasPermission('crm:business-status:update')")
     public CommonResult<Boolean> updateBusinessStatus(@Valid @RequestBody BusinessStatusSaveReqVO updateReqVO) {
         businessStatusTypeService.updateBusinessStatus(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除商机状态
+     *
+     * @param id 商机状态 Id
+     * @return 删除商机状态是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除商机状态")
+    @Parameter(name = "id", description = "商机状态 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:business-status:delete')")
+    public CommonResult<Boolean> deleteBusinessStatusType(@RequestParam("id") Long id) {
+        businessStatusTypeService.deleteBusinessStatusType(id);
         return success(true);
     }
 }
