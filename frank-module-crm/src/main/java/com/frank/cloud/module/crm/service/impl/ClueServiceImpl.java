@@ -27,6 +27,8 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CLUE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUCCESS;
@@ -104,6 +106,32 @@ public class ClueServiceImpl implements ClueService {
         updateReqVO.setOwnerUserId(oldClue.getOwnerUserId());
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldClue, ClueSaveReqVO.class));
         LogRecordContext.putVariable("clueName", oldClue.getName());
+    }
+
+    /**
+     * 删除线索
+     *
+     * @param id 线索 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CLUE_TYPE, subType = CRM_CLUE_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CLUE_DELETE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CLUE, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void deleteClue(Long id) {
+        // 1. 校验存在
+        ClueDO clue = validateClueExists(id);
+
+        // 2. 删除
+        clueMapper.deleteById(id);
+
+        // 3. 删除数据权限
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_CLUE.getType(), id);
+
+        // 4. 删除跟进
+        followUpRecordService.deleteFollowUpRecordByBiz(CrmBizTypeEnum.CRM_CLUE.getType(), id);
+
+        // 5. 记录操作日志上下文
+        LogRecordContext.putVariable("clueName", clue.getName());
     }
 
     /**

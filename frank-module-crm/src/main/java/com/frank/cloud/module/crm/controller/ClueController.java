@@ -7,13 +7,16 @@ import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
 import com.frank.cloud.module.crm.service.ClueService;
 import com.frank.cloud.module.crm.service.CustomerService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -63,6 +66,21 @@ public class ClueController {
     @PreAuthorize("@ss.hasPermission('crm:clue:update')")
     public CommonResult<Boolean> updateClue(@Valid @RequestBody ClueSaveReqVO updateReqVO) {
         clueService.updateClue(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除线索
+     *
+     * @param id 线索 Id
+     * @return 删除线索是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除线索")
+    @Parameter(name = "id", description = "线索 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:clue:delete')")
+    public CommonResult<Boolean> deleteClue(@RequestParam("id") Long id) {
+        clueService.deleteClue(id);
         return success(true);
     }
 }

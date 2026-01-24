@@ -20,4 +20,11 @@ public interface ClueService {
      * @param updateReqVO 更新线索请求
      */
     void updateClue(@Valid ClueSaveReqVO updateReqVO);
+
+    /**
+     * 删除线索
+     *
+     * @param id 线索 Id
+     */
+    void deleteClue(Long id);
 }
