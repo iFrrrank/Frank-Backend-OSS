@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -32,5 +33,9 @@ public interface BusinessMapper extends BaseMapperX<BusinessDO> {
     default PageResult<BusinessDO> selectPageByContactId(BusinessPageReqVO pageReqVO, Collection<Long> businessIds) {
         return selectPage(pageReqVO, new LambdaQueryWrapperX<BusinessDO>().in(BusinessDO::getId, businessIds)
                 .likeIfPresent(BusinessDO::getName, pageReqVO.getName()).orderByDesc(BusinessDO::getId));
+    }
+
+    default int updateOwnerUserIdById(Long id, Long ownerUserId) {
+        return update(new LambdaUpdateWrapper<BusinessDO>().eq(BusinessDO::getId, id).set(BusinessDO::getOwnerUserId, ownerUserId));
     }
 }

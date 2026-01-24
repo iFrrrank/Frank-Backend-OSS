@@ -21,6 +21,7 @@ import com.frank.cloud.module.crm.entity.ProductDO;
 import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessRespVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.BusinessTransferReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.crm.service.BusinessService;
 import com.frank.cloud.module.crm.service.BusinessStatusService;
@@ -234,6 +235,20 @@ public class BusinessController {
         List<BusinessDO> list = businessService.getBusinessPage(exportReqVO, getLoginUserId()).getList();
         // 导出 Excel
         ExcelUtils.write(response, "商机.xls", "数据", BusinessRespVO.class, buildBusinessDetailList(list));
+    }
+
+    /**
+     * 商机转移
+     *
+     * @param reqVO 商机转移请求
+     * @return 商机转移是否成功
+     */
+    @PutMapping("/transfer")
+    @Operation(summary = "商机转移")
+    @PreAuthorize("@ss.hasPermission('crm:business:update')")
+    public CommonResult<Boolean> transferBusiness(@Valid @RequestBody BusinessTransferReqVO reqVO) {
+        businessService.transferBusiness(reqVO, getLoginUserId());
+        return success(true);
     }
 
     /**

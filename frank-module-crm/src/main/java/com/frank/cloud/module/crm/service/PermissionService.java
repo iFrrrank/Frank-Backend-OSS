@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 
 import javax.validation.Valid;
@@ -22,4 +23,11 @@ public interface PermissionService {
      * @param bizId   数据 Id，关联 {@link CrmBizTypeEnum} 对应模块 DO#getId()
      */
     void deletePermission(Integer bizType, Long bizId);
+
+    /**
+     * 数据权限转移
+     *
+     * @param permissionTransferReqBO 数据权限转移请求
+     */
+    void transferPermission(PermissionTransferReqBO permissionTransferReqBO);
 }

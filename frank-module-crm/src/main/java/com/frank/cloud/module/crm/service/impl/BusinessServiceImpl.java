@@ -10,8 +10,10 @@ import com.frank.cloud.module.crm.entity.BusinessProductDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.ContactBusinessDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
 import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.BusinessTransferReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
@@ -52,6 +54,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_C
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_STATUS_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_STATUS_SUCCESS;
@@ -292,6 +296,29 @@ public class BusinessServiceImpl implements BusinessService {
         }
         // 2. 查询商机分页列表
         return businessMapper.selectPageByContactId(pageReqVO, convertSet(contactBusinessList, ContactBusinessDO::getBusinessId));
+    }
+
+    /**
+     * 商机转移
+     *
+     * @param reqVO  商机转移请求
+     * @param userId 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_BUSINESS_TYPE, subType = CRM_BUSINESS_TRANSFER_SUB_TYPE, bizNo = "{{#reqVO.id}}", success = CRM_BUSINESS_TRANSFER_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER)
+    public void transferBusiness(BusinessTransferReqVO reqVO, Long userId) {
+        // 1. 校验商机是否存在
+        BusinessDO business = validateBusinessExists(reqVO.getId());
+
+        // 2.1 数据权限转移
+        permissionService.transferPermission(new PermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_BUSINESS.getType(), reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+        // 2.2 设置新的负责人
+        businessMapper.updateOwnerUserIdById(reqVO.getId(), reqVO.getNewOwnerUserId());
+
+        // 记录操作日志上下文
+        LogRecordContext.putVariable("business", business);
     }
 
     /**

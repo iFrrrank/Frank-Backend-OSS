@@ -7,6 +7,7 @@ import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.BusinessTransferReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
 
@@ -101,4 +102,12 @@ public interface BusinessService {
      * @return 商机分页列表
      */
     PageResult<BusinessDO> getBusinessPageByContact(@Valid BusinessPageReqVO pageReqVO);
+
+    /**
+     * 商机转移
+     *
+     * @param reqVO  商机转移请求
+     * @param userId 用户 Id
+     */
+    void transferBusiness(BusinessTransferReqVO reqVO, Long userId);
 }
