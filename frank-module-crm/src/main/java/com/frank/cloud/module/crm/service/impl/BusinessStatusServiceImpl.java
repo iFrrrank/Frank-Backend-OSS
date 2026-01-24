@@ -20,9 +20,12 @@ import java.util.Comparator;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_TYPE_NAME_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_TYPE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_STATUS_UPDATE_FAIL_USED;
 
 @Service
 public class BusinessStatusServiceImpl implements BusinessStatusService {
@@ -61,6 +64,57 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
         List<BusinessStatusDO> statuses = BeanUtils.toBean(createReqVO.getStatuses(), BusinessStatusDO.class, status -> status.setTypeId(statusType.getId()));
         businessStatusMapper.insertBatch(statuses);
         return statusType.getId();
+    }
+
+    /**
+     * 更新商机状态
+     *
+     * @param updateReqVO 更新商机状态请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateBusinessStatus(BusinessStatusSaveReqVO updateReqVO) {
+        // 1.1 校验商机状态组是否存在
+        validateBusinessStatusTypeExists(updateReqVO.getId());
+        // 1.2 校验商机状态类型名称是否唯一
+        validateBusinessStatusTypeNameUnique(updateReqVO.getName(), updateReqVO.getId());
+        // 1.3 设置状态的排序
+        int sort = 0;
+        for (BusinessStatusSaveReqVO.Status status : updateReqVO.getStatuses()) {
+            status.setSort(sort++);
+        }
+        // 1.4 已经使用，无法更新
+        if (businessService.getBusinessCountByStatusTypeId(updateReqVO.getId()) > 0) {
+            throw exception(BUSINESS_STATUS_UPDATE_FAIL_USED);
+        }
+
+        // 2.1 更新类型
+        BusinessStatusTypeDO updateObj = BeanUtils.toBean(updateReqVO, BusinessStatusTypeDO.class);
+        businessStatusTypeMapper.updateById(updateObj);
+        // 2.2 更新状态
+        updateBusinessStatus(updateReqVO.getId(), BeanUtils.toBean(updateReqVO.getStatuses(), BusinessStatusDO.class));
+    }
+
+    /**
+     * 更新商机状态
+     *
+     * @param id      商机 Id
+     * @param newList 商机状态列表
+     */
+    private void updateBusinessStatus(Long id, List<BusinessStatusDO> newList) {
+        List<BusinessStatusDO> oldList = businessStatusMapper.selectListByTypeId(id);
+        // id 不同，就认为是不同的记录
+        List<List<BusinessStatusDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
+        if (CollUtil.isNotEmpty(diffList.get(0))) {
+            diffList.get(0).forEach(o -> o.setTypeId(id));
+            businessStatusMapper.insertBatch(diffList.get(0));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(1))) {
+            businessStatusMapper.updateBatch(diffList.get(1));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(2))) {
+            businessStatusMapper.deleteByIds(convertSet(diffList.get(2), BusinessStatusDO::getId));
+        }
     }
 
     /**
@@ -149,8 +203,7 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
      */
     private void validateBusinessStatusTypeNameUnique(String name, Long id) {
         BusinessStatusTypeDO statusType = businessStatusTypeMapper.selectByName(name);
-        if (statusType == null
-                || statusType.getId().equals(id)) {
+        if (statusType == null || statusType.getId().equals(id)) {
             return;
         }
         throw exception(BUSINESS_STATUS_TYPE_NAME_EXISTS);

@@ -322,6 +322,17 @@ public class BusinessServiceImpl implements BusinessService {
     }
 
     /**
+     * 获取使用指定商机状态组的商机数量
+     *
+     * @param statusTypeId 商机状态组 Id
+     * @return 商机数量
+     */
+    @Override
+    public Long getBusinessCountByStatusTypeId(Long statusTypeId) {
+        return businessMapper.selectCountByStatusTypeId(statusTypeId);
+    }
+
+    /**
      * 校验产品项的有效性
      *
      * @param list 产品列表

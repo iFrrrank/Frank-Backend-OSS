@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,5 +46,19 @@ public class BusinessStatusController {
     @PreAuthorize("@ss.hasPermission('crm:business-status:create')")
     public CommonResult<Long> createBusinessStatus(@Valid @RequestBody BusinessStatusSaveReqVO createReqVO) {
         return success(businessStatusTypeService.createBusinessStatus(createReqVO));
+    }
+
+    /**
+     * 更新商机状态
+     *
+     * @param updateReqVO 更新商机状态请求
+     * @return 更新商机状态是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新商机状态")
+    @PreAuthorize("@ss.hasPermission('crm:business-status:update')")
+    public CommonResult<Boolean> updateBusinessStatus(@Valid @RequestBody BusinessStatusSaveReqVO updateReqVO) {
+        businessStatusTypeService.updateBusinessStatus(updateReqVO);
+        return success(true);
     }
 }

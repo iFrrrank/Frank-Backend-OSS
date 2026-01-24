@@ -22,6 +22,13 @@ public interface BusinessStatusService {
     Long createBusinessStatus(@Valid BusinessStatusSaveReqVO createReqVO);
 
     /**
+     * 更新商机状态
+     *
+     * @param updateReqVO 更新商机状态请求
+     */
+    void updateBusinessStatus(@Valid BusinessStatusSaveReqVO updateReqVO);
+
+    /**
      * 获取指定类型的商机状态列表
      *
      * @param typeId 商机状态组 Id

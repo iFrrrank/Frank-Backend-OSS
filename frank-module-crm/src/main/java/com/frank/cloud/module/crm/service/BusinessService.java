@@ -110,4 +110,12 @@ public interface BusinessService {
      * @param userId 用户 Id
      */
     void transferBusiness(BusinessTransferReqVO reqVO, Long userId);
+
+    /**
+     * 获取使用指定商机状态组的商机数量
+     *
+     * @param statusTypeId 商机状态组 Id
+     * @return 商机数量
+     */
+    Long getBusinessCountByStatusTypeId(Long statusTypeId);
 }

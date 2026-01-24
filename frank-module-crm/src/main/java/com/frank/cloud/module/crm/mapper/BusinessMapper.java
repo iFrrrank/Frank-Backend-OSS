@@ -38,4 +38,8 @@ public interface BusinessMapper extends BaseMapperX<BusinessDO> {
     default int updateOwnerUserIdById(Long id, Long ownerUserId) {
         return update(new LambdaUpdateWrapper<BusinessDO>().eq(BusinessDO::getId, id).set(BusinessDO::getOwnerUserId, ownerUserId));
     }
+
+    default Long selectCountByStatusTypeId(Long statusTypeId) {
+        return selectCount(BusinessDO::getStatusTypeId, statusTypeId);
+    }
 }
