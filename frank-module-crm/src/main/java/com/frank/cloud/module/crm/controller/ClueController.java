@@ -1,8 +1,18 @@
 package com.frank.cloud.module.crm.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.collection.MapUtils;
+import com.frank.cloud.framework.common.util.number.NumberUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.ip.utils.AreaUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.crm.entity.ClueDO;
+import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.vo.ClueRespVO;
 import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
 import com.frank.cloud.module.crm.service.ClueService;
 import com.frank.cloud.module.crm.service.CustomerService;
@@ -12,6 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,8 +32,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static java.util.Collections.singletonList;
 
 @Tag(name = "管理后台 - 线索")
 @RestController
@@ -82,5 +100,62 @@ public class ClueController {
     public CommonResult<Boolean> deleteClue(@RequestParam("id") Long id) {
         clueService.deleteClue(id);
         return success(true);
+    }
+
+    /**
+     * 获取线索
+     *
+     * @param id 线索 Id
+     * @return 线索
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取线索")
+    @Parameter(name = "id", description = "线索 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('crm:clue:query')")
+    public CommonResult<ClueRespVO> getClue(@RequestParam("id") Long id) {
+        ClueDO clue = clueService.getClue(id);
+        return success(buildClueDetail(clue));
+    }
+
+    /**
+     * 构建线索详情
+     *
+     * @param clue 线索
+     * @return 线索详情
+     */
+    private ClueRespVO buildClueDetail(ClueDO clue) {
+        if (clue == null) {
+            return null;
+        }
+        return buildClueDetailList(singletonList(clue)).get(0);
+    }
+
+    /**
+     * 构建线索详情列表
+     *
+     * @param list 线索列表
+     * @return 线索详情列表
+     */
+    private List<ClueRespVO> buildClueDetailList(List<ClueDO> list) {
+        if (CollUtil.isEmpty(list)) {
+            return Collections.emptyList();
+        }
+        // 1.1 获取客户列表
+        Map<Long, CustomerDO> customerMap = customerService.getCustomerMap(convertSet(list, ClueDO::getCustomerId));
+        // 1.2 获取创建人、负责人列表
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertListByFlatMap(list, contact -> Stream.of(NumberUtils.parseLong(contact.getCreator()), contact.getOwnerUserId())));
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(convertSet(userMap.values(), AdminUserRespDTO::getDeptId));
+        // 2. 转换成 VO
+        return BeanUtils.toBean(list, ClueRespVO.class, clueVO -> {
+            clueVO.setAreaName(AreaUtils.format(clueVO.getAreaId()));
+            // 2.1 设置客户名称
+            MapUtils.findAndThen(customerMap, clueVO.getCustomerId(), customer -> clueVO.setCustomerName(customer.getName()));
+            // 2.2 设置创建人、负责人名称
+            MapUtils.findAndThen(userMap, NumberUtils.parseLong(clueVO.getCreator()), user -> clueVO.setCreatorName(user.getNickname()));
+            MapUtils.findAndThen(userMap, clueVO.getOwnerUserId(), user -> {
+                clueVO.setOwnerUserName(user.getNickname());
+                MapUtils.findAndThen(deptMap, user.getDeptId(), dept -> clueVO.setOwnerUserDeptName(dept.getName()));
+            });
+        });
     }
 }

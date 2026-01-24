@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.ClueDO;
 import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface ClueService {
      * @param id 线索 Id
      */
     void deleteClue(Long id);
+
+    /**
+     * 获取线索
+     *
+     * @param id 线索 Id
+     * @return 线索
+     */
+    ClueDO getClue(Long id);
 }

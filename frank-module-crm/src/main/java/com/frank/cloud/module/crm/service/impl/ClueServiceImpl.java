@@ -135,6 +135,18 @@ public class ClueServiceImpl implements ClueService {
     }
 
     /**
+     * 获取线索
+     *
+     * @param id 线索 Id
+     * @return 线索
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CLUE, bizId = "#id", level = CrmPermissionLevelEnum.READ)
+    public ClueDO getClue(Long id) {
+        return clueMapper.selectById(id);
+    }
+
+    /**
      * 校验关联数据是否存在
      *
      * @param reqVO 创建线索请求
