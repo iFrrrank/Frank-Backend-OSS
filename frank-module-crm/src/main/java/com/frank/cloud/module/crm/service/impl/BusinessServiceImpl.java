@@ -41,11 +41,14 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_DELETE_FAIL_CONTRACT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_UPDATE_STATUS_FAIL_END_STATUS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_UPDATE_STATUS_FAIL_STATUS_EQUALS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_STATUS_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_STATUS_SUCCESS;
@@ -199,6 +202,30 @@ public class BusinessServiceImpl implements BusinessService {
     }
 
     /**
+     * 删除商机
+     *
+     * @param id 商机 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_BUSINESS_TYPE, subType = CRM_BUSINESS_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_BUSINESS_DELETE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void deleteBusiness(Long id) {
+        // 1.1 校验存在
+        BusinessDO business = validateBusinessExists(id);
+        // 1.2 校验是否关联合同
+        validateContractExists(id);
+
+        // 删除商机
+        businessMapper.deleteById(id);
+        // 删除数据权限
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_BUSINESS.getType(), id);
+
+        // 记录操作日志上下文
+        LogRecordContext.putVariable("businessName", business.getName());
+    }
+
+    /**
      * 获取商机详情
      *
      * @param id 商机 Id
@@ -292,6 +319,17 @@ public class BusinessServiceImpl implements BusinessService {
         }
         if (CollUtil.isNotEmpty(diffList.get(2))) {
             businessProductMapper.deleteByIds(convertSet(diffList.get(2), BusinessProductDO::getId));
+        }
+    }
+
+    /**
+     * 校验是否关联合同
+     *
+     * @param businessId 商机 Id
+     */
+    private void validateContractExists(Long businessId) {
+        if (contractService.getContractCountByBusinessId(businessId) > 0) {
+            throw exception(BUSINESS_DELETE_FAIL_CONTRACT_EXISTS);
         }
     }
 }

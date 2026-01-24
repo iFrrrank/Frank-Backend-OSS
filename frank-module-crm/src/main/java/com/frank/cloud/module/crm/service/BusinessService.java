@@ -34,6 +34,13 @@ public interface BusinessService {
     void updateBusinessStatus(@Valid BusinessUpdateStatusReqVO updateStatusReqVO);
 
     /**
+     * 删除商机
+     *
+     * @param id 商机 Id
+     */
+    void deleteBusiness(Long id);
+
+    /**
      * 获取商机详情
      *
      * @param id 商机 Id

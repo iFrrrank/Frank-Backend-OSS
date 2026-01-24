@@ -9,6 +9,7 @@ import com.frank.cloud.module.crm.service.BusinessService;
 import com.frank.cloud.module.crm.service.ContactService;
 import com.frank.cloud.module.crm.service.ContractService;
 import com.frank.cloud.module.crm.service.PermissionService;
+import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ import java.util.Set;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_CREATE_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_NOT_EXISTS;
 
 @Service
 public class PermissionServiceImpl implements PermissionService {
@@ -53,6 +55,20 @@ public class PermissionServiceImpl implements PermissionService {
     @Transactional(rollbackFor = Exception.class)
     public Long createPermission(PermissionCreateReqBO createReqBO) {
         return createPermission0(createReqBO);
+    }
+
+    /**
+     * 删除数据权限
+     *
+     * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}
+     * @param bizId   数据 Id，关联 {@link CrmBizTypeEnum} 对应模块 DO#getId()
+     */
+    @Override
+    public void deletePermission(Integer bizType, Long bizId) {
+        int deletedCount = permissionMapper.deletePermission(bizType, bizId);
+        if (deletedCount == 0) {
+            throw exception(CRM_PERMISSION_NOT_EXISTS);
+        }
     }
 
     /**

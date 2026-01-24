@@ -11,9 +11,11 @@ import java.util.Collection;
 public interface PermissionMapper extends BaseMapperX<PermissionDO> {
 
     default Long selectListByBiz(Collection<Integer> bizTypes, Collection<Long> bizIds, Collection<Long> userIds) {
-        return selectCount(new LambdaQueryWrapperX<PermissionDO>()
-                .in(PermissionDO::getBizType, bizTypes)
-                .in(PermissionDO::getBizId, bizIds)
-                .in(PermissionDO::getUserId, userIds));
+        return selectCount(new LambdaQueryWrapperX<PermissionDO>().in(PermissionDO::getBizType, bizTypes)
+                .in(PermissionDO::getBizId, bizIds).in(PermissionDO::getUserId, userIds));
+    }
+
+    default int deletePermission(Integer bizType, Long bizId) {
+        return delete(new LambdaQueryWrapperX<PermissionDO>().eq(PermissionDO::getBizType, bizType).eq(PermissionDO::getBizId, bizId));
     }
 }
