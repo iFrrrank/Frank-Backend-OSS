@@ -1,5 +1,16 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
+
+import javax.validation.Valid;
+
 public interface ClueService {
 
+    /**
+     * 创建线索
+     *
+     * @param createReqVO 创建线索请求
+     * @return 线索 Id
+     */
+    Long createClue(@Valid ClueSaveReqVO createReqVO);
 }

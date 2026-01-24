@@ -1,10 +1,53 @@
 package com.frank.cloud.module.crm.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
+import com.frank.cloud.module.crm.service.ClueService;
+import com.frank.cloud.module.crm.service.CustomerService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - 线索")
 @RestController
-@RequestMapping("/module.crm/clue")
+@RequestMapping("/crm/clue")
+@Validated
 public class ClueController {
 
+    @Resource
+    private ClueService clueService;
+
+    @Resource
+    private CustomerService customerService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private DeptApi deptApi;
+
+    /**
+     * 创建线索
+     *
+     * @param createReqVO 创建线索请求
+     * @return 线索 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建线索")
+    @PreAuthorize("@ss.hasPermission('crm:clue:create')")
+    public CommonResult<Long> createClue(@Valid @RequestBody ClueSaveReqVO createReqVO) {
+        return success(clueService.createClue(createReqVO));
+    }
 }

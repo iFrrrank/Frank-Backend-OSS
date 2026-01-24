@@ -114,5 +114,44 @@ public interface DictTypeConstants {
      * 商品 SPU 状态
      */
     String PRODUCT_SPU_STATUS = "product_spu_status";
-}
 
+    /**
+     * CRM 客户所属行业
+     */
+    String CRM_CUSTOMER_INDUSTRY = "crm_customer_industry";
+
+    /**
+     * CRM 客户等级
+     */
+    String CRM_CUSTOMER_LEVEL = "crm_customer_level";
+
+    /**
+     * CRM 客户来源
+     */
+    String CRM_CUSTOMER_SOURCE = "crm_customer_source";
+
+    /**
+     * CRM 审批状态
+     */
+    String CRM_AUDIT_STATUS = "crm_audit_status";
+
+    /**
+     * CRM 产品单位
+     */
+    String CRM_PRODUCT_UNIT = "crm_product_unit";
+
+    /**
+     * CRM 产品状态
+     */
+    String CRM_PRODUCT_STATUS = "crm_product_status";
+
+    /**
+     * CRM 跟进方式
+     */
+    String CRM_FOLLOW_UP_TYPE = "crm_follow_up_type";
+
+    /**
+     * CRM 回款方式
+     */
+    String CRM_RECEIVABLE_RETURN_TYPE = "crm_receivable_return_type";
+}
