@@ -8,6 +8,7 @@ import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.BusinessProductDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
+import com.frank.cloud.module.crm.entity.ContactBusinessDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
@@ -273,6 +274,24 @@ public class BusinessServiceImpl implements BusinessService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageReqVO.customerId", level = CrmPermissionLevelEnum.READ)
     public PageResult<BusinessDO> getBusinessPageByCustomerId(BusinessPageReqVO pageReqVO) {
         return businessMapper.selectPageByCustomerId(pageReqVO);
+    }
+
+    /**
+     * 获取联系人的商机分页列表
+     *
+     * @param pageReqVO 商机分页请求
+     * @return 商机分页列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#pageReqVO.contactId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<BusinessDO> getBusinessPageByContact(BusinessPageReqVO pageReqVO) {
+        // 1. 查询关联的商机 Id
+        List<ContactBusinessDO> contactBusinessList = contactBusinessService.getContactBusinessListByContactId(pageReqVO.getContactId());
+        if (CollUtil.isEmpty(contactBusinessList)) {
+            return PageResult.empty();
+        }
+        // 2. 查询商机分页列表
+        return businessMapper.selectPageByContactId(pageReqVO, convertSet(contactBusinessList, ContactBusinessDO::getBusinessId));
     }
 
     /**

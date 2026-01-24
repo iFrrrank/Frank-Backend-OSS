@@ -10,6 +10,8 @@ import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
+
 @Mapper
 public interface BusinessMapper extends BaseMapperX<BusinessDO> {
 
@@ -24,6 +26,11 @@ public interface BusinessMapper extends BaseMapperX<BusinessDO> {
 
     default PageResult<BusinessDO> selectPageByCustomerId(BusinessPageReqVO pageReqVO) {
         return selectPage(pageReqVO, new LambdaQueryWrapperX<BusinessDO>().eq(BusinessDO::getCustomerId, pageReqVO.getCustomerId())
+                .likeIfPresent(BusinessDO::getName, pageReqVO.getName()).orderByDesc(BusinessDO::getId));
+    }
+
+    default PageResult<BusinessDO> selectPageByContactId(BusinessPageReqVO pageReqVO, Collection<Long> businessIds) {
+        return selectPage(pageReqVO, new LambdaQueryWrapperX<BusinessDO>().in(BusinessDO::getId, businessIds)
                 .likeIfPresent(BusinessDO::getName, pageReqVO.getName()).orderByDesc(BusinessDO::getId));
     }
 }

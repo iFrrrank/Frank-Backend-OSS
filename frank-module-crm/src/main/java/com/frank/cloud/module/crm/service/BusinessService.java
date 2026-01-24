@@ -93,4 +93,12 @@ public interface BusinessService {
      * @return 商机分页列表
      */
     PageResult<BusinessDO> getBusinessPageByCustomerId(BusinessPageReqVO pageReqVO);
+
+    /**
+     * 获取联系人的商机分页列表
+     *
+     * @param pageReqVO 商机分页请求
+     * @return 商机分页列表
+     */
+    PageResult<BusinessDO> getBusinessPageByContact(@Valid BusinessPageReqVO pageReqVO);
 }

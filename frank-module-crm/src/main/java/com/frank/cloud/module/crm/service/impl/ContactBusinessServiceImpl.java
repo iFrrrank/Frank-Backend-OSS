@@ -67,4 +67,16 @@ public class ContactBusinessServiceImpl implements ContactBusinessService {
             contactBusinessMapper.insertBatch(saveDoList);
         }
     }
+
+    /**
+     * 通过联系人 Id 获取联系人与商机的关联列表
+     *
+     * @param contactId 联系人 Id
+     * @return 联系人商机关联
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#contactId", level = CrmPermissionLevelEnum.READ)
+    public List<ContactBusinessDO> getContactBusinessListByContactId(Long contactId) {
+        return contactBusinessMapper.selectListByContactId(contactId);
+    }
 }

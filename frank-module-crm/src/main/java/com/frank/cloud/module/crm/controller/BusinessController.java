@@ -200,6 +200,20 @@ public class BusinessController {
     }
 
     /**
+     * 获取联系人的商机分页列表
+     *
+     * @param pageReqVO 商机分页请求
+     * @return 商机分页列表
+     */
+    @GetMapping("/page-by-contact")
+    @Operation(summary = "获取联系人的商机分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:business:query')")
+    public CommonResult<PageResult<BusinessRespVO>> getBusinessContactPage(@Valid BusinessPageReqVO pageReqVO) {
+        PageResult<BusinessDO> pageResult = businessService.getBusinessPageByContact(pageReqVO);
+        return success(new PageResult<>(buildBusinessDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
      * 构建商机详情
      *
      * @param business 商机
