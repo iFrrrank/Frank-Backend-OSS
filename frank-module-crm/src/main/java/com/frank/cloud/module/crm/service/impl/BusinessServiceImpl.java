@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.MoneyUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
@@ -8,6 +9,7 @@ import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.BusinessProductDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
@@ -246,6 +248,19 @@ public class BusinessServiceImpl implements BusinessService {
     @Override
     public List<BusinessProductDO> getBusinessProductListByBusinessId(Long businessId) {
         return businessProductMapper.selectListByBusinessId(businessId);
+    }
+
+    /**
+     * 获取商机分页列表
+     * 数据权限：基于 {@link BusinessDO}
+     *
+     * @param pageReqVO 商机分页请求
+     * @param userId    用户 Id
+     * @return 商机分页列表
+     */
+    @Override
+    public PageResult<BusinessDO> getBusinessPage(BusinessPageReqVO pageReqVO, Long userId) {
+        return businessMapper.selectPage(pageReqVO, userId);
     }
 
     /**

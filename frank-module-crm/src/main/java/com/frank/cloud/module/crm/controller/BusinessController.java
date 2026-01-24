@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -15,6 +16,7 @@ import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusTypeDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.ProductDO;
+import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessRespVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
@@ -44,6 +46,8 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -144,6 +148,23 @@ public class BusinessController {
     public CommonResult<BusinessRespVO> getBusiness(@RequestParam("id") Long id) {
         BusinessDO business = businessService.getBusiness(id);
         return success(buildBusinessDetail(business));
+    }
+
+    /**
+     * 获取商机的精简列表
+     *
+     * @return 商机的精简列表
+     */
+    @GetMapping("/simple-all-list")
+    @Operation(summary = "获取商机的精简列表")
+    @PreAuthorize("@ss.hasPermission('crm:business:query')")
+    public CommonResult<List<BusinessRespVO>> getSimpleContactList() {
+        BusinessPageReqVO reqVO = new BusinessPageReqVO();
+        // 不分页
+        reqVO.setPageSize(PAGE_SIZE_NONE);
+        PageResult<BusinessDO> pageResult = businessService.getBusinessPage(reqVO, getLoginUserId());
+        // 只返回 id、name 字段
+        return success(convertList(pageResult.getList(), business -> new BusinessRespVO().setId(business.getId()).setName(business.getName()).setCustomerId(business.getCustomerId())));
     }
 
     /**

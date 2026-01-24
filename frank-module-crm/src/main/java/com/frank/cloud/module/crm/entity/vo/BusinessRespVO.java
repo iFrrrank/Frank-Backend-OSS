@@ -14,6 +14,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - CRM 商机 Response VO")
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class BusinessRespVO {
 
