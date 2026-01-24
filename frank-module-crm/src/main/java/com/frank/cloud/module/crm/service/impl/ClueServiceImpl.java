@@ -1,10 +1,12 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ClueDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.CluePageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ClueMapper;
@@ -144,6 +146,18 @@ public class ClueServiceImpl implements ClueService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CLUE, bizId = "#id", level = CrmPermissionLevelEnum.READ)
     public ClueDO getClue(Long id) {
         return clueMapper.selectById(id);
+    }
+
+    /**
+     * 获取线索分页列表
+     *
+     * @param pageVO 线索分页请求
+     * @param userId 用户 Id
+     * @return 线索分页列表
+     */
+    @Override
+    public PageResult<ClueDO> getCluePage(CluePageReqVO pageVO, Long userId) {
+        return clueMapper.selectPage(pageVO, userId);
     }
 
     /**

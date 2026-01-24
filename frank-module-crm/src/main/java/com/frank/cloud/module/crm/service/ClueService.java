@@ -1,6 +1,8 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.ClueDO;
+import com.frank.cloud.module.crm.entity.vo.CluePageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,4 +38,13 @@ public interface ClueService {
      * @return 线索
      */
     ClueDO getClue(Long id);
+
+    /**
+     * 获取线索分页列表
+     *
+     * @param pageVO 线索分页请求
+     * @param userId 用户 Id
+     * @return 线索分页列表
+     */
+    PageResult<ClueDO> getCluePage(@Valid CluePageReqVO pageVO, Long userId);
 }

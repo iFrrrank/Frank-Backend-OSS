@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -12,6 +13,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.ClueDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.vo.CluePageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ClueRespVO;
 import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
 import com.frank.cloud.module.crm.service.ClueService;
@@ -40,6 +42,7 @@ import java.util.stream.Stream;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static java.util.Collections.singletonList;
 
 @Tag(name = "管理后台 - 线索")
@@ -115,6 +118,20 @@ public class ClueController {
     public CommonResult<ClueRespVO> getClue(@RequestParam("id") Long id) {
         ClueDO clue = clueService.getClue(id);
         return success(buildClueDetail(clue));
+    }
+
+    /**
+     * 获取线索分页列表
+     *
+     * @param pageVO 线索分页请求
+     * @return 线索分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取线索分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:clue:query')")
+    public CommonResult<PageResult<ClueRespVO>> getCluePage(@Valid CluePageReqVO pageVO) {
+        PageResult<ClueDO> pageResult = clueService.getCluePage(pageVO, getLoginUserId());
+        return success(new PageResult<>(buildClueDetailList(pageResult.getList()), pageResult.getTotal()));
     }
 
     /**
