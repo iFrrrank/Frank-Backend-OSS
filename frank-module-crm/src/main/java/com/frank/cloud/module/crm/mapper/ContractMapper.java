@@ -7,4 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ContractMapper extends BaseMapperX<ContractDO> {
 
+    default Long selectCountByBusinessId(Long businessId) {
+        return selectCount(ContractDO::getBusinessId, businessId);
+    }
 }

@@ -41,7 +41,7 @@ public class ProductDO extends BaseDO {
      * 单位
      */
     @TableField("unit")
-    private Byte unit;
+    private Integer unit;
 
     /**
      * 价格，单位：元
@@ -53,7 +53,7 @@ public class ProductDO extends BaseDO {
      * 状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 产品分类 Id

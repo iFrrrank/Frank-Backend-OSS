@@ -27,7 +27,7 @@ public class PermissionDO extends BaseDO {
      * 数据类型
      */
     @TableField("biz_type")
-    private Byte bizType;
+    private Integer bizType;
 
     /**
      * 数据 Id

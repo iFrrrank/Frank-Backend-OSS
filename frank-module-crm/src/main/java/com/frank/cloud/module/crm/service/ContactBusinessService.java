@@ -1,5 +1,25 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.ContactBusinessDO;
+import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
+
+import javax.validation.Valid;
+import java.util.List;
+
 public interface ContactBusinessService {
 
+    /**
+     * 创建联系人与商机的关联【通过联系人，关联商机】
+     *
+     * @param createReqVO 联系人商机创建请求
+     */
+    void createContactBusinessList(@Valid ContactBusinessReqVO createReqVO);
+
+    /**
+     * 通过联系人 Id 获取联系人与商机的关联列表
+     *
+     * @param contactId 联系人 Id
+     * @return 联系人商机关联
+     */
+    List<ContactBusinessDO> getContactBusinessListByContactId(Long contactId);
 }

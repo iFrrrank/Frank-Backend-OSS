@@ -1,9 +1,82 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.module.crm.entity.BusinessDO;
+import com.frank.cloud.module.crm.entity.ContactBusinessDO;
+import com.frank.cloud.module.crm.entity.ContactDO;
+import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
+import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
+import com.frank.cloud.module.crm.mapper.ContactBusinessMapper;
+import com.frank.cloud.module.crm.service.BusinessService;
 import com.frank.cloud.module.crm.service.ContactBusinessService;
+import com.frank.cloud.module.crm.service.ContactService;
+import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_NOT_EXISTS;
 
 @Service
 public class ContactBusinessServiceImpl implements ContactBusinessService {
 
+    @Resource
+    private ContactBusinessMapper contactBusinessMapper;
+
+    @Resource
+    @Lazy
+    private BusinessService businessService;
+
+    @Resource
+    @Lazy
+    private ContactService contactService;
+
+    /**
+     * 创建联系人与商机的关联【通过联系人，关联商机】
+     *
+     * @param createReqVO 联系人商机创建请求
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#createReqVO.contactId", level = CrmPermissionLevelEnum.WRITE)
+    public void createContactBusinessList(ContactBusinessReqVO createReqVO) {
+        ContactDO contact = contactService.getContact(createReqVO.getContactId());
+        if (contact == null) {
+            throw exception(CONTACT_NOT_EXISTS);
+        }
+        // 遍历处理，考虑到一般数量不会太多，代码处理简单
+        List<ContactBusinessDO> saveDoList = new ArrayList<>();
+        createReqVO.getBusinessIds().forEach(businessId -> {
+            BusinessDO business = businessService.getBusiness(businessId);
+            if (business == null) {
+                throw exception(BUSINESS_NOT_EXISTS);
+            }
+            // 关联判重
+            if (contactBusinessMapper.selectByContactIdAndBusinessId(createReqVO.getContactId(), businessId) != null) {
+                return;
+            }
+            saveDoList.add(new ContactBusinessDO(null, createReqVO.getContactId(), businessId));
+        });
+        // 批量插入
+        if (CollUtil.isNotEmpty(saveDoList)) {
+            contactBusinessMapper.insertBatch(saveDoList);
+        }
+    }
+
+    /**
+     * 通过联系人 Id 获取联系人与商机的关联列表
+     *
+     * @param contactId 联系人 Id
+     * @return 联系人商机关联
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#contactId", level = CrmPermissionLevelEnum.READ)
+    public List<ContactBusinessDO> getContactBusinessListByContactId(Long contactId) {
+        return contactBusinessMapper.selectListByContactId(contactId);
+    }
 }
