@@ -168,6 +168,20 @@ public class BusinessController {
     }
 
     /**
+     * 获取商机分页列表
+     *
+     * @param pageVO 商机分页请求
+     * @return 商机分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取商机分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:business:query')")
+    public CommonResult<PageResult<BusinessRespVO>> getBusinessPage(@Valid BusinessPageReqVO pageVO) {
+        PageResult<BusinessDO> pageResult = businessService.getBusinessPage(pageVO, getLoginUserId());
+        return success(new PageResult<>(buildBusinessDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
      * 构建商机详情
      *
      * @param business 商机
