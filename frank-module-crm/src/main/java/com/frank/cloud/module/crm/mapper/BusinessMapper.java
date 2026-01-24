@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.mapper;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
@@ -19,5 +20,10 @@ public interface BusinessMapper extends BaseMapperX<BusinessDO> {
         // 拼接自身的查询条件
         query.selectAll(BusinessDO.class).likeIfPresent(BusinessDO::getName, pageReqVO.getName()).orderByDesc(BusinessDO::getId);
         return selectJoinPage(pageReqVO, BusinessDO.class, query);
+    }
+
+    default PageResult<BusinessDO> selectPageByCustomerId(BusinessPageReqVO pageReqVO) {
+        return selectPage(pageReqVO, new LambdaQueryWrapperX<BusinessDO>().eq(BusinessDO::getCustomerId, pageReqVO.getCustomerId())
+                .likeIfPresent(BusinessDO::getName, pageReqVO.getName()).orderByDesc(BusinessDO::getId));
     }
 }

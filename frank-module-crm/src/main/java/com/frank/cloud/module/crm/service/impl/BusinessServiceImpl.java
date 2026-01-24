@@ -264,6 +264,18 @@ public class BusinessServiceImpl implements BusinessService {
     }
 
     /**
+     * 基于指定客户获取商机分页列表
+     *
+     * @param pageReqVO 商机分页请求
+     * @return 商机分页列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageReqVO.customerId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<BusinessDO> getBusinessPageByCustomerId(BusinessPageReqVO pageReqVO) {
+        return businessMapper.selectPageByCustomerId(pageReqVO);
+    }
+
+    /**
      * 校验产品项的有效性
      *
      * @param list 产品列表

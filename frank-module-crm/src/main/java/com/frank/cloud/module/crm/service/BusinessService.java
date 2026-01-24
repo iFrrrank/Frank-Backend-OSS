@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.BusinessProductDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
+import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
@@ -83,4 +84,13 @@ public interface BusinessService {
      * @return 商机分页列表
      */
     PageResult<BusinessDO> getBusinessPage(BusinessPageReqVO pageReqVO, Long userId);
+
+    /**
+     * 基于指定客户获取商机分页列表
+     * 数据权限：基于 {@link CustomerDO} 读取
+     *
+     * @param pageReqVO 商机分页请求
+     * @return 商机分页列表
+     */
+    PageResult<BusinessDO> getBusinessPageByCustomerId(BusinessPageReqVO pageReqVO);
 }

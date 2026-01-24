@@ -45,12 +45,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 
 @Tag(name = "管理后台 - CRM 商机")
 @RestController
@@ -178,6 +180,22 @@ public class BusinessController {
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<PageResult<BusinessRespVO>> getBusinessPage(@Valid BusinessPageReqVO pageVO) {
         PageResult<BusinessDO> pageResult = businessService.getBusinessPage(pageVO, getLoginUserId());
+        return success(new PageResult<>(buildBusinessDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
+     * 基于指定客户获取商机分页列表
+     *
+     * @param pageReqVO 商机分页请求
+     * @return 商机分页列表
+     */
+    @GetMapping("/page-by-customer")
+    @Operation(summary = "基于指定客户获取商机分页列表")
+    public CommonResult<PageResult<BusinessRespVO>> getBusinessPageByCustomer(@Valid BusinessPageReqVO pageReqVO) {
+        if (pageReqVO.getCustomerId() == null) {
+            throw exception(CUSTOMER_NOT_EXISTS);
+        }
+        PageResult<BusinessDO> pageResult = businessService.getBusinessPageByCustomerId(pageReqVO);
         return success(new PageResult<>(buildBusinessDetailList(pageResult.getList()), pageResult.getTotal()));
     }
 
