@@ -1,6 +1,8 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.pojo.PageParam;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusTypeDO;
@@ -148,6 +150,17 @@ public class BusinessStatusServiceImpl implements BusinessStatusService {
     @Override
     public BusinessStatusTypeDO getBusinessStatusType(Long id) {
         return businessStatusTypeMapper.selectById(id);
+    }
+
+    /**
+     * 获取商机状态分页列表
+     *
+     * @param pageReqVO 商机状态分页请求
+     * @return 商机状态分页列表
+     */
+    @Override
+    public PageResult<BusinessStatusTypeDO> getBusinessStatusTypePage(PageParam pageReqVO) {
+        return businessStatusTypeMapper.selectPage(pageReqVO);
     }
 
     /**

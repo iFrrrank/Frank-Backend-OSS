@@ -1,5 +1,7 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageParam;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.BusinessStatusDO;
 import com.frank.cloud.module.crm.entity.BusinessStatusTypeDO;
 import com.frank.cloud.module.crm.entity.vo.BusinessStatusSaveReqVO;
@@ -42,6 +44,14 @@ public interface BusinessStatusService {
      * @return 商机状态
      */
     BusinessStatusTypeDO getBusinessStatusType(Long id);
+
+    /**
+     * 获取商机状态分页列表
+     *
+     * @param pageReqVO 商机状态分页请求
+     * @return 商机状态分页列表
+     */
+    PageResult<BusinessStatusTypeDO> getBusinessStatusTypePage(@Valid PageParam pageReqVO);
 
     /**
      * 获取指定类型的商机状态列表
