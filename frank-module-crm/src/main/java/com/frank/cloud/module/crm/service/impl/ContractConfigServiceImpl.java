@@ -1,11 +1,20 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.crm.entity.ContractConfigDO;
+import com.frank.cloud.module.crm.entity.vo.ContractConfigSaveReqVO;
 import com.frank.cloud.module.crm.mapper.ContractConfigMapper;
 import com.frank.cloud.module.crm.service.ContractConfigService;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Objects;
+
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CONFIG_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CONFIG_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CONFIG_TYPE;
 
 @Service
 public class ContractConfigServiceImpl implements ContractConfigService {
@@ -21,5 +30,31 @@ public class ContractConfigServiceImpl implements ContractConfigService {
     @Override
     public ContractConfigDO getContractConfig() {
         return contractConfigMapper.selectOne();
+    }
+
+    /**
+     * 保存合同配置
+     *
+     * @param saveReqVO 合同配置更新请求
+     */
+    @Override
+    @LogRecord(type = CRM_CONTRACT_CONFIG_TYPE, subType = CRM_CONTRACT_CONFIG_SUB_TYPE, bizNo = "{{#configId}}", success = CRM_CONTRACT_CONFIG_SUCCESS)
+    public void saveContractConfig(ContractConfigSaveReqVO saveReqVO) {
+        // 1. 存在，则进行更新
+        ContractConfigDO dbConfig = getContractConfig();
+        ContractConfigDO config = BeanUtils.toBean(saveReqVO, ContractConfigDO.class);
+        if (Objects.nonNull(dbConfig)) {
+            contractConfigMapper.updateById(config.setId(dbConfig.getId()));
+            // 记录操作日志上下文
+            LogRecordContext.putVariable("isConfigUpdate", Boolean.TRUE);
+            LogRecordContext.putVariable("configId", config.getId());
+            return;
+        }
+
+        // 2. 不存在，则进行插入
+        contractConfigMapper.insert(config);
+        // 记录操作日志上下文
+        LogRecordContext.putVariable("isConfigUpdate", Boolean.FALSE);
+        LogRecordContext.putVariable("configId", config.getId());
     }
 }
