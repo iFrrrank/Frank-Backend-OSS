@@ -2,14 +2,17 @@ package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.MoneyUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.object.ObjectUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.BpmProcessInstanceApi;
+import com.frank.cloud.module.crm.entity.ContractConfigDO;
 import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ContractProductDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.ContractPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.framework.redis.no.CrmNoRedisDAO;
@@ -214,6 +217,31 @@ public class ContractServiceImpl implements ContractService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTRACT, bizId = "#id", level = CrmPermissionLevelEnum.READ)
     public ContractDO getContract(Long id) {
         return contractMapper.selectById(id);
+    }
+
+    /**
+     * 获取合同分页列表
+     * 数据权限：基于 {@link ContractDO} 读取
+     *
+     * @param pageReqVO 合同分页请求
+     * @param userId    用户 Id
+     * @return 合同分页列表
+     */
+    @Override
+    public PageResult<ContractDO> getContractPage(ContractPageReqVO pageReqVO, Long userId) {
+        // 1. 即将到期，需要查询合同配置
+        ContractConfigDO config = null;
+        if (ContractPageReqVO.EXPIRY_TYPE_ABOUT_TO_EXPIRE.equals(pageReqVO.getExpiryType())) {
+            config = contractConfigService.getContractConfig();
+            if (config != null && Boolean.FALSE.equals(config.getNotifyEnabled())) {
+                config = null;
+            }
+            if (config == null) {
+                return PageResult.empty();
+            }
+        }
+        // 2. 查询分页
+        return contractMapper.selectPage(pageReqVO, userId, config);
     }
 
     /**

@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
@@ -14,6 +15,7 @@ import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ContractProductDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.ProductDO;
+import com.frank.cloud.module.crm.entity.vo.ContractPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContractRespVO;
 import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -137,6 +139,20 @@ public class ContractController {
     public CommonResult<ContractRespVO> getContract(@RequestParam("id") Long id) {
         ContractDO contract = contractService.getContract(id);
         return success(buildContractDetail(contract));
+    }
+
+    /**
+     * 获取合同分页列表
+     *
+     * @param pageVO 合同分页请求
+     * @return 合同分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取合同分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:contract:query')")
+    public CommonResult<PageResult<ContractRespVO>> getContractPage(@Valid ContractPageReqVO pageVO) {
+        PageResult<ContractDO> pageResult = contractService.getContractPage(pageVO, getLoginUserId());
+        return success(BeanUtils.toBean(pageResult, ContractRespVO.class).setList(buildContractDetailList(pageResult.getList())));
     }
 
     /**

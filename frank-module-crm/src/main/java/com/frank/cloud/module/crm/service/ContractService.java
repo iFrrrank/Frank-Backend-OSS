@@ -1,7 +1,9 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ContractProductDO;
+import com.frank.cloud.module.crm.entity.vo.ContractPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
 
 import javax.validation.Valid;
@@ -39,6 +41,16 @@ public interface ContractService {
      * @return 合同
      */
     ContractDO getContract(Long id);
+
+    /**
+     * 获取合同分页列表
+     * 数据权限：基于 {@link ContractDO} 读取
+     *
+     * @param pageReqVO 合同分页请求
+     * @param userId    用户 Id
+     * @return 合同分页列表
+     */
+    PageResult<ContractDO> getContractPage(ContractPageReqVO pageReqVO, Long userId);
 
     /**
      * 通过商机 Id 获取关联客户的合同数量
