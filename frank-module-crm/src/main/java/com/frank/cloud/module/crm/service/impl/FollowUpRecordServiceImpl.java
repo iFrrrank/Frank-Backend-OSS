@@ -136,6 +136,17 @@ public class FollowUpRecordServiceImpl implements FollowUpRecordService {
     /**
      * 获取跟进记录
      *
+     * @param id 跟进记录 Id
+     * @return 跟进记录
+     */
+    @Override
+    public FollowUpRecordDO getFollowUpRecord(Long id) {
+        return followUpRecordMapper.selectById(id);
+    }
+
+    /**
+     * 获取跟进记录
+     *
      * @param bizType 模块类型
      * @param bizIds  模块数据 Id
      * @return 跟进列表
