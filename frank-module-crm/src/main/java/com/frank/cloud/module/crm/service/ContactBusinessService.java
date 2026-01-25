@@ -45,4 +45,11 @@ public interface ContactBusinessService {
      * @param createReqVO 创建联系人与商机的关联请求
      */
     void createContactBusinessList2(@Valid ContactBusiness2ReqVO createReqVO);
+
+    /**
+     * 删除联系人与联系人的关联
+     *
+     * @param deleteReqVO 删除联系人与联系人的关联请求
+     */
+    void deleteContactBusinessList(@Valid ContactBusinessReqVO deleteReqVO);
 }

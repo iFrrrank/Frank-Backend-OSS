@@ -133,4 +133,20 @@ public class ContactBusinessServiceImpl implements ContactBusinessService {
             contactBusinessMapper.insertBatch(saveDoList);
         }
     }
+
+    /**
+     * 删除联系人与联系人的关联
+     *
+     * @param deleteReqVO 删除联系人与联系人的关联请求
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#deleteReqVO.contactId", level = CrmPermissionLevelEnum.WRITE)
+    public void deleteContactBusinessList(ContactBusinessReqVO deleteReqVO) {
+        ContactDO contact = contactService.getContact(deleteReqVO.getContactId());
+        if (contact == null) {
+            throw exception(CONTACT_NOT_EXISTS);
+        }
+        // 直接删除
+        contactBusinessMapper.deleteByContactIdAndBusinessId(deleteReqVO.getContactId(), deleteReqVO.getBusinessIds());
+    }
 }
