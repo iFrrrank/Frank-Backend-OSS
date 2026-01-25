@@ -111,4 +111,30 @@ public interface ContactService {
      * @param userId 用户 Id
      */
     void transferContact(@Valid ContactTransferReqVO reqVO, Long userId);
+
+    /**
+     * 获取关联客户的联系人数量
+     *
+     * @param customerId 客户 Id
+     * @return 联系人数量
+     */
+    Long getContactCountByCustomerId(Long customerId);
+
+    /**
+     * 获取联系人列表
+     *
+     * @param customerId 客户 Id
+     * @param userId     负责人 Id
+     * @return 联系人列表
+     */
+    List<ContactDO> getContactListByCustomerIdOwnerUserId(Long customerId, Long userId);
+
+    /**
+     * 更新指定客户的联系人的负责人
+     * 数据权限基于 【客户】
+     *
+     * @param customerId  客户 Id
+     * @param ownerUserId 用户 Id
+     */
+    void updateOwnerUserIdByCustomerId(Long customerId, Long ownerUserId);
 }

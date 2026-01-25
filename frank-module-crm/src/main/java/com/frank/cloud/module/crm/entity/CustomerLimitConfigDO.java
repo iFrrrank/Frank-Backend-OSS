@@ -5,10 +5,13 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Data
 @ToString
@@ -32,14 +35,14 @@ public class CustomerLimitConfigDO extends BaseDO {
     /**
      * 规则适用人群
      */
-    @TableField("user_ids")
-    private String userIds;
+    @TableField(value = "user_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> userIds;
 
     /**
      * 规则适用部门
      */
-    @TableField("dept_ids")
-    private String deptIds;
+    @TableField(value = "dept_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> deptIds;
 
     /**
      * 数量上限
@@ -51,5 +54,5 @@ public class CustomerLimitConfigDO extends BaseDO {
      * 成交客户是否占有拥有客户数（当 type = 1 时）
      */
     @TableField("deal_count_enabled")
-    private Byte dealCountEnabled;
+    private Boolean dealCountEnabled;
 }

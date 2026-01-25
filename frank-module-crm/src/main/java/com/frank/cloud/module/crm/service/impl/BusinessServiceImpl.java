@@ -360,6 +360,29 @@ public class BusinessServiceImpl implements BusinessService {
     }
 
     /**
+     * 获取关联客户的商机数量
+     *
+     * @param customerId 客户 Id
+     * @return 商机数量
+     */
+    @Override
+    public Long getBusinessCountByCustomerId(Long customerId) {
+        return businessMapper.selectCount(BusinessDO::getCustomerId, customerId);
+    }
+
+    /**
+     * 获取商机列表
+     *
+     * @param customerId  客户 Id
+     * @param ownerUserId 负责人 Id
+     * @return 商机列表
+     */
+    @Override
+    public List<BusinessDO> getBusinessListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId) {
+        return businessMapper.selectListByCustomerIdOwnerUserId(customerId, ownerUserId);
+    }
+
+    /**
      * 校验产品项的有效性
      *
      * @param list 产品列表

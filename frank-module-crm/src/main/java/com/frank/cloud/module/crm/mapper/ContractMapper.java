@@ -15,6 +15,7 @@ import com.frank.cloud.module.enums.CrmSceneTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Mapper
 public interface ContractMapper extends BaseMapperX<ContractDO> {
@@ -96,5 +97,9 @@ public interface ContractMapper extends BaseMapperX<ContractDO> {
         // 必须审批通过！
         query.eq(ContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus()).between(ContractDO::getEndTime, beginOfToday, endOfToday.plusDays(config.getNotifyDays()));
         return selectCount(query);
+    }
+
+    default List<ContractDO> selectListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId) {
+        return selectList(new LambdaQueryWrapperX<ContractDO>().eq(ContractDO::getCustomerId, customerId).eq(ContractDO::getOwnerUserId, ownerUserId));
     }
 }

@@ -128,4 +128,21 @@ public interface ContractService {
      * @return 即将到期（提醒）的合同数量
      */
     Long getRemindContractCount(Long userId);
+
+    /**
+     * 获取关联客户的合同数量
+     *
+     * @param customerId 客户 Id
+     * @return 合同数量
+     */
+    Long getContractCountByCustomerId(Long customerId);
+
+    /**
+     * 获取合同列表
+     *
+     * @param customerId  客户 Id
+     * @param ownerUserId 负责人 Id
+     * @return 合同列表
+     */
+    List<ContractDO> getContractListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId);
 }

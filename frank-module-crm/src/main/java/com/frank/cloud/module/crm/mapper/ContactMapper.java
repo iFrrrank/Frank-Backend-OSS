@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -11,6 +12,7 @@ import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
+import java.util.List;
 
 @Mapper
 public interface ContactMapper extends BaseMapperX<ContactDO> {
@@ -53,5 +55,17 @@ public interface ContactMapper extends BaseMapperX<ContactDO> {
                 .eqIfPresent(ContactDO::getQq, pageVO.getQq())
                 .eqIfPresent(ContactDO::getWechat, pageVO.getWechat())
                 .orderByDesc(ContactDO::getId));
+    }
+
+    default List<ContactDO> selectListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId) {
+        return selectList(ContactDO::getCustomerId, customerId, ContactDO::getOwnerUserId, ownerUserId);
+    }
+
+    default int updateOwnerUserIdByCustomerId(Long customerId, Long ownerUserId) {
+        return update(new LambdaUpdateWrapper<ContactDO>().eq(ContactDO::getCustomerId, customerId).set(ContactDO::getOwnerUserId, ownerUserId));
+    }
+
+    default List<ContactDO> selectListByCustomerId(Long customerId) {
+        return selectList(ContactDO::getCustomerId, customerId);
     }
 }

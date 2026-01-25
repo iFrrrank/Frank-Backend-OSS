@@ -40,6 +40,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_DELETE_FAIL_CONTRACT_LINK_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_UPDATE_OWNER_USER_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUB_TYPE;
@@ -47,6 +48,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DE
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_OWNER_USER_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_OWNER_USER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUCCESS;
 import static java.util.Collections.singletonList;
@@ -277,6 +280,56 @@ public class ContactServiceImpl implements ContactService {
     }
 
     /**
+     * 获取关联客户的联系人数量
+     *
+     * @param customerId 客户 Id
+     * @return 联系人数量
+     */
+    @Override
+    public Long getContactCountByCustomerId(Long customerId) {
+        return contactMapper.selectCount(ContactDO::getCustomerId, customerId);
+    }
+
+    /**
+     * 获取联系人列表
+     *
+     * @param customerId 客户 Id
+     * @param userId     负责人 Id
+     * @return 联系人列表
+     */
+    @Override
+    public List<ContactDO> getContactListByCustomerIdOwnerUserId(Long customerId, Long userId) {
+        return contactMapper.selectListByCustomerIdOwnerUserId(customerId, userId);
+    }
+
+    /**
+     * 更新指定客户的联系人的负责人
+     * 数据权限基于 【客户】
+     *
+     * @param customerId  客户 Id
+     * @param ownerUserId 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#customerId", level = CrmPermissionLevelEnum.OWNER)
+    public void updateOwnerUserIdByCustomerId(Long customerId, Long ownerUserId) {
+        // 1. 校验存在
+        List<ContactDO> contacts = contactMapper.selectListByCustomerId(customerId);
+        if (CollUtil.isEmpty(contacts)) {
+            return;
+        }
+        int count = contactMapper.updateOwnerUserIdByCustomerId(customerId, ownerUserId);
+        if (count == 0) {
+            throw exception(CONTACT_UPDATE_OWNER_USER_FAIL);
+        }
+
+        // 2. 记录操作日志
+        for (ContactDO contact : contacts) {
+            receiveContactLog(contact, ownerUserId);
+        }
+    }
+
+    /**
      * 校验联系人是否存在
      *
      * @param id 联系人 Id
@@ -312,5 +365,18 @@ public class ContactServiceImpl implements ContactService {
         if (saveReqVO.getBusinessId() != null && businessService.getBusiness(saveReqVO.getBusinessId()) == null) {
             throw exception(BUSINESS_NOT_EXISTS);
         }
+    }
+
+    /**
+     * 记录操作日志上下文
+     *
+     * @param contact     联系人
+     * @param ownerUserId 用户 Id
+     */
+    @LogRecord(type = CRM_CONTACT_TYPE, subType = CRM_CONTACT_UPDATE_OWNER_USER_SUB_TYPE, bizNo = "{{#contact.id}}", success = CRM_CONTACT_UPDATE_OWNER_USER_SUCCESS)
+    public void receiveContactLog(ContactDO contact, Long ownerUserId) {
+        // 记录操作日志上下文
+        LogRecordContext.putVariable("contact", contact);
+        LogRecordContext.putVariable("ownerUserId", ownerUserId);
     }
 }
