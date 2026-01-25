@@ -222,6 +222,20 @@ public class ContractController {
     }
 
     /**
+     * 提交合同审批
+     *
+     * @param id 合同 Id
+     * @return 合同审批是否成功
+     */
+    @PutMapping("/submit")
+    @Operation(summary = "提交合同审批")
+    @PreAuthorize("@ss.hasPermission('crm:contract:update')")
+    public CommonResult<Boolean> submitContract(@RequestParam("id") Long id) {
+        contractService.submitContract(id, getLoginUserId());
+        return success(true);
+    }
+
+    /**
      * 构建合同详情
      *
      * @param contract 合同

@@ -104,4 +104,12 @@ public interface ContractService {
      * @param userId 用户 Id
      */
     void transferContract(ContractTransferReqVO reqVO, Long userId);
+
+    /**
+     * 提交合同审批
+     *
+     * @param id     合同 Id
+     * @param userId 用户 Id
+     */
+    void submitContract(Long id, Long userId);
 }

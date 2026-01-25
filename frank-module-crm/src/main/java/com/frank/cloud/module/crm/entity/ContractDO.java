@@ -72,7 +72,7 @@ public class ContractDO extends BaseDO {
      * 审批状态
      */
     @TableField("audit_status")
-    private Byte auditStatus;
+    private Integer auditStatus;
 
     /**
      * 下单日期

@@ -2,12 +2,14 @@ package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.MoneyUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.object.ObjectUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.BpmProcessInstanceApi;
+import com.frank.cloud.module.api.dto.BpmProcessInstanceCreateReqDTO;
 import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.ContractConfigDO;
 import com.frank.cloud.module.crm.entity.ContractDO;
@@ -52,11 +54,14 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.g
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_DELETE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_NO_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_SUBMIT_FAIL_NOT_DRAFT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_UPDATE_FAIL_NOT_DRAFT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_SUBMIT_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_SUBMIT_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TYPE;
@@ -330,6 +335,34 @@ public class ContractServiceImpl implements ContractService {
 
         // 3. 记录转移日志
         LogRecordContext.putVariable("contract", contract);
+    }
+
+    /**
+     * 提交合同审批
+     *
+     * @param id     合同 Id
+     * @param userId 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CONTRACT_TYPE, subType = CRM_CONTRACT_SUBMIT_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CONTRACT_SUBMIT_SUCCESS)
+    public void submitContract(Long id, Long userId) {
+        // 1. 校验合同是否在审批
+        ContractDO contract = validateContractExists(id);
+        if (ObjUtil.notEqual(contract.getAuditStatus(), CrmAuditStatusEnum.DRAFT.getStatus())) {
+            throw exception(CONTRACT_SUBMIT_FAIL_NOT_DRAFT);
+        }
+
+        // 2. 创建合同审批流程实例
+        String processInstanceId = bpmProcessInstanceApi.createProcessInstance(userId, new BpmProcessInstanceCreateReqDTO()
+                .setProcessDefinitionKey(BPM_PROCESS_DEFINITION_KEY).setBusinessKey(String.valueOf(id))).getCheckedData();
+
+        // 3. 更新合同工作流编号
+        contractMapper.updateById(new ContractDO().setId(id).setProcessInstanceId(processInstanceId)
+                .setAuditStatus(CrmAuditStatusEnum.PROCESS.getStatus()));
+
+        // 3. 记录日志
+        LogRecordContext.putVariable("contractName", contract.getName());
     }
 
     /**
