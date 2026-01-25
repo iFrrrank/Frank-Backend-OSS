@@ -40,6 +40,8 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.findFirst;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_CREATE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_CREATE_FAIL_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_DELETE_DENIED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_DELETE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_DENIED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_MODEL_TRANSFER_FAIL_OWNER_USER_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_NOT_EXISTS;
@@ -168,6 +170,35 @@ public class PermissionServiceImpl implements PermissionService {
 
         // 删除数据权限
         permissionMapper.deleteByIds(convertSet(permissions, PermissionDO::getId));
+    }
+
+    /**
+     * 批量删除数据权限
+     *
+     * @param ids    数据权限 Ids
+     * @param userId 用户 Id
+     */
+    @Override
+    public void deletePermissionBatch(Collection<Long> ids, Long userId) {
+        List<PermissionDO> permissions = permissionMapper.selectByIds(ids);
+        if (CollUtil.isEmpty(permissions)) {
+            throw exception(CRM_PERMISSION_NOT_EXISTS);
+        }
+        // 校验：数据权限的模块数据编号是一致的不可能存在两个
+        if (convertSet(permissions, PermissionDO::getBizId).size() > 1) {
+            throw exception(CRM_PERMISSION_DELETE_FAIL);
+        }
+        // 校验操作人是否为负责人
+        PermissionDO permission = permissionMapper.selectByBizAndUserId(permissions.get(0).getBizType(), permissions.get(0).getBizId(), userId);
+        if (permission == null) {
+            throw exception(CRM_PERMISSION_DELETE_DENIED);
+        }
+        if (!CrmPermissionLevelEnum.isOwner(permission.getLevel())) {
+            throw exception(CRM_PERMISSION_DELETE_DENIED);
+        }
+
+        // 删除数据权限
+        permissionMapper.deleteByIds(ids);
     }
 
     /**

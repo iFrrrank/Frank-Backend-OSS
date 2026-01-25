@@ -8,6 +8,7 @@ import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 
 public interface PermissionService {
@@ -58,6 +59,14 @@ public interface PermissionService {
      * @param level   数据权限级别，关联 {@link CrmPermissionLevelEnum}
      */
     void deletePermission(Integer bizType, Long bizId, Integer level);
+
+    /**
+     * 批量删除数据权限
+     *
+     * @param ids    数据权限 Ids
+     * @param userId 用户 Id
+     */
+    void deletePermissionBatch(Collection<Long> ids, Long userId);
 
     /**
      * 数据权限转移

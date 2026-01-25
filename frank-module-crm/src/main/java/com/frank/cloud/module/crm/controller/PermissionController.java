@@ -10,16 +10,20 @@ import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermi
 import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collection;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
@@ -66,6 +70,20 @@ public class PermissionController {
     @CrmPermission(bizTypeValue = "#updateReqVO.bizType", bizId = "#updateReqVO.bizId", level = CrmPermissionLevelEnum.OWNER)
     public CommonResult<Boolean> updatePermission(@Valid @RequestBody PermissionUpdateReqVO updateReqVO) {
         permissionService.updatePermission(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除数据权限
+     *
+     * @param ids 数据权限 Ids
+     * @return 删除数据权限是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除数据权限")
+    @Parameter(name = "ids", description = "数据权限 Ids", required = true, example = "1024")
+    public CommonResult<Boolean> deletePermission(@RequestParam("ids") Collection<Long> ids) {
+        permissionService.deletePermissionBatch(ids, getLoginUserId());
         return success(true);
     }
 }
