@@ -118,4 +118,12 @@ public interface BusinessService {
      * @return 商机数量
      */
     Long getBusinessCountByStatusTypeId(Long statusTypeId);
+
+    /**
+     * 校验商机是否有效
+     *
+     * @param id 商机 Id
+     * @return 商机
+     */
+    BusinessDO validateBusiness(Long id);
 }

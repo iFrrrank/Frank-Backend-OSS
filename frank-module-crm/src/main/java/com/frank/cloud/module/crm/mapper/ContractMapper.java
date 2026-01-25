@@ -14,4 +14,8 @@ public interface ContractMapper extends BaseMapperX<ContractDO> {
     default Long selectCountByContactId(Long contactId) {
         return selectCount(ContractDO::getSignContactId, contactId);
     }
+
+    default ContractDO selectByNo(String no) {
+        return selectOne(ContractDO::getNo, no);
+    }
 }

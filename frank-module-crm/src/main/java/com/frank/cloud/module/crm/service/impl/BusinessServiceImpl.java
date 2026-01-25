@@ -333,6 +333,17 @@ public class BusinessServiceImpl implements BusinessService {
     }
 
     /**
+     * 校验商机是否有效
+     *
+     * @param id 商机 Id
+     * @return 商机
+     */
+    @Override
+    public BusinessDO validateBusiness(Long id) {
+        return validateBusinessExists(id);
+    }
+
+    /**
      * 校验产品项的有效性
      *
      * @param list 产品列表
