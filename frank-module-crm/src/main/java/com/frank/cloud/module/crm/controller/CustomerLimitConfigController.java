@@ -1,6 +1,8 @@
 package com.frank.cloud.module.crm.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
@@ -8,6 +10,7 @@ import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.CustomerLimitConfigDO;
+import com.frank.cloud.module.crm.entity.vo.CustomerLimitConfigPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerLimitConfigRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerLimitConfigSaveReqVO;
 import com.frank.cloud.module.crm.service.CustomerLimitConfigService;
@@ -27,9 +30,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 
 @Tag(name = "管理后台 - CRM 客户限制配置")
 @RestController
@@ -104,6 +109,29 @@ public class CustomerLimitConfigController {
         Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(limitConfig.getUserIds());
         Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(limitConfig.getDeptIds());
         return success(BeanUtils.toBean(limitConfig, CustomerLimitConfigRespVO.class, configVO -> {
+            configVO.setUsers(CollectionUtils.convertList(configVO.getUserIds(), userMap::get));
+            configVO.setDepts(CollectionUtils.convertList(configVO.getDeptIds(), deptMap::get));
+        }));
+    }
+
+    /**
+     * 获取客户限制配置分页列表
+     *
+     * @param pageVO 客户限制配置分页请求
+     * @return 客户限制配置分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取客户限制配置分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:customer-limit-config:query')")
+    public CommonResult<PageResult<CustomerLimitConfigRespVO>> getCustomerLimitConfigPage(@Valid CustomerLimitConfigPageReqVO pageVO) {
+        PageResult<CustomerLimitConfigDO> pageResult = customerLimitConfigService.getCustomerLimitConfigPage(pageVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty(pageResult.getTotal()));
+        }
+        // 拼接数据
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSetByFlatMap(pageResult.getList(), CustomerLimitConfigDO::getUserIds, Collection::stream));
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(convertSetByFlatMap(pageResult.getList(), CustomerLimitConfigDO::getDeptIds, Collection::stream));
+        return success(BeanUtils.toBean(pageResult, CustomerLimitConfigRespVO.class, configVO -> {
             configVO.setUsers(CollectionUtils.convertList(configVO.getUserIds(), userMap::get));
             configVO.setDepts(CollectionUtils.convertList(configVO.getDeptIds(), deptMap::get));
         }));

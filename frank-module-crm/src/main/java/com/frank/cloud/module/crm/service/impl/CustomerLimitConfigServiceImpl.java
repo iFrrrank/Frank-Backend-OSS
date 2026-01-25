@@ -1,11 +1,13 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.crm.entity.CustomerLimitConfigDO;
+import com.frank.cloud.module.crm.entity.vo.CustomerLimitConfigPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerLimitConfigSaveReqVO;
 import com.frank.cloud.module.crm.mapper.CustomerLimitConfigMapper;
 import com.frank.cloud.module.crm.service.CustomerLimitConfigService;
@@ -107,6 +109,17 @@ public class CustomerLimitConfigServiceImpl implements CustomerLimitConfigServic
     @Override
     public CustomerLimitConfigDO getCustomerLimitConfig(Long id) {
         return customerLimitConfigMapper.selectById(id);
+    }
+
+    /**
+     * 获取客户限制配置分页列表
+     *
+     * @param pageVO 客户限制配置分页请求
+     * @return 客户限制配置分页列表
+     */
+    @Override
+    public PageResult<CustomerLimitConfigDO> getCustomerLimitConfigPage(CustomerLimitConfigPageReqVO pageVO) {
+        return customerLimitConfigMapper.selectPage(pageVO);
     }
 
     /**
