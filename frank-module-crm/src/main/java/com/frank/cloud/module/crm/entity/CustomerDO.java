@@ -42,7 +42,7 @@ public class CustomerDO extends BaseDO {
      * 最后跟进时间
      */
     @TableField("contact_last_time")
-    private Date contactLastTime;
+    private LocalDateTime contactLastTime;
 
     /**
      * 最后跟进内容
