@@ -44,6 +44,8 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
@@ -211,6 +213,22 @@ public class CustomerController {
     @PreAuthorize("@ss.hasPermission('crm:customer:query')")
     public CommonResult<Long> getFollowCustomerCount() {
         return success(customerService.getFollowCustomerCount(getLoginUserId()));
+    }
+
+    /**
+     * 获取客户精简信息列表
+     *
+     * @return 客户精简信息列表
+     */
+    @GetMapping(value = "/simple-list")
+    @Operation(summary = "获取客户精简信息列表", description = "只包含有读权限的客户，主要用于前端的下拉选项")
+    public CommonResult<List<CustomerRespVO>> getCustomerSimpleList() {
+        CustomerPageReqVO reqVO = new CustomerPageReqVO();
+        // 不分页
+        reqVO.setPageSize(PAGE_SIZE_NONE);
+        List<CustomerDO> list = customerService.getCustomerPage(reqVO, getLoginUserId()).getList();
+        // 只返回 id、name 精简字段
+        return success(convertList(list, customer -> new CustomerRespVO().setId(customer.getId()).setName(customer.getName())));
     }
 
     /**
