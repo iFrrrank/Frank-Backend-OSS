@@ -22,6 +22,8 @@ import java.util.List;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUCCESS;
@@ -77,6 +79,23 @@ public class CustomerLimitConfigServiceImpl implements CustomerLimitConfigServic
         // 记录操作日志上下文
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldLimitConfig, CustomerLimitConfigSaveReqVO.class));
 
+    }
+
+    /**
+     * 删除客户限制配置
+     *
+     * @param id 客户限制配置 Id
+     */
+    @Override
+    @LogRecord(type = CRM_CUSTOMER_LIMIT_CONFIG_TYPE, subType = CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUCCESS)
+    public void deleteCustomerLimitConfig(Long id) {
+        // 校验存在
+        CustomerLimitConfigDO limitConfig = validateCustomerLimitConfigExists(id);
+        // 删除
+        customerLimitConfigMapper.deleteById(id);
+
+        // 记录操作日志上下文
+        LogRecordContext.putVariable("limitType", CrmCustomerLimitConfigTypeEnum.getNameByType(limitConfig.getType()));
     }
 
     /**

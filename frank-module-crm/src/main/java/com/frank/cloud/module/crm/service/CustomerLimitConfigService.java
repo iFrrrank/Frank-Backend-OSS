@@ -24,6 +24,13 @@ public interface CustomerLimitConfigService {
     void updateCustomerLimitConfig(@Valid CustomerLimitConfigSaveReqVO updateReqVO);
 
     /**
+     * 删除客户限制配置
+     *
+     * @param id 客户限制配置 Id
+     */
+    void deleteCustomerLimitConfig(Long id);
+
+    /**
      * 查询用户对应的配置列表
      *
      * @param type   类型

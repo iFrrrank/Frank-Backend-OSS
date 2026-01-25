@@ -6,13 +6,16 @@ import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.crm.entity.vo.CustomerLimitConfigSaveReqVO;
 import com.frank.cloud.module.crm.service.CustomerLimitConfigService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -59,6 +62,21 @@ public class CustomerLimitConfigController {
     @PreAuthorize("@ss.hasPermission('crm:customer-limit-config:update')")
     public CommonResult<Boolean> updateCustomerLimitConfig(@Valid @RequestBody CustomerLimitConfigSaveReqVO updateReqVO) {
         customerLimitConfigService.updateCustomerLimitConfig(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除客户限制配置
+     *
+     * @param id 客户限制配置 Id
+     * @return 删除客户限制配置是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除客户限制配置")
+    @Parameter(name = "id", description = "客户限制配置 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:customer-limit-config:delete')")
+    public CommonResult<Boolean> deleteCustomerLimitConfig(@RequestParam("id") Long id) {
+        customerLimitConfigService.deleteCustomerLimitConfig(id);
         return success(true);
     }
 }
