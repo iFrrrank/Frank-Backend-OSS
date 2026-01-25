@@ -1,10 +1,20 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.CustomerLimitConfigDO;
+import com.frank.cloud.module.crm.entity.vo.CustomerLimitConfigSaveReqVO;
 
+import javax.validation.Valid;
 import java.util.List;
 
 public interface CustomerLimitConfigService {
+
+    /**
+     * 创建客户限制配置
+     *
+     * @param createReqVO 创建客户限制配置请求
+     * @return 客户限制配置 Id
+     */
+    Long createCustomerLimitConfig(@Valid CustomerLimitConfigSaveReqVO createReqVO);
 
     /**
      * 查询用户对应的配置列表
