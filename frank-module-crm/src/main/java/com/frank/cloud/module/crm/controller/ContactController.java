@@ -15,6 +15,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactRespVO;
 import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
@@ -219,6 +220,20 @@ public class ContactController {
     @PreAuthorize("@ss.hasPermission('crm:contact:update')")
     public CommonResult<Boolean> transferContact(@Valid @RequestBody ContactTransferReqVO reqVO) {
         contactService.transferContact(reqVO, getLoginUserId());
+        return success(true);
+    }
+
+    /**
+     * 创建联系人与商机的关联
+     *
+     * @param createReqVO 创建联系人与商机的关联请求
+     * @return 创建联系人与商机的关联是否成功
+     */
+    @PostMapping("/create-business-list")
+    @Operation(summary = "创建联系人与商机的关联")
+    @PreAuthorize("@ss.hasPermission('crm:contact:create-business')")
+    public CommonResult<Boolean> createContactBusinessList(@Valid @RequestBody ContactBusinessReqVO createReqVO) {
+        contactBusinessLinkService.createContactBusinessList(createReqVO);
         return success(true);
     }
 
