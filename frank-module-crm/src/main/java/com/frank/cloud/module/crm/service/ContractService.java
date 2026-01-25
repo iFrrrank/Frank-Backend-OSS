@@ -23,6 +23,13 @@ public interface ContractService {
     void updateContract(@Valid ContractSaveReqVO updateReqVO);
 
     /**
+     * 删除合同
+     *
+     * @param id 合同 Id
+     */
+    void deleteContract(Long id);
+
+    /**
      * 通过商机 Id 获取关联客户的合同数量
      *
      * @param businessId 商机 Id

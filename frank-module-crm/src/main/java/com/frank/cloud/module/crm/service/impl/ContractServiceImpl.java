@@ -42,11 +42,14 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_DELETE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_NO_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_UPDATE_FAIL_NOT_DRAFT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_UPDATE_SUCCESS;
@@ -173,6 +176,32 @@ public class ContractServiceImpl implements ContractService {
         updateReqVO.setOwnerUserId(oldContract.getOwnerUserId());
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldContract, ContractSaveReqVO.class));
         LogRecordContext.putVariable("contractName", oldContract.getName());
+    }
+
+    /**
+     * 删除合同
+     *
+     * @param id 合同 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CONTRACT_TYPE, subType = CRM_CONTRACT_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CONTRACT_DELETE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTRACT, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void deleteContract(Long id) {
+        // 1.1 校验存在
+        ContractDO contract = validateContractExists(id);
+        // 1.2 如果被 ReceivableDO 所使用，则不允许删除
+        if (receivableService.getReceivableCountByContractId(contract.getId()) > 0) {
+            throw exception(CONTRACT_DELETE_FAIL);
+        }
+
+        // 2.1 删除合同
+        contractMapper.deleteById(id);
+        // 2.2 删除数据权限
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_CONTRACT.getType(), id);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("contractName", contract.getName());
     }
 
     /**

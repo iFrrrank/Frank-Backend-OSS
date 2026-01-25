@@ -7,4 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ReceivableMapper extends BaseMapperX<ReceivableDO> {
 
+    default Long selectCountByContractId(Long contractId) {
+        return selectCount(ReceivableDO::getContractId, contractId);
+    }
 }

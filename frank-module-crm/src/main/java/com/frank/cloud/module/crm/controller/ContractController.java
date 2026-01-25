@@ -11,13 +11,16 @@ import com.frank.cloud.module.crm.service.CustomerService;
 import com.frank.cloud.module.crm.service.ProductService;
 import com.frank.cloud.module.crm.service.ReceivableService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -80,6 +83,21 @@ public class ContractController {
     @PreAuthorize("@ss.hasPermission('crm:contract:update')")
     public CommonResult<Boolean> updateContract(@Valid @RequestBody ContractSaveReqVO updateReqVO) {
         contractService.updateContract(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除合同
+     *
+     * @param id 合同 Id
+     * @return 删除合同是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除合同")
+    @Parameter(name = "id", description = "合同 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:contract:delete')")
+    public CommonResult<Boolean> deleteContract(@RequestParam("id") Long id) {
+        contractService.deleteContract(id);
         return success(true);
     }
 }
