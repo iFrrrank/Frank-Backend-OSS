@@ -11,6 +11,7 @@ import com.frank.cloud.module.crm.mapper.CustomerLimitConfigMapper;
 import com.frank.cloud.module.crm.service.CustomerLimitConfigService;
 import com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +19,13 @@ import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_LIMIT_CONFIG_NOT_EXISTS;
 
 @Service
 public class CustomerLimitConfigServiceImpl implements CustomerLimitConfigService {
@@ -55,6 +60,26 @@ public class CustomerLimitConfigServiceImpl implements CustomerLimitConfigServic
     }
 
     /**
+     * 更新客户限制配置
+     *
+     * @param updateReqVO 更新客户限制配置请求
+     */
+    @Override
+    @LogRecord(type = CRM_CUSTOMER_LIMIT_CONFIG_TYPE, subType = CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUCCESS)
+    public void updateCustomerLimitConfig(CustomerLimitConfigSaveReqVO updateReqVO) {
+        // 校验存在
+        CustomerLimitConfigDO oldLimitConfig = validateCustomerLimitConfigExists(updateReqVO.getId());
+        validateUserAndDept(updateReqVO.getUserIds(), updateReqVO.getDeptIds());
+        // 更新
+        CustomerLimitConfigDO updateObj = BeanUtils.toBean(updateReqVO, CustomerLimitConfigDO.class);
+        customerLimitConfigMapper.updateById(updateObj);
+
+        // 记录操作日志上下文
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldLimitConfig, CustomerLimitConfigSaveReqVO.class));
+
+    }
+
+    /**
      * 查询用户对应的配置列表
      *
      * @param type   类型
@@ -77,5 +102,19 @@ public class CustomerLimitConfigServiceImpl implements CustomerLimitConfigServic
     private void validateUserAndDept(Collection<Long> userIds, Collection<Long> deptIds) {
         deptApi.validateDeptList(deptIds).checkError();
         adminUserApi.validateUserList(userIds).checkError();
+    }
+
+    /**
+     * 校验客户限制配置是否存在
+     *
+     * @param id 客户限制配置 Id
+     * @return 客户限制配置
+     */
+    private CustomerLimitConfigDO validateCustomerLimitConfigExists(Long id) {
+        CustomerLimitConfigDO limitConfigDO = customerLimitConfigMapper.selectById(id);
+        if (limitConfigDO == null) {
+            throw exception(CUSTOMER_LIMIT_CONFIG_NOT_EXISTS);
+        }
+        return limitConfigDO;
     }
 }

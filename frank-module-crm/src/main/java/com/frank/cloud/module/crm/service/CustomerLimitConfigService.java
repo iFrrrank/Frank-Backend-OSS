@@ -17,6 +17,13 @@ public interface CustomerLimitConfigService {
     Long createCustomerLimitConfig(@Valid CustomerLimitConfigSaveReqVO createReqVO);
 
     /**
+     * 更新客户限制配置
+     *
+     * @param updateReqVO 更新客户限制配置请求
+     */
+    void updateCustomerLimitConfig(@Valid CustomerLimitConfigSaveReqVO updateReqVO);
+
+    /**
      * 查询用户对应的配置列表
      *
      * @param type   类型
