@@ -7,6 +7,7 @@ import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContactPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ContactMapper;
@@ -30,6 +31,7 @@ import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_DELETE_FAIL_CONTRACT_LINK_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_NOT_EXISTS;
@@ -188,6 +190,20 @@ public class ContactServiceImpl implements ContactService {
             return ListUtil.empty();
         }
         return contactMapper.selectByIds(ids);
+    }
+
+    /**
+     * 获取联系人列表（校验权限）
+     *
+     * @param userId 用户 Id
+     * @return 联系人列表
+     */
+    @Override
+    public List<ContactDO> getContactList(Long userId) {
+        ContactPageReqVO reqVO = new ContactPageReqVO();
+        // 不分页
+        reqVO.setPageSize(PAGE_SIZE_NONE);
+        return contactMapper.selectPage(reqVO, userId).getList();
     }
 
     /**

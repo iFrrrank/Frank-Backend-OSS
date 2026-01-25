@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
@@ -122,6 +123,20 @@ public class ContactController {
     public CommonResult<ContactRespVO> getContact(@RequestParam("id") Long id) {
         ContactDO contact = contactService.getContact(id);
         return success(buildContactDetail(contact));
+    }
+
+    /**
+     * 获取联系人精简列表
+     *
+     * @return 联系人精简列表
+     */
+    @GetMapping("/simple-all-list")
+    @Operation(summary = "获取联系人的精简列表")
+    @PreAuthorize("@ss.hasPermission('crm:contact:query')")
+    public CommonResult<List<ContactRespVO>> getSimpleContactList() {
+        List<ContactDO> list = contactService.getContactList(getLoginUserId());
+        // 只返回 id、name 字段
+        return success(convertList(list, contact -> new ContactRespVO().setId(contact.getId()).setName(contact.getName()).setCustomerId(contact.getCustomerId())));
     }
 
     /**

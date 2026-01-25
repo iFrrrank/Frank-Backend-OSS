@@ -8,6 +8,7 @@ import com.frank.cloud.module.constants.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.ToString;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
@@ -15,6 +16,7 @@ import static com.frank.cloud.module.constants.DictTypeConstants.USER_SEX;
 
 @Schema(description = "管理后台 - CRM 联系人 Response VO")
 @Data
+@Accessors(chain = true)
 @ToString(callSuper = true)
 @ExcelIgnoreUnannotated
 public class ContactRespVO {

@@ -67,4 +67,12 @@ public interface ContactService {
      * @return 联系人列表
      */
     List<ContactDO> getContactList(Collection<Long> ids);
+
+    /**
+     * 获取联系人列表（校验权限）
+     *
+     * @param userId 用户 Id
+     * @return 联系人列表
+     */
+    List<ContactDO> getContactList(Long userId);
 }
