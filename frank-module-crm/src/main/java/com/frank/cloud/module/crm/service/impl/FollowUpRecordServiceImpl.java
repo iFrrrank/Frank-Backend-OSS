@@ -2,9 +2,11 @@ package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.crm.entity.FollowUpRecordDO;
 import com.frank.cloud.module.crm.entity.bo.FollowUpCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.FollowUpRecordPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.FollowUpRecordSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.FollowUpRecordMapper;
@@ -167,6 +169,18 @@ public class FollowUpRecordServiceImpl implements FollowUpRecordService {
             return;
         }
         followUpRecordMapper.insertBatch(BeanUtils.toBean(list, FollowUpRecordDO.class));
+    }
+
+    /**
+     * 获取跟进记录分页列表（数据权限基于 bizType、 bizId）
+     *
+     * @param pageReqVO 跟进记录分页请求
+     * @return 跟进记录分页列表
+     */
+    @Override
+    @CrmPermission(bizTypeValue = "#pageReqVO.bizType", bizId = "#pageReqVO.bizId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<FollowUpRecordDO> getFollowUpRecordPage(FollowUpRecordPageReqVO pageReqVO) {
+        return followUpRecordMapper.selectPage(pageReqVO);
     }
 
     /**

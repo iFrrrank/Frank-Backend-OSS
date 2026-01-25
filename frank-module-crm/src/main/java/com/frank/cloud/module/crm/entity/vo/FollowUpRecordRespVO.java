@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import com.frank.cloud.framework.excel.core.annotations.DictFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,6 +14,7 @@ import static com.frank.cloud.module.constants.DictTypeConstants.CRM_FOLLOW_UP_T
 
 @Schema(description = "管理后台 - 跟进记录 Response VO")
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class FollowUpRecordRespVO {
 

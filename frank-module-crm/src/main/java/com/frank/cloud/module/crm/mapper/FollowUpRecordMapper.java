@@ -1,8 +1,10 @@
 package com.frank.cloud.module.crm.mapper;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.crm.entity.FollowUpRecordDO;
+import com.frank.cloud.module.crm.entity.vo.FollowUpRecordPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
@@ -17,5 +19,12 @@ public interface FollowUpRecordMapper extends BaseMapperX<FollowUpRecordDO> {
 
     default List<FollowUpRecordDO> selectListByBiz(Integer bizType, Collection<Long> bizIds) {
         return selectList(new LambdaQueryWrapperX<FollowUpRecordDO>().eq(FollowUpRecordDO::getBizType, bizType).in(FollowUpRecordDO::getBizId, bizIds));
+    }
+
+    default PageResult<FollowUpRecordDO> selectPage(FollowUpRecordPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<FollowUpRecordDO>()
+                .eqIfPresent(FollowUpRecordDO::getBizType, reqVO.getBizType())
+                .eqIfPresent(FollowUpRecordDO::getBizId, reqVO.getBizId())
+                .orderByDesc(FollowUpRecordDO::getId));
     }
 }

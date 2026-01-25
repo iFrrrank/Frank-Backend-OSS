@@ -1,7 +1,9 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.FollowUpRecordDO;
 import com.frank.cloud.module.crm.entity.bo.FollowUpCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.FollowUpRecordPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.FollowUpRecordSaveReqVO;
 
 import javax.validation.Valid;
@@ -57,4 +59,12 @@ public interface FollowUpRecordService {
      * @param list 创建更进请求
      */
     void createFollowUpRecordBatch(List<FollowUpCreateReqBO> list);
+
+    /**
+     * 获取跟进记录分页列表（数据权限基于 bizType、 bizId）
+     *
+     * @param pageReqVO 跟进记录分页请求
+     * @return 跟进记录分页列表
+     */
+    PageResult<FollowUpRecordDO> getFollowUpRecordPage(FollowUpRecordPageReqVO pageReqVO);
 }

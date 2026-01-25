@@ -5,12 +5,14 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -70,12 +72,12 @@ public class FollowUpRecordDO extends BaseDO {
     /**
      * 关联的商机 Id 数组
      */
-    @TableField("business_ids")
-    private String businessIds;
+    @TableField(value = "business_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> businessIds;
 
     /**
      * 关联的联系人 Id 数组
      */
-    @TableField("contact_ids")
-    private String contactIds;
+    @TableField(value = "contact_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> contactIds;
 }
