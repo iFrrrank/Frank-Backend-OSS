@@ -1,14 +1,17 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.util.number.MoneyUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.common.util.object.ObjectUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.BpmProcessInstanceApi;
 import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ContractProductDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
+import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.framework.redis.no.CrmNoRedisDAO;
 import com.frank.cloud.module.crm.mapper.ContractMapper;
 import com.frank.cloud.module.crm.mapper.ContractProductMapper;
@@ -20,9 +23,11 @@ import com.frank.cloud.module.crm.service.CustomerService;
 import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.crm.service.ProductService;
 import com.frank.cloud.module.crm.service.ReceivableService;
+import com.frank.cloud.module.enums.CrmAuditStatusEnum;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -35,11 +40,16 @@ import java.util.List;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_NO_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_UPDATE_FAIL_NOT_DRAFT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_UPDATE_SUCCESS;
 
 @Service
 public class ContractServiceImpl implements ContractService {
@@ -128,6 +138,44 @@ public class ContractServiceImpl implements ContractService {
     }
 
     /**
+     * 更新合同
+     *
+     * @param updateReqVO 更新合同请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CONTRACT_TYPE, subType = CRM_CONTRACT_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_CONTRACT_UPDATE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTRACT, bizId = "#updateReqVO.id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateContract(ContractSaveReqVO updateReqVO) {
+        Assert.notNull(updateReqVO.getId(), "合同编号不能为空");
+        // 不允许更新的字段
+        updateReqVO.setOwnerUserId(null);
+        // 1.1 校验存在
+        ContractDO oldContract = validateContractExists(updateReqVO.getId());
+        // 1.2 只有草稿、审批中，可以编辑；
+        if (!ObjectUtils.equalsAny(oldContract.getAuditStatus(), CrmAuditStatusEnum.DRAFT.getStatus(), CrmAuditStatusEnum.PROCESS.getStatus())) {
+            throw exception(CONTRACT_UPDATE_FAIL_NOT_DRAFT);
+        }
+        // 1.3 校验产品项的有效性
+        List<ContractProductDO> contractProducts = validateContractProducts(updateReqVO.getProducts());
+        // 1.4 校验关联字段
+        validateRelationDataExists(updateReqVO);
+
+        // 2.1 更新合同
+        ContractDO updateObj = BeanUtils.toBean(updateReqVO, ContractDO.class);
+        calculateTotalPrice(updateObj, contractProducts);
+        contractMapper.updateById(updateObj);
+        // 2.2 更新合同关联商品
+        updateContractProduct(updateReqVO.getId(), contractProducts);
+
+        // 3. 记录操作日志上下文
+        // 避免操作日志出现“删除负责人”的情况
+        updateReqVO.setOwnerUserId(oldContract.getOwnerUserId());
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldContract, ContractSaveReqVO.class));
+        LogRecordContext.putVariable("contractName", oldContract.getName());
+    }
+
+    /**
      * 通过商机 Id 获取关联客户的合同数量
      *
      * @param businessId 商机 Id
@@ -199,5 +247,41 @@ public class ContractServiceImpl implements ContractService {
         contract.setTotalProductPrice(getSumValue(contractProducts, ContractProductDO::getTotalPrice, BigDecimal::add, BigDecimal.ZERO));
         BigDecimal discountPrice = MoneyUtils.priceMultiplyPercent(contract.getTotalProductPrice(), contract.getDiscountPercent());
         contract.setTotalPrice(contract.getTotalProductPrice().subtract(discountPrice));
+    }
+
+    /**
+     * 校验合同是否存在
+     *
+     * @param id 合同 Id
+     * @return 合同
+     */
+    private ContractDO validateContractExists(Long id) {
+        ContractDO contract = contractMapper.selectById(id);
+        if (contract == null) {
+            throw exception(CONTRACT_NOT_EXISTS);
+        }
+        return contract;
+    }
+
+    /**
+     * 更新合同产品
+     *
+     * @param id      合同 Id
+     * @param newList 合同产品 Id
+     */
+    private void updateContractProduct(Long id, List<ContractProductDO> newList) {
+        List<ContractProductDO> oldList = contractProductMapper.selectListByContractId(id);
+        // id 不同，就认为是不同的记录
+        List<List<ContractProductDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));
+        if (CollUtil.isNotEmpty(diffList.get(0))) {
+            diffList.get(0).forEach(o -> o.setContractId(id));
+            contractProductMapper.insertBatch(diffList.get(0));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(1))) {
+            contractProductMapper.updateBatch(diffList.get(1));
+        }
+        if (CollUtil.isNotEmpty(diffList.get(2))) {
+            contractProductMapper.deleteByIds(convertSet(diffList.get(2), ContractProductDO::getId));
+        }
     }
 }

@@ -16,6 +16,13 @@ public interface ContractService {
     Long createContract(@Valid ContractSaveReqVO createReqVO, Long userId);
 
     /**
+     * 更新合同
+     *
+     * @param updateReqVO 更新合同请求
+     */
+    void updateContract(@Valid ContractSaveReqVO updateReqVO);
+
+    /**
      * 通过商机 Id 获取关联客户的合同数量
      *
      * @param businessId 商机 Id
