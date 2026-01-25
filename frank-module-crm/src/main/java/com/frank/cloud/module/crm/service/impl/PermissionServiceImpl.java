@@ -42,6 +42,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_CREATE_FAIL_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_DELETE_DENIED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_DELETE_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_DELETE_SELF_PERMISSION_FAIL_EXIST_OWNER;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_DENIED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_MODEL_TRANSFER_FAIL_OWNER_USER_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_NOT_EXISTS;
@@ -199,6 +200,28 @@ public class PermissionServiceImpl implements PermissionService {
 
         // 删除数据权限
         permissionMapper.deleteByIds(ids);
+    }
+
+    /**
+     * 删除自己的数据权限
+     *
+     * @param id     数据权限 Id
+     * @param userId 用户 Id
+     */
+    @Override
+    public void deleteSelfPermission(Long id, Long userId) {
+        // 校验数据存在且是自己
+        PermissionDO permission = permissionMapper.selectByIdAndUserId(id, userId);
+        if (permission == null) {
+            throw exception(CRM_PERMISSION_NOT_EXISTS);
+        }
+        // 校验是否是负责人
+        if (CrmPermissionLevelEnum.isOwner(permission.getLevel())) {
+            throw exception(CRM_PERMISSION_DELETE_SELF_PERMISSION_FAIL_EXIST_OWNER);
+        }
+
+        // 删除
+        permissionMapper.deleteById(id);
     }
 
     /**

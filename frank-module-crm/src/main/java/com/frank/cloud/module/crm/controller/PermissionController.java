@@ -86,4 +86,18 @@ public class PermissionController {
         permissionService.deletePermissionBatch(ids, getLoginUserId());
         return success(true);
     }
+
+    /**
+     * 删除自己的数据权限
+     *
+     * @param id 数据权限 Id
+     * @return 删除自己的数据权限是否成功
+     */
+    @DeleteMapping("/delete-self")
+    @Operation(summary = "删除自己的数据权限")
+    @Parameter(name = "id", description = "数据权限 Id", required = true, example = "1024")
+    public CommonResult<Boolean> deleteSelfPermission(@RequestParam("id") Long id) {
+        permissionService.deleteSelfPermission(id, getLoginUserId());
+        return success(true);
+    }
 }

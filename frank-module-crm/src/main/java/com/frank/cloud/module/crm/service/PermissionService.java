@@ -69,6 +69,14 @@ public interface PermissionService {
     void deletePermissionBatch(Collection<Long> ids, Long userId);
 
     /**
+     * 删除自己的数据权限
+     *
+     * @param id     数据权限 Id
+     * @param userId 用户 Id
+     */
+    void deleteSelfPermission(Long id, Long userId);
+
+    /**
      * 数据权限转移
      *
      * @param permissionTransferReqBO 数据权限转移请求

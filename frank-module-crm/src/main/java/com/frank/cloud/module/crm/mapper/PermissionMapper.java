@@ -37,4 +37,8 @@ public interface PermissionMapper extends BaseMapperX<PermissionDO> {
     default PermissionDO selectByBizAndUserId(Integer bizType, Long bizId, Long userId) {
         return selectOne(new LambdaQueryWrapperX<PermissionDO>().eq(PermissionDO::getBizType, bizType).eq(PermissionDO::getBizId, bizId).eq(PermissionDO::getUserId, userId));
     }
+
+    default PermissionDO selectByIdAndUserId(Long id, Long userId) {
+        return selectOne(PermissionDO::getId, id, PermissionDO::getUserId, userId);
+    }
 }
