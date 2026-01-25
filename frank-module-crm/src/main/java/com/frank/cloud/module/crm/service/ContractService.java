@@ -120,4 +120,12 @@ public interface ContractService {
      * @return 待审核合同数量
      */
     Long getAuditContractCount(Long userId);
+
+    /**
+     * 获取即将到期（提醒）的合同数量
+     *
+     * @param userId 用户 Id
+     * @return 即将到期（提醒）的合同数量
+     */
+    Long getRemindContractCount(Long userId);
 }

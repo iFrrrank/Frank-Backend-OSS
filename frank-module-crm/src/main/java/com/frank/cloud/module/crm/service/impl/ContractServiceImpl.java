@@ -377,6 +377,21 @@ public class ContractServiceImpl implements ContractService {
     }
 
     /**
+     * 获取即将到期（提醒）的合同数量
+     *
+     * @param userId 用户 Id
+     * @return 即将到期（提醒）的合同数量
+     */
+    @Override
+    public Long getRemindContractCount(Long userId) {
+        ContractConfigDO config = contractConfigService.getContractConfig();
+        if (config == null || Boolean.FALSE.equals(config.getNotifyEnabled())) {
+            return 0L;
+        }
+        return contractMapper.selectCountByRemind(userId, config);
+    }
+
+    /**
      * 校验合同产品
      *
      * @param list 合同产品列表

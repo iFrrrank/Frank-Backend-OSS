@@ -85,4 +85,16 @@ public interface ContractMapper extends BaseMapperX<ContractDO> {
         query.eq(ContractDO::getAuditStatus, CrmAuditStatusEnum.PROCESS.getStatus());
         return selectCount(query);
     }
+
+    default Long selectCountByRemind(Long userId, ContractConfigDO config) {
+        MPJLambdaWrapperX<ContractDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CONTRACT.getType(), ContractDO::getId, userId, CrmSceneTypeEnum.OWNER.getType());
+        // 即将到期
+        LocalDateTime beginOfToday = LocalDateTimeUtil.beginOfDay(LocalDateTime.now());
+        LocalDateTime endOfToday = LocalDateTimeUtil.endOfDay(LocalDateTime.now());
+        // 必须审批通过！
+        query.eq(ContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus()).between(ContractDO::getEndTime, beginOfToday, endOfToday.plusDays(config.getNotifyDays()));
+        return selectCount(query);
+    }
 }

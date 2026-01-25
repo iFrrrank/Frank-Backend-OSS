@@ -248,6 +248,18 @@ public class ContractController {
     }
 
     /**
+     * 获取即将到期（提醒）的合同数量
+     *
+     * @return 即将到期（提醒）的合同数量
+     */
+    @GetMapping("/remind-count")
+    @Operation(summary = "获取即将到期（提醒）的合同数量")
+    @PreAuthorize("@ss.hasPermission('crm:contract:query')")
+    public CommonResult<Long> getRemindContractCount() {
+        return success(contractService.getRemindContractCount(getLoginUserId()));
+    }
+
+    /**
      * 构建合同详情
      *
      * @param contract 合同
