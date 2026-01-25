@@ -7,11 +7,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import lombok.experimental.Accessors;
 
 @Schema(description = "管理后台 - CRM 客户分页 Request VO")
 @Data
-@EqualsAndHashCode(callSuper = true)
+@Accessors(chain = true)
 @ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
 public class CustomerPageReqVO extends PageParam {
 
     /**

@@ -105,4 +105,12 @@ public interface CustomerService {
      * @return 客户分页列表
      */
     PageResult<CustomerDO> getPutPoolRemindCustomerPage(CustomerPageReqVO pageVO, Long userId);
+
+    /**
+     * 获取待进入公海客户数量
+     *
+     * @param userId 用户 Id
+     * @return 客户数量
+     */
+    Long getPutPoolRemindCustomerCount(Long userId);
 }

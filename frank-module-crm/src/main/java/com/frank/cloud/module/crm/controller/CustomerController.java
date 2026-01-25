@@ -178,6 +178,18 @@ public class CustomerController {
     }
 
     /**
+     * 获取待进入公海客户数量
+     *
+     * @return 客户数量
+     */
+    @GetMapping("/put-pool-remind-count")
+    @Operation(summary = "获取待进入公海客户数量")
+    @PreAuthorize("@ss.hasPermission('crm:customer:query')")
+    public CommonResult<Long> getPutPoolRemindCustomerCount() {
+        return success(customerService.getPutPoolRemindCustomerCount(getLoginUserId()));
+    }
+
+    /**
      * 构建客户详情
      *
      * @param customer 客户

@@ -91,4 +91,9 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
         final MPJLambdaWrapperX<CustomerDO> query = buildPutPoolRemindCustomerQuery(pageReqVO, poolConfig, ownerUserId);
         return selectJoinPage(pageReqVO, CustomerDO.class, query.selectAll(CustomerDO.class));
     }
+
+    default Long selectPutPoolRemindCustomerCount(CustomerPageReqVO pageReqVO, CustomerPoolConfigDO poolConfig, Long userId) {
+        final MPJLambdaWrapperX<CustomerDO> query = buildPutPoolRemindCustomerQuery(pageReqVO, poolConfig, userId);
+        return selectCount(query);
+    }
 }

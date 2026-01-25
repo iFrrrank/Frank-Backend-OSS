@@ -24,6 +24,7 @@ import com.frank.cloud.module.crm.service.CustomerService;
 import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
+import com.frank.cloud.module.enums.CrmSceneTypeEnum;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
@@ -275,6 +276,23 @@ public class CustomerServiceImpl implements CustomerService {
             return PageResult.empty();
         }
         return customerMapper.selectPutPoolRemindCustomerPage(pageVO, poolConfig, userId);
+    }
+
+    /**
+     * 获取待进入公海客户数量
+     *
+     * @param userId 用户 Id
+     * @return 客户数量
+     */
+    @Override
+    public Long getPutPoolRemindCustomerCount(Long userId) {
+        CustomerPoolConfigDO poolConfig = customerPoolConfigService.getCustomerPoolConfig();
+        if (ObjUtil.isNull(poolConfig) || Boolean.FALSE.equals(poolConfig.getEnabled()) || Boolean.FALSE.equals(poolConfig.getNotifyEnabled())) {
+            return 0L;
+        }
+        CustomerPageReqVO pageVO = new CustomerPageReqVO().setPool(null)
+                .setContactStatus(CustomerPageReqVO.CONTACT_TODAY).setSceneType(CrmSceneTypeEnum.OWNER.getType());
+        return customerMapper.selectPutPoolRemindCustomerCount(pageVO, poolConfig, userId);
     }
 
     /**
