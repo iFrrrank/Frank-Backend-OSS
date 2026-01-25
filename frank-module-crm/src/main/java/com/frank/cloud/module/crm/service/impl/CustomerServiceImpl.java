@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.CustomerDO;
@@ -20,6 +21,7 @@ import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -35,6 +37,8 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER_EXCEED_LIMIT;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_OWNER_LIMIT;
@@ -120,6 +124,33 @@ public class CustomerServiceImpl implements CustomerService {
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("customer", customer);
         return customer.getId();
+    }
+
+    /**
+     * 更新客户
+     *
+     * @param updateReqVO 更新客户请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_CUSTOMER_UPDATE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#updateReqVO.id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateCustomer(CustomerSaveReqVO updateReqVO) {
+        Assert.notNull(updateReqVO.getId(), "客户编号不能为空");
+        // 更新的时候，要把 updateReqVO 负责人设置为空，避免修改
+        updateReqVO.setOwnerUserId(null);
+        // 1. 校验存在
+        CustomerDO oldCustomer = validateCustomerExists(updateReqVO.getId());
+
+        // 2. 更新客户
+        CustomerDO updateObj = BeanUtils.toBean(updateReqVO, CustomerDO.class);
+        customerMapper.updateById(updateObj);
+
+        // 3. 记录操作日志上下文
+        // 避免操作日志出现“删除负责人”的情况
+        updateReqVO.setOwnerUserId(oldCustomer.getOwnerUserId());
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldCustomer, CustomerSaveReqVO.class));
+        LogRecordContext.putVariable("customerName", oldCustomer.getName());
     }
 
     /**

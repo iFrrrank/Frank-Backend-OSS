@@ -32,6 +32,13 @@ public interface CustomerService {
     Long createCustomer(CustomerCreateReqBO customerCreateReq, Long userId);
 
     /**
+     * 更新客户
+     *
+     * @param updateReqVO 更新客户请求
+     */
+    void updateCustomer(@Valid CustomerSaveReqVO updateReqVO);
+
+    /**
      * 获取客户详情
      *
      * @param id 客户 Id
