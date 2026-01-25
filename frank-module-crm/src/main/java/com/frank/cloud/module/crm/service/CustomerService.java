@@ -96,4 +96,13 @@ public interface CustomerService {
      * @return 客户分页列表
      */
     PageResult<CustomerDO> getCustomerPage(CustomerPageReqVO pageReqVO, Long userId);
+
+    /**
+     * 获取待进入公海客户分页列表
+     *
+     * @param pageVO 客户分页请求
+     * @param userId 用户 Id
+     * @return 客户分页列表
+     */
+    PageResult<CustomerDO> getPutPoolRemindCustomerPage(CustomerPageReqVO pageVO, Long userId);
 }

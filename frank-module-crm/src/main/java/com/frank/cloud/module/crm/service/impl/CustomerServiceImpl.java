@@ -2,11 +2,13 @@ package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.CustomerLimitConfigDO;
+import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
 import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
@@ -257,6 +259,22 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public PageResult<CustomerDO> getCustomerPage(CustomerPageReqVO pageReqVO, Long userId) {
         return customerMapper.selectPage(pageReqVO, userId);
+    }
+
+    /**
+     * 获取待进入公海客户分页列表
+     *
+     * @param pageVO 客户分页请求
+     * @param userId 用户 Id
+     * @return 客户分页列表
+     */
+    @Override
+    public PageResult<CustomerDO> getPutPoolRemindCustomerPage(CustomerPageReqVO pageVO, Long userId) {
+        CustomerPoolConfigDO poolConfig = customerPoolConfigService.getCustomerPoolConfig();
+        if (ObjUtil.isNull(poolConfig) || Boolean.FALSE.equals(poolConfig.getEnabled()) || Boolean.FALSE.equals(poolConfig.getNotifyEnabled())) {
+            return PageResult.empty();
+        }
+        return customerMapper.selectPutPoolRemindCustomerPage(pageVO, poolConfig, userId);
     }
 
     /**

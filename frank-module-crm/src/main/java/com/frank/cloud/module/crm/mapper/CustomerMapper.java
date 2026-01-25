@@ -7,6 +7,7 @@ import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
@@ -59,5 +60,35 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
             }
         }
         return selectJoinPage(pageReqVO, CustomerDO.class, query);
+    }
+
+    static MPJLambdaWrapperX<CustomerDO> buildPutPoolRemindCustomerQuery(CustomerPageReqVO pageReqVO, CustomerPoolConfigDO poolConfig, Long ownerUserId) {
+        MPJLambdaWrapperX<CustomerDO> query = new MPJLambdaWrapperX<>();
+        // 拼接数据权限的查询条件
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CUSTOMER.getType(), CustomerDO::getId, ownerUserId, pageReqVO.getSceneType());
+
+        // 未锁定 + 未成交
+        query.eq(CustomerDO::getLockStatus, false).eq(CustomerDO::getDealStatus, false);
+
+        // 情况一：未成交提醒日期区间
+        Integer dealExpireDays = poolConfig.getDealExpireDays();
+        LocalDateTime startDealRemindTime = LocalDateTime.now().minusDays(dealExpireDays);
+        LocalDateTime endDealRemindTime = LocalDateTime.now().minusDays(Math.max(dealExpireDays - poolConfig.getNotifyDays(), 0));
+        // 情况二：未跟进提醒日期区间
+        Integer contactExpireDays = poolConfig.getContactExpireDays();
+        LocalDateTime startContactRemindTime = LocalDateTime.now().minusDays(contactExpireDays);
+        LocalDateTime endContactRemindTime = LocalDateTime.now().minusDays(Math.max(contactExpireDays - poolConfig.getNotifyDays(), 0));
+        query.and(q -> {
+            // 情况：成交超时提醒 | 跟进超时提醒
+            q.between(CustomerDO::getOwnerTime, startDealRemindTime, endDealRemindTime).or(w ->
+                    w.between(CustomerDO::getOwnerTime, startContactRemindTime, endContactRemindTime).and(p ->
+                            p.between(CustomerDO::getContactLastTime, startContactRemindTime, endContactRemindTime).or().isNull(CustomerDO::getContactLastTime)));
+        });
+        return query;
+    }
+
+    default PageResult<CustomerDO> selectPutPoolRemindCustomerPage(CustomerPageReqVO pageReqVO, CustomerPoolConfigDO poolConfig, Long ownerUserId) {
+        final MPJLambdaWrapperX<CustomerDO> query = buildPutPoolRemindCustomerQuery(pageReqVO, poolConfig, ownerUserId);
+        return selectJoinPage(pageReqVO, CustomerDO.class, query.selectAll(CustomerDO.class));
     }
 }

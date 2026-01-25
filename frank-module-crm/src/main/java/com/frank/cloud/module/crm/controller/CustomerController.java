@@ -162,6 +162,22 @@ public class CustomerController {
     }
 
     /**
+     * 获取待进入公海客户分页列表
+     *
+     * @param pageVO 客户分页请求
+     * @return 客户分页列表
+     */
+    @GetMapping("/put-pool-remind-page")
+    @Operation(summary = "获取待进入公海客户分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:customer:query')")
+    public CommonResult<PageResult<CustomerRespVO>> getPutPoolRemindCustomerPage(@Valid CustomerPageReqVO pageVO) {
+        // 1. 查询客户分页
+        PageResult<CustomerDO> pageResult = customerService.getPutPoolRemindCustomerPage(pageVO, getLoginUserId());
+        // 2. 拼接数据
+        return success(new PageResult<>(buildCustomerDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
      * 构建客户详情
      *
      * @param customer 客户
