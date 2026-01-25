@@ -6,6 +6,7 @@ import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerLockReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerTransferReqVO;
@@ -150,4 +151,12 @@ public interface CustomerService {
      * @param userId 用户 Id
      */
     void transferCustomer(CustomerTransferReqVO reqVO, Long userId);
+
+    /**
+     * 锁定/解锁客户
+     *
+     * @param lockReqVO 锁定/解锁客户请求
+     * @param userId    用户 Id
+     */
+    void lockCustomer(@Valid CustomerLockReqVO lockReqVO, Long userId);
 }

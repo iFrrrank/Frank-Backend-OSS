@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.mapper;
 
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.util.ObjUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
@@ -121,5 +122,9 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
 
     default CustomerDO selectByCustomerName(String name) {
         return selectOne(CustomerDO::getName, name);
+    }
+
+    default Long selectCountByLockStatusAndOwnerUserId(Boolean lockStatus, Long ownerUserId) {
+        return selectCount(new LambdaUpdateWrapper<CustomerDO>().eq(CustomerDO::getLockStatus, lockStatus).eq(CustomerDO::getOwnerUserId, ownerUserId));
     }
 }

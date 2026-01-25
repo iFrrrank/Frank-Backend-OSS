@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.BusinessDO;
@@ -24,6 +25,7 @@ import com.frank.cloud.module.crm.entity.vo.ContractTransferReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerLockReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerTransferReqVO;
@@ -63,6 +65,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_D
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LOCK_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LOCK_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
@@ -73,10 +77,14 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_U
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_CREATE_NAME_NOT_NULL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_DELETE_FAIL_HAVE_REFERENCE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_IMPORT_LIST_IS_EMPTY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_LOCK_EXCEED_LIMIT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_LOCK_FAIL_IS_LOCK;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NAME_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER_EXCEED_LIMIT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UNLOCK_FAIL_IS_UNLOCK;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_DEAL_STATUS_FAIL;
+import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_LOCK_LIMIT;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_OWNER_LIMIT;
 
 @Service
@@ -428,6 +436,35 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
+     * 锁定/解锁客户
+     *
+     * @param lockReqVO 锁定/解锁客户请求
+     * @param userId    用户 Id
+     */
+    @Override
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_LOCK_SUB_TYPE, bizNo = "{{#lockReqVO.id}}", success = CRM_CUSTOMER_LOCK_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#lockReqVO.id", level = CrmPermissionLevelEnum.OWNER)
+    public void lockCustomer(CustomerLockReqVO lockReqVO, Long userId) {
+        // 1.1 校验当前客户是否存在
+        CustomerDO customer = validateCustomerExists(lockReqVO.getId());
+        // 1.2 校验当前是否重复操作锁定/解锁状态
+        if (customer.getLockStatus().equals(lockReqVO.getLockStatus())) {
+            throw exception(customer.getLockStatus() ? CUSTOMER_LOCK_FAIL_IS_LOCK : CUSTOMER_UNLOCK_FAIL_IS_UNLOCK);
+        }
+        // 1.3 校验锁定上限
+        if (lockReqVO.getLockStatus()) {
+            validateCustomerExceedLockLimit(userId);
+        }
+
+        // 2. 更新锁定状态
+        customerMapper.updateById(BeanUtils.toBean(lockReqVO, CustomerDO.class));
+
+        // 3. 记录操作日志上下文
+        // tips: 因为这里使用的是老的状态所以记录时反着记录，也就是 lockStatus 为 true 那么就是解锁反之为锁定
+        LogRecordContext.putVariable("customer", customer);
+    }
+
+    /**
      * 记录导入客户时的操作日志
      *
      * @param customer 客户信息
@@ -535,6 +572,24 @@ public class CustomerServiceImpl implements CustomerService {
             List<ContractDO> contractList = contractService.getContractListByCustomerIdOwnerUserId(reqVO.getId(), userId);
             contractList.forEach(item -> contractService.transferContract(new ContractTransferReqVO(item.getId(),
                     reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()), userId));
+        }
+    }
+
+    /**
+     * 校验用户锁定的客户数量是否到达上限
+     *
+     * @param userId 用户 Id
+     */
+    private void validateCustomerExceedLockLimit(Long userId) {
+        List<CustomerLimitConfigDO> limitConfigs = customerLimitConfigService.getCustomerLimitConfigListByUserId(CUSTOMER_LOCK_LIMIT.getType(), userId);
+        if (CollUtil.isEmpty(limitConfigs)) {
+            return;
+        }
+        Long lockCount = customerMapper.selectCountByLockStatusAndOwnerUserId(true, userId);
+        Integer maxCount = CollectionUtils.getMaxValue(limitConfigs, CustomerLimitConfigDO::getMaxCount);
+        assert maxCount != null;
+        if (lockCount >= maxCount) {
+            throw exception(CUSTOMER_LOCK_EXCEED_LIMIT);
         }
     }
 

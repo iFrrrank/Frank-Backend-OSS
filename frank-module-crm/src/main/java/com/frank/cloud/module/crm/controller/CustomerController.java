@@ -21,6 +21,7 @@ import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerLockReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
@@ -307,6 +308,20 @@ public class CustomerController {
     @PreAuthorize("@ss.hasPermission('crm:customer:update')")
     public CommonResult<Boolean> transferCustomer(@Valid @RequestBody CustomerTransferReqVO reqVO) {
         customerService.transferCustomer(reqVO, getLoginUserId());
+        return success(true);
+    }
+
+    /**
+     * 锁定/解锁客户
+     *
+     * @param lockReqVO 锁定/解锁客户请求
+     * @return 锁定/解锁客户是否成功
+     */
+    @PutMapping("/lock")
+    @Operation(summary = "锁定/解锁客户")
+    @PreAuthorize("@ss.hasPermission('crm:customer:update')")
+    public CommonResult<Boolean> lockCustomer(@Valid @RequestBody CustomerLockReqVO lockReqVO) {
+        customerService.lockCustomer(lockReqVO, getLoginUserId());
         return success(true);
     }
 
