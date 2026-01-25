@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
@@ -152,6 +153,20 @@ public class ContactController {
     @PreAuthorize("@ss.hasPermission('crm:contact:query')")
     public CommonResult<PageResult<ContactRespVO>> getContactPage(@Valid ContactPageReqVO pageVO) {
         PageResult<ContactDO> pageResult = contactService.getContactPage(pageVO, getLoginUserId());
+        return success(new PageResult<>(buildContactDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
+     * 通过客户获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @return 联系人分页列表
+     */
+    @GetMapping("/page-by-customer")
+    @Operation(summary = "通过客户获取联系人分页列表")
+    public CommonResult<PageResult<ContactRespVO>> getContactPageByCustomer(@Valid ContactPageReqVO pageVO) {
+        Assert.notNull(pageVO.getCustomerId(), "客户 Id 不能为空");
+        PageResult<ContactDO> pageResult = contactService.getContactPageByCustomerId(pageVO);
         return success(new PageResult<>(buildContactDetailList(pageResult.getList()), pageResult.getTotal()));
     }
 

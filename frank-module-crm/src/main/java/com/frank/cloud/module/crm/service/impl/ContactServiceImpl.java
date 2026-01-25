@@ -220,6 +220,18 @@ public class ContactServiceImpl implements ContactService {
     }
 
     /**
+     * 通过客户获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @return 联系人分页列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageVO.customerId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<ContactDO> getContactPageByCustomerId(ContactPageReqVO pageVO) {
+        return contactMapper.selectPageByCustomerId(pageVO);
+    }
+
+    /**
      * 校验联系人是否存在
      *
      * @param id 联系人 Id

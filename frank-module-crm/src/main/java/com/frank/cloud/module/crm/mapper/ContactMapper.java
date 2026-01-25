@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.mapper;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.vo.ContactPageReqVO;
@@ -26,5 +27,17 @@ public interface ContactMapper extends BaseMapperX<ContactDO> {
                 .eqIfPresent(ContactDO::getWechat, pageReqVO.getWechat())
                 .orderByDesc(ContactDO::getId);
         return selectJoinPage(pageReqVO, ContactDO.class, query);
+    }
+
+    default PageResult<ContactDO> selectPageByCustomerId(ContactPageReqVO pageVO) {
+        return selectPage(pageVO, new LambdaQueryWrapperX<ContactDO>()
+                .eq(ContactDO::getCustomerId, pageVO.getCustomerId()) // 指定客户 Id
+                .likeIfPresent(ContactDO::getName, pageVO.getName())
+                .eqIfPresent(ContactDO::getMobile, pageVO.getMobile())
+                .eqIfPresent(ContactDO::getTelephone, pageVO.getTelephone())
+                .eqIfPresent(ContactDO::getEmail, pageVO.getEmail())
+                .eqIfPresent(ContactDO::getQq, pageVO.getQq())
+                .eqIfPresent(ContactDO::getWechat, pageVO.getWechat())
+                .orderByDesc(ContactDO::getId));
     }
 }

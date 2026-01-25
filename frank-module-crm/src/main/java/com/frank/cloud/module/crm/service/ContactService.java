@@ -86,4 +86,12 @@ public interface ContactService {
      * @return 联系人分页列表
      */
     PageResult<ContactDO> getContactPage(@Valid ContactPageReqVO pageVO, Long userId);
+
+    /**
+     * 通过客户获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @return 联系人分页列表
+     */
+    PageResult<ContactDO> getContactPageByCustomerId(@Valid ContactPageReqVO pageVO);
 }
