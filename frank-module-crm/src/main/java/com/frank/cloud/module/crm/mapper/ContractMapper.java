@@ -11,6 +11,7 @@ import com.frank.cloud.module.crm.entity.vo.ContractPageReqVO;
 import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmAuditStatusEnum;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmSceneTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.time.LocalDateTime;
@@ -74,5 +75,14 @@ public interface ContractMapper extends BaseMapperX<ContractDO> {
                 .eqIfPresent(ContractDO::getCustomerId, pageReqVO.getCustomerId())
                 .eqIfPresent(ContractDO::getBusinessId, pageReqVO.getBusinessId())
                 .orderByDesc(ContractDO::getId));
+    }
+
+    default Long selectCountByAudit(Long userId) {
+        MPJLambdaWrapperX<ContractDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CONTRACT.getType(), ContractDO::getId, userId, CrmSceneTypeEnum.OWNER.getType());
+        // 未审核
+        query.eq(ContractDO::getAuditStatus, CrmAuditStatusEnum.PROCESS.getStatus());
+        return selectCount(query);
     }
 }

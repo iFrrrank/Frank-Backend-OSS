@@ -236,6 +236,18 @@ public class ContractController {
     }
 
     /**
+     * 获取待审核合同数量
+     *
+     * @return 待审核合同数量
+     */
+    @GetMapping("/audit-count")
+    @Operation(summary = "获取待审核合同数量")
+    @PreAuthorize("@ss.hasPermission('crm:contract:query')")
+    public CommonResult<Long> getAuditContractCount() {
+        return success(contractService.getAuditContractCount(getLoginUserId()));
+    }
+
+    /**
      * 构建合同详情
      *
      * @param contract 合同

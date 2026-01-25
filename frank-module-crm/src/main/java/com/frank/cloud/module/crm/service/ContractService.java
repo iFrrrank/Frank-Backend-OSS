@@ -112,4 +112,12 @@ public interface ContractService {
      * @param userId 用户 Id
      */
     void submitContract(Long id, Long userId);
+
+    /**
+     * 获取待审核合同数量
+     *
+     * @param userId 用户 Id
+     * @return 待审核合同数量
+     */
+    Long getAuditContractCount(Long userId);
 }

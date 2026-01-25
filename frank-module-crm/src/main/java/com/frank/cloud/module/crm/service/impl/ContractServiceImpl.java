@@ -366,6 +366,17 @@ public class ContractServiceImpl implements ContractService {
     }
 
     /**
+     * 获取待审核合同数量
+     *
+     * @param userId 用户 Id
+     * @return 待审核合同数量
+     */
+    @Override
+    public Long getAuditContractCount(Long userId) {
+        return contractMapper.selectCountByAudit(userId);
+    }
+
+    /**
      * 校验合同产品
      *
      * @param list 合同产品列表
