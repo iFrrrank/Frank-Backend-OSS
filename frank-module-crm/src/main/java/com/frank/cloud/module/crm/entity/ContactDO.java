@@ -59,7 +59,7 @@ public class ContactDO extends BaseDO {
      * 负责人用户 Id
      */
     @TableField("owner_user_id")
-    private String ownerUserId;
+    private Long ownerUserId;
 
     /**
      * 手机号

@@ -17,6 +17,7 @@ import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_NOT_EX
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUCCESS;
 import static java.util.Collections.singletonList;
 
 @Service
@@ -87,6 +90,32 @@ public class ContactServiceImpl implements ContactService {
         // 5. 记录操作日志
         LogRecordContext.putVariable("contact", contact);
         return contact.getId();
+    }
+
+    /**
+     * 更新联系人
+     *
+     * @param updateReqVO 更新联系人请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CONTACT_TYPE, subType = CRM_CONTACT_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_CONTACT_UPDATE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#updateReqVO.id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateContact(ContactSaveReqVO updateReqVO) {
+        // 1.1 校验存在
+        ContactDO oldContact = validateContactExists(updateReqVO.getId());
+        // 1.2 校验关联数据
+        validateRelationDataExists(updateReqVO);
+
+        // 2. 更新联系人
+        ContactDO updateObj = BeanUtils.toBean(updateReqVO, ContactDO.class);
+        contactMapper.updateById(updateObj);
+
+        // 3. 记录操作日志
+        // 避免操作日志出现“删除负责人”的情况
+        updateReqVO.setOwnerUserId(oldContact.getOwnerUserId());
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldContact, ContactSaveReqVO.class));
+        LogRecordContext.putVariable("contactName", oldContact.getName());
     }
 
     /**

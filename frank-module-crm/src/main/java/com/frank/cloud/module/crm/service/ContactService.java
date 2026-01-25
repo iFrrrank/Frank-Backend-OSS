@@ -17,6 +17,13 @@ public interface ContactService {
     Long createContact(@Valid ContactSaveReqVO createReqVO, Long userId);
 
     /**
+     * 更新联系人
+     *
+     * @param updateReqVO 更新联系人请求
+     */
+    void updateContact(@Valid ContactSaveReqVO updateReqVO);
+
+    /**
      * 获取联系人详情
      *
      * @param id 联系人 Id
