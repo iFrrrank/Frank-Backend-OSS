@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.anyMatch;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_CREATE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION_DENIED;
@@ -156,6 +157,22 @@ public class PermissionServiceImpl implements PermissionService {
         } else {
             permissionMapper.deleteById(oldPermission.getId());
         }
+    }
+
+    /**
+     * 校验是否有指定数据的操作权限
+     *
+     * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}
+     * @param bizId   数据 Id，关联 {@link CrmBizTypeEnum} 对应模块 DO#getId()
+     * @param userId  用户 Id
+     * @param level   权限级别
+     * @return 是否有权限
+     */
+    @Override
+    public boolean hasPermission(Integer bizType, Long bizId, Long userId, CrmPermissionLevelEnum level) {
+        List<PermissionDO> permissionList = permissionMapper.selectByBizTypeAndBizId(bizType, bizId);
+        return anyMatch(permissionList, permission ->
+                ObjUtil.equal(permission.getUserId(), userId) && ObjUtil.equal(permission.getLevel(), level.getLevel()));
     }
 
     /**

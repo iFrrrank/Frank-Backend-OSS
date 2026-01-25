@@ -24,6 +24,10 @@ import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FOLLOW_UP_RECORD_DELETE_DENIED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FOLLOW_UP_RECORD_NOT_EXISTS;
+
 @Service
 public class FollowUpRecordServiceImpl implements FollowUpRecordService {
 
@@ -101,6 +105,24 @@ public class FollowUpRecordServiceImpl implements FollowUpRecordService {
     }
 
     /**
+     * 删除跟进记录
+     *
+     * @param id     跟进记录 Id
+     * @param userId 用户 Id
+     */
+    @Override
+    public void deleteFollowUpRecord(Long id, Long userId) {
+        // 校验存在
+        FollowUpRecordDO followUpRecord = validateFollowUpRecordExists(id);
+        // 校验权限
+        if (!permissionService.hasPermission(followUpRecord.getBizType(), followUpRecord.getBizId(), userId, CrmPermissionLevelEnum.OWNER)) {
+            throw exception(FOLLOW_UP_RECORD_DELETE_DENIED);
+        }
+        // 删除
+        followUpRecordMapper.deleteById(id);
+    }
+
+    /**
      * 删除跟进
      *
      * @param bizType 模块类型
@@ -134,5 +156,19 @@ public class FollowUpRecordServiceImpl implements FollowUpRecordService {
             return;
         }
         followUpRecordMapper.insertBatch(BeanUtils.toBean(list, FollowUpRecordDO.class));
+    }
+
+    /**
+     * 校验跟进记录是否存在
+     *
+     * @param id 跟进记录 Id
+     * @return 跟进记录
+     */
+    private FollowUpRecordDO validateFollowUpRecordExists(Long id) {
+        FollowUpRecordDO followUpRecord = followUpRecordMapper.selectById(id);
+        if (followUpRecord == null) {
+            throw exception(FOLLOW_UP_RECORD_NOT_EXISTS);
+        }
+        return followUpRecord;
     }
 }

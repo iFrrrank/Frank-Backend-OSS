@@ -19,6 +19,14 @@ public interface FollowUpRecordService {
     Long createFollowUpRecord(@Valid FollowUpRecordSaveReqVO createReqVO);
 
     /**
+     * 删除跟进记录
+     *
+     * @param id     跟进记录 Id
+     * @param userId 用户 Id
+     */
+    void deleteFollowUpRecord(Long id, Long userId);
+
+    /**
      * 删除跟进
      *
      * @param bizType 模块类型
