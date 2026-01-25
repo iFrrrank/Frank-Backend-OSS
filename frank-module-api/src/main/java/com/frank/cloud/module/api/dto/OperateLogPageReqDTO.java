@@ -4,8 +4,10 @@ import com.frank.cloud.framework.common.pojo.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
 @Data
+@Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
 @Schema(name = "RPC 服务 - 操作日志分页 Request DTO")
 public class OperateLogPageReqDTO extends PageParam {
