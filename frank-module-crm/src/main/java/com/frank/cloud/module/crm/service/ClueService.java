@@ -7,6 +7,7 @@ import com.frank.cloud.module.crm.entity.vo.ClueSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.ClueTransferReqVO;
 
 import javax.validation.Valid;
+import java.time.LocalDateTime;
 
 public interface ClueService {
 
@@ -72,4 +73,13 @@ public interface ClueService {
      * @return 线索数量
      */
     Long getFollowClueCount(Long userId);
+
+    /**
+     * 更新线索相关的跟进信息
+     *
+     * @param id                 线索 Id
+     * @param contactNextTime    下次联系时间
+     * @param contactLastContent 最后联系内容
+     */
+    void updateClueFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent);
 }

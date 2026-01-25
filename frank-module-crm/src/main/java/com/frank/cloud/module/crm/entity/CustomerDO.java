@@ -11,7 +11,6 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Data
 @ToString
@@ -54,7 +53,7 @@ public class CustomerDO extends BaseDO {
      * 下次联系时间
      */
     @TableField("contact_next_time")
-    private Date contactNextTime;
+    private LocalDateTime contactNextTime;
 
     /**
      * 负责人的用户 Id

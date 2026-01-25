@@ -1,9 +1,12 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.crm.entity.FollowUpRecordDO;
 import com.frank.cloud.module.crm.entity.bo.FollowUpCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.FollowUpRecordSaveReqVO;
+import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.FollowUpRecordMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
 import com.frank.cloud.module.crm.service.ClueService;
@@ -12,6 +15,8 @@ import com.frank.cloud.module.crm.service.ContractService;
 import com.frank.cloud.module.crm.service.CustomerService;
 import com.frank.cloud.module.crm.service.FollowUpRecordService;
 import com.frank.cloud.module.crm.service.PermissionService;
+import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
@@ -48,6 +53,52 @@ public class FollowUpRecordServiceImpl implements FollowUpRecordService {
     @Resource
     @Lazy
     private CustomerService customerService;
+
+    /**
+     * 创建跟进记录
+     *
+     * @param createReqVO 创建跟进记录请求
+     * @return 跟进记录 Id
+     */
+    @Override
+    @CrmPermission(bizTypeValue = "#createReqVO.bizType", bizId = "#createReqVO.bizId", level = CrmPermissionLevelEnum.WRITE)
+    public Long createFollowUpRecord(FollowUpRecordSaveReqVO createReqVO) {
+        // 1. 创建更进记录
+        FollowUpRecordDO record = BeanUtils.toBean(createReqVO, FollowUpRecordDO.class);
+        followUpRecordMapper.insert(record);
+
+        // 2. 更新 bizId 对应的记录
+        // 更新客户跟进信息
+        if (ObjUtil.equal(CrmBizTypeEnum.CRM_CUSTOMER.getType(), record.getBizType())) {
+            customerService.updateCustomerFollowUp(record.getBizId(), record.getNextTime(), record.getContent());
+        }
+        // 更新商机跟进信息
+        if (ObjUtil.equal(CrmBizTypeEnum.CRM_BUSINESS.getType(), record.getBizType())) {
+            businessService.updateBusinessFollowUp(record.getBizId(), record.getNextTime(), record.getContent());
+        }
+        // 更新线索跟进信息
+        if (ObjUtil.equal(CrmBizTypeEnum.CRM_CLUE.getType(), record.getBizType())) {
+            clueService.updateClueFollowUp(record.getBizId(), record.getNextTime(), record.getContent());
+        }
+        // 更新联系人跟进信息
+        if (ObjUtil.equal(CrmBizTypeEnum.CRM_CONTACT.getType(), record.getBizType())) {
+            contactService.updateContactFollowUp(record.getBizId(), record.getNextTime(), record.getContent());
+        }
+        // 更新合同跟进信息
+        if (ObjUtil.equal(CrmBizTypeEnum.CRM_CONTRACT.getType(), record.getBizType())) {
+            contractService.updateContractFollowUp(record.getBizId(), record.getNextTime(), record.getContent());
+        }
+
+        // 3.1 更新 contactIds 对应的记录，只更新 nextTime
+        if (CollUtil.isNotEmpty(createReqVO.getContactIds())) {
+            contactService.updateContactContactNextTime(createReqVO.getContactIds(), createReqVO.getNextTime());
+        }
+        // 3.2 需要更新 businessIds 对应的记录，只更新 nextTime
+        if (CollUtil.isNotEmpty(createReqVO.getBusinessIds())) {
+            businessService.updateBusinessContactNextTime(createReqVO.getBusinessIds(), createReqVO.getNextTime());
+        }
+        return record.getId();
+    }
 
     /**
      * 删除跟进

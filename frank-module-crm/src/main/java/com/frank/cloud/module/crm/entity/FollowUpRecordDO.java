@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ToString
@@ -53,7 +53,7 @@ public class FollowUpRecordDO extends BaseDO {
      * 下次联系时间
      */
     @TableField("next_time")
-    private Date nextTime;
+    private LocalDateTime nextTime;
 
     /**
      * 图片

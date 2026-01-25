@@ -2,11 +2,21 @@ package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.FollowUpRecordDO;
 import com.frank.cloud.module.crm.entity.bo.FollowUpCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.FollowUpRecordSaveReqVO;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 
 public interface FollowUpRecordService {
+
+    /**
+     * 创建跟进记录
+     *
+     * @param createReqVO 创建跟进记录请求
+     * @return 跟进记录 Id
+     */
+    Long createFollowUpRecord(@Valid FollowUpRecordSaveReqVO createReqVO);
 
     /**
      * 删除跟进

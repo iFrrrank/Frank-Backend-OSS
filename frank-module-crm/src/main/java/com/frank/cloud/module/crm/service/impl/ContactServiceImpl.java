@@ -31,11 +31,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_DELETE_FAIL_CONTRACT_LINK_EXISTS;
@@ -45,6 +47,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CR
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_FOLLOW_UP_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_FOLLOW_UP_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TYPE;
@@ -327,6 +331,40 @@ public class ContactServiceImpl implements ContactService {
         for (ContactDO contact : contacts) {
             receiveContactLog(contact, ownerUserId);
         }
+    }
+
+    /**
+     * 更新联系人相关跟进信息
+     *
+     * @param id                 联系人 Id
+     * @param contactNextTime    下次联系时间
+     * @param contactLastContent 最后联系内容
+     */
+    @Override
+    @LogRecord(type = CRM_CONTACT_TYPE, subType = CRM_CONTACT_FOLLOW_UP_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CONTACT_FOLLOW_UP_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateContactFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent) {
+        // 1. 校验存在
+        ContactDO contact = validateContactExists(id);
+
+        // 2. 更新联系人的跟进信息
+        contactMapper.updateById(new ContactDO().setId(id).setContactNextTime(contactNextTime)
+                .setContactLastTime(LocalDateTime.now()).setContactLastContent(contactLastContent));
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("contactName", contact.getName());
+    }
+
+    /**
+     * 更新联系人的下次联系时间
+     *
+     * @param ids             联系人 Ids
+     * @param contactNextTime 下次联系时间
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#ids", level = CrmPermissionLevelEnum.WRITE)
+    public void updateContactContactNextTime(Collection<Long> ids, LocalDateTime contactNextTime) {
+        contactMapper.updateBatch(convertList(ids, id -> new ContactDO().setId(id).setContactNextTime(contactNextTime)));
     }
 
     /**

@@ -7,6 +7,7 @@ import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactTransferReqVO;
 
 import javax.validation.Valid;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -137,4 +138,21 @@ public interface ContactService {
      * @param ownerUserId 用户 Id
      */
     void updateOwnerUserIdByCustomerId(Long customerId, Long ownerUserId);
+
+    /**
+     * 更新联系人相关跟进信息
+     *
+     * @param id                 联系人 Id
+     * @param contactNextTime    下次联系时间
+     * @param contactLastContent 最后联系内容
+     */
+    void updateContactFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent);
+
+    /**
+     * 更新联系人的下次联系时间
+     *
+     * @param ids             联系人 Ids
+     * @param contactNextTime 下次联系时间
+     */
+    void updateContactContactNextTime(Collection<Long> ids, LocalDateTime contactNextTime);
 }
