@@ -39,6 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -56,6 +57,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_C
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_FOLLOW_UP_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_FOLLOW_UP_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TYPE;
@@ -380,6 +383,40 @@ public class BusinessServiceImpl implements BusinessService {
     @Override
     public List<BusinessDO> getBusinessListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId) {
         return businessMapper.selectListByCustomerIdOwnerUserId(customerId, ownerUserId);
+    }
+
+    /**
+     * 更新商机相关跟进信息
+     *
+     * @param id                 商机 Id
+     * @param contactNextTime    下次联系时间
+     * @param contactLastContent 最后联系内容
+     */
+    @Override
+    @LogRecord(type = CRM_BUSINESS_TYPE, subType = CRM_BUSINESS_FOLLOW_UP_SUB_TYPE, bizNo = "{{#id}}", success = CRM_BUSINESS_FOLLOW_UP_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateBusinessFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent) {
+        // 1. 校验存在
+        BusinessDO business = validateBusinessExists(id);
+
+        // 2. 更新联系人的跟进信息
+        businessMapper.updateById(new BusinessDO().setId(id).setFollowUpStatus(true).setContactNextTime(contactNextTime)
+                .setContactLastTime(LocalDateTime.now()));
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("businessName", business.getName());
+    }
+
+    /**
+     * 更新商机的下次联系时间
+     *
+     * @param ids             商机 Ids
+     * @param contactNextTime 下次联系时间
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#ids", level = CrmPermissionLevelEnum.WRITE)
+    public void updateBusinessContactNextTime(Collection<Long> ids, LocalDateTime contactNextTime) {
+        businessMapper.updateBatch(convertList(ids, id -> new BusinessDO().setId(id).setContactNextTime(contactNextTime)));
     }
 
     /**

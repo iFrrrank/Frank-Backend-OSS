@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -41,6 +42,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREAT
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_FOLLOW_UP_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_FOLLOW_UP_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSLATE_SUB_TYPE;
@@ -239,6 +242,27 @@ public class ClueServiceImpl implements ClueService {
     @Override
     public Long getFollowClueCount(Long userId) {
         return clueMapper.selectCountByFollow(userId);
+    }
+
+    /**
+     * 更新线索相关的跟进信息
+     *
+     * @param id                 线索 Id
+     * @param contactNextTime    下次联系时间
+     * @param contactLastContent 最后联系内容
+     */
+    @Override
+    @LogRecord(type = CRM_CLUE_TYPE, subType = CRM_CLUE_FOLLOW_UP_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CLUE_FOLLOW_UP_SUCCESS)
+    public void updateClueFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent) {
+        // 校验线索是否存在
+        ClueDO oldClue = validateClueExists(id);
+
+        // 更新线索
+        clueMapper.updateById(new ClueDO().setId(id).setFollowUpStatus(true).setContactNextTime(contactNextTime)
+                .setContactLastTime(LocalDateTime.now()).setContactLastContent(contactLastContent));
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("clueName", oldClue.getName());
     }
 
     /**

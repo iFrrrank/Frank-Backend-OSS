@@ -12,6 +12,7 @@ import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerTransferReqVO;
 
 import javax.validation.Valid;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -175,4 +176,13 @@ public interface CustomerService {
      * @param isReceive   是否领取
      */
     void receiveCustomer(List<Long> ids, Long ownerUserId, Boolean isReceive);
+
+    /**
+     * 更新客户相关的跟进信息
+     *
+     * @param id                 客户 Id
+     * @param contactNextTime    下次联系时间
+     * @param contactLastContent 最后联系内容
+     */
+    void updateCustomerFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent);
 }

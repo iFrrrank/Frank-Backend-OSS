@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ToString
@@ -41,7 +41,7 @@ public class ClueDO extends BaseDO {
      * 最后跟进时间
      */
     @TableField("contact_last_time")
-    private Date contactLastTime;
+    private LocalDateTime contactLastTime;
 
     /**
      * 最后跟进内容
@@ -53,7 +53,7 @@ public class ClueDO extends BaseDO {
      * 下次联系时间
      */
     @TableField("contact_next_time")
-    private Date contactNextTime;
+    private LocalDateTime contactNextTime;
 
     /**
      * 负责人的用户 Id

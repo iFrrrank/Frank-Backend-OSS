@@ -19,7 +19,7 @@ import java.util.List;
 public class BusinessRespVO {
 
     @Schema(description = "商机 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("编号")
+    @ExcelProperty("商机 Id")
     private Long id;
 
     @Schema(description = "商机名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank")

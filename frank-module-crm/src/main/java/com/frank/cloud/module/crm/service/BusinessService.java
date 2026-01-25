@@ -12,6 +12,7 @@ import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
 
 import javax.validation.Valid;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -165,4 +166,21 @@ public interface BusinessService {
      * @return 商机列表
      */
     List<BusinessDO> getBusinessListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId);
+
+    /**
+     * 更新商机相关跟进信息
+     *
+     * @param id                 商机 Id
+     * @param contactNextTime    下次联系时间
+     * @param contactLastContent 最后联系内容
+     */
+    void updateBusinessFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent);
+
+    /**
+     * 更新商机的下次联系时间
+     *
+     * @param ids             商机 Ids
+     * @param contactNextTime 下次联系时间
+     */
+    void updateBusinessContactNextTime(Collection<Long> ids, LocalDateTime contactNextTime);
 }

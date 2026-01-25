@@ -10,6 +10,7 @@ import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContractTransferReqVO;
 
 import javax.validation.Valid;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ContractService {
@@ -145,4 +146,13 @@ public interface ContractService {
      * @return 合同列表
      */
     List<ContractDO> getContractListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId);
+
+    /**
+     * 更新合同相关的更进信息
+     *
+     * @param id                 合同 Id
+     * @param contactNextTime    下次联系时间
+     * @param contactLastContent 最后联系内容
+     */
+    void updateContractFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent);
 }
