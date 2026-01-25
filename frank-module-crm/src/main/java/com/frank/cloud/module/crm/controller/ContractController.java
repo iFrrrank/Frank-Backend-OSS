@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
@@ -152,6 +153,20 @@ public class ContractController {
     @PreAuthorize("@ss.hasPermission('crm:contract:query')")
     public CommonResult<PageResult<ContractRespVO>> getContractPage(@Valid ContractPageReqVO pageVO) {
         PageResult<ContractDO> pageResult = contractService.getContractPage(pageVO, getLoginUserId());
+        return success(BeanUtils.toBean(pageResult, ContractRespVO.class).setList(buildContractDetailList(pageResult.getList())));
+    }
+
+    /**
+     * 获取指定客户的合同分页列表
+     *
+     * @param pageVO 合同分页请求
+     * @return 合同分页列表
+     */
+    @GetMapping("/page-by-customer")
+    @Operation(summary = "获取指定客户的合同分页列表")
+    public CommonResult<PageResult<ContractRespVO>> getContractPageByCustomer(@Valid ContractPageReqVO pageVO) {
+        Assert.notNull(pageVO.getCustomerId(), "客户编号不能为空");
+        PageResult<ContractDO> pageResult = contractService.getContractPageByCustomerId(pageVO);
         return success(BeanUtils.toBean(pageResult, ContractRespVO.class).setList(buildContractDetailList(pageResult.getList())));
     }
 

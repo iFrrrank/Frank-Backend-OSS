@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.mapper;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.frank.cloud.module.crm.entity.ContractConfigDO;
 import com.frank.cloud.module.crm.entity.ContractDO;
@@ -53,5 +54,15 @@ public interface ContractMapper extends BaseMapperX<ContractDO> {
             query.eq(ContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus()).lt(ContractDO::getEndTime, endOfToday);
         }
         return selectJoinPage(pageReqVO, ContractDO.class, query);
+    }
+
+    default PageResult<ContractDO> selectPageByCustomerId(ContractPageReqVO pageReqVO) {
+        return selectPage(pageReqVO, new LambdaQueryWrapperX<ContractDO>()
+                .eq(ContractDO::getCustomerId, pageReqVO.getCustomerId())
+                .likeIfPresent(ContractDO::getNo, pageReqVO.getNo())
+                .likeIfPresent(ContractDO::getName, pageReqVO.getName())
+                .eqIfPresent(ContractDO::getCustomerId, pageReqVO.getCustomerId())
+                .eqIfPresent(ContractDO::getBusinessId, pageReqVO.getBusinessId())
+                .orderByDesc(ContractDO::getId));
     }
 }

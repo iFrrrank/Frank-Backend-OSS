@@ -11,6 +11,7 @@ import com.frank.cloud.module.api.BpmProcessInstanceApi;
 import com.frank.cloud.module.crm.entity.ContractConfigDO;
 import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ContractProductDO;
+import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.ContractPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
@@ -275,6 +276,19 @@ public class ContractServiceImpl implements ContractService {
     @Override
     public List<ContractProductDO> getContractProductListByContractId(Long contactId) {
         return contractProductMapper.selectListByContractId(contactId);
+    }
+
+    /**
+     * 获取指定客户的合同分页列表
+     * 数据权限：基于 {@link CustomerDO} 读取
+     *
+     * @param pageReqVO 合同分页请求
+     * @return 合同分页列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageReqVO.customerId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<ContractDO> getContractPageByCustomerId(ContractPageReqVO pageReqVO) {
+        return contractMapper.selectPageByCustomerId(pageReqVO);
     }
 
     /**
