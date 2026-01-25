@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.PermissionDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
 import com.frank.cloud.module.crm.entity.vo.PermissionSaveReqVO;
@@ -75,6 +76,15 @@ public interface PermissionService {
      * @param userId 用户 Id
      */
     void deleteSelfPermission(Long id, Long userId);
+
+    /**
+     * 通过数据类型获取数据权限列表
+     *
+     * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}
+     * @param bizId   数据编号，关联 {@link CrmBizTypeEnum} 对应模块 DO#getId()
+     * @return Crm 数据权限列表
+     */
+    List<PermissionDO> getPermissionListByBiz(Integer bizType, Long bizId);
 
     /**
      * 数据权限转移
