@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.ip.utils.AreaUtils;
@@ -11,6 +12,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.vo.ContactPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactRespVO;
 import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
 import com.frank.cloud.module.crm.service.ContactBusinessService;
@@ -137,6 +139,20 @@ public class ContactController {
         List<ContactDO> list = contactService.getContactList(getLoginUserId());
         // 只返回 id、name 字段
         return success(convertList(list, contact -> new ContactRespVO().setId(contact.getId()).setName(contact.getName()).setCustomerId(contact.getCustomerId())));
+    }
+
+    /**
+     * 获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @return 联系人分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取联系人分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:contact:query')")
+    public CommonResult<PageResult<ContactRespVO>> getContactPage(@Valid ContactPageReqVO pageVO) {
+        PageResult<ContactDO> pageResult = contactService.getContactPage(pageVO, getLoginUserId());
+        return success(new PageResult<>(buildContactDetailList(pageResult.getList()), pageResult.getTotal()));
     }
 
     /**

@@ -1,6 +1,8 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.ContactDO;
+import com.frank.cloud.module.crm.entity.vo.ContactPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
 
 import javax.validation.Valid;
@@ -75,4 +77,13 @@ public interface ContactService {
      * @return 联系人列表
      */
     List<ContactDO> getContactList(Long userId);
+
+    /**
+     * 获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @param userId 用户 Id
+     * @return 联系人分页列表
+     */
+    PageResult<ContactDO> getContactPage(@Valid ContactPageReqVO pageVO, Long userId);
 }

@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ContactDO;
@@ -204,6 +205,18 @@ public class ContactServiceImpl implements ContactService {
         // 不分页
         reqVO.setPageSize(PAGE_SIZE_NONE);
         return contactMapper.selectPage(reqVO, userId).getList();
+    }
+
+    /**
+     * 获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @param userId 用户 Id
+     * @return 联系人分页列表
+     */
+    @Override
+    public PageResult<ContactDO> getContactPage(ContactPageReqVO pageVO, Long userId) {
+        return contactMapper.selectPage(pageVO, userId);
     }
 
     /**
