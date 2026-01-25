@@ -307,6 +307,17 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
+     * 获取分配给我、待跟进的线索数量的客户数量
+     *
+     * @param userId 用户 Id
+     * @return 提醒数量
+     */
+    @Override
+    public Long getFollowCustomerCount(Long userId) {
+        return customerMapper.selectCountByFollow(userId);
+    }
+
+    /**
      * 初始化客户的通用字段
      *
      * @param customer    客户信息

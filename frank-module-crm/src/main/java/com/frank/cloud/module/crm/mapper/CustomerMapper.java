@@ -6,6 +6,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
+import com.frank.cloud.module.crm.entity.ClueDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
@@ -106,6 +107,15 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
         LocalDateTime beginOfToday = LocalDateTimeUtil.beginOfDay(LocalDateTime.now());
         LocalDateTime endOfToday = LocalDateTimeUtil.endOfDay(LocalDateTime.now());
         query.between(CustomerDO::getContactNextTime, beginOfToday, endOfToday);
+        return selectCount(query);
+    }
+
+    default Long selectCountByFollow(Long ownerUserId) {
+        MPJLambdaWrapperX<CustomerDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CUSTOMER.getType(), CustomerDO::getId, ownerUserId, CrmSceneTypeEnum.OWNER.getType());
+        // 未跟进
+        query.eq(ClueDO::getFollowUpStatus, false);
         return selectCount(query);
     }
 }

@@ -202,6 +202,18 @@ public class CustomerController {
     }
 
     /**
+     * 获取分配给我、待跟进的线索数量的客户数量
+     *
+     * @return 客户数量
+     */
+    @GetMapping("/follow-count")
+    @Operation(summary = "获取分配给我、待跟进的线索数量的客户数量")
+    @PreAuthorize("@ss.hasPermission('crm:customer:query')")
+    public CommonResult<Long> getFollowCustomerCount() {
+        return success(customerService.getFollowCustomerCount(getLoginUserId()));
+    }
+
+    /**
      * 构建客户详情
      *
      * @param customer 客户

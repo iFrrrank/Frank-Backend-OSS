@@ -121,4 +121,12 @@ public interface CustomerService {
      * @return 客户数量
      */
     Long getTodayContactCustomerCount(Long userId);
+
+    /**
+     * 获取分配给我、待跟进的线索数量的客户数量
+     *
+     * @param userId 用户 Id
+     * @return 提醒数量
+     */
+    Long getFollowCustomerCount(Long userId);
 }
