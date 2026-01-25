@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.MoneyUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -38,6 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -330,6 +332,31 @@ public class BusinessServiceImpl implements BusinessService {
     @Override
     public Long getBusinessCountByStatusTypeId(Long statusTypeId) {
         return businessMapper.selectCountByStatusTypeId(statusTypeId);
+    }
+
+    /**
+     * 校验商机是否有效
+     *
+     * @param id 商机 Id
+     * @return 商机
+     */
+    @Override
+    public BusinessDO validateBusiness(Long id) {
+        return validateBusinessExists(id);
+    }
+
+    /**
+     * 获取商机列表
+     *
+     * @param ids 商机 Ids
+     * @return 商机列表
+     */
+    @Override
+    public List<BusinessDO> getBusinessList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return businessMapper.selectByIds(ids);
     }
 
     /**

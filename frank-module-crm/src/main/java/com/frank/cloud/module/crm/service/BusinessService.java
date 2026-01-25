@@ -12,7 +12,11 @@ import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface BusinessService {
 
@@ -118,4 +122,30 @@ public interface BusinessService {
      * @return 商机数量
      */
     Long getBusinessCountByStatusTypeId(Long statusTypeId);
+
+    /**
+     * 校验商机是否有效
+     *
+     * @param id 商机 Id
+     * @return 商机
+     */
+    BusinessDO validateBusiness(Long id);
+
+    /**
+     * 获取商机 Map
+     *
+     * @param ids 商机 Ids
+     * @return 商机 Map
+     */
+    default Map<Long, BusinessDO> getBusinessMap(Collection<Long> ids) {
+        return convertMap(getBusinessList(ids), BusinessDO::getId);
+    }
+
+    /**
+     * 获取商机列表
+     *
+     * @param ids 商机 Ids
+     * @return 商机列表
+     */
+    List<BusinessDO> getBusinessList(Collection<Long> ids);
 }
