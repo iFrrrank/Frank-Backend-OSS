@@ -2,7 +2,9 @@ package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +12,24 @@ import java.util.Map;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface CustomerService {
+
+    /**
+     * 创建客户
+     *
+     * @param createReqVO 创建客户请求
+     * @param userId      用户编号
+     * @return 客户 Id
+     */
+    Long createCustomer(@Valid CustomerSaveReqVO createReqVO, Long userId);
+
+    /**
+     * 创建客户
+     *
+     * @param customerCreateReq 创建客户请求
+     * @param userId            用户 Id
+     * @return 客户 Id
+     */
+    Long createCustomer(CustomerCreateReqBO customerCreateReq, Long userId);
 
     /**
      * 获取客户详情
@@ -43,13 +63,4 @@ public interface CustomerService {
      * @return 客户列表
      */
     List<CustomerDO> getCustomerList(Collection<Long> ids);
-
-    /**
-     * 创建客户
-     *
-     * @param customerCreateReq 创建客户请求
-     * @param userId            用户 Id
-     * @return 客户 Id
-     */
-    Long createCustomer(CustomerCreateReqBO customerCreateReq, Long userId);
 }

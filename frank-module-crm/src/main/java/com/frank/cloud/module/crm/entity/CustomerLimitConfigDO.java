@@ -51,5 +51,5 @@ public class CustomerLimitConfigDO extends BaseDO {
      * 成交客户是否占有拥有客户数（当 type = 1 时）
      */
     @TableField("deal_count_enabled")
-    private Byte dealCountEnabled;
+    private Boolean dealCountEnabled;
 }

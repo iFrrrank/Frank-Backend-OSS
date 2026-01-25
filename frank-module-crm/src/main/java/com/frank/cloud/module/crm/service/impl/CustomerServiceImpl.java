@@ -4,8 +4,10 @@ import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.CustomerLimitConfigDO;
 import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.CustomerMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -34,6 +36,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_C
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER_EXCEED_LIMIT;
+import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_OWNER_LIMIT;
 
 @Service
 public class CustomerServiceImpl implements CustomerService {
@@ -65,6 +69,58 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Resource
     private AdminUserApi adminUserApi;
+
+    /**
+     * 创建客户
+     *
+     * @param createReqVO 创建客户请求
+     * @param userId      用户编号
+     * @return 客户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_CREATE_SUB_TYPE, bizNo = "{{#customer.id}}", success = CRM_CUSTOMER_CREATE_SUCCESS)
+    public Long createCustomer(CustomerSaveReqVO createReqVO, Long userId) {
+        createReqVO.setId(null);
+        // 1. 校验拥有客户是否到达上限
+        validateCustomerExceedOwnerLimit(createReqVO.getOwnerUserId(), 1);
+
+        // 2. 插入客户
+        CustomerDO customer = initCustomer(createReqVO, userId);
+        customerMapper.insert(customer);
+
+        // 3. 创建数据权限
+        permissionService.createPermission(new PermissionCreateReqBO().setBizType(CrmBizTypeEnum.CRM_CUSTOMER.getType())
+                .setBizId(customer.getId()).setUserId(userId).setLevel(CrmPermissionLevelEnum.OWNER.getLevel())); // 设置当前操作的人为负责人
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("customer", customer);
+        return customer.getId();
+    }
+
+    /**
+     * 创建客户
+     *
+     * @param customerCreateReq 创建客户请求
+     * @param userId            用户 Id
+     * @return 客户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_CREATE_SUB_TYPE, bizNo = "{{#customer.id}}", success = CRM_CUSTOMER_CREATE_SUCCESS)
+    public Long createCustomer(CustomerCreateReqBO customerCreateReq, Long userId) {
+        // 1. 插入客户
+        CustomerDO customer = initCustomer(customerCreateReq, userId);
+        customerMapper.insert(customer);
+
+        // 2. 创建数据权限
+        permissionService.createPermission(new PermissionCreateReqBO().setBizType(CrmBizTypeEnum.CRM_CUSTOMER.getType())
+                .setBizId(customer.getId()).setUserId(userId).setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("customer", customer);
+        return customer.getId();
+    }
 
     /**
      * 获取客户详情
@@ -128,26 +184,23 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
-     * 创建客户
+     * 校验用户拥有的客户数量是否到达上限
      *
-     * @param customerCreateReq 创建客户请求
-     * @param userId            用户 Id
-     * @return 客户 Id
+     * @param userId   用户 Id
+     * @param newCount 附加数量
      */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_CREATE_SUB_TYPE, bizNo = "{{#customer.id}}", success = CRM_CUSTOMER_CREATE_SUCCESS)
-    public Long createCustomer(CustomerCreateReqBO customerCreateReq, Long userId) {
-        // 1. 插入客户
-        CustomerDO customer = initCustomer(customerCreateReq, userId);
-        customerMapper.insert(customer);
-
-        // 2. 创建数据权限
-        permissionService.createPermission(new PermissionCreateReqBO().setBizType(CrmBizTypeEnum.CRM_CUSTOMER.getType())
-                .setBizId(customer.getId()).setUserId(userId).setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
-
-        // 3. 记录操作日志上下文
-        LogRecordContext.putVariable("customer", customer);
-        return customer.getId();
+    private void validateCustomerExceedOwnerLimit(Long userId, int newCount) {
+        List<CustomerLimitConfigDO> limitConfigs = customerLimitConfigService.getCustomerLimitConfigListByUserId(CUSTOMER_OWNER_LIMIT.getType(), userId);
+        if (CollUtil.isEmpty(limitConfigs)) {
+            return;
+        }
+        Long ownerCount = customerMapper.selectCountByDealStatusAndOwnerUserId(null, userId);
+        Long dealOwnerCount = customerMapper.selectCountByDealStatusAndOwnerUserId(true, userId);
+        limitConfigs.forEach(limitConfig -> {
+            long nowCount = limitConfig.getDealCountEnabled() ? ownerCount : ownerCount - dealOwnerCount;
+            if (nowCount + newCount > limitConfig.getMaxCount()) {
+                throw exception(CUSTOMER_OWNER_EXCEED_LIMIT);
+            }
+        });
     }
 }
