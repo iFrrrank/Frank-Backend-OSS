@@ -1,8 +1,11 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.ContractDO;
+import com.frank.cloud.module.crm.entity.ContractProductDO;
 import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface ContractService {
 
@@ -30,6 +33,14 @@ public interface ContractService {
     void deleteContract(Long id);
 
     /**
+     * 获取合同
+     *
+     * @param id 合同 Id
+     * @return 合同
+     */
+    ContractDO getContract(Long id);
+
+    /**
      * 通过商机 Id 获取关联客户的合同数量
      *
      * @param businessId 商机 Id
@@ -44,4 +55,12 @@ public interface ContractService {
      * @return 合同数量
      */
     Long getContractCountByContactId(Long contactId);
+
+    /**
+     * 通过合同 Id 获取合同的产品列表
+     *
+     * @param contactId 合同 Id
+     * @return 产品列表
+     */
+    List<ContractProductDO> getContractProductListByContractId(Long contactId);
 }

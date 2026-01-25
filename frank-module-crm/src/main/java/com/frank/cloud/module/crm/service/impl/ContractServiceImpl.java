@@ -205,6 +205,18 @@ public class ContractServiceImpl implements ContractService {
     }
 
     /**
+     * 获取合同
+     *
+     * @param id 合同 Id
+     * @return 合同
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTRACT, bizId = "#id", level = CrmPermissionLevelEnum.READ)
+    public ContractDO getContract(Long id) {
+        return contractMapper.selectById(id);
+    }
+
+    /**
      * 通过商机 Id 获取关联客户的合同数量
      *
      * @param businessId 商机 Id
@@ -224,6 +236,17 @@ public class ContractServiceImpl implements ContractService {
     @Override
     public Long getContractCountByContactId(Long contactId) {
         return contractMapper.selectCountByContactId(contactId);
+    }
+
+    /**
+     * 通过合同 Id 获取合同的产品列表
+     *
+     * @param contactId 合同 Id
+     * @return 产品列表
+     */
+    @Override
+    public List<ContractProductDO> getContractProductListByContractId(Long contactId) {
+        return contractProductMapper.selectListByContractId(contactId);
     }
 
     /**

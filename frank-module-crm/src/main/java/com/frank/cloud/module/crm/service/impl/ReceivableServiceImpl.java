@@ -12,6 +12,9 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.Map;
 
 @Service
 public class ReceivableServiceImpl implements ReceivableService {
@@ -52,5 +55,16 @@ public class ReceivableServiceImpl implements ReceivableService {
     @Override
     public Long getReceivableCountByContractId(Long contractId) {
         return receivableMapper.selectCountByContractId(contractId);
+    }
+
+    /**
+     * 获取合同已回款金额 Map
+     *
+     * @param contractIds 合同 Ids
+     * @return 回款金额 Map
+     */
+    @Override
+    public Map<Long, BigDecimal> getReceivablePriceMapByContractId(Collection<Long> contractIds) {
+        return receivableMapper.selectReceivablePriceMapByContractId(contractIds);
     }
 }
