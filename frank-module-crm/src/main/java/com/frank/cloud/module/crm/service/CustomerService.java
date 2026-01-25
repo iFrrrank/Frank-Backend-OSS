@@ -1,7 +1,9 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 
 import javax.validation.Valid;
@@ -85,4 +87,13 @@ public interface CustomerService {
      * @return 客户列表
      */
     List<CustomerDO> getCustomerList(Collection<Long> ids);
+
+    /**
+     * 获取客户分页列表
+     *
+     * @param pageReqVO 客户分页请求
+     * @param userId    用户 Id
+     * @return 客户分页列表
+     */
+    PageResult<CustomerDO> getCustomerPage(CustomerPageReqVO pageReqVO, Long userId);
 }

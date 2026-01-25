@@ -2,12 +2,14 @@ package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.CustomerLimitConfigDO;
 import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.CustomerMapper;
@@ -243,6 +245,18 @@ public class CustomerServiceImpl implements CustomerService {
             return Collections.emptyList();
         }
         return customerMapper.selectByIds(ids);
+    }
+
+    /**
+     * 获取客户分页列表
+     *
+     * @param pageReqVO 客户分页请求
+     * @param userId    用户 Id
+     * @return 客户分页列表
+     */
+    @Override
+    public PageResult<CustomerDO> getCustomerPage(CustomerPageReqVO pageReqVO, Long userId) {
+        return customerMapper.selectPage(pageReqVO, userId);
     }
 
     /**

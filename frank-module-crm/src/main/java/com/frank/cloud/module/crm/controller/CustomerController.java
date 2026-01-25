@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.controller;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
@@ -15,6 +16,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
+import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 import com.frank.cloud.module.crm.service.CustomerPoolConfigService;
@@ -138,6 +140,25 @@ public class CustomerController {
         CustomerDO customer = customerService.getCustomer(id);
         // 2. 拼接数据
         return success(buildCustomerDetail(customer));
+    }
+
+    /**
+     * 获取客户分页列表
+     *
+     * @param pageVO 客户分页请求
+     * @return 客户分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取客户分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:customer:query')")
+    public CommonResult<PageResult<CustomerRespVO>> getCustomerPage(@Valid CustomerPageReqVO pageVO) {
+        // 1. 查询客户分页
+        PageResult<CustomerDO> pageResult = customerService.getCustomerPage(pageVO, getLoginUserId());
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(PageResult.empty(pageResult.getTotal()));
+        }
+        // 2. 拼接数据
+        return success(new PageResult<>(buildCustomerDetailList(pageResult.getList()), pageResult.getTotal()));
     }
 
     /**
