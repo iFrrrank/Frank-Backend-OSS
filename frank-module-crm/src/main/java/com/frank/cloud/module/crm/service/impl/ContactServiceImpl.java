@@ -8,9 +8,11 @@ import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ContactBusinessDO;
 import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
 import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContactTransferReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ContactMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -42,6 +44,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CR
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUCCESS;
@@ -247,6 +251,29 @@ public class ContactServiceImpl implements ContactService {
             return PageResult.empty();
         }
         return contactMapper.selectPageByBusinessId(pageVO, convertSet(contactBusinessList, ContactBusinessDO::getContactId));
+    }
+
+    /**
+     * 联系人转移
+     *
+     * @param reqVO  联系人转移请求
+     * @param userId 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CONTACT_TYPE, subType = CRM_CONTACT_TRANSFER_SUB_TYPE, bizNo = "{{#reqVO.id}}", success = CRM_CONTACT_TRANSFER_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER)
+    public void transferContact(ContactTransferReqVO reqVO, Long userId) {
+        // 1 校验联系人是否存在
+        ContactDO contact = validateContactExists(reqVO.getId());
+
+        // 2.1 数据权限转移
+        permissionService.transferPermission(new PermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CONTACT.getType(), reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+        // 2.2 设置新的负责人
+        contactMapper.updateById(new ContactDO().setId(reqVO.getId()).setOwnerUserId(reqVO.getNewOwnerUserId()));
+
+        // 3. 记录转移日志
+        LogRecordContext.putVariable("contact", contact);
     }
 
     /**

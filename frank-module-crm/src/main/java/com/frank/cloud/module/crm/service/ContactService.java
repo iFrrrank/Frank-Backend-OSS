@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.vo.ContactPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContactTransferReqVO;
 
 import javax.validation.Valid;
 import java.util.Collection;
@@ -102,4 +103,12 @@ public interface ContactService {
      * @return 联系人分页列表
      */
     PageResult<ContactDO> getContactPageByBusinessId(@Valid ContactPageReqVO pageVO);
+
+    /**
+     * 联系人转移
+     *
+     * @param reqVO  联系人转移请求
+     * @param userId 用户 Id
+     */
+    void transferContact(@Valid ContactTransferReqVO reqVO, Long userId);
 }

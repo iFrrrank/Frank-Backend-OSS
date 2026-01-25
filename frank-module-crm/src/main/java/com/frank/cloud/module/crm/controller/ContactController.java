@@ -18,6 +18,7 @@ import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.vo.ContactPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactRespVO;
 import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContactTransferReqVO;
 import com.frank.cloud.module.crm.service.ContactBusinessService;
 import com.frank.cloud.module.crm.service.ContactService;
 import com.frank.cloud.module.crm.service.CustomerService;
@@ -205,6 +206,20 @@ public class ContactController {
         exportReqVO.setPageNo(PAGE_SIZE_NONE);
         List<ContactDO> list = contactService.getContactPage(exportReqVO, getLoginUserId()).getList();
         ExcelUtils.write(response, "联系人.xls", "数据", ContactRespVO.class, buildContactDetailList(list));
+    }
+
+    /**
+     * 联系人转移
+     *
+     * @param reqVO 联系人转移请求
+     * @return 联系人转移是否成功
+     */
+    @PutMapping("/transfer")
+    @Operation(summary = "联系人转移")
+    @PreAuthorize("@ss.hasPermission('crm:contact:update')")
+    public CommonResult<Boolean> transferContact(@Valid @RequestBody ContactTransferReqVO reqVO) {
+        contactService.transferContact(reqVO, getLoginUserId());
+        return success(true);
     }
 
     /**
