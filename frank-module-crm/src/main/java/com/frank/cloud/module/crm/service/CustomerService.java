@@ -3,6 +3,9 @@ package com.frank.cloud.module.crm.service;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 
@@ -129,4 +132,13 @@ public interface CustomerService {
      * @return 提醒数量
      */
     Long getFollowCustomerCount(Long userId);
+
+    /**
+     * 批量导入客户
+     *
+     * @param importCustomers 导入客户列表
+     * @param importReqVO     导入客户请求
+     * @return 导入客户结果
+     */
+    CustomerImportRespVO importCustomerList(List<CustomerImportExcelVO> importCustomers, CustomerImportReqVO importReqVO);
 }

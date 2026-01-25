@@ -3,6 +3,9 @@ package com.frank.cloud.module.crm.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
@@ -11,6 +14,9 @@ import com.frank.cloud.module.crm.entity.CustomerLimitConfigDO;
 import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
 import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
@@ -34,22 +40,30 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_CREATE_NAME_NOT_NULL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_DELETE_FAIL_HAVE_REFERENCE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_IMPORT_LIST_IS_EMPTY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NAME_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER_EXCEED_LIMIT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_DEAL_STATUS_FAIL;
@@ -318,6 +332,75 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
+     * 批量导入客户
+     *
+     * @param importCustomers 导入客户列表
+     * @param importReqVO     导入客户请求
+     * @return 导入客户结果
+     */
+    @Override
+    public CustomerImportRespVO importCustomerList(List<CustomerImportExcelVO> importCustomers, CustomerImportReqVO importReqVO) {
+        // 校验非空
+        importCustomers = filterList(importCustomers, item -> Objects.nonNull(item.getName()));
+        if (CollUtil.isEmpty(importCustomers)) {
+            throw exception(CUSTOMER_IMPORT_LIST_IS_EMPTY);
+        }
+
+        // 逐条处理
+        CustomerImportRespVO respVO = CustomerImportRespVO.builder().createCustomerNames(new ArrayList<>()).updateCustomerNames(new ArrayList<>()).failureCustomerNames(new LinkedHashMap<>()).build();
+        importCustomers.forEach(importCustomer -> {
+            // 校验，判断是否有不符合的原因
+            try {
+                validateCustomerForCreate(importCustomer);
+            } catch (ServiceException ex) {
+                respVO.getFailureCustomerNames().put(importCustomer.getName(), ex.getMessage());
+                return;
+            }
+            // 情况一：判断如果不存在，在进行插入
+            CustomerDO existCustomer = customerMapper.selectByCustomerName(importCustomer.getName());
+            if (existCustomer == null) {
+                // 1.1 插入客户信息
+                CustomerDO customer = initCustomer(importCustomer, importReqVO.getOwnerUserId());
+                customerMapper.insert(customer);
+                respVO.getCreateCustomerNames().add(importCustomer.getName());
+                // 1.2 创建数据权限
+                if (importReqVO.getOwnerUserId() != null) {
+                    permissionService.createPermission(new PermissionCreateReqBO().setBizType(CrmBizTypeEnum.CRM_CUSTOMER.getType())
+                            .setBizId(customer.getId()).setUserId(importReqVO.getOwnerUserId()).setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
+                }
+                // 1.3 记录操作日志
+                getSelf().importCustomerLog(customer, false);
+                return;
+            }
+
+            // 情况二：如果存在，判断是否允许更新
+            if (!importReqVO.getUpdateSupport()) {
+                respVO.getFailureCustomerNames().put(importCustomer.getName(), StrUtil.format(CUSTOMER_NAME_EXISTS.getMsg(), importCustomer.getName()));
+                return;
+            }
+            // 2.1 更新客户信息
+            CustomerDO updateCustomer = BeanUtils.toBean(importCustomer, CustomerDO.class).setId(existCustomer.getId());
+            customerMapper.updateById(updateCustomer);
+            respVO.getUpdateCustomerNames().add(importCustomer.getName());
+            // 2.2 记录操作日志
+            getSelf().importCustomerLog(updateCustomer, true);
+        });
+        return respVO;
+    }
+
+    /**
+     * 记录导入客户时的操作日志
+     *
+     * @param customer 客户信息
+     * @param isUpdate 客户信息是否更新成功
+     */
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_IMPORT_SUB_TYPE, bizNo = "{{#customer.id}}", success = CRM_CUSTOMER_IMPORT_SUCCESS)
+    public void importCustomerLog(CustomerDO customer, boolean isUpdate) {
+        LogRecordContext.putVariable("customer", customer);
+        LogRecordContext.putVariable("isUpdate", isUpdate);
+    }
+
+    /**
      * 初始化客户的通用字段
      *
      * @param customer    客户信息
@@ -378,5 +461,26 @@ public class CustomerServiceImpl implements CustomerService {
         if (contractService.getContractCountByCustomerId(id) > 0) {
             throw exception(CUSTOMER_DELETE_FAIL_HAVE_REFERENCE, CrmBizTypeEnum.CRM_CONTRACT.getName());
         }
+    }
+
+    /**
+     * 校验客户是否用于创建
+     *
+     * @param importCustomer 导入客户请求
+     */
+    private void validateCustomerForCreate(CustomerImportExcelVO importCustomer) {
+        // 校验客户名称不能为空
+        if (StrUtil.isEmptyIfStr(importCustomer.getName())) {
+            throw exception(CUSTOMER_CREATE_NAME_NOT_NULL);
+        }
+    }
+
+    /**
+     * 获取自身的代理对象，解决 AOP 生效问题
+     *
+     * @return 自己
+     */
+    private CustomerServiceImpl getSelf() {
+        return SpringUtil.getBean(getClass());
     }
 }

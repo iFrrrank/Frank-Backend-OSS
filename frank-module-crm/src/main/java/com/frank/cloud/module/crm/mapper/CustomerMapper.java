@@ -118,4 +118,8 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
         query.eq(ClueDO::getFollowUpStatus, false);
         return selectCount(query);
     }
+
+    default CustomerDO selectByCustomerName(String name) {
+        return selectOne(CustomerDO::getName, name);
+    }
 }

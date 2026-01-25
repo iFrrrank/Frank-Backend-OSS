@@ -19,6 +19,8 @@ import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
@@ -276,6 +278,21 @@ public class CustomerController {
         );
         // 输出
         ExcelUtils.write(response, "客户导入模板.xls", "客户列表", CustomerImportExcelVO.class, list);
+    }
+
+    /**
+     * 导入客户
+     *
+     * @param importReqVO 导入客户请求
+     * @return 导入客户响应
+     * @throws Exception 导入客户异常
+     */
+    @PostMapping("/import")
+    @Operation(summary = "导入客户")
+    @PreAuthorize("@ss.hasPermission('crm:customer:import')")
+    public CommonResult<CustomerImportRespVO> importExcel(@Valid CustomerImportReqVO importReqVO) throws Exception {
+        List<CustomerImportExcelVO> list = ExcelUtils.read(importReqVO.getFile(), CustomerImportExcelVO.class);
+        return success(customerService.importCustomerList(list, importReqVO));
     }
 
     /**
