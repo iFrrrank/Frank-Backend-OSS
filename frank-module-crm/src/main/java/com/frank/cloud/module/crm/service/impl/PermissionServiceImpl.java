@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
@@ -12,6 +13,7 @@ import com.frank.cloud.module.crm.entity.PermissionDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
 import com.frank.cloud.module.crm.entity.vo.PermissionSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.PermissionUpdateReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.PermissionMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -117,6 +119,21 @@ public class PermissionServiceImpl implements PermissionService {
         // 2. 创建
         List<PermissionDO> permissions = BeanUtils.toBean(createReqBOs, PermissionDO.class);
         permissionMapper.insertBatch(permissions);
+    }
+
+    /**
+     * 更新数据权限
+     *
+     * @param updateReqVO 更新数据权限请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updatePermission(PermissionUpdateReqVO updateReqVO) {
+        // 1. 校验存在
+        validatePermissionExists(updateReqVO.getIds());
+        // 2. 更新
+        List<PermissionDO> updateList = CollectionUtils.convertList(updateReqVO.getIds(), id -> new PermissionDO().setId(id).setLevel(updateReqVO.getLevel()));
+        permissionMapper.updateBatch(updateList);
     }
 
     /**
@@ -327,5 +344,17 @@ public class PermissionServiceImpl implements PermissionService {
     public PermissionDO hasAnyPermission(Integer bizType, Long bizId, Long userId) {
         List<PermissionDO> permissionList = permissionMapper.selectByBizTypeAndBizId(bizType, bizId);
         return findFirst(permissionList, permission -> ObjUtil.equal(permission.getUserId(), userId));
+    }
+
+    /**
+     * 校验数据权限是否存在
+     *
+     * @param ids 数据权限 Ids
+     */
+    private void validatePermissionExists(Collection<Long> ids) {
+        List<PermissionDO> permissionList = permissionMapper.selectByIds(ids);
+        if (ObjUtil.notEqual(permissionList.size(), ids.size())) {
+            throw exception(CRM_PERMISSION_NOT_EXISTS);
+        }
     }
 }

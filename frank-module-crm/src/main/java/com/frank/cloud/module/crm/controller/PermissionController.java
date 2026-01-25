@@ -5,11 +5,15 @@ import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.PostApi;
 import com.frank.cloud.module.crm.entity.vo.PermissionSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.PermissionUpdateReqVO;
+import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.service.PermissionService;
+import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -38,10 +42,30 @@ public class PermissionController {
     @Resource
     private PostApi postApi;
 
+    /**
+     * 创建数据权限
+     *
+     * @param reqVO 创建数据权限请求
+     * @return 创建数据权限是否成功
+     */
     @PostMapping("/create")
     @Operation(summary = "创建数据权限")
     public CommonResult<Boolean> createPermission(@Valid @RequestBody PermissionSaveReqVO reqVO) {
         permissionService.createPermission(reqVO, getLoginUserId());
+        return success(true);
+    }
+
+    /**
+     * 更新数据权限
+     *
+     * @param updateReqVO 更新数据权限请求
+     * @return 更新数据权限是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新数据权限")
+    @CrmPermission(bizTypeValue = "#updateReqVO.bizType", bizId = "#updateReqVO.bizId", level = CrmPermissionLevelEnum.OWNER)
+    public CommonResult<Boolean> updatePermission(@Valid @RequestBody PermissionUpdateReqVO updateReqVO) {
+        permissionService.updatePermission(updateReqVO);
         return success(true);
     }
 }
