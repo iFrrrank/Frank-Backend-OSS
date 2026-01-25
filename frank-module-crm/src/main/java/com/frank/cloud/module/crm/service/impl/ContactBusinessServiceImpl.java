@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.ContactBusinessDO;
 import com.frank.cloud.module.crm.entity.ContactDO;
+import com.frank.cloud.module.crm.entity.vo.ContactBusiness2ReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ContactBusinessMapper;
@@ -101,5 +102,35 @@ public class ContactBusinessServiceImpl implements ContactBusinessService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#businessId", level = CrmPermissionLevelEnum.READ)
     public List<ContactBusinessDO> getContactBusinessListByBusinessId(Long businessId) {
         return contactBusinessMapper.selectListByBusinessId(businessId);
+    }
+
+    /**
+     * 创建联系人与商机的关联【通过商机，关联联系人】
+     *
+     * @param createReqVO 创建联系人与商机的关联请求
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#createReqVO.businessId", level = CrmPermissionLevelEnum.WRITE)
+    public void createContactBusinessList2(ContactBusiness2ReqVO createReqVO) {
+        BusinessDO business = businessService.getBusiness(createReqVO.getBusinessId());
+        if (business == null) {
+            throw exception(BUSINESS_NOT_EXISTS);
+        }
+        List<ContactBusinessDO> saveDoList = new ArrayList<>();
+        createReqVO.getContactIds().forEach(contactId -> {
+            ContactDO contact = contactService.getContact(contactId);
+            if (contact == null) {
+                throw exception(CONTACT_NOT_EXISTS);
+            }
+            // 关联判重
+            if (contactBusinessMapper.selectByContactIdAndBusinessId(contactId, createReqVO.getBusinessId()) != null) {
+                return;
+            }
+            saveDoList.add(new ContactBusinessDO(null, contactId, createReqVO.getBusinessId()));
+        });
+        // 批量插入
+        if (CollUtil.isNotEmpty(saveDoList)) {
+            contactBusinessMapper.insertBatch(saveDoList);
+        }
     }
 }
