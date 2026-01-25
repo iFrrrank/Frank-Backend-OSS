@@ -11,6 +11,7 @@ import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmSceneTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 import org.springframework.lang.Nullable;
 import org.springframework.util.Assert;
@@ -94,6 +95,17 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
 
     default Long selectPutPoolRemindCustomerCount(CustomerPageReqVO pageReqVO, CustomerPoolConfigDO poolConfig, Long userId) {
         final MPJLambdaWrapperX<CustomerDO> query = buildPutPoolRemindCustomerQuery(pageReqVO, poolConfig, userId);
+        return selectCount(query);
+    }
+
+    default Long selectCountByTodayContact(Long ownerUserId) {
+        MPJLambdaWrapperX<CustomerDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CUSTOMER.getType(), CustomerDO::getId, ownerUserId, CrmSceneTypeEnum.OWNER.getType());
+        // 今天需联系
+        LocalDateTime beginOfToday = LocalDateTimeUtil.beginOfDay(LocalDateTime.now());
+        LocalDateTime endOfToday = LocalDateTimeUtil.endOfDay(LocalDateTime.now());
+        query.between(CustomerDO::getContactNextTime, beginOfToday, endOfToday);
         return selectCount(query);
     }
 }

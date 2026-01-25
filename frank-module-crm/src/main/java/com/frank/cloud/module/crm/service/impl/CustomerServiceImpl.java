@@ -296,6 +296,17 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
+     * 获取今日需联系客户数量
+     *
+     * @param userId 用户 Id
+     * @return 客户数量
+     */
+    @Override
+    public Long getTodayContactCustomerCount(Long userId) {
+        return customerMapper.selectCountByTodayContact(userId);
+    }
+
+    /**
      * 初始化客户的通用字段
      *
      * @param customer    客户信息

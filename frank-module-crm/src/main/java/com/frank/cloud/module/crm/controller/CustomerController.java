@@ -190,6 +190,18 @@ public class CustomerController {
     }
 
     /**
+     * 获取今日需联系客户数量
+     *
+     * @return 客户数量
+     */
+    @GetMapping("/today-contact-count")
+    @Operation(summary = "获取今日需联系客户数量")
+    @PreAuthorize("@ss.hasPermission('crm:customer:query')")
+    public CommonResult<Long> getTodayContactCustomerCount() {
+        return success(customerService.getTodayContactCustomerCount(getLoginUserId()));
+    }
+
+    /**
      * 构建客户详情
      *
      * @param customer 客户

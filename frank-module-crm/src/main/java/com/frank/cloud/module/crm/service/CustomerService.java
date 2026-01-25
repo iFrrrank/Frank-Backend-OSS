@@ -113,4 +113,12 @@ public interface CustomerService {
      * @return 客户数量
      */
     Long getPutPoolRemindCustomerCount(Long userId);
+
+    /**
+     * 获取今日需联系客户数量
+     *
+     * @param userId 用户 Id
+     * @return 客户数量
+     */
+    Long getTodayContactCustomerCount(Long userId);
 }
