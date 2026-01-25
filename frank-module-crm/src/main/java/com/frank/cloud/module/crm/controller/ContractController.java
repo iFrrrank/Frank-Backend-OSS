@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageParam;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -54,6 +55,7 @@ import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
@@ -257,6 +259,33 @@ public class ContractController {
     @PreAuthorize("@ss.hasPermission('crm:contract:query')")
     public CommonResult<Long> getRemindContractCount() {
         return success(contractService.getRemindContractCount(getLoginUserId()));
+    }
+
+    /**
+     * 获取合同精简列表
+     *
+     * @param customerId 客户 Id
+     * @return 合同精简列表
+     */
+    @GetMapping("/simple-list")
+    @Operation(summary = "获取合同精简列表", description = "只包含的合同，主要用于前端的下拉选项")
+    @Parameter(name = "customerId", description = "客户 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:contract:query')")
+    public CommonResult<List<ContractRespVO>> getContractSimpleList(@RequestParam("customerId") Long customerId) {
+        ContractPageReqVO pageReqVO = new ContractPageReqVO().setCustomerId(customerId);
+        // 不分页
+        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        PageResult<ContractDO> pageResult = contractService.getContractPageByCustomerId(pageReqVO);
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return success(Collections.emptyList());
+        }
+        // 拼接数据
+        Map<Long, BigDecimal> receivablePriceMap = receivableService.getReceivablePriceMapByContractId(convertSet(pageResult.getList(), ContractDO::getId));
+        // 只返回 id、name 等精简字段
+        return success(convertList(pageResult.getList(), contract -> new ContractRespVO()
+                .setId(contract.getId()).setName(contract.getName()).setAuditStatus(contract.getAuditStatus())
+                .setTotalPrice(contract.getTotalPrice())
+                .setTotalReceivablePrice(receivablePriceMap.getOrDefault(contract.getId(), BigDecimal.ZERO))));
     }
 
     /**

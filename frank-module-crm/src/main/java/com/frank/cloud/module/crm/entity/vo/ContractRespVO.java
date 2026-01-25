@@ -15,6 +15,7 @@ import java.util.List;
 @Schema(description = "管理后台 - CRM 合同 Response VO")
 @Data
 @ExcelIgnoreUnannotated
+@Accessors(chain = true)
 public class ContractRespVO {
 
     @Schema(description = "合同 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
