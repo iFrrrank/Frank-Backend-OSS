@@ -99,6 +99,17 @@ public class CustomerLimitConfigServiceImpl implements CustomerLimitConfigServic
     }
 
     /**
+     * 获取客户限制配置
+     *
+     * @param id 客户限制配置 Id
+     * @return 客户限制配置
+     */
+    @Override
+    public CustomerLimitConfigDO getCustomerLimitConfig(Long id) {
+        return customerLimitConfigMapper.selectById(id);
+    }
+
+    /**
      * 查询用户对应的配置列表
      *
      * @param type   类型
