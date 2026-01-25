@@ -149,4 +149,20 @@ public class ContactBusinessServiceImpl implements ContactBusinessService {
         // 直接删除
         contactBusinessMapper.deleteByContactIdAndBusinessId(deleteReqVO.getContactId(), deleteReqVO.getBusinessIds());
     }
+
+    /**
+     * 删除联系人与商机的关联【通过商机，取关联系人】
+     *
+     * @param deleteReqVO 删除联系人与联系人的关联请求
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#deleteReqVO.businessId", level = CrmPermissionLevelEnum.WRITE)
+    public void deleteContactBusinessList2(ContactBusiness2ReqVO deleteReqVO) {
+        BusinessDO business = businessService.getBusiness(deleteReqVO.getBusinessId());
+        if (business == null) {
+            throw exception(BUSINESS_NOT_EXISTS);
+        }
+        // 直接删除
+        contactBusinessMapper.deleteByBusinessIdAndContactId(deleteReqVO.getBusinessId(), deleteReqVO.getContactIds());
+    }
 }

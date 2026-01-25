@@ -52,4 +52,11 @@ public interface ContactBusinessService {
      * @param deleteReqVO 删除联系人与联系人的关联请求
      */
     void deleteContactBusinessList(@Valid ContactBusinessReqVO deleteReqVO);
+
+    /**
+     * 删除联系人与商机的关联【通过商机，取关联系人】
+     *
+     * @param deleteReqVO 删除联系人与联系人的关联请求
+     */
+    void deleteContactBusinessList2(@Valid ContactBusiness2ReqVO deleteReqVO);
 }

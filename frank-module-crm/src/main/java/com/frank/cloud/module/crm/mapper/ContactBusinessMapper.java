@@ -26,4 +26,8 @@ public interface ContactBusinessMapper extends BaseMapperX<ContactBusinessDO> {
     default void deleteByContactIdAndBusinessId(Long contactId, Collection<Long> businessIds) {
         delete(new LambdaQueryWrapper<ContactBusinessDO>().eq(ContactBusinessDO::getContactId, contactId).in(ContactBusinessDO::getBusinessId, businessIds));
     }
+
+    default void deleteByBusinessIdAndContactId(Long businessId, List<Long> contactIds) {
+        delete(new LambdaQueryWrapper<ContactBusinessDO>().eq(ContactBusinessDO::getBusinessId, businessId).in(ContactBusinessDO::getContactId, contactIds));
+    }
 }

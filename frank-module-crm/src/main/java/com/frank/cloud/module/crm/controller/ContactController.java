@@ -267,6 +267,20 @@ public class ContactController {
     }
 
     /**
+     * 删除联系人与联系人的关联
+     *
+     * @param deleteReqVO 删除联系人与联系人的关联请求
+     * @return 删除联系人与联系人的关联是否成功
+     */
+    @DeleteMapping("/delete-business-list2")
+    @Operation(summary = "删除联系人与联系人的关联")
+    @PreAuthorize("@ss.hasPermission('crm:contact:delete-business')")
+    public CommonResult<Boolean> deleteContactBusinessList(@Valid @RequestBody ContactBusiness2ReqVO deleteReqVO) {
+        contactBusinessLinkService.deleteContactBusinessList2(deleteReqVO);
+        return success(true);
+    }
+
+    /**
      * 构建联系人详情
      *
      * @param contact 联系人
