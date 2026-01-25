@@ -21,6 +21,7 @@ import com.frank.cloud.module.crm.entity.ProductDO;
 import com.frank.cloud.module.crm.entity.vo.ContractPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContractRespVO;
 import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContractTransferReqVO;
 import com.frank.cloud.module.crm.service.BusinessService;
 import com.frank.cloud.module.crm.service.ContactService;
 import com.frank.cloud.module.crm.service.ContractService;
@@ -204,6 +205,20 @@ public class ContractController {
         PageResult<ContractDO> pageResult = contractService.getContractPage(exportReqVO, getLoginUserId());
         // 导出 Excel
         ExcelUtils.write(response, "合同.xls", "数据", ContractRespVO.class, BeanUtils.toBean(pageResult.getList(), ContractRespVO.class));
+    }
+
+    /**
+     * 合同转移
+     *
+     * @param reqVO 合同转移请求
+     * @return 合同转移是否成功
+     */
+    @PutMapping("/transfer")
+    @Operation(summary = "合同转移")
+    @PreAuthorize("@ss.hasPermission('crm:contract:update')")
+    public CommonResult<Boolean> transferContract(@Valid @RequestBody ContractTransferReqVO reqVO) {
+        contractService.transferContract(reqVO, getLoginUserId());
+        return success(true);
     }
 
     /**

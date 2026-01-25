@@ -7,6 +7,7 @@ import com.frank.cloud.module.crm.entity.ContractProductDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.vo.ContractPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContractSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContractTransferReqVO;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -95,4 +96,12 @@ public interface ContractService {
      * @return 合同分页列表
      */
     PageResult<ContractDO> getContractPageByBusinessId(ContractPageReqVO pageReqVO);
+
+    /**
+     * 合同转移
+     *
+     * @param reqVO  合同转移请求
+     * @param userId 用户 Id
+     */
+    void transferContract(ContractTransferReqVO reqVO, Long userId);
 }
