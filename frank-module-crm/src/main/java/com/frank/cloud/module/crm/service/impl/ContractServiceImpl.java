@@ -392,6 +392,17 @@ public class ContractServiceImpl implements ContractService {
     }
 
     /**
+     * 获取关联客户的合同数量
+     *
+     * @param customerId 客户 Id
+     * @return 合同数量
+     */
+    @Override
+    public Long getContractCountByCustomerId(Long customerId) {
+        return contractMapper.selectCount(ContractDO::getCustomerId, customerId);
+    }
+
+    /**
      * 校验合同产品
      *
      * @param list 合同产品列表

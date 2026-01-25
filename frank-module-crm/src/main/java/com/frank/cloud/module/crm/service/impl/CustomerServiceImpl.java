@@ -37,11 +37,14 @@ import java.util.Objects;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_DELETE_FAIL_HAVE_REFERENCE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER_EXCEED_LIMIT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_DEAL_STATUS_FAIL;
@@ -183,6 +186,30 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
+     * 删除客户
+     *
+     * @param id 客户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CUSTOMER_DELETE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void deleteCustomer(Long id) {
+        // 1.1 校验存在
+        CustomerDO customer = validateCustomerExists(id);
+        // 1.2 检查引用
+        validateCustomerReference(id);
+
+        // 2. 删除客户
+        customerMapper.deleteById(id);
+        // 3. 删除数据权限
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_CUSTOMER.getType(), id);
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("customerName", customer.getName());
+    }
+
+    /**
      * 获取客户详情
      *
      * @param id 客户 Id
@@ -262,5 +289,22 @@ public class CustomerServiceImpl implements CustomerService {
                 throw exception(CUSTOMER_OWNER_EXCEED_LIMIT);
             }
         });
+    }
+
+    /**
+     * 校验客户是否被引用
+     *
+     * @param id 客户 Id
+     */
+    private void validateCustomerReference(Long id) {
+        if (contactService.getContactCountByCustomerId(id) > 0) {
+            throw exception(CUSTOMER_DELETE_FAIL_HAVE_REFERENCE, CrmBizTypeEnum.CRM_CONTACT.getName());
+        }
+        if (businessService.getBusinessCountByCustomerId(id) > 0) {
+            throw exception(CUSTOMER_DELETE_FAIL_HAVE_REFERENCE, CrmBizTypeEnum.CRM_BUSINESS.getName());
+        }
+        if (contractService.getContractCountByCustomerId(id) > 0) {
+            throw exception(CUSTOMER_DELETE_FAIL_HAVE_REFERENCE, CrmBizTypeEnum.CRM_CONTRACT.getName());
+        }
     }
 }

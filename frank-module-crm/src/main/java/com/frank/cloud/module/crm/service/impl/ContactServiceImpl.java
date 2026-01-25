@@ -277,6 +277,17 @@ public class ContactServiceImpl implements ContactService {
     }
 
     /**
+     * 获取关联客户的联系人数量
+     *
+     * @param customerId 客户 Id
+     * @return 联系人数量
+     */
+    @Override
+    public Long getContactCountByCustomerId(Long customerId) {
+        return contactMapper.selectCount(ContactDO::getCustomerId, customerId);
+    }
+
+    /**
      * 校验联系人是否存在
      *
      * @param id 联系人 Id

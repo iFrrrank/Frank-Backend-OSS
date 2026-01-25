@@ -148,4 +148,12 @@ public interface BusinessService {
      * @return 商机列表
      */
     List<BusinessDO> getBusinessList(Collection<Long> ids);
+
+    /**
+     * 获取关联客户的商机数量
+     *
+     * @param customerId 客户 Id
+     * @return 商机数量
+     */
+    Long getBusinessCountByCustomerId(Long customerId);
 }

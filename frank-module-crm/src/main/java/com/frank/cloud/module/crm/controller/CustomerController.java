@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -82,6 +83,21 @@ public class CustomerController {
     @Parameters({@Parameter(name = "id", description = "客户 Id", required = true), @Parameter(name = "dealStatus", description = "成交状态", required = true)})
     public CommonResult<Boolean> updateCustomerDealStatus(@RequestParam("id") Long id, @RequestParam("dealStatus") Boolean dealStatus) {
         customerService.updateCustomerDealStatus(id, dealStatus);
+        return success(true);
+    }
+
+    /**
+     * 删除客户
+     *
+     * @param id 客户 Id
+     * @return 删除客户是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除客户")
+    @Parameter(name = "id", description = "客户 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:customer:delete')")
+    public CommonResult<Boolean> deleteCustomer(@RequestParam("id") Long id) {
+        customerService.deleteCustomer(id);
         return success(true);
     }
 }

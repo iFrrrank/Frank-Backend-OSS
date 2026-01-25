@@ -111,4 +111,12 @@ public interface ContactService {
      * @param userId 用户 Id
      */
     void transferContact(@Valid ContactTransferReqVO reqVO, Long userId);
+
+    /**
+     * 获取关联客户的联系人数量
+     *
+     * @param customerId 客户 Id
+     * @return 联系人数量
+     */
+    Long getContactCountByCustomerId(Long customerId);
 }

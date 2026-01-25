@@ -47,6 +47,13 @@ public interface CustomerService {
     void updateCustomerDealStatus(Long id, Boolean dealStatus);
 
     /**
+     * 删除客户
+     *
+     * @param id 客户 Id
+     */
+    void deleteCustomer(Long id);
+
+    /**
      * 获取客户详情
      *
      * @param id 客户 Id
