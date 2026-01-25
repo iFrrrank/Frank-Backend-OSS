@@ -2,10 +2,12 @@ package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.framework.ip.utils.AreaUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
@@ -35,13 +37,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
@@ -182,6 +188,23 @@ public class ContactController {
         Assert.notNull(pageVO.getBusinessId(), "商机 Id 不能为空");
         PageResult<ContactDO> pageResult = contactService.getContactPageByBusinessId(pageVO);
         return success(new PageResult<>(buildContactDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
+     * 导出联系人 Excel
+     *
+     * @param exportReqVO 导出联系人请求
+     * @param response    导出联系人响应
+     * @throws IOException 导出联系人异常
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出联系人 Excel")
+    @PreAuthorize("@ss.hasPermission('crm:contact:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportContactExcel(@Valid ContactPageReqVO exportReqVO, HttpServletResponse response) throws IOException {
+        exportReqVO.setPageNo(PAGE_SIZE_NONE);
+        List<ContactDO> list = contactService.getContactPage(exportReqVO, getLoginUserId()).getList();
+        ExcelUtils.write(response, "联系人.xls", "数据", ContactRespVO.class, buildContactDetailList(list));
     }
 
     /**
