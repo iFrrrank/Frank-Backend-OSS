@@ -18,6 +18,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
+import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
@@ -43,6 +44,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -252,6 +254,28 @@ public class CustomerController {
         List<CustomerDO> list = customerService.getCustomerPage(pageVO, getLoginUserId()).getList();
         // 导出 Excel
         ExcelUtils.write(response, "客户.xls", "数据", CustomerRespVO.class, buildCustomerDetailList(list));
+    }
+
+    /**
+     * 获取导入客户模板
+     *
+     * @param response 获取模板响应
+     * @throws IOException 获取模板异常
+     */
+    @GetMapping("/get-import-template")
+    @Operation(summary = "获取导入客户模板")
+    public void importTemplate(HttpServletResponse response) throws IOException {
+        // 手动创建导出 demo
+        List<CustomerImportExcelVO> list = Arrays.asList(
+                CustomerImportExcelVO.builder().name("Frank").industryId(1).level(1).source(1)
+                        .mobile("18899997777").telephone("").qq("").wechat("").email("frank@frank.tech.cn")
+                        .areaId(null).detailAddress("").remark("").build(),
+                CustomerImportExcelVO.builder().name("Steven").industryId(1).level(1).source(1)
+                        .mobile("18877779999").telephone("").qq("").wechat("").email("steven@frank.tech.cn")
+                        .areaId(null).detailAddress("").remark("").build()
+        );
+        // 输出
+        ExcelUtils.write(response, "客户导入模板.xls", "客户列表", CustomerImportExcelVO.class, list);
     }
 
     /**
