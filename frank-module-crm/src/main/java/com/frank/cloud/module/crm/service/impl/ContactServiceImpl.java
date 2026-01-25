@@ -27,9 +27,12 @@ import javax.annotation.Resource;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_DELETE_FAIL_CONTRACT_LINK_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUCCESS;
@@ -116,6 +119,35 @@ public class ContactServiceImpl implements ContactService {
         updateReqVO.setOwnerUserId(oldContact.getOwnerUserId());
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldContact, ContactSaveReqVO.class));
         LogRecordContext.putVariable("contactName", oldContact.getName());
+    }
+
+    /**
+     * 删除联系人
+     *
+     * @param id 联系人 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CONTACT_TYPE, subType = CRM_CONTACT_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CONTACT_DELETE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void deleteContact(Long id) {
+        // 1.1 校验联系人是否存在
+        ContactDO contact = validateContactExists(id);
+        // 1.2 校验是否关联合同
+        if (contractService.getContractCountByContactId(id) > 0) {
+            throw exception(CONTACT_DELETE_FAIL_CONTRACT_LINK_EXISTS);
+        }
+
+        // 2. 删除联系人
+        contactMapper.deleteById(id);
+
+        // 4.1 删除商机关联
+        contactBusinessService.deleteContactBusinessByContactId(id);
+        // 4.2 删除数据权限
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_CONTACT.getType(), id);
+
+        // 记录操作日志上下文
+        LogRecordContext.putVariable("contactName", contact.getName());
     }
 
     /**

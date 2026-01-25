@@ -24,6 +24,13 @@ public interface ContactService {
     void updateContact(@Valid ContactSaveReqVO updateReqVO);
 
     /**
+     * 删除联系人
+     *
+     * @param id 联系人 Id
+     */
+    void deleteContact(Long id);
+
+    /**
      * 获取联系人详情
      *
      * @param id 联系人 Id

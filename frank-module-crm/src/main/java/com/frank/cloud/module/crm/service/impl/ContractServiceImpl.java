@@ -69,4 +69,15 @@ public class ContractServiceImpl implements ContractService {
     public Long getContractCountByBusinessId(Long businessId) {
         return contractMapper.selectCountByBusinessId(businessId);
     }
+
+    /**
+     * 查询属于某个联系人的合同数量
+     *
+     * @param contactId 联系人 Id
+     * @return 合同数量
+     */
+    @Override
+    public Long getContractCountByContactId(Long contactId) {
+        return contractMapper.selectCountByContactId(contactId);
+    }
 }

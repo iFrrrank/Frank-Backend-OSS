@@ -10,4 +10,8 @@ public interface ContractMapper extends BaseMapperX<ContractDO> {
     default Long selectCountByBusinessId(Long businessId) {
         return selectCount(ContractDO::getBusinessId, businessId);
     }
+
+    default Long selectCountByContactId(Long contactId) {
+        return selectCount(ContractDO::getSignContactId, contactId);
+    }
 }

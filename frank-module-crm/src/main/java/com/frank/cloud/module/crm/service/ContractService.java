@@ -9,4 +9,12 @@ public interface ContractService {
      * @return 合同数量
      */
     Long getContractCountByBusinessId(Long businessId);
+
+    /**
+     * 查询属于某个联系人的合同数量
+     *
+     * @param contactId 联系人 Id
+     * @return 合同数量
+     */
+    Long getContractCountByContactId(Long contactId);
 }
