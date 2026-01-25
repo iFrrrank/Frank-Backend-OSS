@@ -18,6 +18,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
+import com.frank.cloud.module.crm.entity.vo.CustomerDistributeReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
@@ -355,6 +356,19 @@ public class CustomerController {
         return success(true);
     }
 
+    /**
+     * 分配公海给对应负责人
+     *
+     * @param distributeReqVO 分配请求
+     * @return 分配是否成功
+     */
+    @PutMapping("/distribute")
+    @Operation(summary = "分配公海给对应负责人")
+    @PreAuthorize("@ss.hasPermission('crm:customer:distribute')")
+    public CommonResult<Boolean> distributeCustomer(@Valid @RequestBody CustomerDistributeReqVO distributeReqVO) {
+        customerService.receiveCustomer(distributeReqVO.getIds(), distributeReqVO.getOwnerUserId(), Boolean.FALSE);
+        return success(true);
+    }
 
     /**
      * 构建客户详情
