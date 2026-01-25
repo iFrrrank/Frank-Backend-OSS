@@ -39,6 +39,14 @@ public interface CustomerService {
     void updateCustomer(@Valid CustomerSaveReqVO updateReqVO);
 
     /**
+     * 更新客户的成交状态
+     *
+     * @param id         客户 Id
+     * @param dealStatus 成交状态
+     */
+    void updateCustomerDealStatus(Long id, Boolean dealStatus);
+
+    /**
      * 获取客户详情
      *
      * @param id 客户 Id

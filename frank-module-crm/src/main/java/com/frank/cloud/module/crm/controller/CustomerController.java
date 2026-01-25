@@ -7,6 +7,8 @@ import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
 import com.frank.cloud.module.crm.service.CustomerPoolConfigService;
 import com.frank.cloud.module.crm.service.CustomerService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -64,6 +67,21 @@ public class CustomerController {
     @PreAuthorize("@ss.hasPermission('crm:customer:update')")
     public CommonResult<Boolean> updateCustomer(@Valid @RequestBody CustomerSaveReqVO updateReqVO) {
         customerService.updateCustomer(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 更新客户的成交状态
+     *
+     * @param id         客户 Id
+     * @param dealStatus 成交状态
+     * @return 更新客户的成交状态是否成功
+     */
+    @PutMapping("/update-deal-status")
+    @Operation(summary = "更新客户的成交状态")
+    @Parameters({@Parameter(name = "id", description = "客户 Id", required = true), @Parameter(name = "dealStatus", description = "成交状态", required = true)})
+    public CommonResult<Boolean> updateCustomerDealStatus(@RequestParam("id") Long id, @RequestParam("dealStatus") Boolean dealStatus) {
+        customerService.updateCustomerDealStatus(id, dealStatus);
         return success(true);
     }
 }

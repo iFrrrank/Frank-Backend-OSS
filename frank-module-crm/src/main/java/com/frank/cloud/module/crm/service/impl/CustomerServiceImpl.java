@@ -32,15 +32,19 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER_EXCEED_LIMIT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_DEAL_STATUS_FAIL;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_OWNER_LIMIT;
 
 @Service
@@ -151,6 +155,31 @@ public class CustomerServiceImpl implements CustomerService {
         updateReqVO.setOwnerUserId(oldCustomer.getOwnerUserId());
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldCustomer, CustomerSaveReqVO.class));
         LogRecordContext.putVariable("customerName", oldCustomer.getName());
+    }
+
+    /**
+     * 更新客户的成交状态
+     *
+     * @param id         客户 Id
+     * @param dealStatus 成交状态
+     */
+    @Override
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateCustomerDealStatus(Long id, Boolean dealStatus) {
+        // 1.1 校验存在
+        CustomerDO customer = validateCustomerExists(id);
+        // 1.2 校验是否重复操作
+        if (Objects.equals(customer.getDealStatus(), dealStatus)) {
+            throw exception(CUSTOMER_UPDATE_DEAL_STATUS_FAIL);
+        }
+
+        // 2. 更新客户的成交状态
+        customerMapper.updateById(new CustomerDO().setId(id).setDealStatus(dealStatus));
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("customerName", customer.getName());
+        LogRecordContext.putVariable("dealStatus", dealStatus);
     }
 
     /**
