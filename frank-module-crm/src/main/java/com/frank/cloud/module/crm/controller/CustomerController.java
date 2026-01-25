@@ -326,6 +326,21 @@ public class CustomerController {
     }
 
     /**
+     * 数据放入公海
+     *
+     * @param id 客户 Id
+     * @return 数据放入公海是否成功
+     */
+    @PutMapping("/put-pool")
+    @Operation(summary = "数据放入公海")
+    @Parameter(name = "id", description = "客户 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('crm:customer:update')")
+    public CommonResult<Boolean> putCustomerPool(@RequestParam("id") Long id) {
+        customerService.putCustomerPool(id);
+        return success(true);
+    }
+
+    /**
      * 构建客户详情
      *
      * @param customer 客户

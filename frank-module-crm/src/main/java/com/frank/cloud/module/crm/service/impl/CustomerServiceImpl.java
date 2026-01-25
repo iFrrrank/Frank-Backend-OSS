@@ -67,6 +67,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_I
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LOCK_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LOCK_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
@@ -77,13 +79,18 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_U
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_CREATE_NAME_NOT_NULL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_DELETE_FAIL_HAVE_REFERENCE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_IMPORT_LIST_IS_EMPTY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_IN_POOL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_LOCKED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_LOCKED_PUT_POOL_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_LOCK_EXCEED_LIMIT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_LOCK_FAIL_IS_LOCK;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NAME_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER_EXCEED_LIMIT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UNLOCK_FAIL_IS_UNLOCK;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_DEAL_STATUS_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_OWNER_USER_FAIL;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_LOCK_LIMIT;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_OWNER_LIMIT;
 
@@ -465,6 +472,54 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
+     * 数据放入公海
+     *
+     * @param id 客户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_POOL_SUB_TYPE, bizNo = "{{#id}}", success = CRM_CUSTOMER_POOL_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void putCustomerPool(Long id) {
+        // 1. 校验存在
+        CustomerDO customer = customerMapper.selectById(id);
+        if (customer == null) {
+            throw exception(CUSTOMER_NOT_EXISTS);
+        }
+        // 1.2. 校验是否为公海数据
+        validateCustomerOwnerExists(customer, true);
+        // 1.3. 校验客户是否锁定
+        validateCustomerIsLocked(customer, true);
+
+        // 2. 客户放入公海
+        putCustomerPool(customer);
+
+        // 记录操作日志上下文
+        LogRecordContext.putVariable("customerName", customer.getName());
+    }
+
+    /**
+     * 数据放入公海
+     *
+     * @param customer 客户
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void putCustomerPool(CustomerDO customer) {
+        // 1. 设置负责人为 NULL
+        int updateOwnerUserIncr = customerMapper.updateOwnerUserIdById(customer.getId(), null);
+        if (updateOwnerUserIncr == 0) {
+            throw exception(CUSTOMER_UPDATE_OWNER_USER_FAIL);
+        }
+
+        // 2. 联系人的负责人，也要设置为 null。因为：因为领取后，负责人也要关联过来，这块和 receiveCustomer 是对应的
+        contactService.updateOwnerUserIdByCustomerId(customer.getId(), null);
+
+        // 3. 删除负责人数据权限
+        // 注意：需要放在 contactService 后面，不然【客户】数据权限已经被删除，无法操作！
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_CUSTOMER.getType(), customer.getId(), CrmPermissionLevelEnum.OWNER.getLevel());
+    }
+
+    /**
      * 记录导入客户时的操作日志
      *
      * @param customer 客户信息
@@ -590,6 +645,38 @@ public class CustomerServiceImpl implements CustomerService {
         assert maxCount != null;
         if (lockCount >= maxCount) {
             throw exception(CUSTOMER_LOCK_EXCEED_LIMIT);
+        }
+    }
+
+    /**
+     * 校验是否为公海数据
+     *
+     * @param customer 客户
+     * @param pool     是否公海数据
+     */
+    private void validateCustomerOwnerExists(CustomerDO customer, Boolean pool) {
+        if (customer == null) {
+            throw exception(CUSTOMER_NOT_EXISTS);
+        }
+        // 校验是否为公海数据
+        if (pool && customer.getOwnerUserId() == null) {
+            throw exception(CUSTOMER_IN_POOL, customer.getName());
+        }
+        // 负责人已存在
+        if (!pool && customer.getOwnerUserId() != null) {
+            throw exception(CUSTOMER_OWNER_EXISTS, customer.getName());
+        }
+    }
+
+    /**
+     * 校验客户是否被锁定
+     *
+     * @param customer 客户
+     * @param pool     是否被锁定
+     */
+    private void validateCustomerIsLocked(CustomerDO customer, Boolean pool) {
+        if (customer.getLockStatus()) {
+            throw exception(pool ? CUSTOMER_LOCKED_PUT_POOL_FAIL : CUSTOMER_LOCKED, customer.getName());
         }
     }
 

@@ -159,4 +159,11 @@ public interface CustomerService {
      * @param userId    用户 Id
      */
     void lockCustomer(@Valid CustomerLockReqVO lockReqVO, Long userId);
+
+    /**
+     * 数据放入公海
+     *
+     * @param id 客户 Id
+     */
+    void putCustomerPool(Long id);
 }

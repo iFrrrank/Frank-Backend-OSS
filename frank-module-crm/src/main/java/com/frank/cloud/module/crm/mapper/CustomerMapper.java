@@ -127,4 +127,8 @@ public interface CustomerMapper extends BaseMapperX<CustomerDO> {
     default Long selectCountByLockStatusAndOwnerUserId(Boolean lockStatus, Long ownerUserId) {
         return selectCount(new LambdaUpdateWrapper<CustomerDO>().eq(CustomerDO::getLockStatus, lockStatus).eq(CustomerDO::getOwnerUserId, ownerUserId));
     }
+
+    default int updateOwnerUserIdById(Long id, Long ownerUserId) {
+        return update(new LambdaUpdateWrapper<CustomerDO>().eq(CustomerDO::getId, id).set(CustomerDO::getOwnerUserId, ownerUserId));
+    }
 }

@@ -81,6 +81,26 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     /**
+     * 删除数据权限
+     *
+     * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}
+     * @param bizId   数据 Id，关联 {@link CrmBizTypeEnum} 对应模块 DO#getId()
+     * @param level   数据权限级别，关联 {@link CrmPermissionLevelEnum}
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deletePermission(Integer bizType, Long bizId, Integer level) {
+        // 校验存在
+        List<PermissionDO> permissions = permissionMapper.selectListByBizTypeAndBizIdAndLevel(bizType, bizId, level);
+        if (CollUtil.isEmpty(permissions)) {
+            throw exception(CRM_PERMISSION_NOT_EXISTS);
+        }
+
+        // 删除数据权限
+        permissionMapper.deleteByIds(convertSet(permissions, PermissionDO::getId));
+    }
+
+    /**
      * 数据权限转移
      *
      * @param transferReqBO 数据权限转移请求

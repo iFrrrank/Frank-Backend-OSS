@@ -128,4 +128,13 @@ public interface ContactService {
      * @return 联系人列表
      */
     List<ContactDO> getContactListByCustomerIdOwnerUserId(Long customerId, Long userId);
+
+    /**
+     * 更新指定客户的联系人的负责人
+     * 数据权限基于 【客户】
+     *
+     * @param customerId  客户 Id
+     * @param ownerUserId 用户 Id
+     */
+    void updateOwnerUserIdByCustomerId(Long customerId, Long ownerUserId);
 }
