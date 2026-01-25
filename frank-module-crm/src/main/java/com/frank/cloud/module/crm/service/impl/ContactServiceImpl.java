@@ -1,5 +1,7 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ContactDO;
@@ -24,6 +26,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
@@ -170,6 +174,20 @@ public class ContactServiceImpl implements ContactService {
     @Override
     public void validateContact(Long id) {
         validateContactExists(id);
+    }
+
+    /**
+     * 获取联系人列表
+     *
+     * @param ids 联系人 Ids
+     * @return 联系人列表
+     */
+    @Override
+    public List<ContactDO> getContactList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return contactMapper.selectByIds(ids);
     }
 
     /**

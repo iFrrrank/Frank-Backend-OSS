@@ -4,6 +4,11 @@ import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface ContactService {
 
@@ -44,4 +49,22 @@ public interface ContactService {
      * @param id 联系人 Id
      */
     void validateContact(Long id);
+
+    /**
+     * 获取联系人 Map
+     *
+     * @param ids 联系人 Ids
+     * @return 联系人 Map
+     */
+    default Map<Long, ContactDO> getContactMap(Collection<Long> ids) {
+        return convertMap(getContactList(ids), ContactDO::getId);
+    }
+
+    /**
+     * 获取联系人列表
+     *
+     * @param ids 联系人 Ids
+     * @return 联系人列表
+     */
+    List<ContactDO> getContactList(Collection<Long> ids);
 }
