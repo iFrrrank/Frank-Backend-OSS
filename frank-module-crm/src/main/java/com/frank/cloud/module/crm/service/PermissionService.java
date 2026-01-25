@@ -1,11 +1,15 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.PermissionDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
+import com.frank.cloud.module.crm.entity.vo.PermissionSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.PermissionUpdateReqVO;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 
 public interface PermissionService {
@@ -19,11 +23,26 @@ public interface PermissionService {
     Long createPermission(@Valid PermissionCreateReqBO createReqBO);
 
     /**
+     * 创建数据权限
+     *
+     * @param reqVO  创建数据权限请求
+     * @param userId 用户 Id
+     */
+    void createPermission(PermissionSaveReqVO reqVO, Long userId);
+
+    /**
      * 批量创建数据权限
      *
      * @param createReqBOs 创建数据权限请求
      */
     void createPermissionBatch(@Valid List<PermissionCreateReqBO> createReqBOs);
+
+    /**
+     * 更新数据权限
+     *
+     * @param updateReqVO 更新数据权限请求
+     */
+    void updatePermission(@Valid PermissionUpdateReqVO updateReqVO);
 
     /**
      * 删除数据权限
@@ -41,6 +60,31 @@ public interface PermissionService {
      * @param level   数据权限级别，关联 {@link CrmPermissionLevelEnum}
      */
     void deletePermission(Integer bizType, Long bizId, Integer level);
+
+    /**
+     * 批量删除数据权限
+     *
+     * @param ids    数据权限 Ids
+     * @param userId 用户 Id
+     */
+    void deletePermissionBatch(Collection<Long> ids, Long userId);
+
+    /**
+     * 删除自己的数据权限
+     *
+     * @param id     数据权限 Id
+     * @param userId 用户 Id
+     */
+    void deleteSelfPermission(Long id, Long userId);
+
+    /**
+     * 通过数据类型获取数据权限列表
+     *
+     * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}
+     * @param bizId   数据编号，关联 {@link CrmBizTypeEnum} 对应模块 DO#getId()
+     * @return Crm 数据权限列表
+     */
+    List<PermissionDO> getPermissionListByBiz(Integer bizType, Long bizId);
 
     /**
      * 数据权限转移
