@@ -119,4 +119,13 @@ public interface ContactService {
      * @return 联系人数量
      */
     Long getContactCountByCustomerId(Long customerId);
+
+    /**
+     * 获取联系人列表
+     *
+     * @param customerId 客户 Id
+     * @param userId     负责人 Id
+     * @return 联系人列表
+     */
+    List<ContactDO> getContactListByCustomerIdOwnerUserId(Long customerId, Long userId);
 }

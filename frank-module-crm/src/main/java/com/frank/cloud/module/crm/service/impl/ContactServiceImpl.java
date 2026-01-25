@@ -288,6 +288,18 @@ public class ContactServiceImpl implements ContactService {
     }
 
     /**
+     * 获取联系人列表
+     *
+     * @param customerId 客户 Id
+     * @param userId     负责人 Id
+     * @return 联系人列表
+     */
+    @Override
+    public List<ContactDO> getContactListByCustomerIdOwnerUserId(Long customerId, Long userId) {
+        return contactMapper.selectListByCustomerIdOwnerUserId(customerId, userId);
+    }
+
+    /**
      * 校验联系人是否存在
      *
      * @param id 联系人 Id

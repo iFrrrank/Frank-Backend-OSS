@@ -156,4 +156,13 @@ public interface BusinessService {
      * @return 商机数量
      */
     Long getBusinessCountByCustomerId(Long customerId);
+
+    /**
+     * 获取商机列表
+     *
+     * @param customerId  客户 Id
+     * @param ownerUserId 负责人 Id
+     * @return 商机列表
+     */
+    List<BusinessDO> getBusinessListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId);
 }

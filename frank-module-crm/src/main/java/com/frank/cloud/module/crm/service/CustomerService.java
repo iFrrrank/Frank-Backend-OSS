@@ -8,6 +8,7 @@ import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerTransferReqVO;
 
 import javax.validation.Valid;
 import java.util.Collection;
@@ -141,4 +142,12 @@ public interface CustomerService {
      * @return 导入客户结果
      */
     CustomerImportRespVO importCustomerList(List<CustomerImportExcelVO> importCustomers, CustomerImportReqVO importReqVO);
+
+    /**
+     * 转移客户
+     *
+     * @param reqVO  转移客户请求
+     * @param userId 用户 Id
+     */
+    void transferCustomer(CustomerTransferReqVO reqVO, Long userId);
 }

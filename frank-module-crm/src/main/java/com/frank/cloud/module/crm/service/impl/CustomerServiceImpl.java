@@ -9,16 +9,24 @@ import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.crm.entity.BusinessDO;
+import com.frank.cloud.module.crm.entity.ContactDO;
+import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.CustomerLimitConfigDO;
 import com.frank.cloud.module.crm.entity.CustomerPoolConfigDO;
 import com.frank.cloud.module.crm.entity.bo.CustomerCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
+import com.frank.cloud.module.crm.entity.vo.BusinessTransferReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContactTransferReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContractTransferReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportExcelVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerTransferReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.CustomerMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -55,6 +63,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_D
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS;
@@ -389,6 +399,35 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
+     * 转移客户
+     *
+     * @param reqVO  转移客户请求
+     * @param userId 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_TRANSFER_SUB_TYPE, bizNo = "{{#reqVO.id}}", success = CRM_CUSTOMER_TRANSFER_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#reqVO.id", level = CrmPermissionLevelEnum.OWNER)
+    public void transferCustomer(CustomerTransferReqVO reqVO, Long userId) {
+        // 1.1 校验客户是否存在
+        CustomerDO customer = validateCustomerExists(reqVO.getId());
+        // 1.2 校验拥有客户是否到达上限
+        validateCustomerExceedOwnerLimit(reqVO.getNewOwnerUserId(), 1);
+        // 2.1 数据权限转移
+        permissionService.transferPermission(new PermissionTransferReqBO(userId, CrmBizTypeEnum.CRM_CUSTOMER.getType(), reqVO.getId(), reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()));
+        // 2.2 转移后重新设置负责人
+        customerMapper.updateById(new CustomerDO().setId(reqVO.getId()).setOwnerUserId(reqVO.getNewOwnerUserId()).setOwnerTime(LocalDateTime.now()));
+
+        // 2.3 同时转移
+        if (CollUtil.isNotEmpty(reqVO.getToBizTypes())) {
+            transfer(reqVO, userId);
+        }
+
+        // 3. 记录转移日志
+        LogRecordContext.putVariable("customer", customer);
+    }
+
+    /**
      * 记录导入客户时的操作日志
      *
      * @param customer 客户信息
@@ -472,6 +511,30 @@ public class CustomerServiceImpl implements CustomerService {
         // 校验客户名称不能为空
         if (StrUtil.isEmptyIfStr(importCustomer.getName())) {
             throw exception(CUSTOMER_CREATE_NAME_NOT_NULL);
+        }
+    }
+
+    /**
+     * 转移客户时，需要额外有【联系人】【商机】【合同】
+     *
+     * @param reqVO  转移客户请求
+     * @param userId 用户 Id
+     */
+    private void transfer(CustomerTransferReqVO reqVO, Long userId) {
+        if (reqVO.getToBizTypes().contains(CrmBizTypeEnum.CRM_CONTACT.getType())) {
+            List<ContactDO> contactList = contactService.getContactListByCustomerIdOwnerUserId(reqVO.getId(), userId);
+            contactList.forEach(item -> contactService.transferContact(new ContactTransferReqVO(item.getId(),
+                    reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()), userId));
+        }
+        if (reqVO.getToBizTypes().contains(CrmBizTypeEnum.CRM_BUSINESS.getType())) {
+            List<BusinessDO> businessList = businessService.getBusinessListByCustomerIdOwnerUserId(reqVO.getId(), userId);
+            businessList.forEach(item -> businessService.transferBusiness(new BusinessTransferReqVO(item.getId(),
+                    reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()), userId));
+        }
+        if (reqVO.getToBizTypes().contains(CrmBizTypeEnum.CRM_CONTRACT.getType())) {
+            List<ContractDO> contractList = contractService.getContractListByCustomerIdOwnerUserId(reqVO.getId(), userId);
+            contractList.forEach(item -> contractService.transferContract(new ContractTransferReqVO(item.getId(),
+                    reqVO.getNewOwnerUserId(), reqVO.getOldOwnerPermissionLevel()), userId));
         }
     }
 

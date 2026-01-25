@@ -12,6 +12,7 @@ import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
+import java.util.List;
 
 @Mapper
 public interface BusinessMapper extends BaseMapperX<BusinessDO> {
@@ -41,5 +42,9 @@ public interface BusinessMapper extends BaseMapperX<BusinessDO> {
 
     default Long selectCountByStatusTypeId(Long statusTypeId) {
         return selectCount(BusinessDO::getStatusTypeId, statusTypeId);
+    }
+
+    default List<BusinessDO> selectListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId) {
+        return selectList(new LambdaQueryWrapperX<BusinessDO>().eq(BusinessDO::getCustomerId, customerId).eq(BusinessDO::getOwnerUserId, ownerUserId));
     }
 }

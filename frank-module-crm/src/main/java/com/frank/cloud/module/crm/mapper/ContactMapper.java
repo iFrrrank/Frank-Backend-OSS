@@ -11,6 +11,7 @@ import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Collection;
+import java.util.List;
 
 @Mapper
 public interface ContactMapper extends BaseMapperX<ContactDO> {
@@ -53,5 +54,9 @@ public interface ContactMapper extends BaseMapperX<ContactDO> {
                 .eqIfPresent(ContactDO::getQq, pageVO.getQq())
                 .eqIfPresent(ContactDO::getWechat, pageVO.getWechat())
                 .orderByDesc(ContactDO::getId));
+    }
+
+    default List<ContactDO> selectListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId) {
+        return selectList(ContactDO::getCustomerId, customerId, ContactDO::getOwnerUserId, ownerUserId);
     }
 }

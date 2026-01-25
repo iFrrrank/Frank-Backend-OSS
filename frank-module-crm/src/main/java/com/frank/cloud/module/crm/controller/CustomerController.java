@@ -24,6 +24,7 @@ import com.frank.cloud.module.crm.entity.vo.CustomerImportRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerRespVO;
 import com.frank.cloud.module.crm.entity.vo.CustomerSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.CustomerTransferReqVO;
 import com.frank.cloud.module.crm.service.CustomerPoolConfigService;
 import com.frank.cloud.module.crm.service.CustomerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -293,6 +294,20 @@ public class CustomerController {
     public CommonResult<CustomerImportRespVO> importExcel(@Valid CustomerImportReqVO importReqVO) throws Exception {
         List<CustomerImportExcelVO> list = ExcelUtils.read(importReqVO.getFile(), CustomerImportExcelVO.class);
         return success(customerService.importCustomerList(list, importReqVO));
+    }
+
+    /**
+     * 转移客户
+     *
+     * @param reqVO 转移客户请求
+     * @return 转移客户是否成功
+     */
+    @PutMapping("/transfer")
+    @Operation(summary = "转移客户")
+    @PreAuthorize("@ss.hasPermission('crm:customer:update')")
+    public CommonResult<Boolean> transferCustomer(@Valid @RequestBody CustomerTransferReqVO reqVO) {
+        customerService.transferCustomer(reqVO, getLoginUserId());
+        return success(true);
     }
 
     /**
