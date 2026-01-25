@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.bo.PermissionTransferReqBO;
+import com.frank.cloud.module.crm.entity.vo.PermissionSaveReqVO;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 
@@ -17,6 +18,14 @@ public interface PermissionService {
      * @return 数据权限 Id
      */
     Long createPermission(@Valid PermissionCreateReqBO createReqBO);
+
+    /**
+     * 创建数据权限
+     *
+     * @param reqVO  创建数据权限请求
+     * @param userId 用户 Id
+     */
+    void createPermission(PermissionSaveReqVO reqVO, Long userId);
 
     /**
      * 批量创建数据权限

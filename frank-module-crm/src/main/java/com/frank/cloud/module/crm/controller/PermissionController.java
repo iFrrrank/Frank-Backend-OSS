@@ -1,10 +1,47 @@
 package com.frank.cloud.module.crm.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.PostApi;
+import com.frank.cloud.module.crm.entity.vo.PermissionSaveReqVO;
+import com.frank.cloud.module.crm.service.PermissionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
+
+@Tag(name = "管理后台 - CRM 数据权限")
 @RestController
-@RequestMapping("/module.crm/permission")
+@RequestMapping("/crm/permission")
+@Validated
 public class PermissionController {
 
+    @Resource
+    private PermissionService permissionService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private DeptApi deptApi;
+
+    @Resource
+    private PostApi postApi;
+
+    @PostMapping("/create")
+    @Operation(summary = "创建数据权限")
+    public CommonResult<Boolean> createPermission(@Valid @RequestBody PermissionSaveReqVO reqVO) {
+        permissionService.createPermission(reqVO, getLoginUserId());
+        return success(true);
+    }
 }
