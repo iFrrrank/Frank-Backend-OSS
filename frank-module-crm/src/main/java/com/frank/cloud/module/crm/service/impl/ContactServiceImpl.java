@@ -5,6 +5,7 @@ import cn.hutool.core.collection.ListUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.crm.entity.ContactBusinessDO;
 import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
@@ -33,6 +34,7 @@ import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_DELETE_FAIL_CONTRACT_LINK_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_NOT_EXISTS;
@@ -229,6 +231,22 @@ public class ContactServiceImpl implements ContactService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageVO.customerId", level = CrmPermissionLevelEnum.READ)
     public PageResult<ContactDO> getContactPageByCustomerId(ContactPageReqVO pageVO) {
         return contactMapper.selectPageByCustomerId(pageVO);
+    }
+
+    /**
+     * 通过商机获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @return 联系人分页列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#pageVO.businessId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<ContactDO> getContactPageByBusinessId(ContactPageReqVO pageVO) {
+        List<ContactBusinessDO> contactBusinessList = contactBusinessService.getContactBusinessListByBusinessId(pageVO.getBusinessId());
+        if (CollUtil.isEmpty(contactBusinessList)) {
+            return PageResult.empty();
+        }
+        return contactMapper.selectPageByBusinessId(pageVO, convertSet(contactBusinessList, ContactBusinessDO::getContactId));
     }
 
     /**

@@ -29,4 +29,12 @@ public interface ContactBusinessService {
      * @param contactId 联系人 Id
      */
     void deleteContactBusinessByContactId(Long contactId);
+
+    /**
+     * 通过商机 Id 获取联系人与商机的关联列表
+     *
+     * @param businessId 商机 Id
+     * @return 联系人商机关联
+     */
+    List<ContactBusinessDO> getContactBusinessListByBusinessId(Long businessId);
 }

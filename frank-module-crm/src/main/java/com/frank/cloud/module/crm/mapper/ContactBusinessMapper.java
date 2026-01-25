@@ -16,4 +16,8 @@ public interface ContactBusinessMapper extends BaseMapperX<ContactBusinessDO> {
     default List<ContactBusinessDO> selectListByContactId(Long contactId) {
         return selectList(ContactBusinessDO::getContactId, contactId);
     }
+
+    default List<ContactBusinessDO> selectListByBusinessId(Long businessId) {
+        return selectList(ContactBusinessDO::getBusinessId, businessId);
+    }
 }

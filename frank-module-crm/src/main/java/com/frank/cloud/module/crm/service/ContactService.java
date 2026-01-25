@@ -94,4 +94,12 @@ public interface ContactService {
      * @return 联系人分页列表
      */
     PageResult<ContactDO> getContactPageByCustomerId(@Valid ContactPageReqVO pageVO);
+
+    /**
+     * 通过商机获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @return 联系人分页列表
+     */
+    PageResult<ContactDO> getContactPageByBusinessId(@Valid ContactPageReqVO pageVO);
 }

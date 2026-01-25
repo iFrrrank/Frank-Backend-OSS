@@ -10,6 +10,8 @@ import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.Collection;
+
 @Mapper
 public interface ContactMapper extends BaseMapperX<ContactDO> {
 
@@ -32,6 +34,18 @@ public interface ContactMapper extends BaseMapperX<ContactDO> {
     default PageResult<ContactDO> selectPageByCustomerId(ContactPageReqVO pageVO) {
         return selectPage(pageVO, new LambdaQueryWrapperX<ContactDO>()
                 .eq(ContactDO::getCustomerId, pageVO.getCustomerId()) // 指定客户 Id
+                .likeIfPresent(ContactDO::getName, pageVO.getName())
+                .eqIfPresent(ContactDO::getMobile, pageVO.getMobile())
+                .eqIfPresent(ContactDO::getTelephone, pageVO.getTelephone())
+                .eqIfPresent(ContactDO::getEmail, pageVO.getEmail())
+                .eqIfPresent(ContactDO::getQq, pageVO.getQq())
+                .eqIfPresent(ContactDO::getWechat, pageVO.getWechat())
+                .orderByDesc(ContactDO::getId));
+    }
+
+    default PageResult<ContactDO> selectPageByBusinessId(ContactPageReqVO pageVO, Collection<Long> ids) {
+        return selectPage(pageVO, new LambdaQueryWrapperX<ContactDO>()
+                .in(ContactDO::getId, ids) // 指定联系人 Id
                 .likeIfPresent(ContactDO::getName, pageVO.getName())
                 .eqIfPresent(ContactDO::getMobile, pageVO.getMobile())
                 .eqIfPresent(ContactDO::getTelephone, pageVO.getTelephone())

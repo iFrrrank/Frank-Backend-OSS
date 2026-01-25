@@ -171,6 +171,20 @@ public class ContactController {
     }
 
     /**
+     * 通过商机获取联系人分页列表
+     *
+     * @param pageVO 联系人分页请求
+     * @return 联系人分页列表
+     */
+    @GetMapping("/page-by-business")
+    @Operation(summary = "通过商机获取联系人分页列表")
+    public CommonResult<PageResult<ContactRespVO>> getContactPageByBusiness(@Valid ContactPageReqVO pageVO) {
+        Assert.notNull(pageVO.getBusinessId(), "商机 Id 不能为空");
+        PageResult<ContactDO> pageResult = contactService.getContactPageByBusinessId(pageVO);
+        return success(new PageResult<>(buildContactDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
      * 构建联系人详情
      *
      * @param contact 联系人

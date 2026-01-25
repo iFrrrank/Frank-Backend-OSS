@@ -90,4 +90,16 @@ public class ContactBusinessServiceImpl implements ContactBusinessService {
     public void deleteContactBusinessByContactId(Long contactId) {
         contactBusinessMapper.delete(ContactBusinessDO::getContactId, contactId);
     }
+
+    /**
+     * 通过商机 Id 获取联系人与商机的关联列表
+     *
+     * @param businessId 商机 Id
+     * @return 联系人商机关联
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#businessId", level = CrmPermissionLevelEnum.READ)
+    public List<ContactBusinessDO> getContactBusinessListByBusinessId(Long businessId) {
+        return contactBusinessMapper.selectListByBusinessId(businessId);
+    }
 }
