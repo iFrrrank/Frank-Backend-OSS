@@ -1,7 +1,11 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ContactDO;
+import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
+import com.frank.cloud.module.crm.entity.vo.ContactSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ContactMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -12,13 +16,21 @@ import com.frank.cloud.module.crm.service.CustomerService;
 import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TYPE;
+import static java.util.Collections.singletonList;
 
 @Service
 public class ContactServiceImpl implements ContactService {
@@ -43,6 +55,39 @@ public class ContactServiceImpl implements ContactService {
 
     @Resource
     private AdminUserApi adminUserApi;
+
+    /**
+     * 创建联系人
+     *
+     * @param createReqVO 创建联系人请求
+     * @param userId      用户 Id
+     * @return 联系人 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_CONTACT_TYPE, subType = CRM_CONTACT_CREATE_SUB_TYPE, bizNo = "{{#contact.id}}", success = CRM_CONTACT_CREATE_SUCCESS)
+    public Long createContact(ContactSaveReqVO createReqVO, Long userId) {
+        createReqVO.setId(null);
+        // 1. 校验关联数据
+        validateRelationDataExists(createReqVO);
+
+        // 2. 插入联系人
+        ContactDO contact = BeanUtils.toBean(createReqVO, ContactDO.class);
+        contactMapper.insert(contact);
+
+        // 3. 创建数据权限
+        permissionService.createPermission(new PermissionCreateReqBO().setUserId(userId).setBizType(CrmBizTypeEnum.CRM_CONTACT.getType())
+                .setBizId(contact.getId()).setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
+
+        // 4. 如果有关联商机，则需要创建关联
+        if (createReqVO.getBusinessId() != null) {
+            contactBusinessService.createContactBusinessList(new ContactBusinessReqVO().setContactId(contact.getId()).setBusinessIds(singletonList(createReqVO.getBusinessId())));
+        }
+
+        // 5. 记录操作日志
+        LogRecordContext.putVariable("contact", contact);
+        return contact.getId();
+    }
 
     /**
      * 获取联系人详情
@@ -78,5 +123,29 @@ public class ContactServiceImpl implements ContactService {
             throw exception(CONTACT_NOT_EXISTS);
         }
         return contact;
+    }
+
+    /**
+     * 校验关联的数据是否都存在
+     *
+     * @param saveReqVO 联系人创建请求
+     */
+    private void validateRelationDataExists(ContactSaveReqVO saveReqVO) {
+        // 1. 校验客户
+        if (saveReqVO.getCustomerId() != null && customerService.getCustomer(saveReqVO.getCustomerId()) == null) {
+            customerService.validateCustomer(saveReqVO.getCustomerId());
+        }
+        // 2. 校验负责人
+        if (saveReqVO.getOwnerUserId() != null) {
+            adminUserApi.validateUser(saveReqVO.getOwnerUserId());
+        }
+        // 3. 直属上级
+        if (saveReqVO.getParentId() != null) {
+            validateContactExists(saveReqVO.getParentId());
+        }
+        // 4. 如果有关联商机，则需要校验存在
+        if (saveReqVO.getBusinessId() != null && businessService.getBusiness(saveReqVO.getBusinessId()) == null) {
+            throw exception(BUSINESS_NOT_EXISTS);
+        }
     }
 }
