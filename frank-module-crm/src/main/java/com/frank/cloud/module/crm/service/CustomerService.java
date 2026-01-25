@@ -166,4 +166,13 @@ public interface CustomerService {
      * @param id 客户 Id
      */
     void putCustomerPool(Long id);
+
+    /**
+     * 领取公海客户
+     *
+     * @param ids         要领取的客户 Ids
+     * @param ownerUserId 负责人 Id
+     * @param isReceive   是否领取
+     */
+    void receiveCustomer(List<Long> ids, Long ownerUserId, Boolean isReceive);
 }

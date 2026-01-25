@@ -341,6 +341,22 @@ public class CustomerController {
     }
 
     /**
+     * 领取公海客户
+     *
+     * @param ids 客户 Ids
+     * @return 领取公海客户是否成功
+     */
+    @PutMapping("/receive")
+    @Operation(summary = "领取公海客户")
+    @Parameter(name = "ids", description = "客户 Ids", required = true, example = "1,2,3")
+    @PreAuthorize("@ss.hasPermission('crm:customer:receive')")
+    public CommonResult<Boolean> receiveCustomer(@RequestParam(value = "ids") List<Long> ids) {
+        customerService.receiveCustomer(ids, getLoginUserId(), Boolean.TRUE);
+        return success(true);
+    }
+
+
+    /**
      * 构建客户详情
      *
      * @param customer 客户

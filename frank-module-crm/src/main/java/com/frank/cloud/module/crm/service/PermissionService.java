@@ -6,6 +6,7 @@ import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface PermissionService {
 
@@ -16,6 +17,13 @@ public interface PermissionService {
      * @return 数据权限 Id
      */
     Long createPermission(@Valid PermissionCreateReqBO createReqBO);
+
+    /**
+     * 批量创建数据权限
+     *
+     * @param createReqBOs 创建数据权限请求
+     */
+    void createPermissionBatch(@Valid List<PermissionCreateReqBO> createReqBOs);
 
     /**
      * 删除数据权限

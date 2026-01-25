@@ -67,6 +67,22 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     /**
+     * 批量创建数据权限
+     *
+     * @param createReqBOs 创建数据权限请求
+     */
+    @Override
+    public void createPermissionBatch(List<PermissionCreateReqBO> createReqBOs) {
+        validatePermissionNotExists(createReqBOs);
+        // 1. 校验用户是否存在
+        adminUserApi.validateUserList(convertSet(createReqBOs, PermissionCreateReqBO::getUserId)).checkError();
+
+        // 2. 创建
+        List<PermissionDO> permissions = BeanUtils.toBean(createReqBOs, PermissionDO.class);
+        permissionMapper.insertBatch(permissions);
+    }
+
+    /**
      * 删除数据权限
      *
      * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}

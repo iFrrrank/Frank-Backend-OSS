@@ -10,6 +10,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.ContactDO;
 import com.frank.cloud.module.crm.entity.ContractDO;
@@ -69,6 +70,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_L
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LOCK_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_RECEIVE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_RECEIVE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
@@ -76,6 +79,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_U
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_ALREADY_DEAL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_CREATE_NAME_NOT_NULL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_DELETE_FAIL_HAVE_REFERENCE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_IMPORT_LIST_IS_EMPTY;
@@ -93,6 +97,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDAT
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_OWNER_USER_FAIL;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_LOCK_LIMIT;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_OWNER_LIMIT;
+import static java.util.Collections.singletonList;
 
 @Service
 public class CustomerServiceImpl implements CustomerService {
@@ -520,6 +525,60 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     /**
+     * 领取公海客户
+     *
+     * @param ids         要领取的客户 Ids
+     * @param ownerUserId 负责人 Id
+     * @param isReceive   是否领取
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void receiveCustomer(List<Long> ids, Long ownerUserId, Boolean isReceive) {
+        // 1.1 校验存在
+        List<CustomerDO> customers = customerMapper.selectByIds(ids);
+        if (customers.size() != ids.size()) {
+            throw exception(CUSTOMER_NOT_EXISTS);
+        }
+        // 1.2 校验负责人是否存在
+        adminUserApi.validateUserList(singletonList(ownerUserId)).checkError();
+        // 1.3 校验状态
+        customers.forEach(customer -> {
+            // 校验是否已有负责人
+            validateCustomerOwnerExists(customer, false);
+            // 校验是否锁定
+            validateCustomerIsLocked(customer, false);
+            // 校验成交状态
+            validateCustomerDeal(customer);
+        });
+        // 1.4  校验负责人是否到达上限
+        validateCustomerExceedOwnerLimit(ownerUserId, customers.size());
+
+        // 2. 领取公海数据
+        List<CustomerDO> updateCustomers = new ArrayList<>();
+        List<PermissionCreateReqBO> createPermissions = new ArrayList<>();
+        customers.forEach(customer -> {
+            // 2.1. 设置负责人
+            updateCustomers.add(new CustomerDO().setId(customer.getId()).setOwnerUserId(ownerUserId).setOwnerTime(LocalDateTime.now()));
+            // 2.2. 创建负责人数据权限
+            createPermissions.add(new PermissionCreateReqBO().setBizType(CrmBizTypeEnum.CRM_CUSTOMER.getType())
+                    .setBizId(customer.getId()).setUserId(ownerUserId).setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
+        });
+        // 2.2 更新客户负责人
+        customerMapper.updateBatch(updateCustomers);
+        // 2.3 创建负责人数据权限
+        permissionService.createPermissionBatch(createPermissions);
+
+        // 3. 记录操作日志
+        AdminUserRespDTO user = null;
+        if (!isReceive) {
+            user = adminUserApi.getUser(ownerUserId).getCheckedData();
+        }
+        for (CustomerDO customer : customers) {
+            getSelf().receiveCustomerLog(customer, user == null ? null : user.getNickname());
+        }
+    }
+
+    /**
      * 记录导入客户时的操作日志
      *
      * @param customer 客户信息
@@ -678,6 +737,30 @@ public class CustomerServiceImpl implements CustomerService {
         if (customer.getLockStatus()) {
             throw exception(pool ? CUSTOMER_LOCKED_PUT_POOL_FAIL : CUSTOMER_LOCKED, customer.getName());
         }
+    }
+
+    /**
+     * 校验成交状态
+     *
+     * @param customer 客户
+     */
+    private void validateCustomerDeal(CustomerDO customer) {
+        if (customer.getDealStatus()) {
+            throw exception(CUSTOMER_ALREADY_DEAL);
+        }
+    }
+
+    /**
+     * 记录操作日志上下文
+     *
+     * @param customer      客户
+     * @param ownerUserName 负责人名称
+     */
+    @LogRecord(type = CRM_CUSTOMER_TYPE, subType = CRM_CUSTOMER_RECEIVE_SUB_TYPE, bizNo = "{{#customer.id}}", success = CRM_CUSTOMER_RECEIVE_SUCCESS)
+    public void receiveCustomerLog(CustomerDO customer, String ownerUserName) {
+        // 记录操作日志上下文
+        LogRecordContext.putVariable("customer", customer);
+        LogRecordContext.putVariable("ownerUserName", ownerUserName);
     }
 
     /**
