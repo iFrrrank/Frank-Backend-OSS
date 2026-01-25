@@ -8,6 +8,7 @@ import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.object.ObjectUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.BpmProcessInstanceApi;
+import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.ContractConfigDO;
 import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ContractProductDO;
@@ -289,6 +290,19 @@ public class ContractServiceImpl implements ContractService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageReqVO.customerId", level = CrmPermissionLevelEnum.READ)
     public PageResult<ContractDO> getContractPageByCustomerId(ContractPageReqVO pageReqVO) {
         return contractMapper.selectPageByCustomerId(pageReqVO);
+    }
+
+    /**
+     * 获取指定商机的合同分页列表
+     * 数据权限：基于 {@link BusinessDO} 读取
+     *
+     * @param pageReqVO 合同分页请求
+     * @return 合同分页列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#pageReqVO.businessId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<ContractDO> getContractPageByBusinessId(ContractPageReqVO pageReqVO) {
+        return contractMapper.selectPageByBusinessId(pageReqVO);
     }
 
     /**

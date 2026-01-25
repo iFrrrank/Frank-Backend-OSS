@@ -171,6 +171,20 @@ public class ContractController {
     }
 
     /**
+     * 获取指定商机的合同分页列表
+     *
+     * @param pageVO 合同分页请求
+     * @return 合同分页列表
+     */
+    @GetMapping("/page-by-business")
+    @Operation(summary = "获取指定商机的合同分页列表")
+    public CommonResult<PageResult<ContractRespVO>> getContractPageByBusiness(@Valid ContractPageReqVO pageVO) {
+        Assert.notNull(pageVO.getBusinessId(), "商机编号不能为空");
+        PageResult<ContractDO> pageResult = contractService.getContractPageByBusinessId(pageVO);
+        return success(BeanUtils.toBean(pageResult, ContractRespVO.class).setList(buildContractDetailList(pageResult.getList())));
+    }
+
+    /**
      * 构建合同详情
      *
      * @param contract 合同

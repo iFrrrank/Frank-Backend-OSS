@@ -65,4 +65,14 @@ public interface ContractMapper extends BaseMapperX<ContractDO> {
                 .eqIfPresent(ContractDO::getBusinessId, pageReqVO.getBusinessId())
                 .orderByDesc(ContractDO::getId));
     }
+
+    default PageResult<ContractDO> selectPageByBusinessId(ContractPageReqVO pageReqVO) {
+        return selectPage(pageReqVO, new LambdaQueryWrapperX<ContractDO>()
+                .eq(ContractDO::getBusinessId, pageReqVO.getBusinessId())
+                .likeIfPresent(ContractDO::getNo, pageReqVO.getNo())
+                .likeIfPresent(ContractDO::getName, pageReqVO.getName())
+                .eqIfPresent(ContractDO::getCustomerId, pageReqVO.getCustomerId())
+                .eqIfPresent(ContractDO::getBusinessId, pageReqVO.getBusinessId())
+                .orderByDesc(ContractDO::getId));
+    }
 }
