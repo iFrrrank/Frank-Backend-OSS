@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.crm.entity.ProductCategoryDO;
 import com.frank.cloud.module.crm.entity.vo.ProductCategoryCreateReqVO;
+import com.frank.cloud.module.crm.entity.vo.ProductCategoryListReqVO;
 import com.frank.cloud.module.crm.entity.vo.ProductCategoryRespVO;
 import com.frank.cloud.module.crm.service.ProductCategoryService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -89,5 +91,19 @@ public class ProductCategoryController {
     public CommonResult<ProductCategoryRespVO> getProductCategory(@RequestParam("id") Long id) {
         ProductCategoryDO category = productCategoryService.getProductCategory(id);
         return success(BeanUtils.toBean(category, ProductCategoryRespVO.class));
+    }
+
+    /**
+     * 获取产品分类列表
+     *
+     * @param listReqVO 产品分类列表请求
+     * @return 产品分类列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取产品分类列表")
+    @PreAuthorize("@ss.hasPermission('crm:product-category:query')")
+    public CommonResult<List<ProductCategoryRespVO>> getProductCategoryList(@Valid ProductCategoryListReqVO listReqVO) {
+        List<ProductCategoryDO> list = productCategoryService.getProductCategoryList(listReqVO);
+        return success(BeanUtils.toBean(list, ProductCategoryRespVO.class));
     }
 }

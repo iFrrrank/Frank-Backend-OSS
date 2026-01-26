@@ -2,8 +2,10 @@ package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.ProductCategoryDO;
 import com.frank.cloud.module.crm.entity.vo.ProductCategoryCreateReqVO;
+import com.frank.cloud.module.crm.entity.vo.ProductCategoryListReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface ProductCategoryService {
 
@@ -36,4 +38,12 @@ public interface ProductCategoryService {
      * @return 产品分类
      */
     ProductCategoryDO getProductCategory(Long id);
+
+    /**
+     * 获取产品分类列表
+     *
+     * @param listReqVO 产品分类列表请求
+     * @return 产品分类列表
+     */
+    List<ProductCategoryDO> getProductCategoryList(@Valid ProductCategoryListReqVO listReqVO);
 }

@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.service.impl;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.crm.entity.ProductCategoryDO;
 import com.frank.cloud.module.crm.entity.vo.ProductCategoryCreateReqVO;
+import com.frank.cloud.module.crm.entity.vo.ProductCategoryListReqVO;
 import com.frank.cloud.module.crm.mapper.ProductCategoryMapper;
 import com.frank.cloud.module.crm.service.ProductCategoryService;
 import com.frank.cloud.module.crm.service.ProductService;
@@ -12,6 +13,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -114,6 +116,17 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     @Override
     public ProductCategoryDO getProductCategory(Long id) {
         return productCategoryMapper.selectById(id);
+    }
+
+    /**
+     * 获取产品分类列表
+     *
+     * @param listReqVO 产品分类列表请求
+     * @return 产品分类列表
+     */
+    @Override
+    public List<ProductCategoryDO> getProductCategoryList(ProductCategoryListReqVO listReqVO) {
+        return productCategoryMapper.selectList(listReqVO);
     }
 
     /**
