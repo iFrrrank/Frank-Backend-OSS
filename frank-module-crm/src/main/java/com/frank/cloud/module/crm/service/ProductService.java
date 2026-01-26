@@ -28,6 +28,13 @@ public interface ProductService {
     void updateProduct(@Valid ProductSaveReqVO updateReqVO);
 
     /**
+     * 删除产品
+     *
+     * @param id 产品 Id
+     */
+    void deleteProduct(Long id);
+
+    /**
      * 校验产品的有效性
      *
      * @param ids 产品 Ids
