@@ -13,4 +13,11 @@ public interface ProductCategoryService {
      * @return 产品分类 Id
      */
     Long createProductCategory(@Valid ProductCategoryCreateReqVO createReqVO);
+
+    /**
+     * 更新产品分类
+     *
+     * @param updateReqVO 更新产品分类请求
+     */
+    void updateProductCategory(@Valid ProductCategoryCreateReqVO updateReqVO);
 }

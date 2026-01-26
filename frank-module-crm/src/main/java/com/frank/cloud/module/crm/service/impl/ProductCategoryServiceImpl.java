@@ -18,7 +18,10 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_PARENT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_PARENT_NOT_FIRST_LEVEL;
 import static com.frank.cloud.module.crm.entity.ProductCategoryDO.PARENT_ID_NULL;
@@ -57,6 +60,26 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     /**
+     * 更新产品分类
+     *
+     * @param updateReqVO 更新产品分类请求
+     */
+    @Override
+    @LogRecord(type = CRM_PRODUCT_CATEGORY_TYPE, subType = CRM_PRODUCT_CATEGORY_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_PRODUCT_CATEGORY_UPDATE_SUCCESS)
+    public void updateProductCategory(ProductCategoryCreateReqVO updateReqVO) {
+        // 1.1 校验存在
+        validateProductCategoryExists(updateReqVO.getId());
+        // 1.2 校验父分类存在
+        validateParentProductCategory(updateReqVO.getParentId());
+        // 1.3 分类名称是否存在
+        validateProductNameExists(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
+
+        // 2. 更新分类
+        ProductCategoryDO updateObj = BeanUtils.toBean(updateReqVO, ProductCategoryDO.class);
+        productCategoryMapper.updateById(updateObj);
+    }
+
+    /**
      * 校验父分类是否有效
      *
      * @param id 父分类 Id
@@ -90,5 +113,16 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
             return;
         }
         throw exception(PRODUCT_CATEGORY_EXISTS);
+    }
+
+    /**
+     * 校验产品分类是否存在
+     *
+     * @param id 产品分类 Id
+     */
+    private void validateProductCategoryExists(Long id) {
+        if (productCategoryMapper.selectById(id) == null) {
+            throw exception(PRODUCT_CATEGORY_NOT_EXISTS);
+        }
     }
 }
