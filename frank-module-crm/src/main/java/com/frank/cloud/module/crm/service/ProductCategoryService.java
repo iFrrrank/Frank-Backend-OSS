@@ -1,5 +1,16 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.vo.ProductCategoryCreateReqVO;
+
+import javax.validation.Valid;
+
 public interface ProductCategoryService {
 
+    /**
+     * 创建产品分类
+     *
+     * @param createReqVO 创建产品分类请求
+     * @return 产品分类 Id
+     */
+    Long createProductCategory(@Valid ProductCategoryCreateReqVO createReqVO);
 }

@@ -7,4 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
 
+    default ProductCategoryDO selectByParentIdAndName(Long parentId, String name) {
+        return selectOne(ProductCategoryDO::getParentId, parentId, ProductCategoryDO::getName, name);
+    }
 }

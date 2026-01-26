@@ -1,9 +1,94 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.crm.entity.ProductCategoryDO;
+import com.frank.cloud.module.crm.entity.vo.ProductCategoryCreateReqVO;
+import com.frank.cloud.module.crm.mapper.ProductCategoryMapper;
 import com.frank.cloud.module.crm.service.ProductCategoryService;
+import com.frank.cloud.module.crm.service.ProductService;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.starter.annotation.LogRecord;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.Objects;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_PARENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_PARENT_NOT_FIRST_LEVEL;
+import static com.frank.cloud.module.crm.entity.ProductCategoryDO.PARENT_ID_NULL;
 
 @Service
 public class ProductCategoryServiceImpl implements ProductCategoryService {
 
+    @Resource
+    private ProductCategoryMapper productCategoryMapper;
+
+    @Resource
+    @Lazy
+    private ProductService productService;
+
+    /**
+     * 创建产品分类
+     *
+     * @param createReqVO 创建产品分类请求
+     * @return 产品分类 Id
+     */
+    @Override
+    @LogRecord(type = CRM_PRODUCT_CATEGORY_TYPE, subType = CRM_PRODUCT_CATEGORY_CREATE_SUB_TYPE, bizNo = "{{#productCategoryId}}", success = CRM_PRODUCT_CATEGORY_CREATE_SUCCESS)
+    public Long createProductCategory(ProductCategoryCreateReqVO createReqVO) {
+        // 1.1 校验父分类存在
+        validateParentProductCategory(createReqVO.getParentId());
+        // 1.2 分类名称是否存在
+        validateProductNameExists(null, createReqVO.getParentId(), createReqVO.getName());
+
+        // 2. 插入分类
+        ProductCategoryDO category = BeanUtils.toBean(createReqVO, ProductCategoryDO.class);
+        productCategoryMapper.insert(category);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("productCategoryId", category.getId());
+        return category.getId();
+    }
+
+    /**
+     * 校验父分类是否有效
+     *
+     * @param id 父分类 Id
+     */
+    private void validateParentProductCategory(Long id) {
+        // 如果是根分类，无需验证
+        if (Objects.equals(id, PARENT_ID_NULL)) {
+            return;
+        }
+        // 父分类不存在
+        ProductCategoryDO category = productCategoryMapper.selectById(id);
+        if (category == null) {
+            throw exception(PRODUCT_CATEGORY_PARENT_NOT_EXISTS);
+        }
+        // 父分类不能是二级分类
+        if (!Objects.equals(category.getParentId(), PARENT_ID_NULL)) {
+            throw exception(PRODUCT_CATEGORY_PARENT_NOT_FIRST_LEVEL);
+        }
+    }
+
+    /**
+     * 校验产品名称是否存在
+     *
+     * @param id       产品分类 Id
+     * @param parentId 产品父分类 Id
+     * @param name     产品名称
+     */
+    private void validateProductNameExists(Long id, Long parentId, String name) {
+        ProductCategoryDO category = productCategoryMapper.selectByParentIdAndName(parentId, name);
+        if (category == null || category.getId().equals(id)) {
+            return;
+        }
+        throw exception(PRODUCT_CATEGORY_EXISTS);
+    }
 }
