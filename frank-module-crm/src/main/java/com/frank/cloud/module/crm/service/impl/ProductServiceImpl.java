@@ -74,4 +74,15 @@ public class ProductServiceImpl implements ProductService {
         }
         return productMapper.selectByIds(ids);
     }
+
+    /**
+     * 获取产品数量
+     *
+     * @param categoryId 产品分类 Id
+     * @return 产品数量
+     */
+    @Override
+    public Long getProductByCategoryId(Long categoryId) {
+        return productMapper.selectCountByCategoryId(categoryId);
+    }
 }

@@ -35,4 +35,12 @@ public interface ProductService {
      * @return 产品列表
      */
     List<ProductDO> getProductList(Collection<Long> ids);
+
+    /**
+     * 获取产品数量
+     *
+     * @param categoryId 产品分类 Id
+     * @return 产品数量
+     */
+    Long getProductByCategoryId(Long categoryId);
 }

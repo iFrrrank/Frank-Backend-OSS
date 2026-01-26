@@ -4,13 +4,16 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.ProductCategoryCreateReqVO;
 import com.frank.cloud.module.crm.service.ProductCategoryService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -51,6 +54,21 @@ public class ProductCategoryController {
     @PreAuthorize("@ss.hasPermission('crm:product-category:update')")
     public CommonResult<Boolean> updateProductCategory(@Valid @RequestBody ProductCategoryCreateReqVO updateReqVO) {
         productCategoryService.updateProductCategory(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除产品分类
+     *
+     * @param id 产品分类 Id
+     * @return 删除产品分类是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除产品分类")
+    @Parameter(name = "id", description = "产品分类 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:product-category:delete')")
+    public CommonResult<Boolean> deleteProductCategory(@RequestParam("id") Long id) {
+        productCategoryService.deleteProductCategory(id);
         return success(true);
     }
 }

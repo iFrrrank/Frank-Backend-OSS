@@ -17,13 +17,17 @@ import java.util.Objects;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_EXISTS_CHILDREN;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_PARENT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_PARENT_NOT_FIRST_LEVEL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_USED;
 import static com.frank.cloud.module.crm.entity.ProductCategoryDO.PARENT_ID_NULL;
 
 @Service
@@ -77,6 +81,28 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         // 2. 更新分类
         ProductCategoryDO updateObj = BeanUtils.toBean(updateReqVO, ProductCategoryDO.class);
         productCategoryMapper.updateById(updateObj);
+    }
+
+    /**
+     * 删除产品分类
+     *
+     * @param id 产品分类 Id
+     */
+    @Override
+    @LogRecord(type = CRM_PRODUCT_CATEGORY_TYPE, subType = CRM_PRODUCT_CATEGORY_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_PRODUCT_CATEGORY_DELETE_SUCCESS)
+    public void deleteProductCategory(Long id) {
+        // 1.1 校验存在
+        validateProductCategoryExists(id);
+        // 1.2 校验是否还有子分类
+        if (productCategoryMapper.selectCountByParentId(id) > 0) {
+            throw exception(PRODUCT_CATEGORY_EXISTS_CHILDREN);
+        }
+        // 1.3 校验是否被产品使用
+        if (productService.getProductByCategoryId(id) > 0) {
+            throw exception(PRODUCT_CATEGORY_USED);
+        }
+        // 2. 删除
+        productCategoryMapper.deleteById(id);
     }
 
     /**

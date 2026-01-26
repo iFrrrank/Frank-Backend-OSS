@@ -10,4 +10,8 @@ public interface ProductCategoryMapper extends BaseMapperX<ProductCategoryDO> {
     default ProductCategoryDO selectByParentIdAndName(Long parentId, String name) {
         return selectOne(ProductCategoryDO::getParentId, parentId, ProductCategoryDO::getName, name);
     }
+
+    default Long selectCountByParentId(Long parentId) {
+        return selectCount(ProductCategoryDO::getParentId, parentId);
+    }
 }

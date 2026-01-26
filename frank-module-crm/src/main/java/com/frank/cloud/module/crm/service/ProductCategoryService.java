@@ -20,4 +20,11 @@ public interface ProductCategoryService {
      * @param updateReqVO 更新产品分类请求
      */
     void updateProductCategory(@Valid ProductCategoryCreateReqVO updateReqVO);
+
+    /**
+     * 删除产品分类
+     *
+     * @param id 产品分类 Id
+     */
+    void deleteProductCategory(Long id);
 }

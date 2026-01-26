@@ -7,4 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ProductMapper extends BaseMapperX<ProductDO> {
 
+    default Long selectCountByCategoryId(Long categoryId) {
+        return selectCount(ProductDO::getCategoryId, categoryId);
+    }
 }
