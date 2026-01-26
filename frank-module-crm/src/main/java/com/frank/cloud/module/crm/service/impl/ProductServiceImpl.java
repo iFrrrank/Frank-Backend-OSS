@@ -126,6 +126,18 @@ public class ProductServiceImpl implements ProductService {
     }
 
     /**
+     * 获取产品
+     *
+     * @param id 产品 Id
+     * @return 产品
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_PRODUCT, bizId = "#id", level = CrmPermissionLevelEnum.READ)
+    public ProductDO getProduct(Long id) {
+        return productMapper.selectById(id);
+    }
+
+    /**
      * 校验产品的有效性
      *
      * @param ids 产品 Ids

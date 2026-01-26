@@ -35,6 +35,14 @@ public interface ProductService {
     void deleteProduct(Long id);
 
     /**
+     * 获取产品
+     *
+     * @param id 产品 Id
+     * @return 产品
+     */
+    ProductDO getProduct(Long id);
+
+    /**
      * 校验产品的有效性
      *
      * @param ids 产品 Ids
