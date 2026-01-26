@@ -7,6 +7,7 @@ import com.frank.cloud.module.crm.entity.ProductCategoryDO;
 import com.frank.cloud.module.crm.entity.ProductDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.ProductSaveReqVO;
+import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ProductMapper;
 import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.crm.service.ProductCategoryService;
@@ -15,6 +16,7 @@ import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.frank.cloud.module.enums.CrmProductStatusEnum;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +32,8 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NOT_EXISTS;
@@ -77,6 +81,31 @@ public class ProductServiceImpl implements ProductService {
         // 4. 记录操作日志上下文
         LogRecordContext.putVariable("productId", product.getId());
         return product.getId();
+    }
+
+    /**
+     * 更新产品
+     *
+     * @param updateReqVO 更新产品请求
+     */
+    @Override
+    @LogRecord(type = CRM_PRODUCT_TYPE, subType = CRM_PRODUCT_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_PRODUCT_UPDATE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_PRODUCT, bizId = "#updateReqVO.id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateProduct(ProductSaveReqVO updateReqVO) {
+        // 1. 校验产品
+        // 不修改负责人
+        updateReqVO.setOwnerUserId(null);
+        ProductDO crmProductDO = validateProductExists(updateReqVO.getId());
+        validateProductNoDuplicate(updateReqVO.getId(), updateReqVO.getNo());
+        validateProductCategoryExists(updateReqVO.getCategoryId());
+
+        // 2. 更新产品
+        ProductDO updateObj = BeanUtils.toBean(updateReqVO, ProductDO.class);
+        productMapper.updateById(updateObj);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(crmProductDO, ProductSaveReqVO.class));
+
     }
 
     /**
@@ -154,5 +183,19 @@ public class ProductServiceImpl implements ProductService {
         if (category == null) {
             throw exception(PRODUCT_CATEGORY_NOT_EXISTS);
         }
+    }
+
+    /**
+     * 校验产品是否存在
+     *
+     * @param id 产品 Id
+     * @return 产品
+     */
+    private ProductDO validateProductExists(Long id) {
+        ProductDO product = productMapper.selectById(id);
+        if (product == null) {
+            throw exception(PRODUCT_NOT_EXISTS);
+        }
+        return product;
     }
 }

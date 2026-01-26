@@ -21,6 +21,13 @@ public interface ProductService {
     Long createProduct(@Valid ProductSaveReqVO createReqVO);
 
     /**
+     * 更新产品
+     *
+     * @param updateReqVO 更新产品请求
+     */
+    void updateProduct(@Valid ProductSaveReqVO updateReqVO);
+
+    /**
      * 校验产品的有效性
      *
      * @param ids 产品 Ids
