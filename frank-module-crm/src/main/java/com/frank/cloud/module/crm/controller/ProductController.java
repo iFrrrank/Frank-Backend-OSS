@@ -8,6 +8,7 @@ import com.frank.cloud.module.crm.entity.ProductDO;
 import com.frank.cloud.module.crm.entity.vo.ProductRespVO;
 import com.frank.cloud.module.crm.entity.vo.ProductSaveReqVO;
 import com.frank.cloud.module.crm.service.ProductService;
+import com.frank.cloud.module.enums.CrmProductStatusEnum;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,8 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "管理后台 - CRM 产品")
 @RestController
@@ -95,5 +98,18 @@ public class ProductController {
     public CommonResult<ProductRespVO> getProduct(@RequestParam("id") Long id) {
         ProductDO product = productService.getProduct(id);
         return success(BeanUtils.toBean(product, ProductRespVO.class));
+    }
+
+    /**
+     * 获取产品精简列表
+     *
+     * @return 产品精简列表
+     */
+    @GetMapping("/simple-list")
+    @Operation(summary = "获取产品精简列表", description = "只包含被开启的产品，主要用于前端的下拉选项")
+    public CommonResult<List<ProductRespVO>> getProductSimpleList() {
+        List<ProductDO> list = productService.getProductListByStatus(CrmProductStatusEnum.ENABLE.getStatus());
+        return success(convertList(list, product -> new ProductRespVO().setId(product.getId()).setName(product.getName())
+                .setUnit(product.getUnit()).setNo(product.getNo()).setPrice(product.getPrice())));
     }
 }

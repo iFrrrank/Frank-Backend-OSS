@@ -138,6 +138,17 @@ public class ProductServiceImpl implements ProductService {
     }
 
     /**
+     * 获取指定状态的产品列表
+     *
+     * @param status 产品状态
+     * @return 产品列表
+     */
+    @Override
+    public List<ProductDO> getProductListByStatus(Integer status) {
+        return productMapper.selectListByStatus(status);
+    }
+
+    /**
      * 校验产品的有效性
      *
      * @param ids 产品 Ids
