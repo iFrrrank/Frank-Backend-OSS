@@ -1,9 +1,13 @@
 package com.frank.cloud.module.crm.controller;
 
 import com.fhs.core.trans.anno.TransMethodResult;
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageParam;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
+import com.frank.cloud.framework.translate.core.TranslateUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ProductDO;
 import com.frank.cloud.module.crm.entity.vo.ProductPageReqVO;
@@ -26,9 +30,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
@@ -128,5 +135,23 @@ public class ProductController {
     public CommonResult<PageResult<ProductRespVO>> getProductPage(@Valid ProductPageReqVO pageVO) {
         PageResult<ProductDO> pageResult = productService.getProductPage(pageVO);
         return success(BeanUtils.toBean(pageResult, ProductRespVO.class));
+    }
+
+    /**
+     * 导出产品 Excel
+     *
+     * @param exportReqVO 导出产品请求
+     * @param response    导出产品响应
+     * @throws IOException 导出产品响应
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出产品 Excel")
+    @PreAuthorize("@ss.hasPermission('crm:product:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportProductExcel(@Valid ProductPageReqVO exportReqVO, HttpServletResponse response) throws IOException {
+        exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        List<ProductDO> list = productService.getProductPage(exportReqVO).getList();
+        // 导出 Excel
+        ExcelUtils.write(response, "产品.xls", "数据", ProductRespVO.class, TranslateUtils.translate(BeanUtils.toBean(list, ProductRespVO.class)));
     }
 }
