@@ -1,11 +1,13 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ProductCategoryDO;
 import com.frank.cloud.module.crm.entity.ProductDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.ProductPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ProductSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ProductMapper;
@@ -146,6 +148,17 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<ProductDO> getProductListByStatus(Integer status) {
         return productMapper.selectListByStatus(status);
+    }
+
+    /**
+     * 获取产品分页列表
+     *
+     * @param pageVO 产品分页请求
+     * @return 产品分页列表
+     */
+    @Override
+    public PageResult<ProductDO> getProductPage(ProductPageReqVO pageVO) {
+        return productMapper.selectPage(pageVO);
     }
 
     /**

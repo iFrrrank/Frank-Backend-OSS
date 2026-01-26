@@ -2,9 +2,11 @@ package com.frank.cloud.module.crm.controller;
 
 import com.fhs.core.trans.anno.TransMethodResult;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ProductDO;
+import com.frank.cloud.module.crm.entity.vo.ProductPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ProductRespVO;
 import com.frank.cloud.module.crm.entity.vo.ProductSaveReqVO;
 import com.frank.cloud.module.crm.service.ProductService;
@@ -111,5 +113,20 @@ public class ProductController {
         List<ProductDO> list = productService.getProductListByStatus(CrmProductStatusEnum.ENABLE.getStatus());
         return success(convertList(list, product -> new ProductRespVO().setId(product.getId()).setName(product.getName())
                 .setUnit(product.getUnit()).setNo(product.getNo()).setPrice(product.getPrice())));
+    }
+
+    /**
+     * 获取产品分页列表
+     *
+     * @param pageVO 产品分页请求
+     * @return 产品分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取产品分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:product:query')")
+    @TransMethodResult
+    public CommonResult<PageResult<ProductRespVO>> getProductPage(@Valid ProductPageReqVO pageVO) {
+        PageResult<ProductDO> pageResult = productService.getProductPage(pageVO);
+        return success(BeanUtils.toBean(pageResult, ProductRespVO.class));
     }
 }

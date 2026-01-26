@@ -1,6 +1,8 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.ProductDO;
+import com.frank.cloud.module.crm.entity.vo.ProductPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ProductSaveReqVO;
 
 import javax.validation.Valid;
@@ -49,6 +51,14 @@ public interface ProductService {
      * @return 产品列表
      */
     List<ProductDO> getProductListByStatus(Integer status);
+
+    /**
+     * 获取产品分页列表
+     *
+     * @param pageVO 产品分页请求
+     * @return 产品分页列表
+     */
+    PageResult<ProductDO> getProductPage(@Valid ProductPageReqVO pageVO);
 
     /**
      * 校验产品的有效性
