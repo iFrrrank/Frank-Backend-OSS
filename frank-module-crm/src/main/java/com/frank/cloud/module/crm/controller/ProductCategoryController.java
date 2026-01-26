@@ -1,7 +1,10 @@
 package com.frank.cloud.module.crm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.crm.entity.ProductCategoryDO;
 import com.frank.cloud.module.crm.entity.vo.ProductCategoryCreateReqVO;
+import com.frank.cloud.module.crm.entity.vo.ProductCategoryRespVO;
 import com.frank.cloud.module.crm.service.ProductCategoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -9,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -70,5 +74,20 @@ public class ProductCategoryController {
     public CommonResult<Boolean> deleteProductCategory(@RequestParam("id") Long id) {
         productCategoryService.deleteProductCategory(id);
         return success(true);
+    }
+
+    /**
+     * 获取产品分类
+     *
+     * @param id 产品分类 Id
+     * @return 产品分类
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取产品分类")
+    @Parameter(name = "id", description = "产品分类 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('crm:product-category:query')")
+    public CommonResult<ProductCategoryRespVO> getProductCategory(@RequestParam("id") Long id) {
+        ProductCategoryDO category = productCategoryService.getProductCategory(id);
+        return success(BeanUtils.toBean(category, ProductCategoryRespVO.class));
     }
 }

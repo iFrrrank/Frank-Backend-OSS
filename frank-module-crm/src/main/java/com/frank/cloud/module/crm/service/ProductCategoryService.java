@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.ProductCategoryDO;
 import com.frank.cloud.module.crm.entity.vo.ProductCategoryCreateReqVO;
 
 import javax.validation.Valid;
@@ -27,4 +28,12 @@ public interface ProductCategoryService {
      * @param id 产品分类 Id
      */
     void deleteProductCategory(Long id);
+
+    /**
+     * 获取产品分类
+     *
+     * @param id 产品分类 Id
+     * @return 产品分类
+     */
+    ProductCategoryDO getProductCategory(Long id);
 }

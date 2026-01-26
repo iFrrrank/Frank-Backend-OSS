@@ -106,6 +106,17 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
     }
 
     /**
+     * 获取产品分类
+     *
+     * @param id 产品分类 Id
+     * @return 产品分类
+     */
+    @Override
+    public ProductCategoryDO getProductCategory(Long id) {
+        return productCategoryMapper.selectById(id);
+    }
+
+    /**
      * 校验父分类是否有效
      *
      * @param id 父分类 Id
