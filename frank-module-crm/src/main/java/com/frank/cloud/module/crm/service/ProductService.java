@@ -1,7 +1,9 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.ProductDO;
+import com.frank.cloud.module.crm.entity.vo.ProductSaveReqVO;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +11,14 @@ import java.util.Map;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface ProductService {
+
+    /**
+     * 创建产品
+     *
+     * @param createReqVO 创建产品请求
+     * @return 产品 Id
+     */
+    Long createProduct(@Valid ProductSaveReqVO createReqVO);
 
     /**
      * 校验产品的有效性

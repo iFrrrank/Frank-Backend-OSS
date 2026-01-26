@@ -10,4 +10,8 @@ public interface ProductMapper extends BaseMapperX<ProductDO> {
     default Long selectCountByCategoryId(Long categoryId) {
         return selectCount(ProductDO::getCategoryId, categoryId);
     }
+
+    default ProductDO selectByNo(String no) {
+        return selectOne(ProductDO::getNo, no);
+    }
 }

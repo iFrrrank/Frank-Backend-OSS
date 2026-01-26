@@ -1,14 +1,23 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.crm.entity.ProductCategoryDO;
 import com.frank.cloud.module.crm.entity.ProductDO;
+import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.ProductSaveReqVO;
 import com.frank.cloud.module.crm.mapper.ProductMapper;
 import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.crm.service.ProductCategoryService;
 import com.frank.cloud.module.crm.service.ProductService;
+import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.frank.cloud.module.enums.CrmProductStatusEnum;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.Collection;
@@ -18,8 +27,13 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NO_EXISTS;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -35,6 +49,35 @@ public class ProductServiceImpl implements ProductService {
 
     @Resource
     private AdminUserApi adminUserApi;
+
+    /**
+     * 创建产品
+     *
+     * @param createReqVO 创建产品请求
+     * @return 产品 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_PRODUCT_TYPE, subType = CRM_PRODUCT_CREATE_SUB_TYPE, bizNo = "{{#productId}}", success = CRM_PRODUCT_CREATE_SUCCESS)
+    public Long createProduct(ProductSaveReqVO createReqVO) {
+        // 1. 校验产品
+        adminUserApi.validateUserList(Collections.singleton(createReqVO.getOwnerUserId())).checkError();
+        validateProductNoDuplicate(null, createReqVO.getNo());
+        validateProductCategoryExists(createReqVO.getCategoryId());
+
+        // 2. 插入产品
+        ProductDO product = BeanUtils.toBean(createReqVO, ProductDO.class);
+        productMapper.insert(product);
+
+        // 3. 插入数据权限
+        permissionService.createPermission(new PermissionCreateReqBO().setUserId(product.getOwnerUserId())
+                .setBizType(CrmBizTypeEnum.CRM_PRODUCT.getType()).setBizId(product.getId())
+                .setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("productId", product.getId());
+        return product.getId();
+    }
 
     /**
      * 校验产品的有效性
@@ -84,5 +127,32 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Long getProductByCategoryId(Long categoryId) {
         return productMapper.selectCountByCategoryId(categoryId);
+    }
+
+    /**
+     * 校验产品编号是否重复
+     *
+     * @param id 产品 Id
+     * @param no 产品 编号
+     */
+    private void validateProductNoDuplicate(Long id, String no) {
+        ProductDO product = productMapper.selectByNo(no);
+        if (product == null
+                || product.getId().equals(id)) {
+            return;
+        }
+        throw exception(PRODUCT_NO_EXISTS);
+    }
+
+    /**
+     * 校验产品分类是否存在
+     *
+     * @param categoryId 产品分类 Id
+     */
+    private void validateProductCategoryExists(Long categoryId) {
+        ProductCategoryDO category = productCategoryService.getProductCategory(categoryId);
+        if (category == null) {
+            throw exception(PRODUCT_CATEGORY_NOT_EXISTS);
+        }
     }
 }
