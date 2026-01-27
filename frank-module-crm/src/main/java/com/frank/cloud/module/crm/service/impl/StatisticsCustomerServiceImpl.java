@@ -5,12 +5,16 @@ import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
+import com.frank.cloud.framework.ip.Area;
+import com.frank.cloud.framework.ip.enums.AreaTypeEnum;
+import com.frank.cloud.framework.ip.utils.AreaUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerByUserBaseRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByAreaRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
@@ -31,9 +35,11 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
@@ -356,6 +362,38 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
         // 3.2 拼接用户信息
         appendUserInfo(summaryList);
         return summaryList;
+    }
+
+    /**
+     * 获取客户成交周期（按地区）
+     *
+     * @param reqVO 客户成交周期请求
+     * @return 客户成交周期结果
+     */
+    @Override
+    public List<StatisticsCustomerDealCycleByAreaRespVO> getCustomerDealCycleByArea(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        List<Long> userIds = getUserIds(reqVO);
+        if (CollUtil.isEmpty(userIds)) {
+            return Collections.emptyList();
+        }
+        reqVO.setUserIds(userIds);
+
+        // 2. 获取客户地区统计数据
+        List<StatisticsCustomerDealCycleByAreaRespVO> dealCycleByAreaList = statisticsCustomerMapper.selectCustomerDealCycleGroupByAreaId(reqVO);
+        if (CollUtil.isEmpty(dealCycleByAreaList)) {
+            return Collections.emptyList();
+        }
+
+        // 3. 拼接数据
+        Map<Integer, Area> areaMap = convertMap(AreaUtils.getByType(AreaTypeEnum.PROVINCE, Function.identity()), Area::getId);
+        return convertList(dealCycleByAreaList, vo -> {
+            if (vo.getAreaId() != null) {
+                Integer parentId = AreaUtils.getParentIdByType(vo.getAreaId(), AreaTypeEnum.PROVINCE);
+                findAndThen(areaMap, parentId, area -> vo.setAreaId(parentId).setAreaName(area.getName()));
+            }
+            return vo;
+        });
     }
 
     /**

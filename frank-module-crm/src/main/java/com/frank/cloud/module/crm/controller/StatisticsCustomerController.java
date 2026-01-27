@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByAreaRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
@@ -164,5 +165,18 @@ public class StatisticsCustomerController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<StatisticsCustomerDealCycleByUserRespVO>> getCustomerDealCycleByUser(@Valid StatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerDealCycleByUser(reqVO));
+    }
+
+    /**
+     * 获取客户成交周期（按地区）
+     *
+     * @param reqVO 客户成交周期请求
+     * @return 客户成交周期结果
+     */
+    @GetMapping("/get-customer-deal-cycle-by-area")
+    @Operation(summary = "获取客户成交周期（按地区）")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
+    public CommonResult<List<StatisticsCustomerDealCycleByAreaRespVO>> getCustomerDealCycleByArea(@Valid StatisticsCustomerReqVO reqVO) {
+        return success(customerService.getCustomerDealCycleByArea(reqVO));
     }
 }
