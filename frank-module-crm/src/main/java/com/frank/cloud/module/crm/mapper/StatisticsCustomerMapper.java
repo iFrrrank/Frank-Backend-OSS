@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.mapper;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -57,4 +58,20 @@ public interface StatisticsCustomerMapper {
      * @return 统计数据
      */
     List<StatisticsCustomerSummaryByUserRespVO> selectReceivablePriceGroupByUser(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取跟进次数（按日期）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsFollowUpSummaryByDateRespVO> selectFollowUpRecordCountGroupByDate(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取跟进客户数（按日期）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsFollowUpSummaryByDateRespVO> selectFollowUpCustomerCountGroupByDate(StatisticsCustomerReqVO reqVO);
 }

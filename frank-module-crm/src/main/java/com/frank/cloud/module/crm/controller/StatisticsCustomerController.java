@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespVO;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -52,5 +53,18 @@ public class StatisticsCustomerController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<StatisticsCustomerSummaryByUserRespVO>> getCustomerSummaryByUser(@Valid StatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerSummaryByUser(reqVO));
+    }
+
+    /**
+     * 获取客户跟进次数分析（按日期）
+     *
+     * @param reqVO 客户跟进次数分析请求
+     * @return 客户跟进次数分析结果
+     */
+    @GetMapping("/get-follow-up-summary-by-date")
+    @Operation(summary = "获取客户跟进次数分析（按日期）")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
+    public CommonResult<List<StatisticsFollowUpSummaryByDateRespVO>> getFollowupSummaryByDate(@Valid StatisticsCustomerReqVO reqVO) {
+        return success(customerService.getFollowUpSummaryByDate(reqVO));
     }
 }

@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.service;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespVO;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -24,4 +25,12 @@ public interface StatisticsCustomerService {
      * @return 客户总量分析结果
      */
     List<StatisticsCustomerSummaryByUserRespVO> getCustomerSummaryByUser(@Valid StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取客户跟进次数分析（按日期）
+     *
+     * @param reqVO 客户跟进次数分析请求
+     * @return 客户跟进次数分析结果
+     */
+    List<StatisticsFollowUpSummaryByDateRespVO> getFollowUpSummaryByDate(@Valid StatisticsCustomerReqVO reqVO);
 }
