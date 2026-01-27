@@ -11,6 +11,7 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Data
@@ -84,7 +85,7 @@ public class ReceivablePlanDO extends BaseDO {
      * 提醒日期
      */
     @TableField("remind_time")
-    private Date remindTime;
+    private LocalDateTime remindTime;
 
     /**
      * 备注

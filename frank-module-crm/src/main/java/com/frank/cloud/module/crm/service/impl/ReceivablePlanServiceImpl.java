@@ -1,7 +1,11 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
+import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.ReceivablePlanSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ReceivablePlanMapper;
 import com.frank.cloud.module.crm.service.ContractService;
@@ -9,11 +13,17 @@ import com.frank.cloud.module.crm.service.PermissionService;
 import com.frank.cloud.module.crm.service.ReceivablePlanService;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_NOT_EXISTS;
 
 @Service
@@ -30,6 +40,38 @@ public class ReceivablePlanServiceImpl implements ReceivablePlanService {
 
     @Resource
     private AdminUserApi adminUserApi;
+
+    /**
+     * 创建回款计划
+     *
+     * @param createReqVO 创建回款计划请求
+     * @return 回款计划 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_RECEIVABLE_PLAN_TYPE, subType = CRM_RECEIVABLE_PLAN_CREATE_SUB_TYPE, bizNo = "{{#receivablePlan.id}}", success = CRM_RECEIVABLE_PLAN_CREATE_SUCCESS)
+    public Long createReceivablePlan(ReceivablePlanSaveReqVO createReqVO) {
+        // 1. 校验关联数据是否存在
+        validateRelationDataExists(createReqVO);
+
+        // 2. 插入回款计划
+        ReceivablePlanDO maxPeriodReceivablePlan = receivablePlanMapper.selectMaxPeriodByContractId(createReqVO.getContractId());
+        int period = maxPeriodReceivablePlan == null ? 1 : maxPeriodReceivablePlan.getPeriod() + 1;
+        ReceivablePlanDO receivablePlan = BeanUtils.toBean(createReqVO, ReceivablePlanDO.class).setPeriod(period);
+        if (createReqVO.getReturnTime() != null && createReqVO.getRemindDays() != null) {
+            receivablePlan.setRemindTime(createReqVO.getReturnTime().minusDays(createReqVO.getRemindDays()));
+        }
+        receivablePlanMapper.insert(receivablePlan);
+
+        // 3. 创建数据权限
+        permissionService.createPermission(new PermissionCreateReqBO().setUserId(createReqVO.getOwnerUserId())
+                .setBizType(CrmBizTypeEnum.CRM_RECEIVABLE_PLAN.getType()).setBizId(receivablePlan.getId())
+                .setLevel(CrmPermissionLevelEnum.OWNER.getLevel()));
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("receivablePlan", receivablePlan);
+        return receivablePlan.getId();
+    }
 
     /**
      * 获取回款计划
@@ -69,5 +111,22 @@ public class ReceivablePlanServiceImpl implements ReceivablePlanService {
             throw exception(RECEIVABLE_PLAN_NOT_EXISTS);
         }
         return receivablePlan;
+    }
+
+    /**
+     * 校验回款计划关联数据是否存在
+     *
+     * @param reqVO 创建回款计划请求
+     */
+    private void validateRelationDataExists(ReceivablePlanSaveReqVO reqVO) {
+        // 校验负责人存在
+        if (reqVO.getOwnerUserId() != null) {
+            adminUserApi.validateUser(reqVO.getOwnerUserId());
+        }
+        // 校验合同存在
+        if (reqVO.getContractId() != null) {
+            ContractDO contract = contractService.getContract(reqVO.getContractId());
+            reqVO.setCustomerId(contract.getCustomerId());
+        }
     }
 }

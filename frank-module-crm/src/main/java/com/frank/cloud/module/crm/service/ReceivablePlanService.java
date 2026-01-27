@@ -1,8 +1,19 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
+import com.frank.cloud.module.crm.entity.vo.ReceivablePlanSaveReqVO;
+
+import javax.validation.Valid;
 
 public interface ReceivablePlanService {
+
+    /**
+     * 创建回款计划
+     *
+     * @param createReqVO 创建回款计划请求
+     * @return 回款计划 Id
+     */
+    Long createReceivablePlan(@Valid ReceivablePlanSaveReqVO createReqVO);
 
     /**
      * 获取回款计划
