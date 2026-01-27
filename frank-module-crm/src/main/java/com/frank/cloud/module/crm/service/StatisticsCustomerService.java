@@ -8,6 +8,7 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespV
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByTypeRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByUserRespVO;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -69,4 +70,12 @@ public interface StatisticsCustomerService {
      * @return 公海客户分析结果
      */
     List<StatisticsPoolSummaryByDateRespVO> getPoolSummaryByDate(@Valid StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取公海客户分析（按用户）
+     *
+     * @param reqVO 公海客户分析请求
+     * @return 公海客户分析结果
+     */
+    List<StatisticsPoolSummaryByUserRespVO> getPoolSummaryByUser(@Valid StatisticsCustomerReqVO reqVO);
 }

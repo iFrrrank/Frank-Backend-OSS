@@ -18,6 +18,7 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespV
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByTypeRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByUserRespVO;
 import com.frank.cloud.module.crm.mapper.StatisticsCustomerMapper;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
 import org.springframework.stereotype.Service;
@@ -259,6 +260,39 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
                     .setTime(LocalDateTimeUtils.formatDateRange(times[0], times[1], reqVO.getInterval()))
                     .setCustomerPutCount(customerPutCount).setCustomerTakeCount(customerTakeCount);
         });
+    }
+
+    /**
+     * 获取公海客户分析（按用户）
+     *
+     * @param reqVO 公海客户分析请求
+     * @return 公海客户分析结果
+     */
+    @Override
+    public List<StatisticsPoolSummaryByUserRespVO> getPoolSummaryByUser(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 按用户统计，获取分项统计数据
+        List<StatisticsPoolSummaryByUserRespVO> customerPutCountList = statisticsCustomerMapper.selectPoolCustomerPutCountByUser(reqVO);
+        List<StatisticsPoolSummaryByUserRespVO> customerTakeCountList = statisticsCustomerMapper.selectPoolCustomerTakeCountByUser(reqVO);
+
+        // 3.1 按照用户，合并统计数据
+        List<StatisticsPoolSummaryByUserRespVO> summaryList = convertList(reqVO.getUserIds(), userId -> {
+            Integer customerPutCount = customerPutCountList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .mapToInt(StatisticsPoolSummaryByUserRespVO::getCustomerPutCount).sum();
+            Integer customerTakeCount = customerTakeCountList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .mapToInt(StatisticsPoolSummaryByUserRespVO::getCustomerTakeCount).sum();
+            return (StatisticsPoolSummaryByUserRespVO) new StatisticsPoolSummaryByUserRespVO()
+                    .setCustomerPutCount(customerPutCount).setCustomerTakeCount(customerTakeCount)
+                    .setOwnerUserId(userId);
+        });
+        // 3.2 拼接用户信息
+        appendUserInfo(summaryList);
+        return summaryList;
     }
 
     /**

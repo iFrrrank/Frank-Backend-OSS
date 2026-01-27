@@ -10,11 +10,14 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespV
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByTypeRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByUserRespVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @Mapper
 public interface StatisticsCustomerMapper {
@@ -143,5 +146,29 @@ public interface StatisticsCustomerMapper {
      */
     default List<StatisticsPoolSummaryByDateRespVO> selectPoolCustomerTakeCountByDate(StatisticsCustomerReqVO reqVO) {
         return selectPoolCustomerPutCountByDate(reqVO);
+    }
+
+    /**
+     * 获取进入公海客户数（按用户）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    default List<StatisticsPoolSummaryByUserRespVO> selectPoolCustomerPutCountByUser(StatisticsCustomerReqVO reqVO) {
+        return convertList(reqVO.getUserIds(), userId ->
+                (StatisticsPoolSummaryByUserRespVO) new StatisticsPoolSummaryByUserRespVO()
+                        .setCustomerPutCount(RandomUtil.randomInt(0, 10))
+                        .setCustomerTakeCount(RandomUtil.randomInt(0, 10))
+                        .setOwnerUserId(userId));
+    }
+
+    /**
+     * 获取公海领取客户数（按用户）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    default List<StatisticsPoolSummaryByUserRespVO> selectPoolCustomerTakeCountByUser(StatisticsCustomerReqVO reqVO) {
+        return selectPoolCustomerPutCountByUser(reqVO);
     }
 }

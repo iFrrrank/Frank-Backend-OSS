@@ -9,6 +9,7 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespV
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByTypeRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByUserRespVO;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -122,5 +123,18 @@ public class StatisticsCustomerController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<StatisticsPoolSummaryByDateRespVO>> getPoolSummaryByDate(@Valid StatisticsCustomerReqVO reqVO) {
         return success(customerService.getPoolSummaryByDate(reqVO));
+    }
+
+    /**
+     * 获取公海客户分析（按用户）
+     *
+     * @param reqVO 公海客户分析请求
+     * @return 公海客户分析结果
+     */
+    @GetMapping("/get-pool-summary-by-user")
+    @Operation(summary = "获取公海客户分析（按用户）")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
+    public CommonResult<List<StatisticsPoolSummaryByUserRespVO>> getPoolSummaryByUser(@Valid StatisticsCustomerReqVO reqVO) {
+        return success(customerService.getPoolSummaryByUser(reqVO));
     }
 }
