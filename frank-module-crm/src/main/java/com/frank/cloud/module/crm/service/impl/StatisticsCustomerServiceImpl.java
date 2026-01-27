@@ -4,11 +4,13 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
+import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerByUserBaseRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
@@ -25,9 +27,11 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
 
 @Service
@@ -195,6 +199,32 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
 
         // 2. 获得跟进数据
         return statisticsCustomerMapper.selectFollowUpRecordCountGroupByType(reqVO);
+    }
+
+    /**
+     * 获取客户的首次合同、回款信息列表
+     *
+     * @param reqVO 客户请求
+     * @return 客户的首次合同、回款信息列表
+     */
+    @Override
+    public List<StatisticsCustomerContractSummaryRespVO> getContractSummary(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 按用户统计，获取统计数据
+        List<StatisticsCustomerContractSummaryRespVO> summaryList = statisticsCustomerMapper.selectContractSummary(reqVO);
+
+        // 3. 拼接信息
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSetByFlatMap(summaryList, vo -> Stream.of(NumberUtils.parseLong(vo.getCreator()), vo.getOwnerUserId())));
+        summaryList.forEach(vo -> {
+            findAndThen(userMap, NumberUtils.parseLong(vo.getCreator()), user -> vo.setCreatorUserName(user.getNickname()));
+            findAndThen(userMap, vo.getOwnerUserId(), user -> vo.setOwnerUserName(user.getNickname()));
+        });
+        return summaryList;
     }
 
     /**

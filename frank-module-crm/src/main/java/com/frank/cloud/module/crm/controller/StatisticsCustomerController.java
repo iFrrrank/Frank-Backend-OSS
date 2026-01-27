@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
@@ -94,5 +95,18 @@ public class StatisticsCustomerController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<StatisticsFollowUpSummaryByTypeRespVO>> getFollowUpSummaryByType(@Valid StatisticsCustomerReqVO reqVO) {
         return success(customerService.getFollowUpSummaryByType(reqVO));
+    }
+
+    /**
+     * 获取客户的首次合同、回款信息列表
+     *
+     * @param reqVO 客户请求
+     * @return 客户的首次合同、回款信息列表
+     */
+    @GetMapping("/get-contract-summary")
+    @Operation(summary = "获取客户的首次合同、回款信息列表", description = "用于【客户转化率】页面")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
+    public CommonResult<List<StatisticsCustomerContractSummaryRespVO>> getContractSummary(@Valid StatisticsCustomerReqVO reqVO) {
+        return success(customerService.getContractSummary(reqVO));
     }
 }

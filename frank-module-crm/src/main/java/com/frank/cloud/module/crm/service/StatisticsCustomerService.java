@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
@@ -51,4 +52,12 @@ public interface StatisticsCustomerService {
      * @return 客户跟进次数分析结果
      */
     List<StatisticsFollowUpSummaryByTypeRespVO> getFollowUpSummaryByType(@Valid StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取客户的首次合同、回款信息列表
+     *
+     * @param reqVO 客户请求
+     * @return 客户的首次合同、回款信息列表
+     */
+    List<StatisticsCustomerContractSummaryRespVO> getContractSummary(@Valid StatisticsCustomerReqVO reqVO);
 }

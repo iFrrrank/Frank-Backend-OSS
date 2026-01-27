@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.mapper;
 
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
@@ -100,4 +101,12 @@ public interface StatisticsCustomerMapper {
      * @return 统计数据
      */
     List<StatisticsFollowUpSummaryByTypeRespVO> selectFollowUpRecordCountGroupByType(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取客户的首次合同、回款信息列表请求（用于【客户转化率】页面）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsCustomerContractSummaryRespVO> selectContractSummary(StatisticsCustomerReqVO reqVO);
 }
