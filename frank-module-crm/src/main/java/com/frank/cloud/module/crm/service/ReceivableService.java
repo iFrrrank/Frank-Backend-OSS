@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.ReceivableDO;
 import com.frank.cloud.module.crm.entity.vo.ReceivablePageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ReceivableSaveReqVO;
@@ -50,6 +51,15 @@ public interface ReceivableService {
      * @return 回款分页列表
      */
     PageResult<ReceivableDO> getReceivablePage(@Valid ReceivablePageReqVO pageReqVO, Long userId);
+
+    /**
+     * 基于指定客户获取回款分页列表
+     * 数据权限：基于 {@link CustomerDO} 读取
+     *
+     * @param pageReqVO 回款分页请求
+     * @return 回款分页列表
+     */
+    PageResult<ReceivableDO> getReceivablePageByCustomerId(ReceivablePageReqVO pageReqVO);
 
     /**
      * 通过合同 Id 查询回款数量

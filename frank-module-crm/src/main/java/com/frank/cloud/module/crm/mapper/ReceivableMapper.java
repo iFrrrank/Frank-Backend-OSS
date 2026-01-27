@@ -64,4 +64,13 @@ public interface ReceivableMapper extends BaseMapperX<ReceivableDO> {
                 .orderByDesc(ReceivableDO::getId);
         return selectJoinPage(pageReqVO, ReceivableDO.class, query);
     }
+
+    default PageResult<ReceivableDO> selectPageByCustomerId(ReceivablePageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<ReceivableDO>()
+                .eq(ReceivableDO::getCustomerId, reqVO.getCustomerId()) // 必须传递
+                .eqIfPresent(ReceivableDO::getNo, reqVO.getNo())
+                .eqIfPresent(ReceivableDO::getContractId, reqVO.getContractId())
+                .eqIfPresent(ReceivableDO::getPlanId, reqVO.getPlanId())
+                .orderByDesc(ReceivableDO::getId));
+    }
 }

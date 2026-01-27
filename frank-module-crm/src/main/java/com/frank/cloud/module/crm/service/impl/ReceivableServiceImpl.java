@@ -10,6 +10,7 @@ import com.frank.cloud.framework.common.util.object.ObjectUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.BpmProcessInstanceApi;
 import com.frank.cloud.module.crm.entity.ContractDO;
+import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.ReceivableDO;
 import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
@@ -219,6 +220,19 @@ public class ReceivableServiceImpl implements ReceivableService {
     @Override
     public PageResult<ReceivableDO> getReceivablePage(ReceivablePageReqVO pageReqVO, Long userId) {
         return receivableMapper.selectPage(pageReqVO, userId);
+    }
+
+    /**
+     * 基于指定客户获取回款分页列表
+     * 数据权限：基于 {@link CustomerDO} 读取
+     *
+     * @param pageReqVO 回款分页请求
+     * @return 回款分页列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageReqVO.customerId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<ReceivableDO> getReceivablePageByCustomerId(ReceivablePageReqVO pageReqVO) {
+        return receivableMapper.selectPageByCustomerId(pageReqVO);
     }
 
     /**
