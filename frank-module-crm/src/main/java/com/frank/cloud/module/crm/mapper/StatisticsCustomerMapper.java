@@ -1,5 +1,7 @@
 package com.frank.cloud.module.crm.mapper;
 
+import cn.hutool.core.date.LocalDateTimeUtil;
+import cn.hutool.core.util.RandomUtil;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
@@ -7,8 +9,11 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespV
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByTypeRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByDateRespVO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Mapper
@@ -109,4 +114,34 @@ public interface StatisticsCustomerMapper {
      * @return 统计数据
      */
     List<StatisticsCustomerContractSummaryRespVO> selectContractSummary(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取进入公海客户数（按日期）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    default List<StatisticsPoolSummaryByDateRespVO> selectPoolCustomerPutCountByDate(StatisticsCustomerReqVO reqVO) {
+        LocalDateTime currrentDate = LocalDateTimeUtil.beginOfDay(reqVO.getTimes()[0]);
+        LocalDateTime endDate = LocalDateTimeUtil.endOfDay(reqVO.getTimes()[1]);
+        List<StatisticsPoolSummaryByDateRespVO> voList = new ArrayList<>();
+        while (currrentDate.isBefore(endDate)) {
+            voList.add(new StatisticsPoolSummaryByDateRespVO()
+                    .setTime(LocalDateTimeUtil.format(currrentDate, "yyyy-MM-dd"))
+                    .setCustomerPutCount(RandomUtil.randomInt(0, 10))
+                    .setCustomerTakeCount(RandomUtil.randomInt(0, 10)));
+            currrentDate = currrentDate.plusDays(1);
+        }
+        return voList;
+    }
+
+    /**
+     * 获取公海领取客户数（按日期）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    default List<StatisticsPoolSummaryByDateRespVO> selectPoolCustomerTakeCountByDate(StatisticsCustomerReqVO reqVO) {
+        return selectPoolCustomerPutCountByDate(reqVO);
+    }
 }

@@ -17,6 +17,7 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespV
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByTypeRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsPoolSummaryByDateRespVO;
 import com.frank.cloud.module.crm.mapper.StatisticsCustomerMapper;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
 import org.springframework.stereotype.Service;
@@ -225,6 +226,39 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
             findAndThen(userMap, vo.getOwnerUserId(), user -> vo.setOwnerUserName(user.getNickname()));
         });
         return summaryList;
+    }
+
+    /**
+     * 获取公海客户分析（按日期）
+     *
+     * @param reqVO 公海客户分析请求
+     * @return 公海客户分析结果
+     */
+    @Override
+    public List<StatisticsPoolSummaryByDateRespVO> getPoolSummaryByDate(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 按天统计，获取分项统计数据
+        List<StatisticsPoolSummaryByDateRespVO> customerPutCountList = statisticsCustomerMapper.selectPoolCustomerPutCountByDate(reqVO);
+        List<StatisticsPoolSummaryByDateRespVO> customerTakeCountList = statisticsCustomerMapper.selectPoolCustomerTakeCountByDate(reqVO);
+
+        // 3. 按照日期间隔，合并数据
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(reqVO.getTimes()[0], reqVO.getTimes()[1], reqVO.getInterval());
+        return convertList(timeRanges, times -> {
+            Integer customerPutCount = customerPutCountList.stream()
+                    .filter(vo -> LocalDateTimeUtils.isBetween(times[0], times[1], vo.getTime()))
+                    .mapToInt(StatisticsPoolSummaryByDateRespVO::getCustomerPutCount).sum();
+            Integer customerTakeCount = customerTakeCountList.stream()
+                    .filter(vo -> LocalDateTimeUtils.isBetween(times[0], times[1], vo.getTime()))
+                    .mapToInt(StatisticsPoolSummaryByDateRespVO::getCustomerTakeCount).sum();
+            return new StatisticsPoolSummaryByDateRespVO()
+                    .setTime(LocalDateTimeUtils.formatDateRange(times[0], times[1], reqVO.getInterval()))
+                    .setCustomerPutCount(customerPutCount).setCustomerTakeCount(customerTakeCount);
+        });
     }
 
     /**
