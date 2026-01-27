@@ -3,11 +3,13 @@ package com.frank.cloud.module.crm.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.ObjUtil;
+import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByEndStatusRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
 import com.frank.cloud.module.crm.mapper.StatisticsFunnelMapper;
@@ -17,6 +19,8 @@ import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 
@@ -75,6 +79,37 @@ public class StatisticsFunnelServiceImpl implements StatisticsFunnelService {
 
         // 2. 获得统计数据
         return statisticsFunnelMapper.selectBusinessSummaryListGroupByEndStatus(reqVO);
+    }
+
+    /**
+     * 获取新增商机分析（按日期）
+     *
+     * @param reqVO 新增商机分析请求
+     * @return 新增商机分析结果
+     */
+    @Override
+    public List<StatisticsBusinessSummaryByDateRespVO> getBusinessSummaryByDate(StatisticsFunnelReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 按天统计，获取分项统计数据
+        List<StatisticsBusinessSummaryByDateRespVO> businessSummaryList = statisticsFunnelMapper.selectBusinessSummaryGroupByDate(reqVO);
+        // 3. 按照日期间隔，合并数据
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(reqVO.getTimes()[0], reqVO.getTimes()[1], reqVO.getInterval());
+        return convertList(timeRanges, times -> {
+            Long businessCreateCount = businessSummaryList.stream()
+                    .filter(vo -> LocalDateTimeUtils.isBetween(times[0], times[1], vo.getTime()))
+                    .mapToLong(StatisticsBusinessSummaryByDateRespVO::getBusinessCreateCount).sum();
+            BigDecimal businessDealCount = businessSummaryList.stream()
+                    .filter(vo -> LocalDateTimeUtils.isBetween(times[0], times[1], vo.getTime()))
+                    .map(StatisticsBusinessSummaryByDateRespVO::getTotalPrice)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            return new StatisticsBusinessSummaryByDateRespVO().setTime(LocalDateTimeUtils.formatDateRange(times[0], times[1], reqVO.getInterval()))
+                    .setBusinessCreateCount(businessCreateCount).setTotalPrice(businessDealCount);
+        });
     }
 
     /**

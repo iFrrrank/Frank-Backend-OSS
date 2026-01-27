@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByEndStatusRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
 
@@ -24,4 +25,12 @@ public interface StatisticsFunnelService {
      * @return 商机结束状态统计分析结果
      */
     List<StatisticsBusinessSummaryByEndStatusRespVO> getBusinessSummaryByEndStatus(@Valid StatisticsFunnelReqVO reqVO);
+
+    /**
+     * 获取新增商机分析（按日期）
+     *
+     * @param reqVO 新增商机分析请求
+     * @return 新增商机分析结果
+     */
+    List<StatisticsBusinessSummaryByDateRespVO> getBusinessSummaryByDate(@Valid StatisticsFunnelReqVO reqVO);
 }

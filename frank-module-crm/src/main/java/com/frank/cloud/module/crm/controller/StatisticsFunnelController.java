@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByEndStatusRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
 import com.frank.cloud.module.crm.service.StatisticsFunnelService;
@@ -52,5 +53,18 @@ public class StatisticsFunnelController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-funnel:query')")
     public CommonResult<List<StatisticsBusinessSummaryByEndStatusRespVO>> getBusinessSummaryByEndStatus(@Valid StatisticsFunnelReqVO reqVO) {
         return success(funnelService.getBusinessSummaryByEndStatus(reqVO));
+    }
+
+    /**
+     * 获取新增商机分析（按日期）
+     *
+     * @param reqVO 新增商机分析请求
+     * @return 新增商机分析结果
+     */
+    @GetMapping("/get-business-summary-by-date")
+    @Operation(summary = "获取新增商机分析（按日期）", description = "用于【销售漏斗】页面")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-funnel:query')")
+    public CommonResult<List<StatisticsBusinessSummaryByDateRespVO>> getBusinessSummaryByDate(@Valid StatisticsFunnelReqVO reqVO) {
+        return success(funnelService.getBusinessSummaryByDate(reqVO));
     }
 }
