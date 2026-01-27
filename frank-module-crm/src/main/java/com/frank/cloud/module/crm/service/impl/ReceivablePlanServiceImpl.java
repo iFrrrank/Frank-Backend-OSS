@@ -25,6 +25,8 @@ import java.util.Objects;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_UPDATE_SUCCESS;
@@ -110,6 +112,28 @@ public class ReceivablePlanServiceImpl implements ReceivablePlanService {
         updateReqVO.setOwnerUserId(oldReceivablePlan.getOwnerUserId()); // 避免操作日志出现“删除负责人”的情况
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldReceivablePlan, ReceivablePlanSaveReqVO.class));
         LogRecordContext.putVariable("receivablePlan", oldReceivablePlan);
+    }
+
+    /**
+     * 删除回款计划
+     *
+     * @param id 回款计划 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_RECEIVABLE_PLAN_TYPE, subType = CRM_RECEIVABLE_PLAN_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_RECEIVABLE_PLAN_DELETE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_RECEIVABLE_PLAN, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void deleteReceivablePlan(Long id) {
+        // 1. 校验存在
+        ReceivablePlanDO receivablePlan = validateReceivablePlanExists(id);
+
+        // 2. 删除
+        receivablePlanMapper.deleteById(id);
+        // 3. 删除数据权限
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_RECEIVABLE_PLAN.getType(), id);
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("receivablePlan", receivablePlan);
     }
 
     /**

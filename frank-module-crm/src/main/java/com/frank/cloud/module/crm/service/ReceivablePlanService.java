@@ -23,6 +23,13 @@ public interface ReceivablePlanService {
     void updateReceivablePlan(@Valid ReceivablePlanSaveReqVO updateReqVO);
 
     /**
+     * 删除回款计划
+     *
+     * @param id 回款计划 Id
+     */
+    void deleteReceivablePlan(Long id);
+
+    /**
      * 获取回款计划
      *
      * @param id 回款计划 Id
