@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
@@ -45,6 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -436,6 +438,31 @@ public class ContractServiceImpl implements ContractService {
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("contractName", contract.getName());
+    }
+
+    /**
+     * 校验合同是否合法
+     *
+     * @param contractId 合同 Id
+     * @return 合同
+     */
+    @Override
+    public ContractDO validateContract(Long contractId) {
+        return validateContractExists(contractId);
+    }
+
+    /**
+     * 获取合同列表
+     *
+     * @param ids 合同 Ids
+     * @return 合同列表
+     */
+    @Override
+    public List<ContractDO> getContractList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return contractMapper.selectByIds(ids);
     }
 
     /**

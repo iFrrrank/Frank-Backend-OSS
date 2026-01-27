@@ -11,7 +11,11 @@ import com.frank.cloud.module.crm.entity.vo.ContractTransferReqVO;
 
 import javax.validation.Valid;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface ContractService {
 
@@ -155,4 +159,30 @@ public interface ContractService {
      * @param contactLastContent 最后联系内容
      */
     void updateContractFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent);
+
+    /**
+     * 校验合同是否合法
+     *
+     * @param contractId 合同 Id
+     * @return 合同
+     */
+    ContractDO validateContract(Long contractId);
+
+    /**
+     * 获取合同 Map
+     *
+     * @param ids 合同 Ids
+     * @return 合同 Map
+     */
+    default Map<Long, ContractDO> getContractMap(Collection<Long> ids) {
+        return convertMap(getContractList(ids), ContractDO::getId);
+    }
+
+    /**
+     * 获取合同列表
+     *
+     * @param ids 合同 Ids
+     * @return 合同列表
+     */
+    List<ContractDO> getContractList(Collection<Long> ids);
 }

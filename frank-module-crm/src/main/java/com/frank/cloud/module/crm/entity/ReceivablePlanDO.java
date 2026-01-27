@@ -11,6 +11,7 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Data
@@ -30,7 +31,7 @@ public class ReceivablePlanDO extends BaseDO {
      * 期数
      */
     @TableField("period")
-    private Long period;
+    private Integer period;
 
     /**
      * 客户 Id
@@ -66,7 +67,7 @@ public class ReceivablePlanDO extends BaseDO {
      * 计划还款方式
      */
     @TableField("return_type")
-    private Byte returnType;
+    private Integer returnType;
 
     /**
      * 计划回款金额
@@ -84,7 +85,7 @@ public class ReceivablePlanDO extends BaseDO {
      * 提醒日期
      */
     @TableField("remind_time")
-    private Date remindTime;
+    private LocalDateTime remindTime;
 
     /**
      * 备注
