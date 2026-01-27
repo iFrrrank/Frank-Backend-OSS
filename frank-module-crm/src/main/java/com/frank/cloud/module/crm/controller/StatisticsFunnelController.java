@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessInversionRateSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByEndStatusRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
@@ -66,5 +67,18 @@ public class StatisticsFunnelController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-funnel:query')")
     public CommonResult<List<StatisticsBusinessSummaryByDateRespVO>> getBusinessSummaryByDate(@Valid StatisticsFunnelReqVO reqVO) {
         return success(funnelService.getBusinessSummaryByDate(reqVO));
+    }
+
+    /**
+     * 获取商机转化率分析（按日期）
+     *
+     * @param reqVO 商机转化率分析请求
+     * @return 商机转化率分析结果
+     */
+    @GetMapping("/get-business-inversion-rate-summary-by-date")
+    @Operation(summary = "获取商机转化率分析（按日期）", description = "用于【销售漏斗】页面")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-funnel:query')")
+    public CommonResult<List<StatisticsBusinessInversionRateSummaryByDateRespVO>> getBusinessInversionRateSummaryByDate(@Valid StatisticsFunnelReqVO reqVO) {
+        return success(funnelService.getBusinessInversionRateSummaryByDate(reqVO));
     }
 }
