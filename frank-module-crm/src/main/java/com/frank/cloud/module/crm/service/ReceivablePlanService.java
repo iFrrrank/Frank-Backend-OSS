@@ -16,6 +16,13 @@ public interface ReceivablePlanService {
     Long createReceivablePlan(@Valid ReceivablePlanSaveReqVO createReqVO);
 
     /**
+     * 更新回款计划
+     *
+     * @param updateReqVO 更新回款计划请求
+     */
+    void updateReceivablePlan(@Valid ReceivablePlanSaveReqVO updateReqVO);
+
+    /**
      * 获取回款计划
      *
      * @param id 回款计划 Id

@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -9,6 +10,7 @@ import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - CRM 回款计划新增/修改 Request VO")
 @Data
+@Accessors(chain = true)
 public class ReceivablePlanSaveReqVO {
 
     @Schema(description = "回款计划 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
