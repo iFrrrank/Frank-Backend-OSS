@@ -24,6 +24,7 @@ import com.frank.cloud.module.crm.service.ReceivablePlanService;
 import com.frank.cloud.module.crm.service.ReceivableService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -48,6 +49,7 @@ import java.util.stream.Stream;
 import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
@@ -175,6 +177,27 @@ public class ReceivablePlanController {
         List<ReceivablePlanDO> list = receivablePlanService.getReceivablePlanPage(exportReqVO, getLoginUserId()).getList();
         // 导出 Excel
         ExcelUtils.write(response, "回款计划.xls", "数据", ReceivablePlanRespVO.class, buildReceivableDetailList(list));
+    }
+
+    /**
+     * 获取回款计划精简列表
+     *
+     * @param customerId 客户 Id
+     * @param contractId 合同 Id
+     * @return 回款计划精简列表
+     */
+    @GetMapping("/simple-list")
+    @Operation(summary = "获取回款计划精简列表", description = "获得回款计划精简列表，主要用于前端的下拉选项")
+    @Parameters({@Parameter(name = "customerId", description = "客户 Id", required = true), @Parameter(name = "contractId", description = "合同 Id", required = true)})
+    @PreAuthorize("@ss.hasPermission('crm:receivable-plan:query')")
+    public CommonResult<List<ReceivablePlanRespVO>> getReceivablePlanSimpleList(@RequestParam("customerId") Long customerId, @RequestParam("contractId") Long contractId) {
+        ReceivablePlanPageReqVO pageReqVO = new ReceivablePlanPageReqVO().setCustomerId(customerId).setContractId(contractId);
+        pageReqVO.setPageNo(PAGE_SIZE_NONE);
+        PageResult<ReceivablePlanDO> pageResult = receivablePlanService.getReceivablePlanPageByCustomerId(pageReqVO);
+        // 只返回 id、period 等信息
+        return success(convertList(pageResult.getList(), receivablePlan -> new ReceivablePlanRespVO()
+                .setId(receivablePlan.getId()).setPeriod(receivablePlan.getPeriod()).setReceivableId(receivablePlan.getReceivableId())
+                .setPrice(receivablePlan.getPrice()).setReturnType(receivablePlan.getReturnType())));
     }
 
     /**

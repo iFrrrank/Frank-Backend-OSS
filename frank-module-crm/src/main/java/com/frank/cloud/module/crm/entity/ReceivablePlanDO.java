@@ -67,7 +67,7 @@ public class ReceivablePlanDO extends BaseDO {
      * 计划还款方式
      */
     @TableField("return_type")
-    private Byte returnType;
+    private Integer returnType;
 
     /**
      * 计划回款金额
