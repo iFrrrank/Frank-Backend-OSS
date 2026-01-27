@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
@@ -135,6 +136,20 @@ public class ReceivablePlanController {
     @PreAuthorize("@ss.hasPermission('crm:receivable-plan:query')")
     public CommonResult<PageResult<ReceivablePlanRespVO>> getReceivablePlanPage(@Valid ReceivablePlanPageReqVO pageReqVO) {
         PageResult<ReceivablePlanDO> pageResult = receivablePlanService.getReceivablePlanPage(pageReqVO, getLoginUserId());
+        return success(new PageResult<>(buildReceivableDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
+     * 基于指定客户获取回款计划分页列表
+     *
+     * @param pageReqVO 回款计划分页请求
+     * @return 回款计划分页列表
+     */
+    @GetMapping("/page-by-customer")
+    @Operation(summary = "基于指定客户获取回款计划分页列表")
+    public CommonResult<PageResult<ReceivablePlanRespVO>> getReceivablePlanPageByCustomer(@Valid ReceivablePlanPageReqVO pageReqVO) {
+        Assert.notNull(pageReqVO.getCustomerId(), "客户编号不能为空");
+        PageResult<ReceivablePlanDO> pageResult = receivablePlanService.getReceivablePlanPageByCustomerId(pageReqVO);
         return success(new PageResult<>(buildReceivableDetailList(pageResult.getList()), pageResult.getTotal()));
     }
 

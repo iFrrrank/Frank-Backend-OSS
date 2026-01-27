@@ -49,6 +49,14 @@ public interface ReceivablePlanService {
     PageResult<ReceivablePlanDO> getReceivablePlanPage(@Valid ReceivablePlanPageReqVO pageReqVO, Long userId);
 
     /**
+     * 基于指定客户获取回款计划分页列表
+     *
+     * @param pageReqVO 回款计划分页请求
+     * @return 回款计划分页列表
+     */
+    PageResult<ReceivablePlanDO> getReceivablePlanPageByCustomerId(@Valid ReceivablePlanPageReqVO pageReqVO);
+
+    /**
      * 更新回款计划关联的回款 Id
      *
      * @param id           回款计划 Id

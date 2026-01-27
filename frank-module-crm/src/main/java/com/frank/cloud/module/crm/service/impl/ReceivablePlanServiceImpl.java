@@ -163,6 +163,18 @@ public class ReceivablePlanServiceImpl implements ReceivablePlanService {
     }
 
     /**
+     * 基于指定客户获取回款计划分页列表
+     *
+     * @param pageReqVO 回款计划分页请求
+     * @return 回款计划分页列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageReqVO.customerId", level = CrmPermissionLevelEnum.READ)
+    public PageResult<ReceivablePlanDO> getReceivablePlanPageByCustomerId(ReceivablePlanPageReqVO pageReqVO) {
+        return receivablePlanMapper.selectPageByCustomerId(pageReqVO);
+    }
+
+    /**
      * 更新回款计划关联的回款 Id
      *
      * @param id           回款计划 Id

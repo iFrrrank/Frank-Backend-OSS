@@ -55,4 +55,17 @@ public interface ReceivablePlanMapper extends BaseMapperX<ReceivablePlanDO> {
         }
         return selectJoinPage(pageReqVO, ReceivablePlanDO.class, query);
     }
+
+    default PageResult<ReceivablePlanDO> selectPageByCustomerId(ReceivablePlanPageReqVO reqVO) {
+        MPJLambdaWrapperX<ReceivablePlanDO> query = new MPJLambdaWrapperX<>();
+        // 根据合同编号检索
+        if (Objects.nonNull(reqVO.getContractNo())) {
+            query.innerJoin(ContractDO.class, on ->
+                    on.like(ContractDO::getNo, reqVO.getContractNo()).eq(ContractDO::getId, ReceivablePlanDO::getContractId));
+        }
+        query.eq(ReceivablePlanDO::getCustomerId, reqVO.getCustomerId()) // 必须传递
+                .eqIfPresent(ReceivablePlanDO::getContractId, reqVO.getContractId())
+                .orderByDesc(ReceivablePlanDO::getPeriod);
+        return selectJoinPage(reqVO, ReceivablePlanDO.class, query);
+    }
 }
