@@ -2,10 +2,12 @@ package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
@@ -35,13 +37,17 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
@@ -151,6 +157,24 @@ public class ReceivableController {
         Assert.notNull(pageReqVO.getCustomerId(), "客户编号不能为空");
         PageResult<ReceivableDO> pageResult = receivableService.getReceivablePageByCustomerId(pageReqVO);
         return success(new PageResult<>(buildReceivableDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
+     * 导出回款 Excel
+     *
+     * @param exportReqVO 导出回款请求
+     * @param response    导出回款响应
+     * @throws IOException 导出回款异常
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出回款 Excel")
+    @PreAuthorize("@ss.hasPermission('crm:receivable:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportReceivableExcel(@Valid ReceivablePageReqVO exportReqVO, HttpServletResponse response) throws IOException {
+        exportReqVO.setPageSize(PAGE_SIZE_NONE);
+        List<ReceivableDO> list = receivableService.getReceivablePage(exportReqVO, getLoginUserId()).getList();
+        // 导出 Excel
+        ExcelUtils.write(response, "回款.xls", "数据", ReceivableRespVO.class, buildReceivableDetailList(list));
     }
 
     /**
