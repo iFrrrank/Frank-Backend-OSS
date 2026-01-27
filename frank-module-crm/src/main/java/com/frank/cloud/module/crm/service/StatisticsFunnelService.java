@@ -1,5 +1,7 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessInversionRateSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByDateRespVO;
@@ -42,4 +44,12 @@ public interface StatisticsFunnelService {
      * @return 商机转化率分析结果
      */
     List<StatisticsBusinessInversionRateSummaryByDateRespVO> getBusinessInversionRateSummaryByDate(@Valid StatisticsFunnelReqVO reqVO);
+
+    /**
+     * 获取商机分页列表（按日期）
+     *
+     * @param pageVO 商机分页请求
+     * @return 商机分页列表
+     */
+    PageResult<BusinessDO> getBusinessPageByDate(@Valid StatisticsFunnelReqVO pageVO);
 }

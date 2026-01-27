@@ -3,11 +3,13 @@ package com.frank.cloud.module.crm.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.ObjUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessInversionRateSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByDateRespVO;
@@ -142,6 +144,23 @@ public class StatisticsFunnelServiceImpl implements StatisticsFunnelService {
                     .setTime(LocalDateTimeUtils.formatDateRange(times[0], times[1], reqVO.getInterval()))
                     .setBusinessCount(businessCount).setBusinessWinCount(businessWinCount);
         });
+    }
+
+    /**
+     * 获取商机分页列表（按日期）
+     *
+     * @param pageVO 商机分页请求
+     * @return 商机分页列表
+     */
+    @Override
+    public PageResult<BusinessDO> getBusinessPageByDate(StatisticsFunnelReqVO pageVO) {
+        // 1. 获得用户编号数组
+        pageVO.setUserIds(getUserIds(pageVO));
+        if (CollUtil.isEmpty(pageVO.getUserIds())) {
+            return PageResult.empty();
+        }
+        // 2. 执行查询
+        return businessService.getBusinessPageByDate(pageVO);
     }
 
     /**

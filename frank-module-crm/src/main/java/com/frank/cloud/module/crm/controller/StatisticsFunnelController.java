@@ -1,6 +1,10 @@
 package com.frank.cloud.module.crm.controller;
 
+import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.crm.entity.BusinessDO;
+import com.frank.cloud.module.crm.entity.vo.BusinessRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessInversionRateSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByDateRespVO;
@@ -80,5 +84,29 @@ public class StatisticsFunnelController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-funnel:query')")
     public CommonResult<List<StatisticsBusinessInversionRateSummaryByDateRespVO>> getBusinessInversionRateSummaryByDate(@Valid StatisticsFunnelReqVO reqVO) {
         return success(funnelService.getBusinessInversionRateSummaryByDate(reqVO));
+    }
+
+    /**
+     * 获取商机分页列表（按日期）
+     *
+     * @param pageVO 商机分页请求
+     * @return 商机分页列表
+     */
+    @GetMapping("/get-business-page-by-date")
+    @Operation(summary = "获取商机分页列表（按日期）", description = "用于【销售漏斗】页面的【新增商机分析】")
+    @PreAuthorize("@ss.hasPermission('crm:business:query')")
+    public CommonResult<PageResult<BusinessRespVO>> getBusinessPageByDate(@Valid StatisticsFunnelReqVO pageVO) {
+        PageResult<BusinessDO> pageResult = funnelService.getBusinessPageByDate(pageVO);
+        return success(new PageResult<>(buildBusinessDetailList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
+     * 构建商机详情列表
+     *
+     * @param list 商机列表
+     * @return 商机详情列表
+     */
+    private List<BusinessRespVO> buildBusinessDetailList(List<BusinessDO> list) {
+        return SpringUtil.getBean(BusinessController.class).buildBusinessDetailList(list);
     }
 }

@@ -9,6 +9,7 @@ import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessTransferReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
 import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
 
 import javax.validation.Valid;
@@ -183,4 +184,12 @@ public interface BusinessService {
      * @param contactNextTime 下次联系时间
      */
     void updateBusinessContactNextTime(Collection<Long> ids, LocalDateTime contactNextTime);
+
+    /**
+     * 获取商机分页列表，目前用于【数据统计】
+     *
+     * @param pageVO 商机分页请求
+     * @return 商机分页列表
+     */
+    PageResult<BusinessDO> getBusinessPageByDate(StatisticsFunnelReqVO pageVO);
 }
