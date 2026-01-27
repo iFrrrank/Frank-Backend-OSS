@@ -1,10 +1,12 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.ReceivablePlanPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ReceivablePlanSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.ReceivablePlanMapper;
@@ -146,6 +148,18 @@ public class ReceivablePlanServiceImpl implements ReceivablePlanService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_RECEIVABLE_PLAN, bizId = "#id", level = CrmPermissionLevelEnum.READ)
     public ReceivablePlanDO getReceivablePlan(Long id) {
         return receivablePlanMapper.selectById(id);
+    }
+
+    /**
+     * 获取回款计划分页列表
+     *
+     * @param pageReqVO 回款计划分页请求
+     * @param userId    用户 Id
+     * @return 回款计划分页列表
+     */
+    @Override
+    public PageResult<ReceivablePlanDO> getReceivablePlanPage(ReceivablePlanPageReqVO pageReqVO, Long userId) {
+        return receivablePlanMapper.selectPage(pageReqVO, userId);
     }
 
     /**

@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
@@ -10,6 +11,7 @@ import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.ReceivableDO;
 import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
+import com.frank.cloud.module.crm.entity.vo.ReceivablePlanPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ReceivablePlanRespVO;
 import com.frank.cloud.module.crm.entity.vo.ReceivablePlanSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.ReceivableRespVO;
@@ -42,6 +44,7 @@ import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - CRM 回款计划")
 @RestController
@@ -119,6 +122,20 @@ public class ReceivablePlanController {
     public CommonResult<ReceivablePlanRespVO> getReceivablePlan(@RequestParam("id") Long id) {
         ReceivablePlanDO receivablePlan = receivablePlanService.getReceivablePlan(id);
         return success(buildReceivablePlanDetail(receivablePlan));
+    }
+
+    /**
+     * 获取回款计划分页列表
+     *
+     * @param pageReqVO 回款计划分页请求
+     * @return 回款计划分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取回款计划分页列表")
+    @PreAuthorize("@ss.hasPermission('crm:receivable-plan:query')")
+    public CommonResult<PageResult<ReceivablePlanRespVO>> getReceivablePlanPage(@Valid ReceivablePlanPageReqVO pageReqVO) {
+        PageResult<ReceivablePlanDO> pageResult = receivablePlanService.getReceivablePlanPage(pageReqVO, getLoginUserId());
+        return success(new PageResult<>(buildReceivableDetailList(pageResult.getList()), pageResult.getTotal()));
     }
 
     /**

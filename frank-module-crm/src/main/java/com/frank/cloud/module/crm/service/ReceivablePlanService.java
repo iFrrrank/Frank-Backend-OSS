@@ -1,6 +1,8 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
+import com.frank.cloud.module.crm.entity.vo.ReceivablePlanPageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ReceivablePlanSaveReqVO;
 
 import javax.validation.Valid;
@@ -36,6 +38,15 @@ public interface ReceivablePlanService {
      * @return 回款计划
      */
     ReceivablePlanDO getReceivablePlan(Long id);
+
+    /**
+     * 获取回款计划分页列表
+     *
+     * @param pageReqVO 回款计划分页请求
+     * @param userId    用户 Id
+     * @return 回款计划分页列表
+     */
+    PageResult<ReceivablePlanDO> getReceivablePlanPage(@Valid ReceivablePlanPageReqVO pageReqVO, Long userId);
 
     /**
      * 更新回款计划关联的回款 Id
