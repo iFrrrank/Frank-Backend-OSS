@@ -175,6 +175,17 @@ public class ReceivablePlanServiceImpl implements ReceivablePlanService {
     }
 
     /**
+     * 获取待回款提醒数量
+     *
+     * @param userId 用户 Id
+     * @return 待回款提醒数量
+     */
+    @Override
+    public Long getReceivablePlanRemindCount(Long userId) {
+        return receivablePlanMapper.selectReceivablePlanCountByRemind(userId);
+    }
+
+    /**
      * 更新回款计划关联的回款 Id
      *
      * @param id           回款计划 Id

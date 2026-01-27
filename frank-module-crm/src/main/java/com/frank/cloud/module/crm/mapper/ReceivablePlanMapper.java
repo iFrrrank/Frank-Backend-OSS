@@ -9,6 +9,7 @@ import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
 import com.frank.cloud.module.crm.entity.vo.ReceivablePlanPageReqVO;
 import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmSceneTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.time.LocalDateTime;
@@ -67,5 +68,17 @@ public interface ReceivablePlanMapper extends BaseMapperX<ReceivablePlanDO> {
                 .eqIfPresent(ReceivablePlanDO::getContractId, reqVO.getContractId())
                 .orderByDesc(ReceivablePlanDO::getPeriod);
         return selectJoinPage(reqVO, ReceivablePlanDO.class, query);
+    }
+
+    default Long selectReceivablePlanCountByRemind(Long userId) {
+        MPJLambdaWrapperX<ReceivablePlanDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_RECEIVABLE_PLAN.getType(), ReceivablePlanDO::getId, userId, CrmSceneTypeEnum.OWNER.getType());
+        // 未回款 + 已逾期 + 今天开始提醒
+        LocalDateTime beginOfToday = LocalDateTimeUtil.beginOfDay(LocalDateTime.now());
+        query.isNull(ReceivablePlanDO::getReceivableId) // 未回款
+                .lt(ReceivablePlanDO::getReturnTime, beginOfToday) // 已逾期
+                .lt(ReceivablePlanDO::getRemindTime, beginOfToday); // 今天开始提醒
+        return selectCount(query);
     }
 }

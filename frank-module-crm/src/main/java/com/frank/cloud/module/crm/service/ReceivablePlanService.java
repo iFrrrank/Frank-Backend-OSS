@@ -57,6 +57,14 @@ public interface ReceivablePlanService {
     PageResult<ReceivablePlanDO> getReceivablePlanPageByCustomerId(@Valid ReceivablePlanPageReqVO pageReqVO);
 
     /**
+     * 获取待回款提醒数量
+     *
+     * @param userId 用户 Id
+     * @return 待回款提醒数量
+     */
+    Long getReceivablePlanRemindCount(Long userId);
+
+    /**
      * 更新回款计划关联的回款 Id
      *
      * @param id           回款计划 Id

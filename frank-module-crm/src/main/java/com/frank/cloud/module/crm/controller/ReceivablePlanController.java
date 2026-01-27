@@ -201,6 +201,18 @@ public class ReceivablePlanController {
     }
 
     /**
+     * 获取待回款提醒数量
+     *
+     * @return 待回款提醒数量
+     */
+    @GetMapping("/remind-count")
+    @Operation(summary = "获取待回款提醒数量")
+    @PreAuthorize("@ss.hasPermission('crm:receivable-plan:query')")
+    public CommonResult<Long> getReceivablePlanRemindCount() {
+        return success(receivablePlanService.getReceivablePlanRemindCount(getLoginUserId()));
+    }
+
+    /**
      * 构建回款计划详情
      *
      * @param receivablePlan 回款计划
