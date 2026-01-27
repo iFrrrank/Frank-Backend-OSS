@@ -2,10 +2,15 @@ package com.frank.cloud.module.crm.mapper;
 
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.frank.cloud.module.crm.entity.ReceivableDO;
+import com.frank.cloud.module.crm.entity.vo.ReceivablePageReqVO;
+import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmAuditStatusEnum;
+import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
@@ -44,5 +49,19 @@ public interface ReceivableMapper extends BaseMapperX<ReceivableDO> {
 
     default ReceivableDO selectByNo(String no) {
         return selectOne(ReceivableDO::getNo, no);
+    }
+
+    default PageResult<ReceivableDO> selectPage(ReceivablePageReqVO pageReqVO, Long userId) {
+        MPJLambdaWrapperX<ReceivableDO> query = new MPJLambdaWrapperX<>();
+        // 拼接数据权限的查询条件
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_RECEIVABLE.getType(), ReceivableDO::getId, userId, pageReqVO.getSceneType());
+        // 拼接自身的查询条件
+        query.selectAll(ReceivableDO.class)
+                .eqIfPresent(ReceivableDO::getNo, pageReqVO.getNo())
+                .eqIfPresent(ReceivableDO::getPlanId, pageReqVO.getPlanId())
+                .eqIfPresent(ReceivableDO::getContractId, pageReqVO.getContractId())
+                .eqIfPresent(ReceivableDO::getAuditStatus, pageReqVO.getAuditStatus())
+                .orderByDesc(ReceivableDO::getId);
+        return selectJoinPage(pageReqVO, ReceivableDO.class, query);
     }
 }

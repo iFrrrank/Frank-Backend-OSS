@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.service.impl;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.object.ObjectUtils;
@@ -12,6 +13,7 @@ import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ReceivableDO;
 import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
+import com.frank.cloud.module.crm.entity.vo.ReceivablePageReqVO;
 import com.frank.cloud.module.crm.entity.vo.ReceivableSaveReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.framework.redis.no.CrmNoRedisDAO;
@@ -205,6 +207,18 @@ public class ReceivableServiceImpl implements ReceivableService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_RECEIVABLE, bizId = "#id", level = CrmPermissionLevelEnum.READ)
     public ReceivableDO getReceivable(Long id) {
         return receivableMapper.selectById(id);
+    }
+
+    /**
+     * 获取回款分页列表
+     *
+     * @param pageReqVO 回款分页请求
+     * @param userId    用户 Id
+     * @return 回款分页列表
+     */
+    @Override
+    public PageResult<ReceivableDO> getReceivablePage(ReceivablePageReqVO pageReqVO, Long userId) {
+        return receivableMapper.selectPage(pageReqVO, userId);
     }
 
     /**
