@@ -13,6 +13,7 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
 import com.frank.cloud.module.crm.mapper.StatisticsCustomerMapper;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
 import org.springframework.stereotype.Service;
@@ -143,6 +144,38 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
                     .setTime(LocalDateTimeUtils.formatDateRange(times[0], times[1], reqVO.getInterval()))
                     .setFollowUpCustomerCount(followUpRecordCount).setFollowUpRecordCount(followUpCustomerCount);
         });
+    }
+
+    /**
+     * 获取客户跟进次数分析（按用户）
+     *
+     * @param reqVO 客户跟进次数分析请求
+     * @return 客户跟进次数分析结果
+     */
+    @Override
+    public List<StatisticsFollowUpSummaryByUserRespVO> getFollowUpSummaryByUser(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户 Id 数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 按用户统计，获取分项统计数据
+        List<StatisticsFollowUpSummaryByUserRespVO> followUpRecordCountList = statisticsCustomerMapper.selectFollowUpRecordCountGroupByUser(reqVO);
+        List<StatisticsFollowUpSummaryByUserRespVO> followUpCustomerCountList = statisticsCustomerMapper.selectFollowUpCustomerCountGroupByUser(reqVO);
+
+        // 3.1 按照用户，合并统计数据
+        List<StatisticsFollowUpSummaryByUserRespVO> summaryList = convertList(reqVO.getUserIds(), userId -> {
+            Integer followUpRecordCount = followUpRecordCountList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .mapToInt(StatisticsFollowUpSummaryByUserRespVO::getFollowUpRecordCount).sum();
+            Integer followUpCustomerCount = followUpCustomerCountList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .mapToInt(StatisticsFollowUpSummaryByUserRespVO::getFollowUpCustomerCount).sum();
+            return (StatisticsFollowUpSummaryByUserRespVO) new StatisticsFollowUpSummaryByUserRespVO()
+                    .setFollowUpCustomerCount(followUpRecordCount).setFollowUpRecordCount(followUpCustomerCount).setOwnerUserId(userId);
+        });
+        // 3.2 拼接用户信息
+        appendUserInfo(summaryList);
+        return summaryList;
     }
 
     /**
