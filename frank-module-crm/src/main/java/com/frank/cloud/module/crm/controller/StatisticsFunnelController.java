@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByEndStatusRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
 import com.frank.cloud.module.crm.service.StatisticsFunnelService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -37,5 +39,18 @@ public class StatisticsFunnelController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-funnel:query')")
     public CommonResult<StatisticFunnelSummaryRespVO> getFunnelSummary(@Valid StatisticsFunnelReqVO reqVO) {
         return success(funnelService.getFunnelSummary(reqVO));
+    }
+
+    /**
+     * 获取商机结束状态统计
+     *
+     * @param reqVO 商机结束状态统计分析请求
+     * @return 商机结束状态统计分析结果
+     */
+    @GetMapping("/get-business-summary-by-end-status")
+    @Operation(summary = "获取商机结束状态统计", description = "用于【销售漏斗】页面的【销售漏斗分析】")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-funnel:query')")
+    public CommonResult<List<StatisticsBusinessSummaryByEndStatusRespVO>> getBusinessSummaryByEndStatus(@Valid StatisticsFunnelReqVO reqVO) {
+        return success(funnelService.getBusinessSummaryByEndStatus(reqVO));
     }
 }

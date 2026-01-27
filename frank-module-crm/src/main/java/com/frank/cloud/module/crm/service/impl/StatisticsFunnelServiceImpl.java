@@ -8,6 +8,7 @@ import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsBusinessSummaryByEndStatusRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
 import com.frank.cloud.module.crm.mapper.StatisticsFunnelMapper;
 import com.frank.cloud.module.crm.service.BusinessService;
@@ -16,6 +17,7 @@ import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
@@ -55,6 +57,24 @@ public class StatisticsFunnelServiceImpl implements StatisticsFunnelService {
         Long businessCount = statisticsFunnelMapper.selectBusinessCountByDateAndEndStatus(reqVO, null);
         Long businessWinCount = statisticsFunnelMapper.selectBusinessCountByDateAndEndStatus(reqVO, CrmBusinessEndStatusEnum.WIN.getStatus());
         return new StatisticFunnelSummaryRespVO(customerCount, businessCount, businessWinCount);
+    }
+
+    /**
+     * 获取商机结束状态统计
+     *
+     * @param reqVO 商机结束状态统计分析请求
+     * @return 商机结束状态统计分析结果
+     */
+    @Override
+    public List<StatisticsBusinessSummaryByEndStatusRespVO> getBusinessSummaryByEndStatus(StatisticsFunnelReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 获得统计数据
+        return statisticsFunnelMapper.selectBusinessSummaryListGroupByEndStatus(reqVO);
     }
 
     /**
