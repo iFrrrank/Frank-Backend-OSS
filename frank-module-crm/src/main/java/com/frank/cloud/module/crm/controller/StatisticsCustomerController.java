@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.controller;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,5 +39,18 @@ public class StatisticsCustomerController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<StatisticsCustomerSummaryByDateRespVO>> getCustomerSummaryByDate(@Valid StatisticsCustomerReqVO reqVO) {
         return success(customerService.getCustomerSummaryByDate(reqVO));
+    }
+
+    /**
+     * 获取客户总量分析（按用户）
+     *
+     * @param reqVO 客户总量分析请求
+     * @return 客户总量分析结果
+     */
+    @GetMapping("/get-customer-summary-by-user")
+    @Operation(summary = "获取客户总量分析（按用户）")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
+    public CommonResult<List<StatisticsCustomerSummaryByUserRespVO>> getCustomerSummaryByUser(@Valid StatisticsCustomerReqVO reqVO) {
+        return success(customerService.getCustomerSummaryByUser(reqVO));
     }
 }

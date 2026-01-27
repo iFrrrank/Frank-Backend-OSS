@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.mapper;
 
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -24,4 +25,36 @@ public interface StatisticsCustomerMapper {
      * @return 统计数据
      */
     List<StatisticsCustomerSummaryByDateRespVO> selectCustomerDealCountGroupByDate(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取新建客户数（按用户）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsCustomerSummaryByUserRespVO> selectCustomerCreateCountGroupByUser(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取成交客户数（按用户）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsCustomerSummaryByUserRespVO> selectCustomerDealCountGroupByUser(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取合同总金额（按用户）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsCustomerSummaryByUserRespVO> selectContractPriceGroupByUser(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取合同回款金额（按用户）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsCustomerSummaryByUserRespVO> selectReceivablePriceGroupByUser(StatisticsCustomerReqVO reqVO);
 }

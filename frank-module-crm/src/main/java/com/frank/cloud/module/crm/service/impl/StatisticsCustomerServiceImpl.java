@@ -8,18 +8,24 @@ import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerByUserBaseRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
 import com.frank.cloud.module.crm.mapper.StatisticsCustomerMapper;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
 
 @Service
 public class StatisticsCustomerServiceImpl implements StatisticsCustomerService {
@@ -67,6 +73,45 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
     }
 
     /**
+     * 获取客户总量分析（按用户）
+     *
+     * @param reqVO 客户总量分析请求
+     * @return 客户总量分析结果
+     */
+    @Override
+    public List<StatisticsCustomerSummaryByUserRespVO> getCustomerSummaryByUser(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 按用户统计，获取分项统计数据
+        List<StatisticsCustomerSummaryByUserRespVO> customerCreateCountList = statisticsCustomerMapper.selectCustomerCreateCountGroupByUser(reqVO);
+        List<StatisticsCustomerSummaryByUserRespVO> customerDealCountList = statisticsCustomerMapper.selectCustomerDealCountGroupByUser(reqVO);
+        List<StatisticsCustomerSummaryByUserRespVO> contractPriceList = statisticsCustomerMapper.selectContractPriceGroupByUser(reqVO);
+        List<StatisticsCustomerSummaryByUserRespVO> receivablePriceList = statisticsCustomerMapper.selectReceivablePriceGroupByUser(reqVO);
+
+        // 3.1 按照用户，合并统计数据
+        List<StatisticsCustomerSummaryByUserRespVO> summaryList = convertList(reqVO.getUserIds(), userId -> {
+            Integer customerCreateCount = customerCreateCountList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .mapToInt(StatisticsCustomerSummaryByUserRespVO::getCustomerCreateCount).sum();
+            Integer customerDealCount = customerDealCountList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .mapToInt(StatisticsCustomerSummaryByUserRespVO::getCustomerDealCount).sum();
+            BigDecimal contractPrice = contractPriceList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .reduce(BigDecimal.ZERO, (sum, vo) -> sum.add(vo.getContractPrice()), BigDecimal::add);
+            BigDecimal receivablePrice = receivablePriceList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .reduce(BigDecimal.ZERO, (sum, vo) -> sum.add(vo.getReceivablePrice()), BigDecimal::add);
+            return (StatisticsCustomerSummaryByUserRespVO) new StatisticsCustomerSummaryByUserRespVO()
+                    .setCustomerCreateCount(customerCreateCount).setCustomerDealCount(customerDealCount)
+                    .setContractPrice(contractPrice).setReceivablePrice(receivablePrice).setOwnerUserId(userId);
+        });
+        // 3.2 拼接用户信息
+        appendUserInfo(summaryList);
+        return summaryList;
+    }
+
+    /**
      * 获取用户 Id 数组。如果用户编号为空，则获得部门下的用户 Id 数组，包括子部门的所有用户 Id
      *
      * @param reqVO 数据分析参数
@@ -83,5 +128,15 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
         deptIds.add(reqVO.getDeptId());
         // 2.2 获得用户编号
         return convertList(adminUserApi.getUserListByDeptIds(deptIds).getCheckedData(), AdminUserRespDTO::getId);
+    }
+
+    /**
+     * 拼接用户信息（昵称）
+     *
+     * @param voList 统计数据
+     */
+    private <T extends StatisticsCustomerByUserBaseRespVO> void appendUserInfo(List<T> voList) {
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSet(voList, StatisticsCustomerByUserBaseRespVO::getOwnerUserId));
+        voList.forEach(vo -> findAndThen(userMap, vo.getOwnerUserId(), user -> vo.setOwnerUserName(user.getNickname())));
     }
 }
