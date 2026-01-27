@@ -11,6 +11,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerByUserBaseRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
@@ -293,6 +294,35 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
         // 3.2 拼接用户信息
         appendUserInfo(summaryList);
         return summaryList;
+    }
+
+    /**
+     * 获取客户成交周期（按日期）
+     *
+     * @param reqVO 客户成交周期请求
+     * @return 客户成交周期
+     */
+    @Override
+    public List<StatisticsCustomerDealCycleByDateRespVO> getCustomerDealCycleByDate(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 按天统计，获取分项统计数据
+        List<StatisticsCustomerDealCycleByDateRespVO> customerDealCycleList = statisticsCustomerMapper.selectCustomerDealCycleGroupByDate(reqVO);
+
+        // 3. 按照日期间隔，合并统计数据
+        List<LocalDateTime[]> timeRanges = LocalDateTimeUtils.getDateRangeList(reqVO.getTimes()[0], reqVO.getTimes()[1], reqVO.getInterval());
+        return convertList(timeRanges, times -> {
+            Double customerDealCycle = customerDealCycleList.stream()
+                    .filter(vo -> LocalDateTimeUtils.isBetween(times[0], times[1], vo.getTime()))
+                    .mapToDouble(StatisticsCustomerDealCycleByDateRespVO::getCustomerDealCycle).sum();
+            return new StatisticsCustomerDealCycleByDateRespVO()
+                    .setTime(LocalDateTimeUtils.formatDateRange(times[0], times[1], reqVO.getInterval()))
+                    .setCustomerDealCycle(customerDealCycle);
+        });
     }
 
     /**

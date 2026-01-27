@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
@@ -136,5 +137,18 @@ public class StatisticsCustomerController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<StatisticsPoolSummaryByUserRespVO>> getPoolSummaryByUser(@Valid StatisticsCustomerReqVO reqVO) {
         return success(customerService.getPoolSummaryByUser(reqVO));
+    }
+
+    /**
+     * 获取客户成交周期（按日期）
+     *
+     * @param reqVO 客户成交周期请求
+     * @return 客户成交周期
+     */
+    @GetMapping("/get-customer-deal-cycle-by-date")
+    @Operation(summary = "获取客户成交周期（按日期）")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
+    public CommonResult<List<StatisticsCustomerDealCycleByDateRespVO>> getCustomerDealCycleByDate(@Valid StatisticsCustomerReqVO reqVO) {
+        return success(customerService.getCustomerDealCycleByDate(reqVO));
     }
 }
