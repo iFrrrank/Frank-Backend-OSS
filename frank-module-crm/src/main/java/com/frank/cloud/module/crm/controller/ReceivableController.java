@@ -178,6 +178,20 @@ public class ReceivableController {
     }
 
     /**
+     * 提交回款审批
+     *
+     * @param id 回款 Id
+     * @return 回款审批是否通过
+     */
+    @PutMapping("/submit")
+    @Operation(summary = "提交回款审批")
+    @PreAuthorize("@ss.hasPermission('crm:receivable:update')")
+    public CommonResult<Boolean> submitContract(@RequestParam("id") Long id) {
+        receivableService.submitReceivable(id, getLoginUserId());
+        return success(true);
+    }
+
+    /**
      * 构建回款详情
      *
      * @param receivable 回款

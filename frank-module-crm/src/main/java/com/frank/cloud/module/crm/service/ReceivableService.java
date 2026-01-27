@@ -62,6 +62,14 @@ public interface ReceivableService {
     PageResult<ReceivableDO> getReceivablePageByCustomerId(ReceivablePageReqVO pageReqVO);
 
     /**
+     * 提交回款审批
+     *
+     * @param id     回款 Id
+     * @param userId 用户 Id
+     */
+    void submitReceivable(Long id, Long userId);
+
+    /**
      * 通过合同 Id 查询回款数量
      *
      * @param contractId 合同 Id

@@ -9,6 +9,7 @@ import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.object.ObjectUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.BpmProcessInstanceApi;
+import com.frank.cloud.module.api.dto.BpmProcessInstanceCreateReqDTO;
 import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.CustomerDO;
 import com.frank.cloud.module.crm.entity.ReceivableDO;
@@ -46,6 +47,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_DELETE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_SUBMIT_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_SUBMIT_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_UPDATE_SUCCESS;
@@ -57,6 +60,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_NOT
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_NO_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_EXISTS_RECEIVABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_SUBMIT_FAIL_NOT_DRAFT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_UPDATE_FAIL_EDITING_PROHIBITED;
 
 @Service
@@ -233,6 +237,33 @@ public class ReceivableServiceImpl implements ReceivableService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#pageReqVO.customerId", level = CrmPermissionLevelEnum.READ)
     public PageResult<ReceivableDO> getReceivablePageByCustomerId(ReceivablePageReqVO pageReqVO) {
         return receivableMapper.selectPageByCustomerId(pageReqVO);
+    }
+
+    /**
+     * 提交回款审批
+     *
+     * @param id     回款 Id
+     * @param userId 用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_RECEIVABLE_TYPE, subType = CRM_RECEIVABLE_SUBMIT_SUB_TYPE, bizNo = "{{#id}}", success = CRM_RECEIVABLE_SUBMIT_SUCCESS)
+    public void submitReceivable(Long id, Long userId) {
+        // 1. 校验回款是否在审批
+        ReceivableDO receivable = validateReceivableExists(id);
+        if (ObjUtil.notEqual(receivable.getAuditStatus(), CrmAuditStatusEnum.DRAFT.getStatus())) {
+            throw exception(RECEIVABLE_SUBMIT_FAIL_NOT_DRAFT);
+        }
+
+        // 2. 创建回款审批流程实例
+        String processInstanceId = bpmProcessInstanceApi.createProcessInstance(userId, new BpmProcessInstanceCreateReqDTO()
+                .setProcessDefinitionKey(BPM_PROCESS_DEFINITION_KEY).setBusinessKey(String.valueOf(id))).getCheckedData();
+
+        // 3. 更新回款工作流编号
+        receivableMapper.updateById(new ReceivableDO().setId(id).setProcessInstanceId(processInstanceId).setAuditStatus(CrmAuditStatusEnum.PROCESS.getStatus()));
+
+        // 4. 记录日志
+        LogRecordContext.putVariable("receivableNo", receivable.getNo());
     }
 
     /**
