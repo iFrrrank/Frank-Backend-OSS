@@ -1,0 +1,78 @@
+package com.frank.cloud.module.crm.service.impl;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.util.ObjUtil;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
+import com.frank.cloud.module.crm.mapper.StatisticsFunnelMapper;
+import com.frank.cloud.module.crm.service.BusinessService;
+import com.frank.cloud.module.crm.service.StatisticsFunnelService;
+import com.frank.cloud.module.enums.CrmBusinessEndStatusEnum;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+
+@Service
+public class StatisticsFunnelServiceImpl implements StatisticsFunnelService {
+
+    @Resource
+    private StatisticsFunnelMapper statisticsFunnelMapper;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private BusinessService businessService;
+
+    @Resource
+    private DeptApi deptApi;
+
+    /**
+     * 获取销售漏斗统计数据
+     *
+     * @param reqVO 销售漏斗统计分析请求
+     * @return 销售漏斗统计分析请求结果
+     */
+    @Override
+    public StatisticFunnelSummaryRespVO getFunnelSummary(StatisticsFunnelReqVO reqVO) {
+        // 1. 获得用户编号数组
+        List<Long> userIds = getUserIds(reqVO);
+        if (CollUtil.isEmpty(userIds)) {
+            return null;
+        }
+        reqVO.setUserIds(userIds);
+
+        // 2. 获得漏斗数据
+        Long customerCount = statisticsFunnelMapper.selectCustomerCountByDate(reqVO);
+        Long businessCount = statisticsFunnelMapper.selectBusinessCountByDateAndEndStatus(reqVO, null);
+        Long businessWinCount = statisticsFunnelMapper.selectBusinessCountByDateAndEndStatus(reqVO, CrmBusinessEndStatusEnum.WIN.getStatus());
+        return new StatisticFunnelSummaryRespVO(customerCount, businessCount, businessWinCount);
+    }
+
+    /**
+     * 获取用户 Id 数组。如果用户编号为空，则获得部门下的用户 Id 数组，包括子部门的所有用户 Id
+     *
+     * @param reqVO 数据分析参数
+     * @return 用户编号数组
+     */
+    private List<Long> getUserIds(StatisticsFunnelReqVO reqVO) {
+        // 情况一：选中某个用户
+        if (ObjUtil.isNotNull(reqVO.getUserId())) {
+            return ListUtil.of(reqVO.getUserId());
+        }
+        // 情况二：选中某个部门
+        // 2.1 获得部门列表
+        List<Long> deptIds = convertList(deptApi.getChildDeptList(reqVO.getDeptId()).getCheckedData(), DeptRespDTO::getId);
+        deptIds.add(reqVO.getDeptId());
+        // 2.2 获得用户编号
+        return convertList(adminUserApi.getUserListByDeptIds(deptIds).getCheckedData(), AdminUserRespDTO::getId);
+    }
+}

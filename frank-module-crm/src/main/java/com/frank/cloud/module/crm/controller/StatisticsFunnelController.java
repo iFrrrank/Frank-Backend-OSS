@@ -1,0 +1,41 @@
+package com.frank.cloud.module.crm.controller;
+
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
+import com.frank.cloud.module.crm.service.StatisticsFunnelService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - CRM 销售漏斗")
+@RestController
+@RequestMapping("/crm/statistics-funnel")
+@Validated
+public class StatisticsFunnelController {
+
+    @Resource
+    private StatisticsFunnelService funnelService;
+
+    /**
+     * 获取销售漏斗统计数据
+     *
+     * @param reqVO 销售漏斗统计分析请求
+     * @return 销售漏斗统计分析请求结果
+     */
+    @GetMapping("/get-funnel-summary")
+    @Operation(summary = "获取销售漏斗统计数据", description = "用于【销售漏斗】页面的【销售漏斗分析】")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-funnel:query')")
+    public CommonResult<StatisticFunnelSummaryRespVO> getFunnelSummary(@Valid StatisticsFunnelReqVO reqVO) {
+        return success(funnelService.getFunnelSummary(reqVO));
+    }
+}

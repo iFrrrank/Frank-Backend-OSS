@@ -1,0 +1,17 @@
+package com.frank.cloud.module.crm.service;
+
+import com.frank.cloud.module.crm.entity.vo.StatisticFunnelSummaryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
+
+import javax.validation.Valid;
+
+public interface StatisticsFunnelService {
+
+    /**
+     * 获取销售漏斗统计数据
+     *
+     * @param reqVO 销售漏斗统计分析请求
+     * @return 销售漏斗统计分析请求结果
+     */
+    StatisticFunnelSummaryRespVO getFunnelSummary(@Valid StatisticsFunnelReqVO reqVO);
+}
