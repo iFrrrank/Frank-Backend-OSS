@@ -1,8 +1,10 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.common.util.object.ObjectUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.BpmProcessInstanceApi;
 import com.frank.cloud.module.crm.entity.ContractDO;
@@ -10,6 +12,7 @@ import com.frank.cloud.module.crm.entity.ReceivableDO;
 import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
 import com.frank.cloud.module.crm.entity.bo.PermissionCreateReqBO;
 import com.frank.cloud.module.crm.entity.vo.ReceivableSaveReqVO;
+import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.framework.redis.no.CrmNoRedisDAO;
 import com.frank.cloud.module.crm.mapper.ReceivableMapper;
 import com.frank.cloud.module.crm.service.ContractService;
@@ -20,6 +23,7 @@ import com.frank.cloud.module.enums.CrmAuditStatusEnum;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
@@ -37,11 +41,15 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_CREATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_CREATE_FAIL_CONTRACT_NOT_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_CREATE_FAIL_PRICE_EXCEEDS_LIMIT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_NO_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_EXISTS_RECEIVABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_UPDATE_FAIL_EDITING_PROHIBITED;
 
 @Service
 public class ReceivableServiceImpl implements ReceivableService {
@@ -113,6 +121,42 @@ public class ReceivableServiceImpl implements ReceivableService {
         LogRecordContext.putVariable("receivable", receivable);
         LogRecordContext.putVariable("period", getReceivablePeriod(receivable.getPlanId()));
         return receivable.getId();
+    }
+
+    /**
+     * 更新回款
+     *
+     * @param updateReqVO 更新回款请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_RECEIVABLE_TYPE, subType = CRM_RECEIVABLE_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = CRM_RECEIVABLE_UPDATE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_RECEIVABLE, bizId = "#updateReqVO.id", level = CrmPermissionLevelEnum.WRITE)
+    public void updateReceivable(ReceivableSaveReqVO updateReqVO) {
+        Assert.notNull(updateReqVO.getId(), "回款编号不能为空");
+        // 不允许修改的字段
+        updateReqVO.setOwnerUserId(null).setCustomerId(null).setContractId(null).setPlanId(null);
+        // 1.1 校验存在
+        ReceivableDO oldReceivable = validateReceivableExists(updateReqVO.getId());
+        updateReqVO.setOwnerUserId(oldReceivable.getOwnerUserId()).setCustomerId(oldReceivable.getCustomerId()).setContractId(oldReceivable.getContractId()).setPlanId(oldReceivable.getPlanId());
+        // 1.2 校验可回款金额超过上限
+        validateReceivablePriceExceedsLimit(updateReqVO);
+
+        // 1.3 只有草稿、审批中，可以编辑；
+        if (!ObjectUtils.equalsAny(oldReceivable.getAuditStatus(), CrmAuditStatusEnum.DRAFT.getStatus(), CrmAuditStatusEnum.PROCESS.getStatus())) {
+            throw exception(RECEIVABLE_UPDATE_FAIL_EDITING_PROHIBITED);
+        }
+
+        // 2. 更新回款
+        ReceivableDO updateObj = BeanUtils.toBean(updateReqVO, ReceivableDO.class);
+        receivableMapper.updateById(updateObj);
+
+        // 3. 记录操作日志上下文
+        // 避免操作日志出现“删除负责人”的情况
+        updateReqVO.setOwnerUserId(oldReceivable.getOwnerUserId());
+        LogRecordContext.putVariable("oldReceivable", oldReceivable);
+        LogRecordContext.putVariable("period", getReceivablePeriod(oldReceivable.getPlanId()));
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldReceivable, ReceivableSaveReqVO.class));
     }
 
     /**
@@ -198,5 +242,19 @@ public class ReceivableServiceImpl implements ReceivableService {
         }
         ReceivablePlanDO receivablePlan = receivablePlanService.getReceivablePlan(planId);
         return receivablePlan.getPeriod();
+    }
+
+    /**
+     * 校验回款是否存在
+     *
+     * @param id 回款 Id
+     * @return 回款
+     */
+    private ReceivableDO validateReceivableExists(Long id) {
+        ReceivableDO receivable = receivableMapper.selectById(id);
+        if (receivable == null) {
+            throw exception(RECEIVABLE_NOT_EXISTS);
+        }
+        return receivable;
     }
 }

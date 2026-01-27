@@ -18,6 +18,13 @@ public interface ReceivableService {
     Long createReceivable(@Valid ReceivableSaveReqVO createReqVO);
 
     /**
+     * 更新回款
+     *
+     * @param updateReqVO 更新回款请求
+     */
+    void updateReceivable(@Valid ReceivableSaveReqVO updateReqVO);
+
+    /**
      * 通过合同 Id 查询回款数量
      *
      * @param contractId 合同 Id

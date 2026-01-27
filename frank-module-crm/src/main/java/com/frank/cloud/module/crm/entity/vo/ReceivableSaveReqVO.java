@@ -10,6 +10,7 @@ import com.frank.cloud.module.enums.CrmReceivableReturnTypeEnum;
 import com.mzt.logapi.starter.annotation.DiffLogField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -17,6 +18,7 @@ import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - CRM 回款新增/修改 Request VO")
 @Data
+@Accessors(chain = true)
 public class ReceivableSaveReqVO {
 
     @Schema(description = "回款 Id", example = "1024")

@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,5 +54,19 @@ public class ReceivableController {
     @PreAuthorize("@ss.hasPermission('crm:receivable:create')")
     public CommonResult<Long> createReceivable(@Valid @RequestBody ReceivableSaveReqVO createReqVO) {
         return success(receivableService.createReceivable(createReqVO));
+    }
+
+    /**
+     * 更新回款
+     *
+     * @param updateReqVO 更新回款请求
+     * @return 更新回款是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新回款")
+    @PreAuthorize("@ss.hasPermission('crm:receivable:update')")
+    public CommonResult<Boolean> updateReceivable(@Valid @RequestBody ReceivableSaveReqVO updateReqVO) {
+        receivableService.updateReceivable(updateReqVO);
+        return success(true);
     }
 }
