@@ -267,6 +267,17 @@ public class ReceivableServiceImpl implements ReceivableService {
     }
 
     /**
+     * 获取待审核回款数量
+     *
+     * @param userId 用户 Id
+     * @return 待审核回款数量
+     */
+    @Override
+    public Long getAuditReceivableCount(Long userId) {
+        return receivableMapper.selectCountByAudit(userId);
+    }
+
+    /**
      * 通过合同 Id 查询回款数量
      *
      * @param contractId 合同 Id

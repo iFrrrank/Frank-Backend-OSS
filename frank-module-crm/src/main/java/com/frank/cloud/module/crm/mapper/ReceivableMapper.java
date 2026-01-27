@@ -6,11 +6,13 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
+import com.frank.cloud.module.crm.entity.ContractDO;
 import com.frank.cloud.module.crm.entity.ReceivableDO;
 import com.frank.cloud.module.crm.entity.vo.ReceivablePageReqVO;
 import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmAuditStatusEnum;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmSceneTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
@@ -72,5 +74,14 @@ public interface ReceivableMapper extends BaseMapperX<ReceivableDO> {
                 .eqIfPresent(ReceivableDO::getContractId, reqVO.getContractId())
                 .eqIfPresent(ReceivableDO::getPlanId, reqVO.getPlanId())
                 .orderByDesc(ReceivableDO::getId));
+    }
+
+    default Long selectCountByAudit(Long userId) {
+        MPJLambdaWrapperX<ReceivableDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_RECEIVABLE.getType(), ReceivableDO::getId, userId, CrmSceneTypeEnum.OWNER.getType());
+        // 未审核
+        query.eq(ContractDO::getAuditStatus, CrmAuditStatusEnum.PROCESS.getStatus());
+        return selectCount(query);
     }
 }

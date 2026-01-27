@@ -192,6 +192,18 @@ public class ReceivableController {
     }
 
     /**
+     * 获取待审核回款数量
+     *
+     * @return 待审核回款数量
+     */
+    @GetMapping("/audit-count")
+    @Operation(summary = "获取待审核回款数量")
+    @PreAuthorize("@ss.hasPermission('crm:receivable:query')")
+    public CommonResult<Long> getAuditReceivableCount() {
+        return success(receivableService.getAuditReceivableCount(getLoginUserId()));
+    }
+
+    /**
      * 构建回款详情
      *
      * @param receivable 回款

@@ -70,6 +70,14 @@ public interface ReceivableService {
     void submitReceivable(Long id, Long userId);
 
     /**
+     * 获取待审核回款数量
+     *
+     * @param userId 用户 Id
+     * @return 待审核回款数量
+     */
+    Long getAuditReceivableCount(Long userId);
+
+    /**
      * 通过合同 Id 查询回款数量
      *
      * @param contractId 合同 Id
