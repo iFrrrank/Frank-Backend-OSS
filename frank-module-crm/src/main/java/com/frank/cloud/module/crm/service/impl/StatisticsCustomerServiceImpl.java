@@ -12,6 +12,7 @@ import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerByUserBaseRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
@@ -323,6 +324,38 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
                     .setTime(LocalDateTimeUtils.formatDateRange(times[0], times[1], reqVO.getInterval()))
                     .setCustomerDealCycle(customerDealCycle);
         });
+    }
+
+    /**
+     * 获取客户成交周期（按用户）
+     *
+     * @param reqVO 客户成交周期请求
+     * @return 客户成交周期结果
+     */
+    @Override
+    public List<StatisticsCustomerDealCycleByUserRespVO> getCustomerDealCycleByUser(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 按用户统计，获取分项统计数据
+        List<StatisticsCustomerDealCycleByUserRespVO> customerDealCycleList = statisticsCustomerMapper.selectCustomerDealCycleGroupByUser(reqVO);
+        List<StatisticsCustomerSummaryByUserRespVO> customerDealCountList = statisticsCustomerMapper.selectCustomerDealCountGroupByUser(reqVO);
+
+        // 3.1 按照用户，合并统计数据
+        List<StatisticsCustomerDealCycleByUserRespVO> summaryList = convertList(reqVO.getUserIds(), userId -> {
+            Double customerDealCycle = customerDealCycleList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .mapToDouble(StatisticsCustomerDealCycleByUserRespVO::getCustomerDealCycle).sum();
+            Integer customerDealCount = customerDealCountList.stream().filter(vo -> userId.equals(vo.getOwnerUserId()))
+                    .mapToInt(StatisticsCustomerSummaryByUserRespVO::getCustomerDealCount).sum();
+            return (StatisticsCustomerDealCycleByUserRespVO) new StatisticsCustomerDealCycleByUserRespVO()
+                    .setCustomerDealCycle(customerDealCycle).setCustomerDealCount(customerDealCount).setOwnerUserId(userId);
+        });
+        // 3.2 拼接用户信息
+        appendUserInfo(summaryList);
+        return summaryList;
     }
 
     /**

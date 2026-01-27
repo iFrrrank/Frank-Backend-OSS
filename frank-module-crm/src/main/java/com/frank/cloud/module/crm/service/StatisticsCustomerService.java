@@ -2,6 +2,7 @@ package com.frank.cloud.module.crm.service;
 
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
@@ -87,4 +88,12 @@ public interface StatisticsCustomerService {
      * @return 客户成交周期
      */
     List<StatisticsCustomerDealCycleByDateRespVO> getCustomerDealCycleByDate(@Valid StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取客户成交周期（按用户）
+     *
+     * @param reqVO 客户成交周期请求
+     * @return 客户成交周期结果
+     */
+    List<StatisticsCustomerDealCycleByUserRespVO> getCustomerDealCycleByUser(@Valid StatisticsCustomerReqVO reqVO);
 }
