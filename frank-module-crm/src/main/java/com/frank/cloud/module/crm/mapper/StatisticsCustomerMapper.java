@@ -5,6 +5,7 @@ import cn.hutool.core.util.RandomUtil;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByAreaRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByProductRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
@@ -198,4 +199,12 @@ public interface StatisticsCustomerMapper {
      * @return 统计数据
      */
     List<StatisticsCustomerDealCycleByAreaRespVO> selectCustomerDealCycleGroupByAreaId(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取客户成交周期（按产品）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsCustomerDealCycleByProductRespVO> selectCustomerDealCycleGroupByProductId(StatisticsCustomerReqVO reqVO);
 }

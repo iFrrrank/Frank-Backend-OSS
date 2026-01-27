@@ -16,6 +16,7 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerByUserBaseRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerContractSummaryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByAreaRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByProductRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerDealCycleByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
@@ -394,6 +395,25 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
             }
             return vo;
         });
+    }
+
+    /**
+     * 获取客户成交周期（按产品）
+     *
+     * @param reqVO 客户成交周期请求
+     * @return 客户成交周期结果
+     */
+    @Override
+    public List<StatisticsCustomerDealCycleByProductRespVO> getCustomerDealCycleByProduct(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        List<Long> userIds = getUserIds(reqVO);
+        if (CollUtil.isEmpty(userIds)) {
+            return Collections.emptyList();
+        }
+        reqVO.setUserIds(userIds);
+
+        // 2. 获取客户产品统计数据
+        return statisticsCustomerMapper.selectCustomerDealCycleGroupByProductId(reqVO);
     }
 
     /**
