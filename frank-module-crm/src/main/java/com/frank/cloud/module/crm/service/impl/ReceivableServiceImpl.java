@@ -196,6 +196,18 @@ public class ReceivableServiceImpl implements ReceivableService {
     }
 
     /**
+     * 获取回款
+     *
+     * @param id 回款 Id
+     * @return 回款
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_RECEIVABLE, bizId = "#id", level = CrmPermissionLevelEnum.READ)
+    public ReceivableDO getReceivable(Long id) {
+        return receivableMapper.selectById(id);
+    }
+
+    /**
      * 通过合同 Id 查询回款数量
      *
      * @param contractId 合同 Id

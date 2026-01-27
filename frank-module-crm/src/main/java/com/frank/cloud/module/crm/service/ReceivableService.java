@@ -1,5 +1,6 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.ReceivableDO;
 import com.frank.cloud.module.crm.entity.vo.ReceivableSaveReqVO;
 
 import javax.validation.Valid;
@@ -30,6 +31,14 @@ public interface ReceivableService {
      * @param id 回款 Id
      */
     void deleteReceivable(Long id);
+
+    /**
+     * 获取回款
+     *
+     * @param id 回款 Id
+     * @return 回款
+     */
+    ReceivableDO getReceivable(Long id);
 
     /**
      * 通过合同 Id 查询回款数量
