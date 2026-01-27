@@ -1,10 +1,21 @@
 package com.frank.cloud.module.crm.service;
 
+import com.frank.cloud.module.crm.entity.vo.ReceivableSaveReqVO;
+
+import javax.validation.Valid;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Map;
 
 public interface ReceivableService {
+
+    /**
+     * 创建回款
+     *
+     * @param createReqVO 创建回款请求
+     * @return 回款 Id
+     */
+    Long createReceivable(@Valid ReceivableSaveReqVO createReqVO);
 
     /**
      * 通过合同 Id 查询回款数量

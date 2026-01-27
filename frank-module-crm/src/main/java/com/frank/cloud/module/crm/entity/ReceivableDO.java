@@ -60,7 +60,7 @@ public class ReceivableDO extends BaseDO {
      * 审批状态
      */
     @TableField("audit_status")
-    private Byte auditStatus;
+    private Integer auditStatus;
 
     /**
      * 工作流 Id

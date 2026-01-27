@@ -439,6 +439,17 @@ public class ContractServiceImpl implements ContractService {
     }
 
     /**
+     * 校验合同是否合法
+     *
+     * @param contractId 合同 Id
+     * @return 合同
+     */
+    @Override
+    public ContractDO validateContract(Long contractId) {
+        return validateContractExists(contractId);
+    }
+
+    /**
      * 校验合同产品
      *
      * @param list 合同产品列表

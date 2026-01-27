@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.mapper;
 import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.crm.entity.ReceivableDO;
 import com.frank.cloud.module.enums.CrmAuditStatusEnum;
 import org.apache.ibatis.annotations.Mapper;
@@ -35,5 +36,13 @@ public interface ReceivableMapper extends BaseMapperX<ReceivableDO> {
                 .in("contract_id", contractIds));
         // 获得金额
         return convertMap(result, obj -> (Long) obj.get("contract_id"), obj -> (BigDecimal) obj.get("total_price"));
+    }
+
+    default List<ReceivableDO> selectListByContractIdAndStatus(Long contractId, Collection<Integer> auditStatuses) {
+        return selectList(new LambdaQueryWrapperX<ReceivableDO>().eq(ReceivableDO::getContractId, contractId).in(ReceivableDO::getAuditStatus, auditStatuses));
+    }
+
+    default ReceivableDO selectByNo(String no) {
+        return selectOne(ReceivableDO::getNo, no);
     }
 }

@@ -155,4 +155,12 @@ public interface ContractService {
      * @param contactLastContent 最后联系内容
      */
     void updateContractFollowUp(Long id, LocalDateTime contactNextTime, String contactLastContent);
+
+    /**
+     * 校验合同是否合法
+     *
+     * @param contractId 合同 Id
+     * @return 合同
+     */
+    ContractDO validateContract(Long contractId);
 }

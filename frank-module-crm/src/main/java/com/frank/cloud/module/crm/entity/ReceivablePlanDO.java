@@ -30,7 +30,7 @@ public class ReceivablePlanDO extends BaseDO {
      * 期数
      */
     @TableField("period")
-    private Long period;
+    private Integer period;
 
     /**
      * 客户 Id
