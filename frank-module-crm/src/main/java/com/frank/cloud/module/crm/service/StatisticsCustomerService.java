@@ -1,0 +1,18 @@
+package com.frank.cloud.module.crm.service;
+
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
+
+import javax.validation.Valid;
+import java.util.List;
+
+public interface StatisticsCustomerService {
+
+    /**
+     * 获取客户总量分析（按日期）
+     *
+     * @param reqVO 客户总量分析请求
+     * @return 客户总量分析结果
+     */
+    List<StatisticsCustomerSummaryByDateRespVO> getCustomerSummaryByDate(@Valid StatisticsCustomerReqVO reqVO);
+}

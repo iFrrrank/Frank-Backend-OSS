@@ -1,0 +1,27 @@
+package com.frank.cloud.module.crm.mapper;
+
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
+import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
+
+@Mapper
+public interface StatisticsCustomerMapper {
+
+    /**
+     * 获取新建客户数（按日期）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsCustomerSummaryByDateRespVO> selectCustomerCreateCountGroupByDate(StatisticsCustomerReqVO reqVO);
+
+    /**
+     * 获取成交客户数（按日期）
+     *
+     * @param reqVO 数据分析请求参数
+     * @return 统计数据
+     */
+    List<StatisticsCustomerSummaryByDateRespVO> selectCustomerDealCountGroupByDate(StatisticsCustomerReqVO reqVO);
+}
