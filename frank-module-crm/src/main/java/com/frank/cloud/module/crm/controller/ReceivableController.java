@@ -8,13 +8,16 @@ import com.frank.cloud.module.crm.service.ContractService;
 import com.frank.cloud.module.crm.service.CustomerService;
 import com.frank.cloud.module.crm.service.ReceivableService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -67,6 +70,21 @@ public class ReceivableController {
     @PreAuthorize("@ss.hasPermission('crm:receivable:update')")
     public CommonResult<Boolean> updateReceivable(@Valid @RequestBody ReceivableSaveReqVO updateReqVO) {
         receivableService.updateReceivable(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除回款
+     *
+     * @param id 回款 Id
+     * @return 删除回款是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除回款")
+    @Parameter(name = "id", description = "回款 Id", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:receivable:delete')")
+    public CommonResult<Boolean> deleteReceivable(@RequestParam("id") Long id) {
+        receivableService.deleteReceivable(id);
         return success(true);
     }
 }

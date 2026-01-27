@@ -1,6 +1,7 @@
 package com.frank.cloud.module.crm.service.impl;
 
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -40,11 +41,15 @@ import java.util.Objects;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_CREATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_DELETE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_UPDATE_SUB_TYPE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_CREATE_FAIL_CONTRACT_NOT_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_CREATE_FAIL_PRICE_EXCEEDS_LIMIT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_DELETE_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_DELETE_FAIL_IS_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_NO_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_EXISTS_RECEIVABLE;
@@ -157,6 +162,37 @@ public class ReceivableServiceImpl implements ReceivableService {
         LogRecordContext.putVariable("oldReceivable", oldReceivable);
         LogRecordContext.putVariable("period", getReceivablePeriod(oldReceivable.getPlanId()));
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldReceivable, ReceivableSaveReqVO.class));
+    }
+
+    /**
+     * 删除回款
+     *
+     * @param id 回款 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = CRM_RECEIVABLE_TYPE, subType = CRM_RECEIVABLE_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = CRM_RECEIVABLE_DELETE_SUCCESS)
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_RECEIVABLE, bizId = "#id", level = CrmPermissionLevelEnum.OWNER)
+    public void deleteReceivable(Long id) {
+        // 1.1 校验存在
+        ReceivableDO receivable = validateReceivableExists(id);
+        // 1.2 如果被 ReceivablePlanDO 所使用，则不允许删除
+        if (receivable.getPlanId() != null && receivablePlanService.getReceivablePlan(receivable.getPlanId()) != null) {
+            throw exception(RECEIVABLE_DELETE_FAIL);
+        }
+        // 1.3 审批通过时，不允许删除
+        if (ObjUtil.equal(receivable.getAuditStatus(), CrmAuditStatusEnum.APPROVE.getStatus())) {
+            throw exception(RECEIVABLE_DELETE_FAIL_IS_APPROVE);
+        }
+
+        // 2.1 删除回款
+        receivableMapper.deleteById(id);
+        // 2.2 删除数据权限
+        permissionService.deletePermission(CrmBizTypeEnum.CRM_RECEIVABLE.getType(), id);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("receivable", receivable);
+        LogRecordContext.putVariable("period", getReceivablePeriod(receivable.getPlanId()));
     }
 
     /**

@@ -25,6 +25,13 @@ public interface ReceivableService {
     void updateReceivable(@Valid ReceivableSaveReqVO updateReqVO);
 
     /**
+     * 删除回款
+     *
+     * @param id 回款 Id
+     */
+    void deleteReceivable(Long id);
+
+    /**
      * 通过合同 Id 查询回款数量
      *
      * @param contractId 合同 Id
