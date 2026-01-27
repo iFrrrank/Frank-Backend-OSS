@@ -1,8 +1,18 @@
 package com.frank.cloud.module.crm.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.number.NumberUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.crm.entity.ContractDO;
+import com.frank.cloud.module.crm.entity.CustomerDO;
+import com.frank.cloud.module.crm.entity.ReceivableDO;
+import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
+import com.frank.cloud.module.crm.entity.vo.ReceivablePlanRespVO;
 import com.frank.cloud.module.crm.entity.vo.ReceivablePlanSaveReqVO;
+import com.frank.cloud.module.crm.entity.vo.ReceivableRespVO;
 import com.frank.cloud.module.crm.service.ContractService;
 import com.frank.cloud.module.crm.service.CustomerService;
 import com.frank.cloud.module.crm.service.ReceivablePlanService;
@@ -13,6 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,8 +33,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
 
 @Tag(name = "管理后台 - CRM 回款计划")
 @RestController
@@ -86,5 +104,66 @@ public class ReceivablePlanController {
     public CommonResult<Boolean> deleteReceivablePlan(@RequestParam("id") Long id) {
         receivablePlanService.deleteReceivablePlan(id);
         return success(true);
+    }
+
+    /**
+     * 获取回款计划
+     *
+     * @param id 回款计划 Id
+     * @return 回款计划
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取回款计划")
+    @Parameter(name = "id", description = "回款计划 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('crm:receivable-plan:query')")
+    public CommonResult<ReceivablePlanRespVO> getReceivablePlan(@RequestParam("id") Long id) {
+        ReceivablePlanDO receivablePlan = receivablePlanService.getReceivablePlan(id);
+        return success(buildReceivablePlanDetail(receivablePlan));
+    }
+
+    /**
+     * 构建回款计划详情
+     *
+     * @param receivablePlan 回款计划
+     * @return 回款计划详情
+     */
+    private ReceivablePlanRespVO buildReceivablePlanDetail(ReceivablePlanDO receivablePlan) {
+        if (receivablePlan == null) {
+            return null;
+        }
+        return buildReceivableDetailList(Collections.singletonList(receivablePlan)).get(0);
+    }
+
+    /**
+     * 构建回款计划详情列表
+     *
+     * @param receivablePlanList 回款计划列表
+     * @return 回款计划详情列表
+     */
+    private List<ReceivablePlanRespVO> buildReceivableDetailList(List<ReceivablePlanDO> receivablePlanList) {
+        if (CollUtil.isEmpty(receivablePlanList)) {
+            return Collections.emptyList();
+        }
+        // 1.1 获取客户 Map
+        Map<Long, CustomerDO> customerMap = customerService.getCustomerMap(convertSet(receivablePlanList, ReceivablePlanDO::getCustomerId));
+        // 1.2 获取创建人、负责人列表
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertListByFlatMap(receivablePlanList,
+                contact -> Stream.of(NumberUtils.parseLong(contact.getCreator()), contact.getOwnerUserId())));
+        // 1.3 获得合同 Map
+        Map<Long, ContractDO> contractMap = contractService.getContractMap(convertSet(receivablePlanList, ReceivablePlanDO::getContractId));
+        // 1.4 获得回款 Map
+        Map<Long, ReceivableDO> receivableMap = receivableService.getReceivableMap(convertSet(receivablePlanList, ReceivablePlanDO::getReceivableId));
+        // 2. 拼接数据
+        return BeanUtils.toBean(receivablePlanList, ReceivablePlanRespVO.class, (receivablePlanVO) -> {
+            // 2.1 拼接客户信息
+            findAndThen(customerMap, receivablePlanVO.getCustomerId(), customer -> receivablePlanVO.setCustomerName(customer.getName()));
+            // 2.2 拼接用户信息
+            findAndThen(userMap, receivablePlanVO.getOwnerUserId(), user -> receivablePlanVO.setOwnerUserName(user.getNickname()));
+            findAndThen(userMap, Long.parseLong(receivablePlanVO.getCreator()), user -> receivablePlanVO.setCreatorName(user.getNickname()));
+            // 2.3 拼接合同信息
+            findAndThen(contractMap, receivablePlanVO.getContractId(), contract -> receivablePlanVO.setContractNo(contract.getNo()));
+            // 2.4 拼接回款信息
+            receivablePlanVO.setReceivable(BeanUtils.toBean(receivableMap.get(receivablePlanVO.getReceivableId()), ReceivableRespVO.class));
+        });
     }
 }

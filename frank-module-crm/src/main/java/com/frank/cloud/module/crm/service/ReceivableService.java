@@ -9,7 +9,10 @@ import com.frank.cloud.module.crm.entity.vo.ReceivableSaveReqVO;
 import javax.validation.Valid;
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface ReceivableService {
 
@@ -92,4 +95,22 @@ public interface ReceivableService {
      * @return 回款金额 Map
      */
     Map<Long, BigDecimal> getReceivablePriceMapByContractId(Collection<Long> contractIds);
+
+    /**
+     * 获取回款 Map
+     *
+     * @param ids 回款 Id
+     * @return 回款 Map
+     */
+    default Map<Long, ReceivableDO> getReceivableMap(Collection<Long> ids) {
+        return convertMap(getReceivableList(ids), ReceivableDO::getId);
+    }
+
+    /**
+     * 获取回款列表
+     *
+     * @param ids 回款 Ids
+     * @return 回款列表
+     */
+    List<ReceivableDO> getReceivableList(Collection<Long> ids);
 }

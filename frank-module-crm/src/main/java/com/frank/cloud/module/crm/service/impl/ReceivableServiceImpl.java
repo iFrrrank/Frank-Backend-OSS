@@ -1,5 +1,7 @@
 package com.frank.cloud.module.crm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
@@ -297,6 +299,20 @@ public class ReceivableServiceImpl implements ReceivableService {
     @Override
     public Map<Long, BigDecimal> getReceivablePriceMapByContractId(Collection<Long> contractIds) {
         return receivableMapper.selectReceivablePriceMapByContractId(contractIds);
+    }
+
+    /**
+     * 获取回款列表
+     *
+     * @param ids 回款 Ids
+     * @return 回款列表
+     */
+    @Override
+    public List<ReceivableDO> getReceivableList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return receivableMapper.selectByIds(ids);
     }
 
     /**
