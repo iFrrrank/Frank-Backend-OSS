@@ -5,6 +5,7 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByTypeRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -80,5 +81,18 @@ public class StatisticsCustomerController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
     public CommonResult<List<StatisticsFollowUpSummaryByUserRespVO>> getFollowUpSummaryByUser(@Valid StatisticsCustomerReqVO reqVO) {
         return success(customerService.getFollowUpSummaryByUser(reqVO));
+    }
+
+    /**
+     * 获取客户跟进次数分析（按类型）
+     *
+     * @param reqVO 客户跟进次数分析请求
+     * @return 客户跟进次数分析结果
+     */
+    @GetMapping("/get-follow-up-summary-by-type")
+    @Operation(summary = "获取客户跟进次数分析（按类型）")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-customer:query')")
+    public CommonResult<List<StatisticsFollowUpSummaryByTypeRespVO>> getFollowUpSummaryByType(@Valid StatisticsCustomerReqVO reqVO) {
+        return success(customerService.getFollowUpSummaryByType(reqVO));
     }
 }

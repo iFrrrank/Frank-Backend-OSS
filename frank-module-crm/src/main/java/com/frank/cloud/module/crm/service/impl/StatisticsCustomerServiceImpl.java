@@ -13,6 +13,7 @@ import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerReqVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByDateRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsCustomerSummaryByUserRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByDateRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByTypeRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsFollowUpSummaryByUserRespVO;
 import com.frank.cloud.module.crm.mapper.StatisticsCustomerMapper;
 import com.frank.cloud.module.crm.service.StatisticsCustomerService;
@@ -176,6 +177,24 @@ public class StatisticsCustomerServiceImpl implements StatisticsCustomerService 
         // 3.2 拼接用户信息
         appendUserInfo(summaryList);
         return summaryList;
+    }
+
+    /**
+     * 获取客户跟进次数分析（按类型）
+     *
+     * @param reqVO 客户跟进次数分析请求
+     * @return 客户跟进次数分析结果
+     */
+    @Override
+    public List<StatisticsFollowUpSummaryByTypeRespVO> getFollowUpSummaryByType(StatisticsCustomerReqVO reqVO) {
+        // 1. 获得用户编号数组
+        reqVO.setUserIds(getUserIds(reqVO));
+        if (CollUtil.isEmpty(reqVO.getUserIds())) {
+            return Collections.emptyList();
+        }
+
+        // 2. 获得跟进数据
+        return statisticsCustomerMapper.selectFollowUpRecordCountGroupByType(reqVO);
     }
 
     /**
