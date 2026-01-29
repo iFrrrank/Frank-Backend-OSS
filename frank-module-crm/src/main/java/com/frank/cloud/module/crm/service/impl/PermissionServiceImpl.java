@@ -237,6 +237,18 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     /**
+     * 通过数据类型获取数据权限列表
+     *
+     * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}
+     * @param bizIds  数据编号，关联 {@link CrmBizTypeEnum} 对应模块 DO#getId()
+     * @return Crm 数据权限列表
+     */
+    @Override
+    public List<PermissionDO> getPermissionListByBiz(Integer bizType, Collection<Long> bizIds) {
+        return permissionMapper.selectByBizTypeAndBizIds(bizType, bizIds);
+    }
+
+    /**
      * 数据权限转移
      *
      * @param transferReqBO 数据权限转移请求

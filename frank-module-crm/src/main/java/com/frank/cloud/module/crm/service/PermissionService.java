@@ -87,6 +87,15 @@ public interface PermissionService {
     List<PermissionDO> getPermissionListByBiz(Integer bizType, Long bizId);
 
     /**
+     * 通过数据类型获取数据权限列表
+     *
+     * @param bizType 数据类型，关联 {@link CrmBizTypeEnum}
+     * @param bizIds  数据编号，关联 {@link CrmBizTypeEnum} 对应模块 DO#getId()
+     * @return Crm 数据权限列表
+     */
+    List<PermissionDO> getPermissionListByBiz(Integer bizType, Collection<Long> bizIds);
+
+    /**
      * 数据权限转移
      *
      * @param permissionTransferReqBO 数据权限转移请求

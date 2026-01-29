@@ -29,6 +29,10 @@ public interface PermissionMapper extends BaseMapperX<PermissionDO> {
         return selectList(new LambdaQueryWrapperX<PermissionDO>().eq(PermissionDO::getBizType, bizType).eq(PermissionDO::getBizId, bizId));
     }
 
+    default List<PermissionDO> selectByBizTypeAndBizIds(Integer bizType, Collection<Long> bizIds) {
+        return selectList(new LambdaQueryWrapperX<PermissionDO>().eq(PermissionDO::getBizType, bizType).in(PermissionDO::getBizId, bizIds));
+    }
+
     default List<PermissionDO> selectListByBizTypeAndBizIdAndLevel(Integer bizType, Long bizId, Integer level) {
         return selectList(new LambdaQueryWrapperX<PermissionDO>().eq(PermissionDO::getBizType, bizType)
                 .eq(PermissionDO::getBizId, bizId).eq(PermissionDO::getLevel, level));
