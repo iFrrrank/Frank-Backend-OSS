@@ -63,4 +63,12 @@ public interface StatisticsRankService {
      * @return 跟进次数排行榜
      */
     List<StatisticsRankRespVO> getFollowCountRank(@Valid StatisticsRankReqVO rankingReqVO);
+
+    /**
+     * 获取跟进客户数排行榜
+     *
+     * @param rankingReqVO 跟进客户数排行请求
+     * @return 跟进客户数排行榜
+     */
+    List<StatisticsRankRespVO> getFollowCustomerCountRank(@Valid StatisticsRankReqVO rankingReqVO);
 }
