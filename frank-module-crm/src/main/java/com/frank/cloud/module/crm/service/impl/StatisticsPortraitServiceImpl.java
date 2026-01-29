@@ -13,6 +13,7 @@ import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.vo.StatisticCustomerAreaRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticCustomerIndustryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticCustomerLevelRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticCustomerSourceRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsPortraitReqVO;
 import com.frank.cloud.module.crm.mapper.StatisticsPortraitMapper;
 import com.frank.cloud.module.crm.service.StatisticsPortraitService;
@@ -112,6 +113,25 @@ public class StatisticsPortraitServiceImpl implements StatisticsPortraitService 
 
         // 2. 获取客户级别统计数据
         return portraitMapper.selectCustomerLevelListGroupByLevel(reqVO);
+    }
+
+    /**
+     * 获取客户来源统计数据
+     *
+     * @param reqVO 客户来源统计请求
+     * @return 客户来源统计数据
+     */
+    @Override
+    public List<StatisticCustomerSourceRespVO> getCustomerSummaryBySource(StatisticsPortraitReqVO reqVO) {
+        // 1. 获得用户编号数组
+        List<Long> userIds = getUserIds(reqVO);
+        if (CollUtil.isEmpty(userIds)) {
+            return Collections.emptyList();
+        }
+        reqVO.setUserIds(userIds);
+
+        // 2. 获取客户行业统计数据
+        return portraitMapper.selectCustomerSourceListGroupBySource(reqVO);
     }
 
     /**
