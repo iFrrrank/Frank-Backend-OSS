@@ -15,4 +15,12 @@ public interface StatisticsPerformanceService {
      * @return 合同数量统计结果
      */
     List<StatisticsPerformanceRespVO> getContractCountPerformance(@Valid StatisticsPerformanceReqVO performanceReqVO);
+
+    /**
+     * 合同金额统计
+     *
+     * @param performanceReqVO 合同金额统计请求
+     * @return 合同金额统计结果
+     */
+    List<StatisticsPerformanceRespVO> getContractPricePerformance(@Valid StatisticsPerformanceReqVO performanceReqVO);
 }

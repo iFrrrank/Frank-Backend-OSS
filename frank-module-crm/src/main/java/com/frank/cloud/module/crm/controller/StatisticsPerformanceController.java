@@ -39,4 +39,17 @@ public class StatisticsPerformanceController {
     public CommonResult<List<StatisticsPerformanceRespVO>> getContractCountPerformance(@Valid StatisticsPerformanceReqVO performanceReqVO) {
         return success(performanceService.getContractCountPerformance(performanceReqVO));
     }
+
+    /**
+     * 合同金额统计
+     *
+     * @param performanceReqVO 合同金额统计请求
+     * @return 合同金额统计结果
+     */
+    @GetMapping("/get-contract-price-performance")
+    @Operation(summary = "合同金额统计")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-performance:query')")
+    public CommonResult<List<StatisticsPerformanceRespVO>> getContractPriceStaffPerformance(@Valid StatisticsPerformanceReqVO performanceReqVO) {
+        return success(performanceService.getContractPricePerformance(performanceReqVO));
+    }
 }
