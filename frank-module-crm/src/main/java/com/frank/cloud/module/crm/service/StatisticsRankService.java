@@ -15,4 +15,12 @@ public interface StatisticsRankService {
      * @return 合同金额排行榜
      */
     List<StatisticsRankRespVO> getContractPriceRank(@Valid StatisticsRankReqVO rankingReqVO);
+
+    /**
+     * 获取回款金额排行榜
+     *
+     * @param rankingReqVO 回款金额排行请求
+     * @return 回款金额排行榜
+     */
+    List<StatisticsRankRespVO> getReceivablePriceRank(@Valid StatisticsRankReqVO rankingReqVO);
 }

@@ -42,7 +42,18 @@ public class StatisticsRankServiceImpl implements StatisticsRankService {
      */
     @Override
     public List<StatisticsRankRespVO> getContractPriceRank(StatisticsRankReqVO rankingReqVO) {
-        return Collections.emptyList();
+        return getRank(rankingReqVO, rankMapper::selectContractPriceRank);
+    }
+
+    /**
+     * 获取回款金额排行榜
+     *
+     * @param rankingReqVO 回款金额排行请求
+     * @return 回款金额排行榜
+     */
+    @Override
+    public List<StatisticsRankRespVO> getReceivablePriceRank(StatisticsRankReqVO rankingReqVO) {
+        return getRank(rankingReqVO, rankMapper::selectReceivablePriceRank);
     }
 
     /**
