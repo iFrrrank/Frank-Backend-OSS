@@ -39,4 +39,12 @@ public interface StatisticsRankService {
      * @return 产品销量排行榜
      */
     List<StatisticsRankRespVO> getProductSalesRank(@Valid StatisticsRankReqVO rankingReqVO);
+
+    /**
+     * 获取新增客户排行榜
+     *
+     * @param rankingReqVO 新增客户排行请求
+     * @return 新增客户排行榜
+     */
+    List<StatisticsRankRespVO> getCustomerCountRank(@Valid StatisticsRankReqVO rankingReqVO);
 }

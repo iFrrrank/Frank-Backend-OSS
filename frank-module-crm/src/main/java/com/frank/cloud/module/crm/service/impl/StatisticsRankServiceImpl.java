@@ -79,6 +79,17 @@ public class StatisticsRankServiceImpl implements StatisticsRankService {
     }
 
     /**
+     * 获取新增客户排行榜
+     *
+     * @param rankingReqVO 新增客户排行请求
+     * @return 新增客户排行榜
+     */
+    @Override
+    public List<StatisticsRankRespVO> getCustomerCountRank(StatisticsRankReqVO rankingReqVO) {
+        return getRank(rankingReqVO, rankMapper::selectCustomerCountRank);
+    }
+
+    /**
      * 获取排行榜数据
      *
      * @param rankReqVO    排行榜统计请求
