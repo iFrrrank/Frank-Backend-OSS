@@ -56,4 +56,12 @@ public interface StatisticsRankMapper {
      * @return 新增联系人数排行榜
      */
     List<StatisticsRankRespVO> selectContactsCountRank(StatisticsRankReqVO rankReqVO);
+
+    /**
+     * 查询跟进次数排行榜
+     *
+     * @param rankReqVO 跟进次数排行请求
+     * @return 跟进次数排行榜
+     */
+    List<StatisticsRankRespVO> selectFollowCountRank(StatisticsRankReqVO rankReqVO);
 }

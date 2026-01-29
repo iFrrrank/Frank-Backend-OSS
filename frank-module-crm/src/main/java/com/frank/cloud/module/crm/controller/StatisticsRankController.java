@@ -104,4 +104,17 @@ public class StatisticsRankController {
     public CommonResult<List<StatisticsRankRespVO>> getContactsCountRank(@Valid StatisticsRankReqVO rankingReqVO) {
         return success(rankService.getContactsCountRank(rankingReqVO));
     }
+
+    /**
+     * 获取跟进次数排行榜
+     *
+     * @param rankingReqVO 跟进次数排行请求
+     * @return 跟进次数排行榜
+     */
+    @GetMapping("/get-follow-count-rank")
+    @Operation(summary = "获取跟进次数排行榜")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-rank:query')")
+    public CommonResult<List<StatisticsRankRespVO>> getFollowCountRank(@Valid StatisticsRankReqVO rankingReqVO) {
+        return success(rankService.getFollowCountRank(rankingReqVO));
+    }
 }

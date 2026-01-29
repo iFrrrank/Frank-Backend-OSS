@@ -101,6 +101,17 @@ public class StatisticsRankServiceImpl implements StatisticsRankService {
     }
 
     /**
+     * 获取跟进次数排行榜
+     *
+     * @param rankingReqVO 跟进次数排行请求
+     * @return 跟进次数排行榜
+     */
+    @Override
+    public List<StatisticsRankRespVO> getFollowCountRank(StatisticsRankReqVO rankingReqVO) {
+        return getRank(rankingReqVO, rankMapper::selectFollowCountRank);
+    }
+
+    /**
      * 获取排行榜数据
      *
      * @param rankReqVO    排行榜统计请求
