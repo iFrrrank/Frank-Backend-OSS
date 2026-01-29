@@ -3,6 +3,7 @@ package com.frank.cloud.module.crm.controller;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.crm.entity.vo.StatisticCustomerAreaRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticCustomerIndustryRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticCustomerLevelRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsPortraitReqVO;
 import com.frank.cloud.module.crm.service.StatisticsPortraitService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,5 +53,18 @@ public class StatisticsPortraitController {
     @PreAuthorize("@ss.hasPermission('crm:statistics-portrait:query')")
     public CommonResult<List<StatisticCustomerIndustryRespVO>> getCustomerIndustrySummary(@Valid StatisticsPortraitReqVO reqVO) {
         return success(statisticsPortraitService.getCustomerSummaryByIndustry(reqVO));
+    }
+
+    /**
+     * 获取客户级别统计数据
+     *
+     * @param reqVO 客户级别统计请求
+     * @return 客户级别统计数据
+     */
+    @GetMapping("/get-customer-level-summary")
+    @Operation(summary = "获取客户级别统计数据", description = "用于【客户级别分析】页面")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-portrait:query')")
+    public CommonResult<List<StatisticCustomerLevelRespVO>> getCustomerLevelSummary(@Valid StatisticsPortraitReqVO reqVO) {
+        return success(statisticsPortraitService.getCustomerSummaryByLevel(reqVO));
     }
 }
