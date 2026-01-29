@@ -47,4 +47,12 @@ public interface StatisticsRankService {
      * @return 新增客户排行榜
      */
     List<StatisticsRankRespVO> getCustomerCountRank(@Valid StatisticsRankReqVO rankingReqVO);
+
+    /**
+     * 获取新增联系人数排行榜
+     *
+     * @param rankingReqVO 新增联系人数排行请求
+     * @return 新增联系人数排行榜
+     */
+    List<StatisticsRankRespVO> getContactsCountRank(@Valid StatisticsRankReqVO rankingReqVO);
 }

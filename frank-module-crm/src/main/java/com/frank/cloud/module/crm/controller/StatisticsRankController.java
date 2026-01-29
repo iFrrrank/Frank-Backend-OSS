@@ -91,4 +91,17 @@ public class StatisticsRankController {
     public CommonResult<List<StatisticsRankRespVO>> getCustomerCountRank(@Valid StatisticsRankReqVO rankingReqVO) {
         return success(rankService.getCustomerCountRank(rankingReqVO));
     }
+
+    /**
+     * 获取新增联系人数排行榜
+     *
+     * @param rankingReqVO 新增联系人数排行请求
+     * @return 新增联系人数排行榜
+     */
+    @GetMapping("/get-contacts-count-rank")
+    @Operation(summary = "获取新增联系人数排行榜")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-rank:query')")
+    public CommonResult<List<StatisticsRankRespVO>> getContactsCountRank(@Valid StatisticsRankReqVO rankingReqVO) {
+        return success(rankService.getContactsCountRank(rankingReqVO));
+    }
 }

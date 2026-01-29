@@ -90,6 +90,17 @@ public class StatisticsRankServiceImpl implements StatisticsRankService {
     }
 
     /**
+     * 获取新增联系人数排行榜
+     *
+     * @param rankingReqVO 新增联系人数排行请求
+     * @return 新增联系人数排行榜
+     */
+    @Override
+    public List<StatisticsRankRespVO> getContactsCountRank(StatisticsRankReqVO rankingReqVO) {
+        return getRank(rankingReqVO, rankMapper::selectContactsCountRank);
+    }
+
+    /**
      * 获取排行榜数据
      *
      * @param rankReqVO    排行榜统计请求

@@ -48,4 +48,12 @@ public interface StatisticsRankMapper {
      * @return 新增客户排行榜
      */
     List<StatisticsRankRespVO> selectCustomerCountRank(StatisticsRankReqVO rankReqVO);
+
+    /**
+     * 查询联系人数量排行榜
+     *
+     * @param rankReqVO 新增联系人数排行请求
+     * @return 新增联系人数排行榜
+     */
+    List<StatisticsRankRespVO> selectContactsCountRank(StatisticsRankReqVO rankReqVO);
 }
