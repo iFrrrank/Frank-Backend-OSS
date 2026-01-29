@@ -17,6 +17,7 @@ import com.frank.cloud.module.crm.entity.vo.BusinessSaveReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessTransferReqVO;
 import com.frank.cloud.module.crm.entity.vo.BusinessUpdateStatusReqVO;
 import com.frank.cloud.module.crm.entity.vo.ContactBusinessReqVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
 import com.frank.cloud.module.crm.mapper.BusinessMapper;
 import com.frank.cloud.module.crm.mapper.BusinessProductMapper;
@@ -417,6 +418,17 @@ public class BusinessServiceImpl implements BusinessService {
     @CrmPermission(bizType = CrmBizTypeEnum.CRM_BUSINESS, bizId = "#ids", level = CrmPermissionLevelEnum.WRITE)
     public void updateBusinessContactNextTime(Collection<Long> ids, LocalDateTime contactNextTime) {
         businessMapper.updateBatch(convertList(ids, id -> new BusinessDO().setId(id).setContactNextTime(contactNextTime)));
+    }
+
+    /**
+     * 获取商机分页列表，目前用于【数据统计】
+     *
+     * @param pageVO 商机分页请求
+     * @return 商机分页列表
+     */
+    @Override
+    public PageResult<BusinessDO> getBusinessPageByDate(StatisticsFunnelReqVO pageVO) {
+        return businessMapper.selectPage(pageVO);
     }
 
     /**

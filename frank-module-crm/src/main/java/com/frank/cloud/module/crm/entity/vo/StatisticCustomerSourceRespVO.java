@@ -1,0 +1,18 @@
+package com.frank.cloud.module.crm.entity.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+@Schema(description = "管理后台 - CRM 客户来源分析 VO")
+@Data
+public class StatisticCustomerSourceRespVO {
+
+    @Schema(description = "客户来源 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    private Integer source;
+
+    @Schema(description = "客户个数", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    private Integer customerCount;
+
+    @Schema(description = "成交个数", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    private Integer dealCount;
+}

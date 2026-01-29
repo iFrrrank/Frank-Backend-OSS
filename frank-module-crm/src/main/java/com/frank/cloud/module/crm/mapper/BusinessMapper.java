@@ -7,6 +7,7 @@ import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
 import com.frank.cloud.module.crm.entity.BusinessDO;
 import com.frank.cloud.module.crm.entity.vo.BusinessPageReqVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsFunnelReqVO;
 import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import org.apache.ibatis.annotations.Mapper;
@@ -24,6 +25,12 @@ public interface BusinessMapper extends BaseMapperX<BusinessDO> {
         // 拼接自身的查询条件
         query.selectAll(BusinessDO.class).likeIfPresent(BusinessDO::getName, pageReqVO.getName()).orderByDesc(BusinessDO::getId);
         return selectJoinPage(pageReqVO, BusinessDO.class, query);
+    }
+
+    default PageResult<BusinessDO> selectPage(StatisticsFunnelReqVO pageVO) {
+        return selectPage(pageVO, new LambdaQueryWrapperX<BusinessDO>()
+                .in(BusinessDO::getOwnerUserId, pageVO.getUserIds())
+                .betweenIfPresent(BusinessDO::getCreateTime, pageVO.getTimes()));
     }
 
     default PageResult<BusinessDO> selectPageByCustomerId(BusinessPageReqVO pageReqVO) {
