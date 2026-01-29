@@ -57,6 +57,17 @@ public class StatisticsRankServiceImpl implements StatisticsRankService {
     }
 
     /**
+     * 获取签约合同数量排行榜
+     *
+     * @param rankingReqVO 签约合同数量排行请求
+     * @return 签约合同数量排行榜
+     */
+    @Override
+    public List<StatisticsRankRespVO> getContractCountRank(StatisticsRankReqVO rankingReqVO) {
+        return getRank(rankingReqVO, rankMapper::selectContractCountRank);
+    }
+
+    /**
      * 获取排行榜数据
      *
      * @param rankReqVO    排行榜统计请求

@@ -52,4 +52,17 @@ public class StatisticsRankController {
     public CommonResult<List<StatisticsRankRespVO>> getReceivablePriceRank(@Valid StatisticsRankReqVO rankingReqVO) {
         return success(rankService.getReceivablePriceRank(rankingReqVO));
     }
+
+    /**
+     * 获取签约合同数量排行榜
+     *
+     * @param rankingReqVO 签约合同数量排行请求
+     * @return 签约合同数量排行榜
+     */
+    @GetMapping("/get-contract-count-rank")
+    @Operation(summary = "获取签约合同数量排行榜")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-rank:query')")
+    public CommonResult<List<StatisticsRankRespVO>> getContractCountRank(@Valid StatisticsRankReqVO rankingReqVO) {
+        return success(rankService.getContractCountRank(rankingReqVO));
+    }
 }

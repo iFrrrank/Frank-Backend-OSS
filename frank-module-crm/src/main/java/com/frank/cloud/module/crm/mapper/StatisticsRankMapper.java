@@ -24,4 +24,12 @@ public interface StatisticsRankMapper {
      * @return 回款金额排行榜
      */
     List<StatisticsRankRespVO> selectReceivablePriceRank(StatisticsRankReqVO rankReqVO);
+
+    /**
+     * 查询签约合同数量排行榜
+     *
+     * @param rankReqVO 签约合同数量排行请求
+     * @return 签约合同数量排行榜
+     */
+    List<StatisticsRankRespVO> selectContractCountRank(StatisticsRankReqVO rankReqVO);
 }
