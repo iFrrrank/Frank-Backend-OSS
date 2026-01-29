@@ -59,6 +59,17 @@ public class StatisticsPerformanceServiceImpl implements StatisticsPerformanceSe
     }
 
     /**
+     * 回款金额统计
+     *
+     * @param performanceReqVO 回款金额统计请求
+     * @return 回款金额结果
+     */
+    @Override
+    public List<StatisticsPerformanceRespVO> getReceivablePricePerformance(StatisticsPerformanceReqVO performanceReqVO) {
+        return getPerformance(performanceReqVO, performanceMapper::selectReceivablePricePerformance);
+    }
+
+    /**
      * 获取员工业绩数据
      * 1. 获取今年 + 去年的数据
      * 2. 遍历今年的月份，逐个拼接去年的月份数据

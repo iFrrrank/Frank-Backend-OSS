@@ -52,4 +52,17 @@ public class StatisticsPerformanceController {
     public CommonResult<List<StatisticsPerformanceRespVO>> getContractPriceStaffPerformance(@Valid StatisticsPerformanceReqVO performanceReqVO) {
         return success(performanceService.getContractPricePerformance(performanceReqVO));
     }
+
+    /**
+     * 回款金额统计
+     *
+     * @param performanceReqVO 回款金额统计请求
+     * @return 回款金额结果
+     */
+    @GetMapping("/get-receivable-price-performance")
+    @Operation(summary = "回款金额统计")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-performance:query')")
+    public CommonResult<List<StatisticsPerformanceRespVO>> getReceivablePriceStaffPerformance(@Valid StatisticsPerformanceReqVO performanceReqVO) {
+        return success(performanceService.getReceivablePricePerformance(performanceReqVO));
+    }
 }

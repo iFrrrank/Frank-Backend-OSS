@@ -23,4 +23,12 @@ public interface StatisticsPerformanceService {
      * @return 合同金额统计结果
      */
     List<StatisticsPerformanceRespVO> getContractPricePerformance(@Valid StatisticsPerformanceReqVO performanceReqVO);
+
+    /**
+     * 回款金额统计
+     *
+     * @param performanceReqVO 回款金额统计请求
+     * @return 回款金额结果
+     */
+    List<StatisticsPerformanceRespVO> getReceivablePricePerformance(@Valid StatisticsPerformanceReqVO performanceReqVO);
 }

@@ -24,4 +24,12 @@ public interface StatisticsPerformanceMapper {
      * @return 员工签约合同金额
      */
     List<StatisticsPerformanceRespVO> selectContractPricePerformance(StatisticsPerformanceReqVO performanceReqVO);
+
+    /**
+     * 员工回款金额
+     *
+     * @param performanceReqVO 回款金额统计请求
+     * @return 员工回款金额
+     */
+    List<StatisticsPerformanceRespVO> selectReceivablePricePerformance(StatisticsPerformanceReqVO performanceReqVO);
 }
