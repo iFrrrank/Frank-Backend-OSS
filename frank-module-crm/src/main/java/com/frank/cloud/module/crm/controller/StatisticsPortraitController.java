@@ -1,0 +1,42 @@
+package com.frank.cloud.module.crm.controller;
+
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.crm.entity.vo.StatisticCustomerAreaRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsPortraitReqVO;
+import com.frank.cloud.module.crm.service.StatisticsPortraitService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - CRM 客户画像")
+@RestController
+@RequestMapping("/crm/statistics-portrait")
+@Validated
+public class StatisticsPortraitController {
+
+    @Resource
+    private StatisticsPortraitService statisticsPortraitService;
+
+    /**
+     * 获取客户地区统计数据
+     *
+     * @param reqVO 客户地区统计请求
+     * @return 客户地区统计数据
+     */
+    @GetMapping("/get-customer-area-summary")
+    @Operation(summary = "获取客户地区统计数据", description = "用于【城市分布分析】页面")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-portrait:query')")
+    public CommonResult<List<StatisticCustomerAreaRespVO>> getCustomerAreaSummary(@Valid StatisticsPortraitReqVO reqVO) {
+        return success(statisticsPortraitService.getCustomerSummaryByArea(reqVO));
+    }
+}

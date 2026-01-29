@@ -1,0 +1,18 @@
+package com.frank.cloud.module.crm.service;
+
+import com.frank.cloud.module.crm.entity.vo.StatisticCustomerAreaRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsPortraitReqVO;
+
+import javax.validation.Valid;
+import java.util.List;
+
+public interface StatisticsPortraitService {
+
+    /**
+     * 获取客户地区统计数据
+     *
+     * @param reqVO 客户地区统计请求
+     * @return 客户地区统计数据
+     */
+    List<StatisticCustomerAreaRespVO> getCustomerSummaryByArea(@Valid StatisticsPortraitReqVO reqVO);
+}
