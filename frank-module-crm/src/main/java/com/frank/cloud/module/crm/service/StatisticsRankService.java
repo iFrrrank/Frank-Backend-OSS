@@ -1,0 +1,18 @@
+package com.frank.cloud.module.crm.service;
+
+import com.frank.cloud.module.crm.entity.vo.StatisticsRankReqVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticsRankRespVO;
+
+import javax.validation.Valid;
+import java.util.List;
+
+public interface StatisticsRankService {
+
+    /**
+     * 获取合同金额排行榜
+     *
+     * @param rankingReqVO 合同金额排行请求
+     * @return 合同金额排行榜
+     */
+    List<StatisticsRankRespVO> getContractPriceRank(@Valid StatisticsRankReqVO rankingReqVO);
+}
