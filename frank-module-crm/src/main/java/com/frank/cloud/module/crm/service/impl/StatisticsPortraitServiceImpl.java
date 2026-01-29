@@ -11,6 +11,7 @@ import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.crm.entity.vo.StatisticCustomerAreaRespVO;
+import com.frank.cloud.module.crm.entity.vo.StatisticCustomerIndustryRespVO;
 import com.frank.cloud.module.crm.entity.vo.StatisticsPortraitReqVO;
 import com.frank.cloud.module.crm.mapper.StatisticsPortraitMapper;
 import com.frank.cloud.module.crm.service.StatisticsPortraitService;
@@ -72,6 +73,25 @@ public class StatisticsPortraitServiceImpl implements StatisticsPortraitService 
             // 找不到，归到未知
             return item.setAreaId(null).setAreaName("未知");
         });
+    }
+
+    /**
+     * 获取客户行业统计数据
+     *
+     * @param reqVO 客户行业统计请求
+     * @return 客户行业统计数据
+     */
+    @Override
+    public List<StatisticCustomerIndustryRespVO> getCustomerSummaryByIndustry(StatisticsPortraitReqVO reqVO) {
+        // 1. 获得用户 Id 数组
+        List<Long> userIds = getUserIds(reqVO);
+        if (CollUtil.isEmpty(userIds)) {
+            return Collections.emptyList();
+        }
+        reqVO.setUserIds(userIds);
+
+        // 2. 获取客户行业统计数据
+        return portraitMapper.selectCustomerIndustryListGroupByIndustryId(reqVO);
     }
 
     /**
