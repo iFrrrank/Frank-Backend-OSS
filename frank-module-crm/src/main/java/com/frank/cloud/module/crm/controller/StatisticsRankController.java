@@ -65,4 +65,17 @@ public class StatisticsRankController {
     public CommonResult<List<StatisticsRankRespVO>> getContractCountRank(@Valid StatisticsRankReqVO rankingReqVO) {
         return success(rankService.getContractCountRank(rankingReqVO));
     }
+
+    /**
+     * 获取产品销量排行榜
+     *
+     * @param rankingReqVO 产品销量排行请求
+     * @return 产品销量排行榜
+     */
+    @GetMapping("/get-product-sales-rank")
+    @Operation(summary = "获取产品销量排行榜")
+    @PreAuthorize("@ss.hasPermission('crm:statistics-rank:query')")
+    public CommonResult<List<StatisticsRankRespVO>> getProductSalesRank(@Valid StatisticsRankReqVO rankingReqVO) {
+        return success(rankService.getProductSalesRank(rankingReqVO));
+    }
 }

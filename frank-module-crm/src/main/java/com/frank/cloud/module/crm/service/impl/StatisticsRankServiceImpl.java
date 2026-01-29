@@ -68,6 +68,17 @@ public class StatisticsRankServiceImpl implements StatisticsRankService {
     }
 
     /**
+     * 获取产品销量排行榜
+     *
+     * @param rankingReqVO 产品销量排行请求
+     * @return 产品销量排行榜
+     */
+    @Override
+    public List<StatisticsRankRespVO> getProductSalesRank(StatisticsRankReqVO rankingReqVO) {
+        return getRank(rankingReqVO, rankMapper::selectProductSalesRank);
+    }
+
+    /**
      * 获取排行榜数据
      *
      * @param rankReqVO    排行榜统计请求

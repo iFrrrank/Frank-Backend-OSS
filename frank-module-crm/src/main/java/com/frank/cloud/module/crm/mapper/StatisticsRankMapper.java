@@ -32,4 +32,12 @@ public interface StatisticsRankMapper {
      * @return 签约合同数量排行榜
      */
     List<StatisticsRankRespVO> selectContractCountRank(StatisticsRankReqVO rankReqVO);
+
+    /**
+     * 查询产品销量排行榜
+     *
+     * @param rankReqVO 产品销量排行请求
+     * @return 产品销量排行榜
+     */
+    List<StatisticsRankRespVO> selectProductSalesRank(StatisticsRankReqVO rankReqVO);
 }

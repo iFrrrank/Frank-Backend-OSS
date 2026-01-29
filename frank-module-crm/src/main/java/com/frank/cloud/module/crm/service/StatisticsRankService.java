@@ -31,4 +31,12 @@ public interface StatisticsRankService {
      * @return 签约合同数量排行榜
      */
     List<StatisticsRankRespVO> getContractCountRank(@Valid StatisticsRankReqVO rankingReqVO);
+
+    /**
+     * 获取产品销量排行榜
+     *
+     * @param rankingReqVO 产品销量排行请求
+     * @return 产品销量排行榜
+     */
+    List<StatisticsRankRespVO> getProductSalesRank(@Valid StatisticsRankReqVO rankingReqVO);
 }
