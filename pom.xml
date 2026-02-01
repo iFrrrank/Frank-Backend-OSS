@@ -19,6 +19,7 @@
         <module>frank-module-mall</module>
         <module>frank-module-bpm</module>
         <module>frank-module-crm</module>
+        <module>frank-module-erp</module>
     </modules>
 
     <properties>
