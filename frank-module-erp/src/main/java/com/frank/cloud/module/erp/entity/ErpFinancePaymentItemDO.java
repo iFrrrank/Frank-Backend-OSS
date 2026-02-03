@@ -35,7 +35,7 @@ public class ErpFinancePaymentItemDO extends BaseDO {
      * 业务类型
      */
     @TableField("biz_type")
-    private Byte bizType;
+    private Integer bizType;
 
     /**
      * 业务 Id

@@ -6,7 +6,11 @@ import com.frank.cloud.module.erp.entity.vo.ErpAccountPageReqVO;
 import com.frank.cloud.module.erp.entity.vo.ErpAccountSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface ErpAccountService {
 
@@ -63,4 +67,30 @@ public interface ErpAccountService {
      * @return 结算账户分页列表
      */
     PageResult<ErpAccountDO> getAccountPage(@Valid ErpAccountPageReqVO pageReqVO);
+
+    /**
+     * 校验结算账户
+     *
+     * @param id 账户 Id
+     * @return 结算账户
+     */
+    ErpAccountDO validateAccount(Long id);
+
+    /**
+     * 获取结算账户 Map
+     *
+     * @param ids 结算账户 Ids
+     * @return 结算账户 Map
+     */
+    default Map<Long, ErpAccountDO> getAccountMap(Collection<Long> ids) {
+        return convertMap(getAccountList(ids), ErpAccountDO::getId);
+    }
+
+    /**
+     * 获取结算账户列表
+     *
+     * @param ids 结算账户 Ids
+     * @return 结算账户列表
+     */
+    List<ErpAccountDO> getAccountList(Collection<Long> ids);
 }

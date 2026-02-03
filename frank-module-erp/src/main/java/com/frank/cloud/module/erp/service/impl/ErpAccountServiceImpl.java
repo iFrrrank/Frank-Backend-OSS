@@ -1,5 +1,6 @@
 package com.frank.cloud.module.erp.service.impl;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.erp.entity.ErpAccountDO;
@@ -10,9 +11,11 @@ import com.frank.cloud.module.erp.service.ErpAccountService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ACCOUNT_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ACCOUNT_NOT_EXISTS;
 
 @Service
@@ -116,6 +119,35 @@ public class ErpAccountServiceImpl implements ErpAccountService {
     @Override
     public PageResult<ErpAccountDO> getAccountPage(ErpAccountPageReqVO pageReqVO) {
         return accountMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 校验结算账户
+     *
+     * @param id 账户 Id
+     * @return 结算账户
+     */
+    @Override
+    public ErpAccountDO validateAccount(Long id) {
+        ErpAccountDO account = accountMapper.selectById(id);
+        if (account == null) {
+            throw exception(ACCOUNT_NOT_EXISTS);
+        }
+        if (CommonStatusEnum.isDisable(account.getStatus())) {
+            throw exception(ACCOUNT_NOT_ENABLE, account.getName());
+        }
+        return account;
+    }
+
+    /**
+     * 获取结算账户列表
+     *
+     * @param ids 结算账户 Ids
+     * @return 结算账户列表
+     */
+    @Override
+    public List<ErpAccountDO> getAccountList(Collection<Long> ids) {
+        return accountMapper.selectByIds(ids);
     }
 
     /**

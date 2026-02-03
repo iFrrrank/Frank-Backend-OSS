@@ -71,7 +71,7 @@ public class ErpSupplierDO extends BaseDO {
      * 开启状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 排序

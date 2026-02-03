@@ -36,7 +36,7 @@ public class ErpFinanceReceiptDO extends BaseDO {
      * 状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 收款时间
