@@ -7,7 +7,11 @@ import com.frank.cloud.module.erp.entity.vo.ErpProductRespVO;
 import com.frank.cloud.module.erp.entity.vo.ProductSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
 public interface ErpProductService {
 
@@ -72,4 +76,30 @@ public interface ErpProductService {
      * @return 产品数量
      */
     Long getProductCountByUnitId(Long unitId);
+
+    /**
+     * 校验产品列表的有效性
+     *
+     * @param ids 产品 Ids
+     * @return 产品列表
+     */
+    List<ErpProductDO> validProductList(Collection<Long> ids);
+
+    /**
+     * 获取产品 VO Map
+     *
+     * @param ids 产品 Ids
+     * @return 产品 VO Map
+     */
+    default Map<Long, ErpProductRespVO> getProductVOMap(Collection<Long> ids) {
+        return convertMap(getProductVOList(ids), ErpProductRespVO::getId);
+    }
+
+    /**
+     * 获取产品 VO 列表
+     *
+     * @param ids 产品 Ids
+     * @return 产品 VO 列表
+     */
+    List<ErpProductRespVO> getProductVOList(Collection<Long> ids);
 }

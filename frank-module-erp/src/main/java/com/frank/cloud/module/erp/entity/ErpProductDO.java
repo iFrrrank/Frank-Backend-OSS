@@ -53,7 +53,7 @@ public class ErpProductDO extends BaseDO {
      * 产品状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 产品规格

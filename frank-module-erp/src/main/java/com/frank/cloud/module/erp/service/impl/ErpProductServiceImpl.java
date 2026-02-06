@@ -1,6 +1,7 @@
 package com.frank.cloud.module.erp.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -17,12 +18,15 @@ import com.frank.cloud.module.erp.service.ErpProductUnitService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NOT_EXISTS;
 
 @Service
@@ -134,6 +138,46 @@ public class ErpProductServiceImpl implements ErpProductService {
     @Override
     public Long getProductCountByUnitId(Long unitId) {
         return productMapper.selectCountByUnitId(unitId);
+    }
+
+    /**
+     * 校验产品列表的有效性
+     *
+     * @param ids 产品 Ids
+     * @return 产品列表
+     */
+    @Override
+    public List<ErpProductDO> validProductList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        List<ErpProductDO> list = productMapper.selectByIds(ids);
+        Map<Long, ErpProductDO> productMap = convertMap(list, ErpProductDO::getId);
+        for (Long id : ids) {
+            ErpProductDO product = productMap.get(id);
+            if (productMap.get(id) == null) {
+                throw exception(PRODUCT_NOT_EXISTS);
+            }
+            if (CommonStatusEnum.isDisable(product.getStatus())) {
+                throw exception(PRODUCT_NOT_ENABLE, product.getName());
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 获取产品 VO 列表
+     *
+     * @param ids 产品 Ids
+     * @return 产品 VO 列表
+     */
+    @Override
+    public List<ErpProductRespVO> getProductVOList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        List<ErpProductDO> list = productMapper.selectByIds(ids);
+        return buildProductVOList(list);
     }
 
     /**
