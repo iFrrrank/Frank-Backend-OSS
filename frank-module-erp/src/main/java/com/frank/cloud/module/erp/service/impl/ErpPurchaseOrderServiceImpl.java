@@ -37,6 +37,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.g
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_ORDER_APPROVE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_ORDER_DELETE_FAIL_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_ORDER_ITEM_IN_FAIL_PRODUCT_EXCEED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_ORDER_NOT_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_ORDER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_ORDER_NO_EXISTS;
@@ -275,6 +276,31 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
             return Collections.emptyList();
         }
         return purchaseOrderItemsMapper.selectListByOrderIds(orderIds);
+    }
+
+    /**
+     * 更新采购订单的退货数量
+     *
+     * @param orderId        采购订单 Id
+     * @param returnCountMap 退货数量 Map：key 采购订单项 Id；value 退货数量
+     */
+    @Override
+    public void updatePurchaseOrderReturnCount(Long orderId, Map<Long, BigDecimal> returnCountMap) {
+        List<ErpPurchaseOrderItemsDO> orderItems = purchaseOrderItemsMapper.selectListByOrderId(orderId);
+        // 1. 更新每个采购订单项
+        orderItems.forEach(item -> {
+            BigDecimal returnCount = returnCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
+            if (item.getReturnCount().equals(returnCount)) {
+                return;
+            }
+            if (returnCount.compareTo(item.getInCount()) > 0) {
+                throw exception(PURCHASE_ORDER_ITEM_RETURN_FAIL_IN_EXCEED, productService.getProduct(item.getProductId()).getName(), item.getInCount());
+            }
+            purchaseOrderItemsMapper.updateById(new ErpPurchaseOrderItemsDO().setId(item.getId()).setReturnCount(returnCount));
+        });
+        // 2. 更新采购订单
+        BigDecimal totalReturnCount = getSumValue(returnCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
+        purchaseOrderMapper.updateById(new ErpPurchaseOrderDO().setId(orderId).setReturnCount(totalReturnCount));
     }
 
     /**

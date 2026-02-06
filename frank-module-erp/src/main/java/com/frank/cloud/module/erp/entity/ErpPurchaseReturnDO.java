@@ -36,7 +36,7 @@ public class ErpPurchaseReturnDO extends BaseDO {
      * 退货状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 退货时间

@@ -91,4 +91,12 @@ public interface ErpPurchaseOrderService {
      * @return 采购订单项 List
      */
     List<ErpPurchaseOrderItemsDO> getPurchaseOrderItemListByOrderIds(Collection<Long> orderIds);
+
+    /**
+     * 更新采购订单的退货数量
+     *
+     * @param orderId        采购订单 Id
+     * @param returnCountMap 退货数量 Map：key 采购订单项 Id；value 退货数量
+     */
+    void updatePurchaseOrderReturnCount(Long orderId, Map<Long, BigDecimal> returnCountMap);
 }
