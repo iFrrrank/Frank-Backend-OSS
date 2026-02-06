@@ -36,7 +36,7 @@ public class ErpPurchaseOrderDO extends BaseDO {
      * 采购状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 采购时间

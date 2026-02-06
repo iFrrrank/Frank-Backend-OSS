@@ -74,4 +74,17 @@ public class ErpStockServiceImpl implements ErpStockService {
     public ErpStockDO getStock(Long productId, Long warehouseId) {
         return stockMapper.selectByProductIdAndWarehouseId(productId, warehouseId);
     }
+
+    /**
+     * 获取产品库存数量
+     * 如果不存在库存记录，则返回 0
+     *
+     * @param productId 产品 Id
+     * @return 产品库存数量
+     */
+    @Override
+    public BigDecimal getStockCount(Long productId) {
+        BigDecimal count = stockMapper.selectSumByProductId(productId);
+        return count != null ? count : BigDecimal.ZERO;
+    }
 }

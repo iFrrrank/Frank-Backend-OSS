@@ -24,4 +24,13 @@ public interface ErpStockService {
      * @return 产品库存
      */
     ErpStockDO getStock(Long productId, Long warehouseId);
+
+    /**
+     * 获取产品库存数量
+     * 如果不存在库存记录，则返回 0
+     *
+     * @param productId 产品 Id
+     * @return 产品库存数量
+     */
+    BigDecimal getStockCount(Long productId);
 }

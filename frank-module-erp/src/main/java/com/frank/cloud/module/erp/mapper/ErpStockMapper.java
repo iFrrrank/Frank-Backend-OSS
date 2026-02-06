@@ -1,11 +1,16 @@
 package com.frank.cloud.module.erp.mapper;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.module.erp.entity.ErpStockDO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface ErpStockMapper extends BaseMapperX<ErpStockDO> {
@@ -25,5 +30,15 @@ public interface ErpStockMapper extends BaseMapperX<ErpStockDO> {
             updateWrapper.setSql("count = count - " + count.abs());
         }
         return update(null, updateWrapper);
+    }
+
+    default BigDecimal selectSumByProductId(Long productId) {
+        // SQL sum 查询
+        List<Map<String, Object>> result = selectMaps(new QueryWrapper<ErpStockDO>().select("SUM(count) AS sumCount").eq("product_id", productId));
+        // 获取数量
+        if (CollUtil.isEmpty(result)) {
+            return BigDecimal.ZERO;
+        }
+        return BigDecimal.valueOf(MapUtil.getDouble(result.get(0), "sumCount", 0D));
     }
 }
