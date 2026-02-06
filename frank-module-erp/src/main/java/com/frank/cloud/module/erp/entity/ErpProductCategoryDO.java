@@ -17,6 +17,8 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 public class ErpProductCategoryDO extends BaseDO {
 
+    public static final Long PARENT_ID_ROOT = 0L;
+
     /**
      * 分类 Id
      */

@@ -47,7 +47,7 @@ public class ErpProductDO extends BaseDO {
      * 单位 Id
      */
     @TableField("unit_id")
-    private Integer unitId;
+    private Long unitId;
 
     /**
      * 产品状态
