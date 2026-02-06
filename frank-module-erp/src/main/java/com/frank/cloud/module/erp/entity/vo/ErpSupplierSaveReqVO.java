@@ -1,0 +1,70 @@
+package com.frank.cloud.module.erp.entity.vo;
+
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.validation.InEnum;
+import com.frank.cloud.framework.common.validation.Mobile;
+import com.frank.cloud.framework.common.validation.Telephone;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
+
+@Schema(description = "管理后台 - ERP 供应商新增/修改 Request VO")
+@Data
+public class ErpSupplierSaveReqVO {
+
+    @Schema(description = "供应商 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    private Long id;
+
+    @Schema(description = "供应商名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank 科技有限公司")
+    @NotEmpty(message = "供应商名称不能为空")
+    private String name;
+
+    @Schema(description = "联系人", example = "Frank")
+    private String contact;
+
+    @Schema(description = "手机号码", example = "18899997777")
+    @Mobile
+    private String mobile;
+
+    @Schema(description = "联系电话", example = "18899997777")
+    @Telephone
+    private String telephone;
+
+    @Schema(description = "电子邮箱", example = "frank@frank.tech.cn")
+    @Email
+    private String email;
+
+    @Schema(description = "传真", example = "20 7123 4567")
+    private String fax;
+
+    @Schema(description = "备注", example = "这是一个备注")
+    private String remark;
+
+    @Schema(description = "开启状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "开启状态不能为空")
+    @InEnum(value = CommonStatusEnum.class)
+    private Integer status;
+
+    @Schema(description = "排序", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
+    @NotNull(message = "排序不能为空")
+    private Integer sort;
+
+    @Schema(description = "纳税人识别号", example = "91130803MA098BY05W")
+    private String taxNo;
+
+    @Schema(description = "税率", example = "10")
+    private BigDecimal taxPercent;
+
+    @Schema(description = "开户行", example = "中国银行")
+    private String bankName;
+
+    @Schema(description = "开户账号", example = "622908212277228617")
+    private String bankAccount;
+
+    @Schema(description = "开户地址", example = "北京支行")
+    private String bankAddress;
+}
