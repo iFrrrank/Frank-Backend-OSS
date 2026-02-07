@@ -59,4 +59,15 @@ public class ErpWarehouseServiceImpl implements ErpWarehouseService {
         }
         return list;
     }
+
+    /**
+     * 获取仓库列表
+     *
+     * @param ids 仓库 Ids
+     * @return 仓库列表
+     */
+    @Override
+    public List<ErpWarehouseDO> getWarehouseList(Collection<Long> ids) {
+        return warehouseMapper.selectByIds(ids);
+    }
 }

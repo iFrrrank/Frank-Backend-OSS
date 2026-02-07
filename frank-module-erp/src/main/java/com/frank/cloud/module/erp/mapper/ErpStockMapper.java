@@ -4,8 +4,11 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.erp.entity.ErpStockDO;
+import com.frank.cloud.module.erp.entity.vo.ErpStockPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.math.BigDecimal;
@@ -40,5 +43,12 @@ public interface ErpStockMapper extends BaseMapperX<ErpStockDO> {
             return BigDecimal.ZERO;
         }
         return BigDecimal.valueOf(MapUtil.getDouble(result.get(0), "sumCount", 0D));
+    }
+
+    default PageResult<ErpStockDO> selectPage(ErpStockPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<ErpStockDO>()
+                .eqIfPresent(ErpStockDO::getProductId, reqVO.getProductId())
+                .eqIfPresent(ErpStockDO::getWarehouseId, reqVO.getWarehouseId())
+                .orderByDesc(ErpStockDO::getId));
     }
 }

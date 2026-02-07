@@ -1,6 +1,8 @@
 package com.frank.cloud.module.erp.service.impl;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.erp.entity.ErpStockDO;
+import com.frank.cloud.module.erp.entity.vo.ErpStockPageReqVO;
 import com.frank.cloud.module.erp.mapper.ErpStockMapper;
 import com.frank.cloud.module.erp.service.ErpProductService;
 import com.frank.cloud.module.erp.service.ErpStockService;
@@ -73,6 +75,28 @@ public class ErpStockServiceImpl implements ErpStockService {
     @Override
     public ErpStockDO getStock(Long productId, Long warehouseId) {
         return stockMapper.selectByProductIdAndWarehouseId(productId, warehouseId);
+    }
+
+    /**
+     * 获取产品库存
+     *
+     * @param id 产品库存 Id
+     * @return 产品库存
+     */
+    @Override
+    public ErpStockDO getStock(Long id) {
+        return stockMapper.selectById(id);
+    }
+
+    /**
+     * 获取产品库存分页列表
+     *
+     * @param pageReqVO 产品库存分页请求
+     * @return 产品库存分页列表
+     */
+    @Override
+    public PageResult<ErpStockDO> getStockPage(ErpStockPageReqVO pageReqVO) {
+        return stockMapper.selectPage(pageReqVO);
     }
 
     /**

@@ -1,7 +1,10 @@
 package com.frank.cloud.module.erp.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.erp.entity.ErpStockDO;
+import com.frank.cloud.module.erp.entity.vo.ErpStockPageReqVO;
 
+import javax.validation.Valid;
 import java.math.BigDecimal;
 
 public interface ErpStockService {
@@ -24,6 +27,22 @@ public interface ErpStockService {
      * @return 产品库存
      */
     ErpStockDO getStock(Long productId, Long warehouseId);
+
+    /**
+     * 获取产品库存
+     *
+     * @param id 产品库存 Id
+     * @return 产品库存
+     */
+    ErpStockDO getStock(Long id);
+
+    /**
+     * 获取产品库存分页列表
+     *
+     * @param pageReqVO 产品库存分页请求
+     * @return 产品库存分页列表
+     */
+    PageResult<ErpStockDO> getStockPage(@Valid ErpStockPageReqVO pageReqVO);
 
     /**
      * 获取产品库存数量
