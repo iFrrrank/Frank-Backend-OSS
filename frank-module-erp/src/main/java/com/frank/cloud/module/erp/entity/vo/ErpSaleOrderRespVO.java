@@ -111,7 +111,7 @@ public class ErpSaleOrderRespVO {
         @Schema(description = "产品 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
         private Long productId;
 
-        @Schema(description = "产品单位单位", requiredMode = Schema.RequiredMode.REQUIRED, example = "4096")
+        @Schema(description = "产品单位", requiredMode = Schema.RequiredMode.REQUIRED, example = "4096")
         private Long productUnitId;
 
         @Schema(description = "产品单价", example = "100.00")

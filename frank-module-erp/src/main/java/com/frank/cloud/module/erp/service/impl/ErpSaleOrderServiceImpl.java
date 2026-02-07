@@ -38,6 +38,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.g
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_APPROVE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_DELETE_FAIL_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_ITEM_OUT_FAIL_PRODUCT_EXCEED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_ITEM_RETURN_FAIL_OUT_EXCEED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NOT_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NO_EXISTS;
@@ -287,6 +288,31 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
         // 2. 更新销售订单
         BigDecimal totalOutCount = getSumValue(outCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
         saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setOutCount(totalOutCount));
+    }
+
+    /**
+     * 更新销售订单的退货数量
+     *
+     * @param orderId        订单号
+     * @param returnCountMap 退货数量 Map：key 销售订单项 Id；value 退货数量
+     */
+    @Override
+    public void updateSaleOrderReturnCount(Long orderId, Map<Long, BigDecimal> returnCountMap) {
+        List<ErpSaleOrderItemsDO> orderItems = saleOrderItemsMapper.selectListByOrderId(orderId);
+        // 1. 更新每个销售订单项
+        orderItems.forEach(item -> {
+            BigDecimal returnCount = returnCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
+            if (item.getReturnCount().equals(returnCount)) {
+                return;
+            }
+            if (returnCount.compareTo(item.getOutCount()) > 0) {
+                throw exception(SALE_ORDER_ITEM_RETURN_FAIL_OUT_EXCEED, productService.getProduct(item.getProductId()).getName(), item.getOutCount());
+            }
+            saleOrderItemsMapper.updateById(new ErpSaleOrderItemsDO().setId(item.getId()).setReturnCount(returnCount));
+        });
+        // 2. 更新销售订单
+        BigDecimal totalReturnCount = getSumValue(returnCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
+        saleOrderMapper.updateById(new ErpSaleOrderDO().setId(orderId).setReturnCount(totalReturnCount));
     }
 
     /**

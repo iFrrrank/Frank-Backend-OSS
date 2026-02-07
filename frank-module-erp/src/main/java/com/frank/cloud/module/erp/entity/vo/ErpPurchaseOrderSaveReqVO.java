@@ -51,8 +51,8 @@ public class ErpPurchaseOrderSaveReqVO {
         @NotNull(message = "产品 Id 不能为空")
         private Long productId;
 
-        @Schema(description = "产品单位单位", requiredMode = Schema.RequiredMode.REQUIRED, example = "4096")
-        @NotNull(message = "产品单位单位不能为空")
+        @Schema(description = "产品单位", requiredMode = Schema.RequiredMode.REQUIRED, example = "4096")
+        @NotNull(message = "产品单位不能为空")
         private Long productUnitId;
 
         @Schema(description = "产品单价", example = "100.00")

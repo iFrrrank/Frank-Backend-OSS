@@ -91,4 +91,12 @@ public interface ErpSaleOrderService {
      * @param outCountMap 出库数量 Map：key 销售订单项 Id；value 出库数量
      */
     void updateSaleOrderOutCount(Long id, Map<Long, BigDecimal> outCountMap);
+
+    /**
+     * 更新销售订单的退货数量
+     *
+     * @param orderId        订单号
+     * @param returnCountMap 退货数量 Map：key 销售订单项 Id；value 退货数量
+     */
+    void updateSaleOrderReturnCount(Long orderId, Map<Long, BigDecimal> returnCountMap);
 }

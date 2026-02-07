@@ -38,7 +38,7 @@ public class ErpPurchaseOrderItemsDO extends BaseDO {
     private Long productId;
 
     /**
-     * 产品单位单位
+     * 产品单位
      */
     @TableField("product_unit_id")
     private Long productUnitId;
