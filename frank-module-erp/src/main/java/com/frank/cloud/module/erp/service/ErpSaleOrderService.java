@@ -7,8 +7,10 @@ import com.frank.cloud.module.erp.entity.vo.ErpSaleOrderPageReqVO;
 import com.frank.cloud.module.erp.entity.vo.ErpSaleOrderSaveReqVO;
 
 import javax.validation.Valid;
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface ErpSaleOrderService {
 
@@ -73,4 +75,20 @@ public interface ErpSaleOrderService {
      * @return 销售订单项 List
      */
     List<ErpSaleOrderItemsDO> getSaleOrderItemListByOrderIds(Collection<Long> orderIds);
+
+    /**
+     * 校验销售订单是否已经通过审核
+     *
+     * @param id 订单号
+     * @return 销售订单
+     */
+    ErpSaleOrderDO validateSaleOrder(Long id);
+
+    /**
+     * 更新销售订单的出库数量
+     *
+     * @param id          订单号
+     * @param outCountMap 出库数量 Map：key 销售订单项 Id；value 出库数量
+     */
+    void updateSaleOrderOutCount(Long id, Map<Long, BigDecimal> outCountMap);
 }

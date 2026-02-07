@@ -36,7 +36,7 @@ public class ErpSaleOutDO extends BaseDO {
      * 出库状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 出库时间

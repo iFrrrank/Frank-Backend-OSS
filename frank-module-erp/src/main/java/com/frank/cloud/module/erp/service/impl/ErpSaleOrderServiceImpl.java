@@ -1,6 +1,7 @@
 package com.frank.cloud.module.erp.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.MoneyUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -36,6 +37,8 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.d
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_APPROVE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_DELETE_FAIL_APPROVE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_ITEM_OUT_FAIL_PRODUCT_EXCEED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NOT_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NO_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_PROCESS_FAIL;
@@ -244,6 +247,46 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
             return Collections.emptyList();
         }
         return saleOrderItemsMapper.selectListByOrderIds(orderIds);
+    }
+
+    /**
+     * 校验销售订单是否已经通过审核
+     *
+     * @param id 订单号
+     * @return 销售订单
+     */
+    @Override
+    public ErpSaleOrderDO validateSaleOrder(Long id) {
+        ErpSaleOrderDO saleOrder = validateSaleOrderExists(id);
+        if (ObjectUtil.notEqual(saleOrder.getStatus(), ErpAuditStatusEnum.APPROVE.getStatus())) {
+            throw exception(SALE_ORDER_NOT_APPROVE);
+        }
+        return saleOrder;
+    }
+
+    /**
+     * 更新销售订单的出库数量
+     *
+     * @param id          订单号
+     * @param outCountMap 出库数量 Map：key 销售订单项 Id；value 出库数量
+     */
+    @Override
+    public void updateSaleOrderOutCount(Long id, Map<Long, BigDecimal> outCountMap) {
+        List<ErpSaleOrderItemsDO> orderItems = saleOrderItemsMapper.selectListByOrderId(id);
+        // 1. 更新每个销售订单项
+        orderItems.forEach(item -> {
+            BigDecimal outCount = outCountMap.getOrDefault(item.getId(), BigDecimal.ZERO);
+            if (item.getOutCount().equals(outCount)) {
+                return;
+            }
+            if (outCount.compareTo(item.getCount()) > 0) {
+                throw exception(SALE_ORDER_ITEM_OUT_FAIL_PRODUCT_EXCEED, productService.getProduct(item.getProductId()).getName(), item.getCount());
+            }
+            saleOrderItemsMapper.updateById(new ErpSaleOrderItemsDO().setId(item.getId()).setOutCount(outCount));
+        });
+        // 2. 更新销售订单
+        BigDecimal totalOutCount = getSumValue(outCountMap.values(), value -> value, BigDecimal::add, BigDecimal.ZERO);
+        saleOrderMapper.updateById(new ErpSaleOrderDO().setId(id).setOutCount(totalOutCount));
     }
 
     /**
