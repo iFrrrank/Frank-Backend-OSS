@@ -1,10 +1,209 @@
 package com.frank.cloud.module.erp.controller;
 
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageParam;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.collection.MapUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.erp.entity.ErpStockDO;
+import com.frank.cloud.module.erp.entity.ErpStockMoveDO;
+import com.frank.cloud.module.erp.entity.ErpStockMoveItemDO;
+import com.frank.cloud.module.erp.entity.vo.ErpProductRespVO;
+import com.frank.cloud.module.erp.entity.vo.ErpStockMovePageReqVO;
+import com.frank.cloud.module.erp.entity.vo.ErpStockMoveRespVO;
+import com.frank.cloud.module.erp.entity.vo.ErpStockMoveSaveReqVO;
+import com.frank.cloud.module.erp.service.ErpProductService;
+import com.frank.cloud.module.erp.service.ErpStockMoveService;
+import com.frank.cloud.module.erp.service.ErpStockService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import javax.validation.Valid;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+
+@Tag(name = "管理后台 - ERP 库存调拨单")
 @RestController
-@RequestMapping("/module.erp/erp-stock-move")
+@RequestMapping("/erp/stock-move")
+@Validated
 public class ErpStockMoveController {
 
+    @Resource
+    private ErpStockMoveService stockMoveService;
+
+    @Resource
+    private ErpStockService stockService;
+
+    @Resource
+    private ErpProductService productService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    /**
+     * 创建库存调拨单
+     *
+     * @param createReqVO 创建库存调拨单请求
+     * @return 库存调拨单 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建库存调拨单")
+    @PreAuthorize("@ss.hasPermission('erp:stock-move:create')")
+    public CommonResult<Long> createStockMove(@Valid @RequestBody ErpStockMoveSaveReqVO createReqVO) {
+        return success(stockMoveService.createStockMove(createReqVO));
+    }
+
+    /**
+     * 更新库存调拨单
+     *
+     * @param updateReqVO 更新库存调拨单请求
+     * @return 更新库存调拨单是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新库存调拨单")
+    @PreAuthorize("@ss.hasPermission('erp:stock-move:update')")
+    public CommonResult<Boolean> updateStockMove(@Valid @RequestBody ErpStockMoveSaveReqVO updateReqVO) {
+        stockMoveService.updateStockMove(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 更新库存调拨单状态
+     *
+     * @param id     库存调拨单 Id
+     * @param status 库存调拨单状态
+     * @return 更新库存调拨单状态是否成功
+     */
+    @PutMapping("/update-status")
+    @Operation(summary = "更新库存调拨单状态")
+    @PreAuthorize("@ss.hasPermission('erp:stock-move:update-status')")
+    public CommonResult<Boolean> updateStockMoveStatus(@RequestParam("id") Long id, @RequestParam("status") Integer status) {
+        stockMoveService.updateStockMoveStatus(id, status);
+        return success(true);
+    }
+
+    /**
+     * 删除库存调拨单
+     *
+     * @param ids 库存调拨单 Ids
+     * @return 删除库存调拨单是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除库存调拨单")
+    @Parameter(name = "ids", description = "库存调拨单 Ids", required = true)
+    @PreAuthorize("@ss.hasPermission('erp:stock-move:delete')")
+    public CommonResult<Boolean> deleteStockMove(@RequestParam("ids") List<Long> ids) {
+        stockMoveService.deleteStockMove(ids);
+        return success(true);
+    }
+
+    /**
+     * 获取库存调拨单
+     *
+     * @param id 库存调拨单 Id
+     * @return 库存调拨单
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取库存调拨单")
+    @Parameter(name = "id", description = "库存调拨单 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('erp:stock-move:query')")
+    public CommonResult<ErpStockMoveRespVO> getStockMove(@RequestParam("id") Long id) {
+        ErpStockMoveDO stockMove = stockMoveService.getStockMove(id);
+        if (stockMove == null) {
+            return success(null);
+        }
+        List<ErpStockMoveItemDO> stockMoveItemList = stockMoveService.getStockMoveItemListByMoveId(id);
+        Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(convertSet(stockMoveItemList, ErpStockMoveItemDO::getProductId));
+        return success(BeanUtils.toBean(stockMove, ErpStockMoveRespVO.class, stockMoveVO ->
+                stockMoveVO.setItems(BeanUtils.toBean(stockMoveItemList, ErpStockMoveRespVO.Item.class, item -> {
+                    ErpStockDO stock = stockService.getStock(item.getProductId(), item.getFromWarehouseId());
+                    item.setStockCount(stock != null ? stock.getCount() : BigDecimal.ZERO);
+                    MapUtils.findAndThen(productMap, item.getProductId(), product -> item.setProductName(product.getName())
+                            .setProductBarCode(product.getBarCode()).setProductUnitName(product.getUnitName()));
+                }))));
+    }
+
+    /**
+     * 获取库存调拨单分页列表
+     *
+     * @param pageReqVO 库存调拨单分页请求
+     * @return 库存调拨单分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取库存调拨单分页列表")
+    @PreAuthorize("@ss.hasPermission('erp:stock-move:query')")
+    public CommonResult<PageResult<ErpStockMoveRespVO>> getStockMovePage(@Valid ErpStockMovePageReqVO pageReqVO) {
+        PageResult<ErpStockMoveDO> pageResult = stockMoveService.getStockMovePage(pageReqVO);
+        return success(buildStockMoveVOPageResult(pageResult));
+    }
+
+    /**
+     * 导出库存调拨单 Excel
+     *
+     * @param pageReqVO 库存调拨单分页请求
+     * @param response  导出库存调拨单响应
+     * @throws IOException 导出库存调拨单异常
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出库存调拨单 Excel")
+    @PreAuthorize("@ss.hasPermission('erp:stock-move:export')")
+    @ApiAccessLog(operateType = EXPORT)
+    public void exportStockMoveExcel(@Valid ErpStockMovePageReqVO pageReqVO, HttpServletResponse response) throws IOException {
+        pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        List<ErpStockMoveRespVO> list = buildStockMoveVOPageResult(stockMoveService.getStockMovePage(pageReqVO)).getList();
+        // 导出 Excel
+        ExcelUtils.write(response, "库存调拨单.xls", "数据", ErpStockMoveRespVO.class, list);
+    }
+
+    /**
+     * 构建库存调拨单分页列表
+     *
+     * @param pageResult 库存调拨单分页列表
+     * @return 有效的库存调拨单分页列表
+     */
+    private PageResult<ErpStockMoveRespVO> buildStockMoveVOPageResult(PageResult<ErpStockMoveDO> pageResult) {
+        if (CollUtil.isEmpty(pageResult.getList())) {
+            return PageResult.empty(pageResult.getTotal());
+        }
+        // 1.1 调拨项
+        List<ErpStockMoveItemDO> stockMoveItemList = stockMoveService.getStockMoveItemListByMoveIds(convertSet(pageResult.getList(), ErpStockMoveDO::getId));
+        Map<Long, List<ErpStockMoveItemDO>> stockMoveItemMap = convertMultiMap(stockMoveItemList, ErpStockMoveItemDO::getMoveId);
+        // 1.2 产品信息
+        Map<Long, ErpProductRespVO> productMap = productService.getProductVOMap(convertSet(stockMoveItemList, ErpStockMoveItemDO::getProductId));
+        // 1.4 管理员信息
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSet(pageResult.getList(), stockMove -> Long.parseLong(stockMove.getCreator())));
+        // 2. 开始拼接
+        return BeanUtils.toBean(pageResult, ErpStockMoveRespVO.class, stockMove -> {
+            stockMove.setItems(BeanUtils.toBean(stockMoveItemMap.get(stockMove.getId()), ErpStockMoveRespVO.Item.class,
+                    item -> MapUtils.findAndThen(productMap, item.getProductId(), product -> item.setProductName(product.getName())
+                            .setProductBarCode(product.getBarCode()).setProductUnitName(product.getUnitName()))));
+            stockMove.setProductNames(CollUtil.join(stockMove.getItems(), "，", ErpStockMoveRespVO.Item::getProductName));
+            MapUtils.findAndThen(userMap, Long.parseLong(stockMove.getCreator()), user -> stockMove.setCreatorName(user.getNickname()));
+        });
+    }
 }

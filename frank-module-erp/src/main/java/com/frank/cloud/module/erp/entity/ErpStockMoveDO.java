@@ -54,7 +54,7 @@ public class ErpStockMoveDO extends BaseDO {
      * 状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 备注
