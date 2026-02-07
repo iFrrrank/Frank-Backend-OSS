@@ -71,7 +71,7 @@ public class ErpWarehouseDO extends BaseDO {
      * 开启状态
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 是否默认

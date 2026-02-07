@@ -154,4 +154,14 @@ public interface DictTypeConstants {
      * CRM 回款方式
      */
     String CRM_RECEIVABLE_RETURN_TYPE = "crm_receivable_return_type";
+
+    /**
+     * ERP 审核状态
+     */
+    String AUDIT_STATUS = "erp_audit_status";
+
+    /**
+     * ERP 库存明细的业务类型
+     */
+    String STOCK_RECORD_BIZ_TYPE = "erp_stock_record_biz_type";
 }
