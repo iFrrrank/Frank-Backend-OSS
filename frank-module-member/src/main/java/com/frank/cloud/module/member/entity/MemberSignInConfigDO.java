@@ -21,7 +21,7 @@ public class MemberSignInConfigDO extends BaseDO {
      * 签到规则 Id
      */
     @TableId(value = "id", type = IdType.AUTO)
-    private Integer id;
+    private Long id;
 
     /**
      * 第几天
