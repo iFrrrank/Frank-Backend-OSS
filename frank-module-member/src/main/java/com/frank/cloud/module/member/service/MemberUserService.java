@@ -38,4 +38,12 @@ public interface MemberUserService {
      * @return 会员列表
      */
     List<MemberUserDO> getUserList(Collection<Long> ids);
+
+    /**
+     * 获取指定会员标签下的用户数量
+     *
+     * @param tagId 会员标签 Id
+     * @return 用户数量
+     */
+    Long getUserCountByTagId(Long tagId);
 }

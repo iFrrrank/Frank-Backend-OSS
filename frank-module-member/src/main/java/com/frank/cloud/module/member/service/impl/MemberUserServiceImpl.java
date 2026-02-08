@@ -75,4 +75,15 @@ public class MemberUserServiceImpl implements MemberUserService {
         }
         return memberUserMapper.selectByIds(ids);
     }
+
+    /**
+     * 获取指定会员标签下的用户数量
+     *
+     * @param tagId 会员标签 Id
+     * @return 用户数量
+     */
+    @Override
+    public Long getUserCountByTagId(Long tagId) {
+        return memberUserMapper.selectCountByTagId(tagId);
+    }
 }
