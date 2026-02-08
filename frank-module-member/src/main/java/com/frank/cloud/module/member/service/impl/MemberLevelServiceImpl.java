@@ -1,19 +1,28 @@
 package com.frank.cloud.module.member.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
+import com.frank.cloud.module.enums.MemberExperienceBizTypeEnum;
 import com.frank.cloud.module.member.entity.MemberLevelDO;
+import com.frank.cloud.module.member.entity.MemberLevelRecordDO;
+import com.frank.cloud.module.member.entity.MemberUserDO;
 import com.frank.cloud.module.member.entity.convert.MemberLevelConvert;
+import com.frank.cloud.module.member.entity.convert.MemberLevelRecordConvert;
 import com.frank.cloud.module.member.entity.vo.MemberLevelCreateReqVO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelListReqVO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelUpdateReqVO;
+import com.frank.cloud.module.member.entity.vo.MemberUserUpdateLevelReqVO;
 import com.frank.cloud.module.member.mapper.MemberLevelMapper;
 import com.frank.cloud.module.member.service.MemberExperienceRecordService;
 import com.frank.cloud.module.member.service.MemberLevelRecordService;
 import com.frank.cloud.module.member.service.MemberLevelService;
 import com.frank.cloud.module.member.service.MemberUserService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -23,6 +32,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.LEVEL_HAS_USER
 import static com.frank.cloud.module.constants.ErrorCodeConstants.LEVEL_NAME_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.LEVEL_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.LEVEL_VALUE_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 
 @Service
 public class MemberLevelServiceImpl implements MemberLevelService {
@@ -73,6 +83,51 @@ public class MemberLevelServiceImpl implements MemberLevelService {
     }
 
     /**
+     * 更新会员用户等级
+     *
+     * @param updateReqVO 更新会员用户等级请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateUserLevel(MemberUserUpdateLevelReqVO updateReqVO) {
+        MemberUserDO user = memberUserService.getUser(updateReqVO.getId());
+        if (user == null) {
+            throw exception(USER_NOT_EXISTS);
+        }
+        // 等级未发生变化
+        if (ObjUtil.equal(user.getLevelId(), updateReqVO.getLevelId())) {
+            return;
+        }
+
+        // 1. 记录等级变动
+        MemberLevelRecordDO levelRecord = new MemberLevelRecordDO().setUserId(user.getId()).setRemark(updateReqVO.getReason());
+        MemberLevelDO memberLevel = null;
+        if (updateReqVO.getLevelId() == null) {
+            // 取消用户等级时，需要扣减经验
+            levelRecord.setExperience(-user.getExperience());
+            levelRecord.setUserExperience(0);
+            levelRecord.setDescription("管理员取消了等级");
+        } else {
+            // 复制等级配置
+            memberLevel = validateLevelExists(updateReqVO.getLevelId());
+            MemberLevelRecordConvert.INSTANCE.copyTo(memberLevel, levelRecord);
+            // 变动经验值 = 等级的升级经验 - 会员当前的经验；正数为增加经验，负数为扣减经验
+            levelRecord.setExperience(memberLevel.getExperience() - user.getExperience());
+            // 会员当前的经验 = 等级的升级经验
+            levelRecord.setUserExperience(memberLevel.getExperience());
+            levelRecord.setDescription("管理员调整为：" + memberLevel.getName());
+        }
+        memberLevelRecordService.createLevelRecord(levelRecord);
+
+        // 2. 记录会员经验变动
+        memberExperienceRecordService.createExperienceRecord(user.getId(), levelRecord.getExperience(), levelRecord.getUserExperience(),
+                MemberExperienceBizTypeEnum.ADMIN, String.valueOf(MemberExperienceBizTypeEnum.ADMIN.getType()));
+
+        // 3. 更新会员表上的等级编号、经验值
+        memberUserService.updateUserLevel(user.getId(), updateReqVO.getLevelId(), levelRecord.getUserExperience());
+    }
+
+    /**
      * 删除会员等级
      *
      * @param id 会员等级 Id
@@ -118,6 +173,20 @@ public class MemberLevelServiceImpl implements MemberLevelService {
     @Override
     public List<MemberLevelDO> getLevelList(MemberLevelListReqVO listReqVO) {
         return memberLevelMapper.selectList(listReqVO);
+    }
+
+    /**
+     * 获取会员等级列表
+     *
+     * @param ids 会员等级 Ids
+     * @return 会员等级列表
+     */
+    @Override
+    public List<MemberLevelDO> getLevelList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return memberLevelMapper.selectByIds(ids);
     }
 
     /**
@@ -208,11 +277,12 @@ public class MemberLevelServiceImpl implements MemberLevelService {
      *
      * @param id 会员等级 Id
      */
-    void validateLevelExists(Long id) {
+    MemberLevelDO validateLevelExists(Long id) {
         MemberLevelDO levelDO = memberLevelMapper.selectById(id);
         if (levelDO == null) {
             throw exception(LEVEL_NOT_EXISTS);
         }
+        return levelDO;
     }
 
     /**

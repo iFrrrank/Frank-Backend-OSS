@@ -8,6 +8,7 @@ import com.frank.cloud.module.member.entity.vo.MemberGroupPageReqVO;
 import com.frank.cloud.module.member.entity.vo.MemberGroupUpdateReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 
 public interface MemberGroupService {
@@ -66,4 +67,12 @@ public interface MemberGroupService {
      * @return 用户分组分页列表
      */
     PageResult<MemberGroupDO> getGroupPage(@Valid MemberGroupPageReqVO pageVO);
+
+    /**
+     * 获取用户分组列表
+     *
+     * @param ids 用户分组 Ids
+     * @return 用户分组列表
+     */
+    List<MemberGroupDO> getGroupList(Collection<Long> ids);
 }

@@ -1,5 +1,7 @@
 package com.frank.cloud.module.member.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.member.entity.MemberGroupDO;
 import com.frank.cloud.module.member.entity.convert.MemberGroupConvert;
@@ -12,6 +14,7 @@ import com.frank.cloud.module.member.service.MemberUserService;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -102,6 +105,20 @@ public class MemberGroupServiceImpl implements MemberGroupService {
     @Override
     public PageResult<MemberGroupDO> getGroupPage(MemberGroupPageReqVO pageVO) {
         return memberGroupMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 获取用户分组列表
+     *
+     * @param ids 用户分组 Ids
+     * @return 用户分组列表
+     */
+    @Override
+    public List<MemberGroupDO> getGroupList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return memberGroupMapper.selectByIds(ids);
     }
 
     /**

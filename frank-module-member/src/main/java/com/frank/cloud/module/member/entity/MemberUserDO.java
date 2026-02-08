@@ -5,12 +5,14 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.util.Date;
+import java.util.List;
 
 @Data
 @ToString
@@ -118,8 +120,8 @@ public class MemberUserDO extends BaseDO {
     /**
      * 用户标签 Id 列表
      */
-    @TableField("tag_ids")
-    private String tagIds;
+    @TableField(value = "tag_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> tagIds;
 
     /**
      * 等级 Id

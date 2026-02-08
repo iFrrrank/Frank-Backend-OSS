@@ -16,5 +16,7 @@ public interface MemberExperienceRecordConvert {
 
     MemberExperienceRecordRespVO convert(MemberExperienceRecordDO bean);
 
+    MemberExperienceRecordDO convert(Long userId, Integer experience, Integer totalExperience, String bizId, Integer bizType, String title, String description);
+
     PageResult<MemberExperienceRecordRespVO> convertPage(PageResult<MemberExperienceRecordDO> page);
 }

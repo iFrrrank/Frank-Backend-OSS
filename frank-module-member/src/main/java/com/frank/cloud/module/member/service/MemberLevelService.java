@@ -5,8 +5,10 @@ import com.frank.cloud.module.member.entity.MemberLevelDO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelCreateReqVO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelListReqVO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelUpdateReqVO;
+import com.frank.cloud.module.member.entity.vo.MemberUserUpdateLevelReqVO;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 
 public interface MemberLevelService {
@@ -25,6 +27,13 @@ public interface MemberLevelService {
      * @param updateReqVO 更新会员等级请求
      */
     void updateLevel(@Valid MemberLevelUpdateReqVO updateReqVO);
+
+    /**
+     * 更新会员用户等级
+     *
+     * @param updateReqVO 更新会员用户等级请求
+     */
+    void updateUserLevel(@Valid MemberUserUpdateLevelReqVO updateReqVO);
 
     /**
      * 删除会员等级
@@ -65,4 +74,12 @@ public interface MemberLevelService {
      * @return 会员等级列表
      */
     List<MemberLevelDO> getLevelList(@Valid MemberLevelListReqVO listReqVO);
+
+    /**
+     * 获取会员等级列表
+     *
+     * @param ids 会员等级 Ids
+     * @return 会员等级列表
+     */
+    List<MemberLevelDO> getLevelList(Collection<Long> ids);
 }

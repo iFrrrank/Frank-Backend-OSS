@@ -16,6 +16,16 @@ public class MemberLevelRecordServiceImpl implements MemberLevelRecordService {
     private MemberLevelRecordMapper levelLogMapper;
 
     /**
+     * 创建会员等级记录
+     *
+     * @param levelRecord 会员等级记录
+     */
+    @Override
+    public void createLevelRecord(MemberLevelRecordDO levelRecord) {
+        levelLogMapper.insert(levelRecord);
+    }
+
+    /**
      * 获取会员等级记录
      *
      * @param id 会员等级记录 Id

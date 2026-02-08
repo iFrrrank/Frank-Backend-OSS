@@ -1,11 +1,18 @@
 package com.frank.cloud.module.member.mapper;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.member.entity.MemberUserDO;
+import com.frank.cloud.module.member.entity.vo.MemberUserPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Mapper
 public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
@@ -24,5 +31,55 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
 
     default Long selectCountByTagId(Long tagId) {
         return selectCount(new LambdaQueryWrapperX<MemberUserDO>().apply("FIND_IN_SET({0}, tag_ids)", tagId));
+    }
+
+    default MemberUserDO selectByMobile(String mobile) {
+        return selectOne(MemberUserDO::getMobile, mobile);
+    }
+
+    /**
+     * 更新用户积分（增加）
+     *
+     * @param id        用户 Id
+     * @param incrCount 增加积分（正数）
+     */
+    default void updatePointIncr(Long id, Integer incrCount) {
+        Assert.isTrue(incrCount > 0);
+        LambdaUpdateWrapper<MemberUserDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<MemberUserDO>()
+                .setSql(" point = point + " + incrCount).eq(MemberUserDO::getId, id);
+        update(null, lambdaUpdateWrapper);
+    }
+
+    /**
+     * 更新用户积分（减少）
+     *
+     * @param id        用户 Id
+     * @param incrCount 增加积分（负数）
+     * @return 更新行数
+     */
+    default int updatePointDecr(Long id, Integer incrCount) {
+        Assert.isTrue(incrCount < 0);
+        LambdaUpdateWrapper<MemberUserDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<MemberUserDO>()
+                // 负数，所以使用 + 号
+                .setSql(" point = point + " + incrCount).eq(MemberUserDO::getId, id);
+        return update(null, lambdaUpdateWrapper);
+    }
+
+    default PageResult<MemberUserDO> selectPage(MemberUserPageReqVO reqVO) {
+        // 处理 tagIds 过滤条件
+        String tagIdSql = "";
+        if (CollUtil.isNotEmpty(reqVO.getTagIds())) {
+            tagIdSql = reqVO.getTagIds().stream().map(tagId -> "FIND_IN_SET(" + tagId + ", tag_ids)").collect(Collectors.joining(" OR "));
+        }
+        // 分页查询
+        return selectPage(reqVO, new LambdaQueryWrapperX<MemberUserDO>()
+                .likeIfPresent(MemberUserDO::getMobile, reqVO.getMobile())
+                .betweenIfPresent(MemberUserDO::getLoginDate, reqVO.getLoginDate())
+                .likeIfPresent(MemberUserDO::getNickname, reqVO.getNickname())
+                .betweenIfPresent(MemberUserDO::getCreateTime, reqVO.getCreateTime())
+                .eqIfPresent(MemberUserDO::getLevelId, reqVO.getLevelId())
+                .eqIfPresent(MemberUserDO::getGroupId, reqVO.getGroupId())
+                .apply(StrUtil.isNotEmpty(tagIdSql), tagIdSql)
+                .orderByDesc(MemberUserDO::getId));
     }
 }

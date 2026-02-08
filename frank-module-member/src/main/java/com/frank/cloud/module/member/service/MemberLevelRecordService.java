@@ -9,6 +9,13 @@ import javax.validation.Valid;
 public interface MemberLevelRecordService {
 
     /**
+     * 创建会员等级记录
+     *
+     * @param levelRecord 会员等级记录
+     */
+    void createLevelRecord(MemberLevelRecordDO levelRecord);
+
+    /**
      * 获取会员等级记录
      *
      * @param id 会员等级记录 Id
