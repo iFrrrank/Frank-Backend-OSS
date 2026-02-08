@@ -34,4 +34,15 @@ public class MemberUserServiceImpl implements MemberUserService {
     public Long getUserCountByGroupId(Long groupId) {
         return memberUserMapper.selectCountByGroupId(groupId);
     }
+
+    /**
+     * 获取指定用户等级下的用户数量
+     *
+     * @param levelId 用户等级 Id
+     * @return 用户数量
+     */
+    @Override
+    public Long getUserCountByLevelId(Long levelId) {
+        return memberUserMapper.selectCountByLevelId(levelId);
+    }
 }

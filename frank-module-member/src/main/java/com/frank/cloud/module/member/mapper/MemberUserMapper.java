@@ -10,4 +10,8 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
     default Long selectCountByGroupId(Long groupId) {
         return selectCount(MemberUserDO::getGroupId, groupId);
     }
+
+    default Long selectCountByLevelId(Long levelId) {
+        return selectCount(MemberUserDO::getLevelId, levelId);
+    }
 }
