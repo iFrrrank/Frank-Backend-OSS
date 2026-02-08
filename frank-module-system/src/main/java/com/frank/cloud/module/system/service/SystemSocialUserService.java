@@ -1,0 +1,69 @@
+package com.frank.cloud.module.system.service;
+
+import com.frank.cloud.framework.common.exception.ServiceException;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
+import com.frank.cloud.module.api.dto.SocialUserRespDTO;
+import com.frank.cloud.module.enums.SocialTypeEnum;
+import com.frank.cloud.module.system.entity.SystemSocialUserDO;
+import com.frank.cloud.module.system.entity.vo.SystemSocialUserPageReqVO;
+
+import javax.validation.Valid;
+import java.util.List;
+
+public interface SystemSocialUserService {
+
+    /**
+     * 绑定社交用户
+     *
+     * @param reqDTO 绑定信息
+     */
+    void bindSocialUser(@Valid SocialUserBindReqDTO reqDTO);
+
+    /**
+     * 取消绑定社交用户
+     *
+     * @param userId     用户 Id
+     * @param userType   全局用户类型
+     * @param socialType 社交平台类型 {@link SocialTypeEnum}
+     * @param openid     社交平台的 openid
+     */
+    void unbindSocialUser(Long userId, Integer userType, Integer socialType, String openid);
+
+    /**
+     * 获取社交用户
+     *
+     * @param id 社交用户 Id
+     * @return 社交用户
+     */
+    SystemSocialUserDO getSocialUser(Long id);
+
+    /**
+     * 获取社交用户分页列表
+     *
+     * @param pageReqVO 社交用户分页请求
+     * @return 社交用户分页列表
+     */
+    PageResult<SystemSocialUserDO> getSocialUserPage(SystemSocialUserPageReqVO pageReqVO);
+
+    /**
+     * 获取指定用户的社交用户列表
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     * @return 社交用户列表
+     */
+    List<SystemSocialUserDO> getSocialUserList(Long userId, Integer userType);
+
+    /**
+     * 获取社交用户
+     * 在认证信息不正确的情况下，也会抛出 {@link ServiceException} 业务异常
+     *
+     * @param userType   用户类型
+     * @param socialType 社交平台类型
+     * @param code       授权码
+     * @param state      state
+     * @return 社交用户
+     */
+    SocialUserRespDTO getSocialUserByCode(Integer userType, Integer socialType, String code, String state);
+}

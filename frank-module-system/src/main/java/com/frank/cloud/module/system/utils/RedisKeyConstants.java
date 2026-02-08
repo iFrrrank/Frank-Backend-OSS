@@ -1,6 +1,6 @@
 package com.frank.cloud.module.system.utils;
 
-import com.frank.cloud.module.system.entity.OAuth2AccessTokenDO;
+import com.frank.cloud.module.system.entity.SystemOAuth2AccessTokenDO;
 
 /**
  * System Redis Key 枚举类
@@ -45,7 +45,7 @@ public interface RedisKeyConstants {
     /**
      * 访问令牌的缓存
      * KEY 格式：oauth2_access_token:{token}
-     * VALUE 数据类型：String 访问令牌信息 {@link OAuth2AccessTokenDO}
+     * VALUE 数据类型：String 访问令牌信息 {@link SystemOAuth2AccessTokenDO}
      * 由于动态过期时间，使用 RedisTemplate 操作
      */
     String OAUTH2_ACCESS_TOKEN = "oauth2_access_token:%s";

@@ -1,48 +1,57 @@
 package com.frank.cloud.module.system.framework.sms.core.client.impl;
 
+import cn.hutool.core.date.format.FastDateFormat;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.HexUtil;
 import cn.hutool.core.util.StrUtil;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.frank.cloud.framework.common.util.json.JsonUtils;
-import com.frank.cloud.module.system.framework.sms.core.client.dto.SmsReceiveRespDTO;
-import com.frank.cloud.module.system.framework.sms.core.client.dto.SmsTemplateRespDTO;
-import com.frank.cloud.module.system.framework.sms.core.enums.SmsTemplateAuditStatusEnum;
-import com.frank.cloud.module.system.framework.sms.core.property.SmsChannelProperties;
+import cn.hutool.crypto.digest.DigestUtil;
+import cn.hutool.crypto.digest.HmacAlgorithm;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.frank.cloud.framework.common.core.KeyValue;
+import com.frank.cloud.framework.common.util.collection.ArrayUtils;
+import com.frank.cloud.framework.common.util.http.HttpUtils;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsReceiveRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsSendRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsTemplateRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.enums.SystemSmsTemplateAuditStatusEnum;
+import com.frank.cloud.module.system.framework.sms.core.property.SystemSmsChannelProperties;
 import com.google.common.annotations.VisibleForTesting;
-import com.tencentcloudapi.common.Credential;
-import com.tencentcloudapi.sms.v20210111.SmsClient;
-import com.tencentcloudapi.sms.v20210111.models.DescribeSmsTemplateListRequest;
-import com.tencentcloudapi.sms.v20210111.models.DescribeSmsTemplateListResponse;
-import com.tencentcloudapi.sms.v20210111.models.DescribeTemplateListStatus;
-import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TimeZone;
+import java.util.TreeMap;
 
+import static cn.hutool.crypto.digest.DigestUtil.sha256Hex;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
-import static com.frank.cloud.framework.common.util.date.DateUtils.TIME_ZONE_DEFAULT;
 
 /**
  * 腾讯云短信功能实现
  * 参见 <a href="https://cloud.tencent.com/document/product/382/52077">文档</a>
  */
-public class TencentSmsClient extends AbstractSmsClient {
+public class TencentSmsClient extends AbstractSystemSmsClient {
 
+    /**
+     * 调用成功 code
+     */
+    public static final String API_CODE_SUCCESS = "Ok";
+    private static final String HOST = "sms.tencentcloudapi.com";
+    private static final String VERSION = "2021-01-11";
+    private static final String REGION = "ap-guangzhou";
     /**
      * 是否国际 / 港澳台短信：
      * 0：表示国内短信。
-     * 1：表示国际 / 港澳台短信。
+     * 1：表示国际/港澳台短信。
      */
     private static final long INTERNATIONAL_CHINA = 0L;
-    /**
-     * REGION，使用南京
-     */
-    private static final String ENDPOINT = "ap-nanjing";
-    private SmsClient client;
 
-    public TencentSmsClient(SmsChannelProperties properties) {
+    public TencentSmsClient(SystemSmsChannelProperties properties) {
         super(properties);
         Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
         validateSdkAppId(properties);
@@ -55,153 +64,128 @@ public class TencentSmsClient extends AbstractSmsClient {
      *
      * @param properties 配置
      */
-    private static void validateSdkAppId(SmsChannelProperties properties) {
+    private static void validateSdkAppId(SystemSmsChannelProperties properties) {
         String combineKey = properties.getApiKey();
         Assert.notEmpty(combineKey, "apiKey 不能为空");
         String[] keys = combineKey.trim().split(" ");
         Assert.isTrue(keys.length == 2, "腾讯云短信 apiKey 配置格式错误，请配置 为[secretId sdkAppId]");
     }
 
-    @Override
-    protected void doInit() {
-        // 实例化一个认证对象，入参需要传入腾讯云账户密钥对 secretId，secretKey
-        Credential credential = new Credential(getApiKey(), properties.getApiSecret());
-        client = new SmsClient(credential, ENDPOINT);
+    private static byte[] hmac256(byte[] key, String msg) {
+        return DigestUtil.hmac(HmacAlgorithm.HmacSHA256, key).digest(msg);
     }
 
-    /**
-     * 获取 API KEY
-     *
-     * @return API KEY
-     */
+    private String getSdkAppId() {
+        return StrUtil.subAfter(properties.getApiKey(), " ", true);
+    }
+
     private String getApiKey() {
         return StrUtil.subBefore(properties.getApiKey(), " ", true);
     }
 
-    /**
-     * 解析短信接收结果
-     *
-     * @param text 短信接收结果
-     * @return 结果内容
-     * @throws Throwable 当解析 text 发生异常时，则会抛出异常
-     */
     @Override
-    public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) throws Throwable {
-        List<SmsReceiveStatus> callback = JsonUtils.parseArray(text, SmsReceiveStatus.class);
-        return convertList(callback, status -> new SmsReceiveRespDTO()
-                .setSuccess(SmsReceiveStatus.SUCCESS_CODE.equalsIgnoreCase(status.getStatus()))
-                .setErrorCode(status.getErrCode()).setErrorMsg(status.getDescription())
-                .setMobile(status.getMobile()).setReceiveTime(status.getReceiveTime())
-                .setSerialNo(status.getSerialNo()).setLogId(status.getSessionContext().getLogId()));
-    }
+    public SystemSmsSendRespDTO sendSms(Long sendLogId, String mobile, String apiTemplateId, List<KeyValue<String, Object>> templateParams) throws Throwable {
+        // 1. 执行请求，参考链接 https://cloud.tencent.com/document/product/382/55981
+        TreeMap<String, Object> body = new TreeMap<>();
+        body.put("PhoneNumberSet", new String[]{mobile});
+        body.put("SmsSdkAppId", getSdkAppId());
+        body.put("SignName", properties.getSignature());
+        body.put("TemplateId", apiTemplateId);
+        body.put("TemplateParamSet", ArrayUtils.toArray(templateParams, param -> String.valueOf(param.getValue())));
+        JSONObject response = request("SendSms", body);
 
-    /**
-     * 获取指定的短信模板
-     *
-     * @param apiTemplateId 短信 API 模板 Id
-     * @return 短信模板
-     * @throws Throwable 处理失败，抛出异常
-     */
-    @Override
-    public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
-        // 构建请求
-        DescribeSmsTemplateListRequest request = new DescribeSmsTemplateListRequest();
-        request.setTemplateIdSet(new Long[]{Long.parseLong(apiTemplateId)});
-        request.setInternational(INTERNATIONAL_CHINA);
-        // 执行请求
-        DescribeSmsTemplateListResponse response = client.DescribeSmsTemplateList(request);
-        DescribeTemplateListStatus status = response.getDescribeTemplateStatusSet()[0];
-        if (status == null || status.getStatusCode() == null) {
-            return null;
+        // 2. 解析请求
+        JSONObject responseResult = response.getJSONObject("Response");
+        JSONObject error = responseResult.getJSONObject("Error");
+        if (error != null) {
+            return new SystemSmsSendRespDTO().setSuccess(false).setApiRequestId(responseResult.getStr("RequestId"))
+                    .setApiCode(error.getStr("Code")).setApiMsg(error.getStr("Message"));
         }
-        return new SmsTemplateRespDTO().setId(status.getTemplateId().toString()).setContent(status.getTemplateContent())
-                .setAuditStatus(convertSmsTemplateAuditStatus(status.getStatusCode().intValue())).setAuditReason(status.getReviewReply());
+        JSONObject sendResult = responseResult.getJSONArray("SendStatusSet").getJSONObject(0);
+        return new SystemSmsSendRespDTO().setSuccess(Objects.equals(API_CODE_SUCCESS, sendResult.getStr("Code")))
+                .setApiRequestId(responseResult.getStr("RequestId")).setSerialNo(sendResult.getStr("SerialNo"))
+                .setApiMsg(sendResult.getStr("Message"));
     }
 
-    /**
-     * 转化短信模板的审核状态
-     *
-     * @param templateStatus 短信模板审核状态
-     * @return 短信模板审核状态
-     */
+    @Override
+    public List<SystemSmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
+        JSONArray statuses = JSONUtil.parseArray(text);
+        // 字段参考
+        return convertList(statuses, status -> {
+            JSONObject statusObj = (JSONObject) status;
+            return new SystemSmsReceiveRespDTO()
+                    .setSuccess("SUCCESS".equals(statusObj.getStr("report_status"))) // 是否接收成功
+                    .setErrorCode(statusObj.getStr("errmsg")) // 状态报告编码
+                    .setErrorMsg(statusObj.getStr("description")) // 状态报告描述
+                    .setMobile(statusObj.getStr("mobile")) // 手机号
+                    .setReceiveTime(statusObj.getLocalDateTime("user_receive_time", null)) // 状态报告时间
+                    .setSerialNo(statusObj.getStr("sid")); // 发送序列号
+        });
+    }
+
+    @Override
+    public SystemSmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
+        // 1. 构建请求
+        // 参考链接 https://cloud.tencent.com/document/product/382/52067
+        TreeMap<String, Object> body = new TreeMap<>();
+        body.put("International", INTERNATIONAL_CHINA);
+        body.put("TemplateIdSet", new Integer[]{Integer.valueOf(apiTemplateId)});
+        JSONObject response = request("DescribeSmsTemplateList", body);
+
+        // 2. 解析请求
+        JSONObject statusResult = response.getJSONObject("Response").getJSONArray("DescribeTemplateStatusSet").getJSONObject(0);
+        return new SystemSmsTemplateRespDTO().setId(apiTemplateId).setContent(statusResult.get("TemplateContent").toString())
+                .setAuditStatus(convertSmsTemplateAuditStatus(statusResult.getInt("StatusCode")))
+                .setAuditReason(statusResult.get("ReviewReply").toString());
+    }
+
     @VisibleForTesting
     Integer convertSmsTemplateAuditStatus(int templateStatus) {
         switch (templateStatus) {
             case 1:
-                return SmsTemplateAuditStatusEnum.CHECKING.getStatus();
+                return SystemSmsTemplateAuditStatusEnum.CHECKING.getStatus();
             case 0:
-                return SmsTemplateAuditStatusEnum.SUCCESS.getStatus();
+                return SystemSmsTemplateAuditStatusEnum.SUCCESS.getStatus();
             case -1:
-                return SmsTemplateAuditStatusEnum.FAIL.getStatus();
+                return SystemSmsTemplateAuditStatusEnum.FAIL.getStatus();
             default:
                 throw new IllegalArgumentException(String.format("未知审核状态(%d)", templateStatus));
         }
     }
 
-    @Data
-    private static class SmsReceiveStatus {
+    /**
+     * 请求腾讯云短信
+     *
+     * @param action 请求的 API 名称
+     * @param body   请求参数
+     * @return 请求结果
+     * @see <a href="https://cloud.tencent.com/document/product/382/52072">签名方法 v3</a>
+     */
+    private JSONObject request(String action, TreeMap<String, Object> body) {
+        // 1.1 请求 Header
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Content-Type", "application/json; charset=utf-8");
+        headers.put("Host", HOST);
+        headers.put("X-TC-Action", action);
+        Date now = new Date();
+        String nowStr = FastDateFormat.getInstance("yyyy-MM-dd", TimeZone.getTimeZone("UTC")).format(now);
+        headers.put("X-TC-Timestamp", String.valueOf(now.getTime() / 1000));
+        headers.put("X-TC-Version", VERSION);
+        headers.put("X-TC-Region", REGION);
 
-        /**
-         * 短信接受成功 code
-         */
-        public static final String SUCCESS_CODE = "SUCCESS";
+        // 1.2 构建签名 Header
+        String canonicalQueryString = "";
+        String canonicalHeaders = "content-type:application/json; charset=utf-8\nhost:" + HOST + "\nx-tc-action:" + action.toLowerCase() + "\n";
+        String signedHeaders = "content-type;host;x-tc-action";
+        String canonicalRequest = "POST\n/\n" + canonicalQueryString + "\n" + canonicalHeaders + "\n" + signedHeaders + "\n" + sha256Hex(JSONUtil.toJsonStr(body));
+        String credentialScope = nowStr + "/" + "sms" + "/" + "tc3_request";
+        String stringToSign = "TC3-HMAC-SHA256\n" + now.getTime() / 1000 + "\n" + credentialScope + "\n" + sha256Hex(canonicalRequest);
+        byte[] secretService = hmac256(hmac256(("TC3" + properties.getApiSecret()).getBytes(StandardCharsets.UTF_8), nowStr), "sms");
+        String signature = HexUtil.encodeHexStr(hmac256(hmac256(secretService, "tc3_request"), stringToSign));
+        headers.put("Authorization", "TC3-HMAC-SHA256" + " " + "Credential=" + getApiKey() + "/" + credentialScope + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature);
 
-        /**
-         * 用户实际接收到短信的时间
-         */
-        @JsonProperty("user_receive_time")
-        @JsonFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND, timezone = TIME_ZONE_DEFAULT)
-        private LocalDateTime receiveTime;
-
-        /**
-         * 国家（或地区）码
-         */
-        @JsonProperty("nationcode")
-        private String nationCode;
-
-        /**
-         * 手机号码
-         */
-        private String mobile;
-
-        /**
-         * 实际是否收到短信接收状态，SUCCESS（成功）、FAIL（失败）
-         */
-        @JsonProperty("report_status")
-        private String status;
-
-        /**
-         * 用户接收短信状态码错误信息
-         */
-        @JsonProperty("errmsg")
-        private String errCode;
-
-        /**
-         * 用户接收短信状态描述
-         */
-        @JsonProperty("description")
-        private String description;
-
-        /**
-         * 本次发送标识 ID（与发送接口返回的SerialNo对应）
-         */
-        @JsonProperty("sid")
-        private String serialNo;
-
-        /**
-         * 用户的 session 内容（与发送接口的请求参数 SessionContext 一致）
-         */
-        @JsonProperty("ext")
-        private SessionContext sessionContext;
-    }
-
-    @VisibleForTesting
-    @Data
-    static class SessionContext {
-
-        /**
-         * 发送短信记录 Id
-         */
-        private Long logId;
+        // 2. 发起请求
+        String responseBody = HttpUtils.post("https://" + HOST, headers, JSONUtil.toJsonStr(body));
+        return JSONUtil.parseObj(responseBody);
     }
 }

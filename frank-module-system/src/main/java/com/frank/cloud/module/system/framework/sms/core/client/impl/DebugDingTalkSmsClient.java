@@ -1,50 +1,80 @@
 package com.frank.cloud.module.system.framework.sms.core.client.impl;
 
+import cn.hutool.core.codec.Base64;
 import cn.hutool.core.lang.Assert;
-import com.frank.cloud.module.system.framework.sms.core.client.dto.SmsReceiveRespDTO;
-import com.frank.cloud.module.system.framework.sms.core.client.dto.SmsTemplateRespDTO;
-import com.frank.cloud.module.system.framework.sms.core.enums.SmsTemplateAuditStatusEnum;
-import com.frank.cloud.module.system.framework.sms.core.property.SmsChannelProperties;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.digest.DigestUtil;
+import cn.hutool.crypto.digest.HmacAlgorithm;
+import cn.hutool.http.HttpUtil;
+import com.frank.cloud.framework.common.core.KeyValue;
+import com.frank.cloud.framework.common.util.collection.MapUtils;
+import com.frank.cloud.framework.common.util.json.JsonUtils;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsReceiveRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsSendRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsTemplateRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.enums.SystemSmsTemplateAuditStatusEnum;
+import com.frank.cloud.module.system.framework.sms.core.property.SystemSmsChannelProperties;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * 基于钉钉 WebHook 实现的调试的短信客户端实现类
  * 考虑到省钱，我们使用钉钉 WebHook 模拟发送短信，方便调试。
  */
-public class DebugDingTalkSmsClient extends AbstractSmsClient {
+public class DebugDingTalkSmsClient extends AbstractSystemSmsClient {
 
-    public DebugDingTalkSmsClient(SmsChannelProperties properties) {
+    public DebugDingTalkSmsClient(SystemSmsChannelProperties properties) {
         super(properties);
         Assert.notEmpty(properties.getApiKey(), "apiKey 不能为空");
         Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
     }
 
     @Override
-    protected void doInit() {
-
+    public SystemSmsSendRespDTO sendSms(Long sendLogId, String mobile, String apiTemplateId, List<KeyValue<String, Object>> templateParams) throws Throwable {
+        // 构建请求
+        String url = buildUrl("robot/send");
+        Map<String, Object> params = new HashMap<>();
+        params.put("msgtype", "text");
+        String content = String.format("【模拟短信】\n手机号：%s\n短信日志编号：%d\n模板参数：%s", mobile, sendLogId, MapUtils.convertMap(templateParams));
+        params.put("text", MapUtil.builder().put("content", content).build());
+        // 执行请求
+        String responseText = HttpUtil.post(url, JsonUtils.toJsonString(params));
+        // 解析结果
+        Map<?, ?> responseObj = JsonUtils.parseObject(responseText, Map.class);
+        String errorCode = MapUtil.getStr(responseObj, "errcode");
+        return new SystemSmsSendRespDTO().setSuccess(Objects.equals(errorCode, "0")).setSerialNo(StrUtil.uuid()).setApiCode(errorCode).setApiMsg(MapUtil.getStr(responseObj, "errorMsg"));
     }
 
     /**
-     * 解析短信接收结果
+     * 构建请求地址
+     * 参见 <a href="https://developers.dingtalk.com/document/app/custom-robot-access/title-nfv-794-g71">参考文档</a>
      *
-     * @param text 短信接收结果
-     * @return 结果内容
-     * @throws Throwable 当解析 text 发生异常时，则会抛出异常
+     * @param path 请求路径
+     * @return 请求地址
      */
+    private String buildUrl(String path) {
+        // 生成 timestamp
+        long timestamp = System.currentTimeMillis();
+        // 生成 sign
+        String secret = properties.getApiSecret();
+        String stringToSign = timestamp + "\n" + secret;
+        byte[] signData = DigestUtil.hmac(HmacAlgorithm.HmacSHA256, StrUtil.bytes(secret)).digest(stringToSign);
+        String sign = Base64.encode(signData);
+        // 构建最终 URL
+        return String.format("https://oapi.dingtalk.com/%s?access_token=%s&timestamp=%d&sign=%s", path, properties.getApiKey(), timestamp, sign);
+    }
+
     @Override
-    public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) throws Throwable {
+    public List<SystemSmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
         throw new UnsupportedOperationException("模拟短信客户端，暂时无需解析回调");
     }
 
-    /**
-     * 获取指定的短信模板
-     *
-     * @param apiTemplateId 短信 API 模板 Id
-     * @return 短信模板
-     */
     @Override
-    public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) {
-        return new SmsTemplateRespDTO().setId(apiTemplateId).setContent("").setAuditStatus(SmsTemplateAuditStatusEnum.SUCCESS.getStatus()).setAuditReason("");
+    public SystemSmsTemplateRespDTO getSmsTemplate(String apiTemplateId) {
+        return new SystemSmsTemplateRespDTO().setId(apiTemplateId).setContent("").setAuditStatus(SystemSmsTemplateAuditStatusEnum.SUCCESS.getStatus()).setAuditReason("");
     }
 }

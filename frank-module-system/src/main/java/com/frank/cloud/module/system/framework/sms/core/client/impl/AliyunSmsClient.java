@@ -1,180 +1,189 @@
 package com.frank.cloud.module.system.framework.sms.core.client.impl;
 
+import cn.hutool.core.date.format.FastDateFormat;
 import cn.hutool.core.lang.Assert;
-import com.aliyuncs.DefaultAcsClient;
-import com.aliyuncs.IAcsClient;
-import com.aliyuncs.dysmsapi.model.v20170525.QuerySmsTemplateRequest;
-import com.aliyuncs.dysmsapi.model.v20170525.QuerySmsTemplateResponse;
-import com.aliyuncs.profile.DefaultProfile;
-import com.aliyuncs.profile.IClientProfile;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.crypto.SecureUtil;
+import cn.hutool.crypto.digest.DigestUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.frank.cloud.framework.common.core.KeyValue;
+import com.frank.cloud.framework.common.util.collection.MapUtils;
+import com.frank.cloud.framework.common.util.http.HttpUtils;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
-import com.frank.cloud.module.system.framework.sms.core.client.dto.SmsReceiveRespDTO;
-import com.frank.cloud.module.system.framework.sms.core.client.dto.SmsTemplateRespDTO;
-import com.frank.cloud.module.system.framework.sms.core.enums.SmsTemplateAuditStatusEnum;
-import com.frank.cloud.module.system.framework.sms.core.property.SmsChannelProperties;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsReceiveRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsSendRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.client.dto.SystemSmsTemplateRespDTO;
+import com.frank.cloud.module.system.framework.sms.core.enums.SystemSmsTemplateAuditStatusEnum;
+import com.frank.cloud.module.system.framework.sms.core.property.SystemSmsChannelProperties;
 import com.google.common.annotations.VisibleForTesting;
-import lombok.Data;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TimeZone;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
-import static com.frank.cloud.framework.common.util.date.DateUtils.TIME_ZONE_DEFAULT;
 
 /**
  * 阿里短信客户端的实现类
  */
 @Slf4j
-public class AliyunSmsClient extends AbstractSmsClient {
+public class AliyunSmsClient extends AbstractSystemSmsClient {
 
-    /**
-     * REGION，使用杭州
-     */
-    private static final String ENDPOINT = "cn-hangzhou";
-    /**
-     * 阿里云客户端
-     */
-    private volatile IAcsClient client;
+    private static final String URL = "https://dysmsapi.aliyuncs.com";
+    private static final String HOST = "dysmsapi.aliyuncs.com";
+    private static final String VERSION = "2017-05-25";
+    private static final String RESPONSE_CODE_SUCCESS = "OK";
 
-    public AliyunSmsClient(SmsChannelProperties properties) {
+    public AliyunSmsClient(SystemSmsChannelProperties properties) {
         super(properties);
         Assert.notEmpty(properties.getApiKey(), "apiKey 不能为空");
         Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
     }
 
     /**
-     * 阿里短信客户端自定义初始化
+     * 对指定的字符串进行 URL 编码，并对特定的字符进行替换，以符合 URL 编码规范
+     *
+     * @param str 需要进行 URL 编码的字符串
+     * @return 编码后的字符串
      */
-    @Override
-    protected void doInit() {
-        IClientProfile profile = DefaultProfile.getProfile(ENDPOINT, properties.getApiKey(), properties.getApiSecret());
-        client = new DefaultAcsClient(profile);
+    @SneakyThrows
+    private static String percentCode(String str) {
+        Assert.notNull(str, "str 不能为空");
+        // 加号 "+" 被替换为 "%20" / 星号 "*" 被替换为 "%2A" / 波浪号 "%7E" 被替换为 "~"
+        return HttpUtils.encodeUtf8(str).replace("+", "%20").replace("*", "%2A").replace("%7E", "~");
     }
 
-    /**
-     * 解析短信接收结果
-     *
-     * @param text 短信接收结果
-     * @return 结果内容
-     * @throws Throwable 当解析 text 发生异常时，则会抛出异常
-     */
     @Override
-    public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) throws Throwable {
-        List<SmsReceiveStatus> statuses = JsonUtils.parseArray(text, SmsReceiveStatus.class);
-        return convertList(statuses, status -> new SmsReceiveRespDTO().setSuccess(status.getSuccess())
-                .setErrorCode(status.getErrCode()).setErrorMsg(status.getErrMsg())
-                .setMobile(status.getPhoneNumber()).setReceiveTime(status.getReportTime())
-                .setSerialNo(status.getBizId()).setLogId(Long.valueOf(status.getOutId())));
+    public SystemSmsSendRespDTO sendSms(Long sendLogId, String mobile, String apiTemplateId, List<KeyValue<String, Object>> templateParams) {
+        Assert.notBlank(properties.getSignature(), "短信签名不能为空");
+        // 1. 执行请求，参考链接 https://api.aliyun.com/document/Dysmsapi/2017-05-25/SendSms
+        TreeMap<String, Object> queryParam = new TreeMap<>();
+        queryParam.put("PhoneNumbers", mobile);
+        queryParam.put("SignName", properties.getSignature());
+        queryParam.put("TemplateCode", apiTemplateId);
+        queryParam.put("TemplateParam", JsonUtils.toJsonString(MapUtils.convertMap(templateParams)));
+        queryParam.put("OutId", sendLogId);
+        JSONObject response = request("SendSms", queryParam);
+
+        // 2. 解析请求
+        return new SystemSmsSendRespDTO().setSuccess(Objects.equals(response.getStr("Code"), RESPONSE_CODE_SUCCESS))
+                .setSerialNo(response.getStr("BizId"))
+                .setApiRequestId(response.getStr("RequestId"))
+                .setApiCode(response.getStr("Code"))
+                .setApiMsg(response.getStr("Message"));
     }
 
-    /**
-     * 获取指定的短信模板
-     *
-     * @param apiTemplateId 短信 API 模板 Id
-     * @return 短信模板
-     * @throws Throwable 处理失败，抛出异常
-     */
+    @Override
+    public List<SystemSmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
+        JSONArray statuses = JSONUtil.parseArray(text);
+        // 字段参考 https://help.aliyun.com/zh/sms/developer-reference/smsreport-2
+        return convertList(statuses, status -> {
+            JSONObject statusObj = (JSONObject) status;
+            return new SystemSmsReceiveRespDTO()
+                    .setSuccess(statusObj.getBool("success")) // 是否接收成功
+                    .setErrorCode(statusObj.getStr("err_code")) // 状态报告编码
+                    .setErrorMsg(statusObj.getStr("err_msg")) // 状态报告说明
+                    .setMobile(statusObj.getStr("phone_number")) // 手机号
+                    .setReceiveTime(statusObj.getLocalDateTime("report_time", null)) // 状态报告时间
+                    .setSerialNo(statusObj.getStr("biz_id")) // 发送序列号
+                    .setLogId(statusObj.getLong("out_id")); // 用户序列号
+        });
+    }
 
     @Override
-    public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
-        // 构建请求
-        QuerySmsTemplateRequest request = new QuerySmsTemplateRequest();
-        request.setTemplateCode(apiTemplateId);
-        // 执行请求
-        QuerySmsTemplateResponse response = client.getAcsResponse(request);
-        if (response.getTemplateStatus() == null) {
+    public SystemSmsTemplateRespDTO getSmsTemplate(String apiTemplateId) {
+        // 1. 执行请求，参考链接 https://api.aliyun.com/document/Dysmsapi/2017-05-25/QuerySmsTemplate
+        TreeMap<String, Object> queryParam = new TreeMap<>();
+        queryParam.put("TemplateCode", apiTemplateId);
+        JSONObject response = request("QuerySmsTemplate", queryParam);
+
+        // 2.1 请求失败
+        String code = response.getStr("Code");
+        if (ObjectUtil.notEqual(code, RESPONSE_CODE_SUCCESS)) {
+            log.error("[getSmsTemplate][模版编号({}) 响应不正确({})]", apiTemplateId, response);
             return null;
         }
-        return new SmsTemplateRespDTO().setId(response.getTemplateCode()).setContent(response.getTemplateContent())
-                .setAuditStatus(convertSmsTemplateAuditStatus(response.getTemplateStatus())).setAuditReason(response.getReason());
+        // 2.2 请求成功
+        return new SystemSmsTemplateRespDTO().setId(response.getStr("TemplateCode"))
+                .setContent(response.getStr("TemplateContent"))
+                .setAuditStatus(convertSmsTemplateAuditStatus(response.getInt("TemplateStatus")))
+                .setAuditReason(response.getStr("Reason"));
     }
 
-    /**
-     * 转化短信模板的审核状态
-     *
-     * @param templateStatus 短信模板审核状态
-     * @return 短信模板审核状态
-     */
     @VisibleForTesting
     Integer convertSmsTemplateAuditStatus(Integer templateStatus) {
         switch (templateStatus) {
             case 0:
-                return SmsTemplateAuditStatusEnum.CHECKING.getStatus();
+                return SystemSmsTemplateAuditStatusEnum.CHECKING.getStatus();
             case 1:
-                return SmsTemplateAuditStatusEnum.SUCCESS.getStatus();
+                return SystemSmsTemplateAuditStatusEnum.SUCCESS.getStatus();
             case 2:
-                return SmsTemplateAuditStatusEnum.FAIL.getStatus();
+                return SystemSmsTemplateAuditStatusEnum.FAIL.getStatus();
             default:
                 throw new IllegalArgumentException(String.format("未知审核状态(%d)", templateStatus));
         }
     }
 
     /**
-     * 短信接收状态
-     * 参见 <a href="https://help.aliyun.com/document_detail/101867.html">文档</a>
+     * 请求阿里云短信
+     *
+     * @param apiName     请求的 API 名称
+     * @param queryParams 请求参数
+     * @return 请求结果
+     * @see <a href="https://help.aliyun.com/zh/sdk/product-overview/v3-request-structure-and-signature">V3 版本请求体&签名机制</a>
      */
-    @Data
-    public static class SmsReceiveStatus {
+    private JSONObject request(String apiName, TreeMap<String, Object> queryParams) {
+        // 1. 请求参数
+        String queryString = queryParams.entrySet().stream().map(entry -> percentCode(entry.getKey()) + "=" + percentCode(String.valueOf(entry.getValue())))
+                .collect(Collectors.joining("&"));
 
-        /**
-         * 手机号
-         */
-        @JsonProperty("phone_number")
-        private String phoneNumber;
+        // 2. 请求 Body
+        // 短信 API 为 RPC 接口，query parameters 在 uri 中拼接，因此 request body 如果没有特殊要求，设置为空
+        String requestBody = "";
+        String hashedRequestPayload = DigestUtil.sha256Hex(requestBody);
 
-        /**
-         * 发送时间
-         */
-        @JsonProperty("send_time")
-        @JsonFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND, timezone = TIME_ZONE_DEFAULT)
-        private LocalDateTime sendTime;
+        // 3.1 请求 Header
+        TreeMap<String, String> headers = new TreeMap<>();
+        headers.put("host", HOST);
+        headers.put("x-acs-version", VERSION);
+        headers.put("x-acs-action", apiName);
+        headers.put("x-acs-date", FastDateFormat.getInstance("yyyy-MM-dd'T'HH:mm:ss'Z'", TimeZone.getTimeZone("GMT")).format(new Date()));
+        headers.put("x-acs-signature-nonce", IdUtil.randomUUID());
+        headers.put("x-acs-content-sha256", hashedRequestPayload);
 
-        /**
-         * 状态报告时间
-         */
-        @JsonProperty("report_time")
-        @JsonFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND, timezone = TIME_ZONE_DEFAULT)
-        private LocalDateTime reportTime;
+        // 3.2 构建签名 Header
+        // 构造请求头，多个规范化消息头，按照消息头名称（小写）的字符代码顺序以升序排列后拼接在一起
+        StringBuilder canonicalHeaders = new StringBuilder();
+        // 已签名消息头列表，多个请求头名称（小写）按首字母升序排列并以英文分号（;）分隔
+        StringBuilder signedHeadersBuilder = new StringBuilder();
+        headers.entrySet().stream().filter(entry -> entry.getKey().toLowerCase().startsWith("x-acs-")
+                        || "host".equalsIgnoreCase(entry.getKey()) || "content-type".equalsIgnoreCase(entry.getKey()))
+                .sorted(Map.Entry.comparingByKey()).forEach(entry -> {
+                    String lowerKey = entry.getKey().toLowerCase();
+                    canonicalHeaders.append(lowerKey).append(":").append(String.valueOf(entry.getValue()).trim()).append("\n");
+                    signedHeadersBuilder.append(lowerKey).append(";");
+                });
+        String signedHeaders = signedHeadersBuilder.substring(0, signedHeadersBuilder.length() - 1);
 
-        /**
-         * 是否接收成功
-         */
-        private Boolean success;
+        // 4. 构建 Authorization 签名
+        String canonicalRequest = "POST\n/\n" + queryString + "\n" + canonicalHeaders + "\n" + signedHeaders + "\n" + hashedRequestPayload;
+        String hashedCanonicalRequest = DigestUtil.sha256Hex(canonicalRequest);
+        String stringToSign = "ACS3-HMAC-SHA256" + "\n" + hashedCanonicalRequest;
+        // 计算签名
+        String signature = SecureUtil.hmacSha256(properties.getApiSecret()).digestHex(stringToSign);
+        headers.put("Authorization", "ACS3-HMAC-SHA256 Credential=" + properties.getApiKey() + ", SignedHeaders=" + signedHeaders + ", Signature=" + signature);
 
-        /**
-         * 状态报告说明
-         */
-        @JsonProperty("err_msg")
-        private String errMsg;
-
-        /**
-         * 状态报告编码
-         */
-        @JsonProperty("err_code")
-        private String errCode;
-
-        /**
-         * 发送序列号
-         */
-        @JsonProperty("biz_id")
-        private String bizId;
-
-        /**
-         * 用户序列号
-         * 这里我们传递的是 SysSmsLogDO 的日志编号
-         */
-        @JsonProperty("out_id")
-        private String outId;
-
-        /**
-         * 短信长度，例如说 1、2、3
-         * 140 字节算一条短信，短信长度超过 140 字节时会拆分成多条短信发送
-         */
-        @JsonProperty("sms_size")
-        private Integer smsSize;
+        // 5. 发起请求
+        String responseBody = HttpUtils.post(URL + "?" + queryString, headers, requestBody);
+        return JSONUtil.parseObj(responseBody);
     }
 }
