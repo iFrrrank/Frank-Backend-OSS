@@ -2,7 +2,7 @@ package com.frank.cloud.module.bpm.framework.listener;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.module.bpm.framework.flowable.core.candidate.BpmTaskCandidateInvoker;
-import com.frank.cloud.module.bpm.service.ProcessInstanceCopyService;
+import com.frank.cloud.module.bpm.service.BpmProcessInstanceCopyService;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
@@ -24,7 +24,7 @@ public class BpmCopyTaskDelegate implements JavaDelegate {
     private BpmTaskCandidateInvoker taskCandidateInvoker;
 
     @Resource
-    private ProcessInstanceCopyService processInstanceCopyService;
+    private BpmProcessInstanceCopyService processInstanceCopyService;
 
     @Override
     public void execute(DelegateExecution execution) {

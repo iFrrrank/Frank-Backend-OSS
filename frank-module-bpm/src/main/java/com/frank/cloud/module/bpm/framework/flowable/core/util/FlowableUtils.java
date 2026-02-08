@@ -5,8 +5,8 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.core.KeyValue;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
-import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
-import com.frank.cloud.module.bpm.entity.vo.FormFieldVO;
+import com.frank.cloud.module.bpm.entity.BpmProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.vo.BpmFormFieldVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVariableConstants;
 import com.frank.cloud.module.enums.BpmModelFormTypeEnum;
 import org.flowable.common.engine.api.delegate.Expression;
@@ -203,16 +203,16 @@ public class FlowableUtils {
      * @param processVariables      流程实例的 variables
      * @return 摘要
      */
-    public static List<KeyValue<String, String>> getSummary(ProcessDefinitionInfoDO processDefinitionInfo, Map<String, Object> processVariables) {
+    public static List<KeyValue<String, String>> getSummary(BpmProcessDefinitionInfoDO processDefinitionInfo, Map<String, Object> processVariables) {
         // 只有流程表单才会显示摘要！
         if (ObjectUtil.isNull(processDefinitionInfo) || !BpmModelFormTypeEnum.NORMAL.getType().equals(processDefinitionInfo.getFormType())) {
             return null;
         }
 
         // 解析表单配置
-        Map<String, FormFieldVO> formFieldsMap = new HashMap<>();
+        Map<String, BpmFormFieldVO> formFieldsMap = new HashMap<>();
         processDefinitionInfo.getFormFields().forEach(formFieldStr -> {
-            FormFieldVO formField = JsonUtils.parseObject(formFieldStr, FormFieldVO.class);
+            BpmFormFieldVO formField = JsonUtils.parseObject(formFieldStr, BpmFormFieldVO.class);
             if (formField != null) {
                 formFieldsMap.put(formField.getField(), formField);
             }
@@ -221,7 +221,7 @@ public class FlowableUtils {
         // 情况一：当自定义了摘要
         if (ObjectUtil.isNotNull(processDefinitionInfo.getSummarySetting()) && Boolean.TRUE.equals(processDefinitionInfo.getSummarySetting().getEnable())) {
             return convertList(processDefinitionInfo.getSummarySetting().getSummary(), item -> {
-                FormFieldVO formField = formFieldsMap.get(item);
+                BpmFormFieldVO formField = formFieldsMap.get(item);
                 if (formField != null) {
                     return new KeyValue<String, String>(formField.getTitle(), processVariables.getOrDefault(item, "").toString());
                 }
@@ -304,7 +304,7 @@ public class FlowableUtils {
         if (processEngineConfiguration != null) {
             return getExpressionValue(variableContainer, expressionString, processEngineConfiguration);
         }
-        // 如果 ProcessEngineConfigurationImpl 获取不到，则需要通过 ManagementService 来获取
+        // 如果 ProcessEngineConfigurationImpl 获取不到，则需要通过 BpmManagementService 来获取
         ManagementService managementService = SpringUtil.getBean(ManagementService.class);
         assert managementService != null;
         return managementService.executeCommand(context -> getExpressionValue(variableContainer, expressionString, CommandContextUtil.getProcessEngineConfiguration()));

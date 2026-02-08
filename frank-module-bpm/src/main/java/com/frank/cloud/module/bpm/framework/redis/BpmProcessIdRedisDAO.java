@@ -2,7 +2,7 @@ package com.frank.cloud.module.bpm.framework.redis;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.StrUtil;
-import com.frank.cloud.module.bpm.entity.vo.ModelMetaInfoVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmModelMetaInfoVO;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -28,7 +28,7 @@ public class BpmProcessIdRedisDAO {
      * @param processIdRule 规则
      * @return 序号
      */
-    public String generate(ModelMetaInfoVO.ProcessIdRule processIdRule) {
+    public String generate(BpmModelMetaInfoVO.ProcessIdRule processIdRule) {
         // 生成日期前缀
         String infix = "";
         switch (processIdRule.getInfix()) {

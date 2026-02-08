@@ -13,7 +13,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmTaskCandidateStrategyEnum;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.FlowableUtils;
-import com.frank.cloud.module.bpm.service.ProcessInstanceService;
+import com.frank.cloud.module.bpm.service.BpmProcessInstanceService;
 import com.frank.cloud.module.enums.BpmUserTaskApproveTypeEnum;
 import com.frank.cloud.module.enums.BpmUserTaskAssignStartUserHandlerTypeEnum;
 import com.google.common.annotations.VisibleForTesting;
@@ -117,7 +117,7 @@ public class BpmTaskCandidateInvoker {
             }
 
             // 3. 移除发起人的用户
-            ProcessInstance processInstance = SpringUtil.getBean(ProcessInstanceService.class).getProcessInstance(execution.getProcessInstanceId());
+            ProcessInstance processInstance = SpringUtil.getBean(BpmProcessInstanceService.class).getProcessInstance(execution.getProcessInstanceId());
             Assert.notNull(processInstance, "流程实例({})不存在", execution.getProcessInstanceId());
             removeStartUserIfSkip(userIds, flowElement, Long.valueOf(processInstance.getStartUserId()));
             return userIds;

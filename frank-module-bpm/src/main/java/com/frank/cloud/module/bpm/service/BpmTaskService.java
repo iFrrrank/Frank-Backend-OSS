@@ -2,16 +2,16 @@ package com.frank.cloud.module.bpm.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
-import com.frank.cloud.module.bpm.entity.vo.TaskApproveReqVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskCopyReqVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskDelegateReqVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskPageReqVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskRejectReqVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskReturnReqVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskSignCreateReqVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskSignDeleteReqVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskTransferReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskApproveReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskCopyReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskDelegateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskPageReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskRejectReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskRespVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskReturnReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskSignCreateReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskSignDeleteReqVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskTransferReqVO;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.task.api.Task;
@@ -77,7 +77,7 @@ public interface BpmTaskService {
      * @param processInstanceId 流程实例 Id
      * @return 待办任务
      */
-    TaskRespVO getTodoTask(Long userId, String taskId, String processInstanceId);
+    BpmTaskRespVO getTodoTask(Long userId, String taskId, String processInstanceId);
 
     /**
      * 获取指定任务的子任务列表（多层）
@@ -127,7 +127,7 @@ public interface BpmTaskService {
      * @param userId 用户 Id
      * @param reqVO  拒绝流程任务请求
      */
-    void rejectTask(Long userId, @Valid TaskRejectReqVO reqVO);
+    void rejectTask(Long userId, @Valid BpmTaskRejectReqVO reqVO);
 
     /**
      * 校验流程任务是否存在，并且是否是分配给自己的任务
@@ -143,7 +143,7 @@ public interface BpmTaskService {
      * @param userId 用户 Id
      * @param reqVO  退回的任务 Key 和当前所在的任务 Id
      */
-    void returnTask(Long userId, TaskReturnReqVO reqVO);
+    void returnTask(Long userId, BpmTaskReturnReqVO reqVO);
 
     /**
      * 获取指定流程实例的已完成的流程任务列表，不包含取消状态
@@ -160,7 +160,7 @@ public interface BpmTaskService {
      * @param pageReqVO 待办任务分页请求
      * @return 待办任务分页列表
      */
-    PageResult<Task> getTaskTodoPage(Long userId, TaskPageReqVO pageReqVO);
+    PageResult<Task> getTaskTodoPage(Long userId, BpmTaskPageReqVO pageReqVO);
 
     /**
      * 获取 Done 已办任务分页列表
@@ -169,7 +169,7 @@ public interface BpmTaskService {
      * @param pageVO 已办任务分页列请求
      * @return 已办任务分页列表
      */
-    PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, @Valid TaskPageReqVO pageVO);
+    PageResult<HistoricTaskInstance> getTaskDonePage(Long userId, @Valid BpmTaskPageReqVO pageVO);
 
     /**
      * 获取全部任务分页列表
@@ -178,7 +178,7 @@ public interface BpmTaskService {
      * @param pageReqVO 全部任务分页请求
      * @return 全部任务分页列表
      */
-    PageResult<HistoricTaskInstance> getTaskPage(Long userId, TaskPageReqVO pageReqVO);
+    PageResult<HistoricTaskInstance> getTaskPage(Long userId, BpmTaskPageReqVO pageReqVO);
 
     /**
      * 审批通过流程任务
@@ -186,7 +186,7 @@ public interface BpmTaskService {
      * @param userId 用户 Id
      * @param reqVO  流程任务请求
      */
-    void approveTask(Long userId, @Valid TaskApproveReqVO reqVO);
+    void approveTask(Long userId, @Valid BpmTaskApproveReqVO reqVO);
 
     /**
      * 获取指定任务的子任务列表
@@ -210,7 +210,7 @@ public interface BpmTaskService {
      * @param userId 用户 Id
      * @param reqVO  委派任务请求
      */
-    void delegateTask(Long userId, @Valid TaskDelegateReqVO reqVO);
+    void delegateTask(Long userId, @Valid BpmTaskDelegateReqVO reqVO);
 
     /**
      * 转派任务：将流程任务分配给指定用户
@@ -218,7 +218,7 @@ public interface BpmTaskService {
      * @param userId 用户 Id
      * @param reqVO  分配请求
      */
-    void transferTask(Long userId, @Valid TaskTransferReqVO reqVO);
+    void transferTask(Long userId, @Valid BpmTaskTransferReqVO reqVO);
 
     /**
      * 任务加签
@@ -226,7 +226,7 @@ public interface BpmTaskService {
      * @param userId 用户 Id
      * @param reqVO  任务加签请求
      */
-    void createSignTask(Long userId, @Valid TaskSignCreateReqVO reqVO);
+    void createSignTask(Long userId, @Valid BpmTaskSignCreateReqVO reqVO);
 
     /**
      * 任务减签
@@ -234,7 +234,7 @@ public interface BpmTaskService {
      * @param userId 用户 Id
      * @param reqVO  任务减签是否成功
      */
-    void deleteSignTask(Long userId, @Valid TaskSignDeleteReqVO reqVO);
+    void deleteSignTask(Long userId, @Valid BpmTaskSignDeleteReqVO reqVO);
 
     /**
      * 抄送任务
@@ -242,7 +242,7 @@ public interface BpmTaskService {
      * @param userId 用户 Id
      * @param reqVO  抄送任务请求
      */
-    void copyTask(Long userId, @Valid TaskCopyReqVO reqVO);
+    void copyTask(Long userId, @Valid BpmTaskCopyReqVO reqVO);
 
     /**
      * 撤回任务

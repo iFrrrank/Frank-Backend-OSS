@@ -11,8 +11,8 @@ import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.common.util.number.NumberUtils;
 import com.frank.cloud.framework.common.util.string.StrUtils;
-import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
-import com.frank.cloud.module.bpm.entity.vo.TaskRespVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmSimpleModelNodeVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmTaskRespVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants;
 import com.frank.cloud.module.enums.BpmChildProcessMultiInstanceSourceTypeEnum;
 import com.frank.cloud.module.enums.BpmTriggerTypeEnum;
@@ -214,7 +214,7 @@ public class BpmnModelUtils {
      * @param rejectHandler 任务拒绝处理
      * @param userTask      任务节点
      */
-    public static void addTaskRejectElements(SimpleModelNodeVO.RejectHandler rejectHandler, UserTask userTask) {
+    public static void addTaskRejectElements(BpmSimpleModelNodeVO.RejectHandler rejectHandler, UserTask userTask) {
         if (rejectHandler == null) {
             return;
         }
@@ -264,7 +264,7 @@ public class BpmnModelUtils {
      * @param userTask     任务节点
      * @see BpmUserTaskAssignEmptyHandlerTypeEnum
      */
-    public static void addAssignEmptyHandlerType(SimpleModelNodeVO.AssignEmptyHandler emptyHandler, UserTask userTask) {
+    public static void addAssignEmptyHandlerType(BpmSimpleModelNodeVO.AssignEmptyHandler emptyHandler, UserTask userTask) {
         if (emptyHandler == null) {
             return;
         }
@@ -347,7 +347,7 @@ public class BpmnModelUtils {
     /**
      * 给节点添加操作按钮设置元素
      */
-    public static void addButtonsSetting(List<SimpleModelNodeVO.OperationButtonSetting> buttonsSetting, UserTask userTask) {
+    public static void addButtonsSetting(List<BpmSimpleModelNodeVO.OperationButtonSetting> buttonsSetting, UserTask userTask) {
         if (CollUtil.isNotEmpty(buttonsSetting)) {
             List<Map<String, String>> list = CollectionUtils.convertList(buttonsSetting, item -> {
                 Map<String, String> settingMap = Maps.newHashMapWithExpectedSize(3);
@@ -367,7 +367,7 @@ public class BpmnModelUtils {
      * @param flowElementId 元素 ID
      * @return 操作按钮设置
      */
-    public static Map<Integer, TaskRespVO.OperationButtonSetting> parseButtonsSetting(BpmnModel bpmnModel, String flowElementId) {
+    public static Map<Integer, BpmTaskRespVO.OperationButtonSetting> parseButtonsSetting(BpmnModel bpmnModel, String flowElementId) {
         FlowElement flowElement = getFlowElementById(bpmnModel, flowElementId);
         if (flowElement == null) {
             return null;
@@ -376,13 +376,13 @@ public class BpmnModelUtils {
         if (CollUtil.isEmpty(extensionElements)) {
             return null;
         }
-        Map<Integer, TaskRespVO.OperationButtonSetting> buttonSettings = Maps.newHashMapWithExpectedSize(extensionElements.size());
+        Map<Integer, BpmTaskRespVO.OperationButtonSetting> buttonSettings = Maps.newHashMapWithExpectedSize(extensionElements.size());
         extensionElements.forEach(element -> {
             String id = element.getAttributeValue(null, BUTTON_SETTING_ELEMENT_ID_ATTRIBUTE);
             String displayName = element.getAttributeValue(null, BUTTON_SETTING_ELEMENT_DISPLAY_NAME_ATTRIBUTE);
             String enable = element.getAttributeValue(null, BUTTON_SETTING_ELEMENT_ENABLE_ATTRIBUTE);
             if (StrUtil.isNotEmpty(id)) {
-                TaskRespVO.OperationButtonSetting setting = new TaskRespVO.OperationButtonSetting();
+                BpmTaskRespVO.OperationButtonSetting setting = new BpmTaskRespVO.OperationButtonSetting();
                 buttonSettings.put(Integer.valueOf(id), setting.setDisplayName(displayName).setEnable(Boolean.parseBoolean(enable)));
             }
         });
@@ -436,17 +436,17 @@ public class BpmnModelUtils {
         return Convert.toBool(extensionElements.get(0).getElementText(), false);
     }
 
-    public static void addListenerConfig(FlowableListener flowableListener, SimpleModelNodeVO.ListenerHandler handler) {
+    public static void addListenerConfig(FlowableListener flowableListener, BpmSimpleModelNodeVO.ListenerHandler handler) {
         FieldExtension fieldExtension = new FieldExtension();
         fieldExtension.setFieldName("listenerConfig");
         fieldExtension.setStringValue(JsonUtils.toJsonString(handler));
         flowableListener.getFieldExtensions().add(fieldExtension);
     }
 
-    public static SimpleModelNodeVO.ListenerHandler parseListenerConfig(FixedValue fixedValue) {
+    public static BpmSimpleModelNodeVO.ListenerHandler parseListenerConfig(FixedValue fixedValue) {
         String expressionText = fixedValue.getExpressionText();
         Assert.notNull(expressionText, "监听器扩展字段({})不能为空", expressionText);
-        return JsonUtils.parseObject(expressionText, SimpleModelNodeVO.ListenerHandler.class);
+        return JsonUtils.parseObject(expressionText, BpmSimpleModelNodeVO.ListenerHandler.class);
     }
 
     public static BpmTriggerTypeEnum parserTriggerType(FlowElement flowElement) {

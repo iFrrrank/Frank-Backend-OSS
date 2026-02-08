@@ -4,11 +4,11 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
-import com.frank.cloud.module.bpm.entity.ProcessDefinitionInfoDO;
-import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
+import com.frank.cloud.module.bpm.entity.BpmProcessDefinitionInfoDO;
+import com.frank.cloud.module.bpm.entity.vo.BpmSimpleModelNodeVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.FlowableUtils;
-import com.frank.cloud.module.bpm.service.ProcessDefinitionService;
-import com.frank.cloud.module.bpm.service.ProcessInstanceService;
+import com.frank.cloud.module.bpm.service.BpmProcessDefinitionService;
+import com.frank.cloud.module.bpm.service.BpmProcessInstanceService;
 import com.frank.cloud.module.enums.BpmChildProcessStartUserEmptyTypeEnum;
 import com.frank.cloud.module.enums.BpmChildProcessStartUserTypeEnum;
 import lombok.Setter;
@@ -35,16 +35,16 @@ public class BpmCallActivityListener implements ExecutionListener {
     private FixedValue listenerConfig;
 
     @Resource
-    private ProcessDefinitionService processDefinitionService;
+    private BpmProcessDefinitionService processDefinitionService;
 
     @Resource
-    private ProcessInstanceService processInstanceService;
+    private BpmProcessInstanceService processInstanceService;
 
     @Override
     public void notify(DelegateExecution execution) {
         String expressionText = listenerConfig.getExpressionText();
         Assert.notNull(expressionText, "监听器扩展字段({})不能为空", expressionText);
-        SimpleModelNodeVO.ChildProcessSetting.StartUserSetting startUserSetting = JsonUtils.parseObject(expressionText, SimpleModelNodeVO.ChildProcessSetting.StartUserSetting.class);
+        BpmSimpleModelNodeVO.ChildProcessSetting.StartUserSetting startUserSetting = JsonUtils.parseObject(expressionText, BpmSimpleModelNodeVO.ChildProcessSetting.StartUserSetting.class);
         ProcessInstance processInstance = processInstanceService.getProcessInstance(execution.getRootProcessInstanceId());
 
         // 1. 当发起人来源为主流程发起人时，并兜底 startUserSetting 为空时
@@ -65,14 +65,14 @@ public class BpmCallActivityListener implements ExecutionListener {
                 }
                 // 2.1.2 来自子流程管理员
                 if (startUserSetting.getEmptyType().equals(BpmChildProcessStartUserEmptyTypeEnum.CHILD_PROCESS_ADMIN.getType())) {
-                    ProcessDefinitionInfoDO processDefinition = processDefinitionService.getProcessDefinitionInfo(execution.getProcessDefinitionId());
+                    BpmProcessDefinitionInfoDO processDefinition = processDefinitionService.getProcessDefinitionInfo(execution.getProcessDefinitionId());
                     List<Long> managerUserIds = processDefinition.getManagerUserIds();
                     FlowableUtils.setAuthenticatedUserId(managerUserIds.get(0));
                     return;
                 }
                 // 2.1.3 来自主流程管理员
                 if (startUserSetting.getEmptyType().equals(BpmChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_ADMIN.getType())) {
-                    ProcessDefinitionInfoDO processDefinition = processDefinitionService.getProcessDefinitionInfo(processInstance.getProcessDefinitionId());
+                    BpmProcessDefinitionInfoDO processDefinition = processDefinitionService.getProcessDefinitionInfo(processInstance.getProcessDefinitionId());
                     List<Long> managerUserIds = processDefinition.getManagerUserIds();
                     FlowableUtils.setAuthenticatedUserId(managerUserIds.get(0));
                     return;

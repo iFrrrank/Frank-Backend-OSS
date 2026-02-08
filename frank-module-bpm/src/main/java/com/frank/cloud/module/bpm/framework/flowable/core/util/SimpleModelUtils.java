@@ -11,8 +11,8 @@ import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
-import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
-import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO.ConditionGroups;
+import com.frank.cloud.module.bpm.entity.vo.BpmSimpleModelNodeVO;
+import com.frank.cloud.module.bpm.entity.vo.BpmSimpleModelNodeVO.ConditionGroups;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmTaskCandidateStrategyEnum;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVariableConstants;
 import com.frank.cloud.module.bpm.framework.listener.BpmCallActivityListener;
@@ -87,18 +87,18 @@ import static java.util.Arrays.asList;
 
 /**
  * 仿钉钉/飞书的模型相关的工具方法
- * 1. 核心的逻辑实现，可见 {@link #buildBpmnModel(String, String, SimpleModelNodeVO)} 方法
- * 2. 所有的 SimpleModelNodeVO 转换成 BPMN FlowNode 元素，可见 {@link NodeConvert} 实现类
+ * 1. 核心的逻辑实现，可见 {@link #buildBpmnModel(String, String, BpmSimpleModelNodeVO)} 方法
+ * 2. 所有的 BpmSimpleModelNodeVO 转换成 BPMN FlowNode 元素，可见 {@link BpmNodeConvert} 实现类
  */
 public class SimpleModelUtils {
 
-    private static final Map<BpmSimpleModelNodeTypeEnum, NodeConvert> NODE_CONVERTS = MapUtil.newHashMap();
+    private static final Map<BpmSimpleModelNodeTypeEnum, BpmNodeConvert> NODE_CONVERTS = MapUtil.newHashMap();
 
     static {
-        List<NodeConvert> converts = asList(new StartNodeConvert(), new EndNodeConvert(),
-                new StartUserNodeConvert(), new ApproveNodeConvert(), new CopyNodeConvert(), new TransactorNodeConvert(),
-                new DelayTimerNodeConvert(), new TriggerNodeConvert(), new ChildProcessConvert(),
-                new ConditionBranchNodeConvert(), new ParallelBranchNodeConvert(), new InclusiveBranchNodeConvert(), new RouteBranchNodeConvert());
+        List<BpmNodeConvert> converts = asList(new BpmStartNodeConvert(), new BpmEndNodeConvert(),
+                new BpmStartUserNodeConvert(), new BpmApproveNodeConvert(), new BpmCopyNodeConvert(), new BpmTransactorNodeConvert(),
+                new BpmDelayTimerNodeConvert(), new BpmTriggerNodeConvert(), new BpmChildProcessConvert(),
+                new BpmConditionBranchNodeConvert(), new BpmParallelBranchNodeConvert(), new BpmInclusiveBranchNodeConvert(), new BpmRouteBranchNodeConvert());
         converts.forEach(convert -> NODE_CONVERTS.put(convert.getType(), convert));
     }
 
@@ -106,7 +106,7 @@ public class SimpleModelUtils {
      * 仿钉钉流程设计模型数据结构（json）转换成 Bpmn Model
      * 整体逻辑如下：
      * 1. 创建：BpmnModel、Process 对象
-     * 2. 转换：将 SimpleModelNodeVO 转换成 BPMN FlowNode 元素
+     * 2. 转换：将 BpmSimpleModelNodeVO 转换成 BPMN FlowNode 元素
      * 3. 连接：构建并添加节点之间的连线 Sequence Flow
      *
      * @param processId       流程标识
@@ -114,7 +114,7 @@ public class SimpleModelUtils {
      * @param simpleModelNode 仿钉钉流程设计模型数据结构
      * @return Bpmn Model
      */
-    public static BpmnModel buildBpmnModel(String processId, String processName, SimpleModelNodeVO simpleModelNode) {
+    public static BpmnModel buildBpmnModel(String processId, String processName, BpmSimpleModelNodeVO simpleModelNode) {
         // 1. 创建 BpmnModel
         BpmnModel bpmnModel = new BpmnModel();
         // 设置命名空间。不加这个，解析 Message 会报 NPE 异常
@@ -128,7 +128,7 @@ public class SimpleModelUtils {
 
         // 2.1 创建 StartNode 节点
         // 原因是：目前前端的第一个节点是“发起人节点”，所以这里构建一个 StartNode，用于创建 Bpmn 的 StartEvent 节点
-        SimpleModelNodeVO startNode = buildStartNode();
+        BpmSimpleModelNodeVO startNode = buildStartNode();
         startNode.setChildNode(simpleModelNode);
         // 2.2 将前端传递的 simpleModelNode 数据结构（json），转换成从 BPMN FlowNode 元素，并添加到 Main Process 中
         traverseNodeToBuildFlowNode(startNode, process);
@@ -142,8 +142,8 @@ public class SimpleModelUtils {
         return bpmnModel;
     }
 
-    private static SimpleModelNodeVO buildStartNode() {
-        return new SimpleModelNodeVO().setId(START_EVENT_NODE_ID).setName(BpmSimpleModelNodeTypeEnum.START_NODE.getName()).setType(BpmSimpleModelNodeTypeEnum.START_NODE.getType());
+    private static BpmSimpleModelNodeVO buildStartNode() {
+        return new BpmSimpleModelNodeVO().setId(START_EVENT_NODE_ID).setName(BpmSimpleModelNodeTypeEnum.START_NODE.getName()).setType(BpmSimpleModelNodeTypeEnum.START_NODE.getType());
     }
 
     /**
@@ -152,7 +152,7 @@ public class SimpleModelUtils {
      * @param node    SIMPLE 节点
      * @param process BPMN 流程
      */
-    private static void traverseNodeToBuildFlowNode(SimpleModelNodeVO node, Process process) {
+    private static void traverseNodeToBuildFlowNode(BpmSimpleModelNodeVO node, Process process) {
         // 1. 判断是否有效节点
         if (!isValidNode(node)) {
             return;
@@ -161,7 +161,7 @@ public class SimpleModelUtils {
         Assert.notNull(nodeType, "模型节点类型({})不支持", node.getType());
 
         // 2. 处理当前节点
-        NodeConvert nodeConvert = NODE_CONVERTS.get(nodeType);
+        BpmNodeConvert nodeConvert = NODE_CONVERTS.get(nodeType);
         Assert.notNull(nodeConvert, "模型节点类型的转换器({})不存在", node.getType());
         List<? extends FlowElement> flowElements = nodeConvert.convertList(node);
         flowElements.forEach(process::addFlowElement);
@@ -183,7 +183,7 @@ public class SimpleModelUtils {
      * @param node         当前节点
      * @param targetNodeId 目标节点 Id
      */
-    private static void traverseNodeToBuildSequenceFlow(Process process, SimpleModelNodeVO node, String targetNodeId) {
+    private static void traverseNodeToBuildSequenceFlow(Process process, BpmSimpleModelNodeVO node, String targetNodeId) {
         // 1.1 无效节点返回
         if (!isValidNode(node)) {
             return;
@@ -211,8 +211,8 @@ public class SimpleModelUtils {
      * @param node         当前节点
      * @param targetNodeId 目标节点 Id
      */
-    private static void traverseNormalNodeToBuildSequenceFlow(Process process, SimpleModelNodeVO node, String targetNodeId) {
-        SimpleModelNodeVO childNode = node.getChildNode();
+    private static void traverseNormalNodeToBuildSequenceFlow(Process process, BpmSimpleModelNodeVO node, String targetNodeId) {
+        BpmSimpleModelNodeVO childNode = node.getChildNode();
         boolean isChildNodeValid = isValidNode(childNode);
         // 情况一：有“子”节点，则建立连线
         // 情况二：没有“子节点”，则直接跟 targetNodeId 建立连线。例如说，结束节点、条件分支（分支节点的孩子节点或聚合节点）的最后一个节点
@@ -254,10 +254,10 @@ public class SimpleModelUtils {
      * @param node         当前节点
      * @param targetNodeId 目标节点 Id
      */
-    private static void traverseBranchNodeToBuildSequenceFlow(Process process, SimpleModelNodeVO node, String targetNodeId) {
+    private static void traverseBranchNodeToBuildSequenceFlow(Process process, BpmSimpleModelNodeVO node, String targetNodeId) {
         BpmSimpleModelNodeTypeEnum nodeType = BpmSimpleModelNodeTypeEnum.valueOf(node.getType());
-        SimpleModelNodeVO childNode = node.getChildNode();
-        List<SimpleModelNodeVO> conditionNodes = node.getConditionNodes();
+        BpmSimpleModelNodeVO childNode = node.getChildNode();
+        List<BpmSimpleModelNodeVO> conditionNodes = node.getConditionNodes();
         Assert.notEmpty(conditionNodes, "分支节点的条件节点不能为空");
         // 分支终点节点 Id
         String branchEndNodeId = null;
@@ -273,25 +273,25 @@ public class SimpleModelUtils {
         // 3. 遍历分支节点
         if (nodeType == BpmSimpleModelNodeTypeEnum.ROUTER_BRANCH_NODE) {
             // 路由分支遍历
-            for (SimpleModelNodeVO.RouterSetting router : node.getRouterGroups()) {
-                SequenceFlow sequenceFlow = RouteBranchNodeConvert.buildSequenceFlow(node.getId(), router);
+            for (BpmSimpleModelNodeVO.RouterSetting router : node.getRouterGroups()) {
+                SequenceFlow sequenceFlow = BpmRouteBranchNodeConvert.buildSequenceFlow(node.getId(), router);
                 process.addFlowElement(sequenceFlow);
             }
         } else {
             // 下面的注释，以如下情况举例子。分支 1：A->B->C->D->E，分支 2：A->D->E。其中，A 为分支节点, D 为 A 孩子节点
-            for (SimpleModelNodeVO item : conditionNodes) {
+            for (BpmSimpleModelNodeVO item : conditionNodes) {
                 Assert.isTrue(Objects.equals(item.getType(), BpmSimpleModelNodeTypeEnum.CONDITION_NODE.getType()), "条件节点类型({})不符合", item.getType());
-                SimpleModelNodeVO conditionChildNode = item.getChildNode();
+                BpmSimpleModelNodeVO conditionChildNode = item.getChildNode();
                 // 3.1 分支有后续节点。即分支 1: A->B->C->D 的情况
                 if (isValidNode(conditionChildNode)) {
                     // 3.1.1 建立与后续的节点的连线。例如说，建立 A->B 的连线
-                    SequenceFlow sequenceFlow = ConditionNodeConvert.buildSequenceFlow(node.getId(), conditionChildNode.getId(), nodeType, item);
+                    SequenceFlow sequenceFlow = BpmConditionNodeConvert.buildSequenceFlow(node.getId(), conditionChildNode.getId(), nodeType, item);
                     process.addFlowElement(sequenceFlow);
                     // 3.1.2 递归调用后续节点连线。例如说，建立 B->C->D 的连线
                     traverseNodeToBuildSequenceFlow(process, conditionChildNode, branchEndNodeId);
                 } else {
                     // 3.2 分支没有后续节点。例如说，建立 A->D 的连线
-                    SequenceFlow sequenceFlow = ConditionNodeConvert.buildSequenceFlow(node.getId(), branchEndNodeId, nodeType, item);
+                    SequenceFlow sequenceFlow = BpmConditionNodeConvert.buildSequenceFlow(node.getId(), branchEndNodeId, nodeType, item);
                     process.addFlowElement(sequenceFlow);
                 }
             }
@@ -332,25 +332,25 @@ public class SimpleModelUtils {
         return sequenceFlow;
     }
 
-    public static boolean isValidNode(SimpleModelNodeVO node) {
+    public static boolean isValidNode(BpmSimpleModelNodeVO node) {
         return node != null && node.getId() != null;
     }
 
-    public static boolean isSequentialApproveNode(SimpleModelNodeVO node) {
+    public static boolean isSequentialApproveNode(BpmSimpleModelNodeVO node) {
         return BpmSimpleModelNodeTypeEnum.APPROVE_NODE.getType().equals(node.getType()) && BpmUserTaskApproveMethodEnum.SEQUENTIAL.getMethod().equals(node.getApproveMethod());
     }
 
     /**
      * 构造条件表达式
      */
-    public static String buildConditionExpression(SimpleModelNodeVO.ConditionSetting conditionSetting) {
+    public static String buildConditionExpression(BpmSimpleModelNodeVO.ConditionSetting conditionSetting) {
         if (conditionSetting == null) {
             return null;
         }
         return buildConditionExpression(conditionSetting.getConditionType(), conditionSetting.getConditionExpression(), conditionSetting.getConditionGroups());
     }
 
-    public static String buildConditionExpression(SimpleModelNodeVO.RouterSetting routerSetting) {
+    public static String buildConditionExpression(BpmSimpleModelNodeVO.RouterSetting routerSetting) {
         return buildConditionExpression(routerSetting.getConditionType(), routerSetting.getConditionExpression(), routerSetting.getConditionGroups());
     }
 
@@ -412,15 +412,15 @@ public class SimpleModelUtils {
         return boundaryEvent;
     }
 
-    public static List<SimpleModelNodeVO> simulateProcess(SimpleModelNodeVO rootNode, Map<String, Object> variables) {
-        List<SimpleModelNodeVO> resultNodes = new ArrayList<>();
+    public static List<BpmSimpleModelNodeVO> simulateProcess(BpmSimpleModelNodeVO rootNode, Map<String, Object> variables) {
+        List<BpmSimpleModelNodeVO> resultNodes = new ArrayList<>();
 
         // 从头开始遍历
         simulateNextNode(rootNode, variables, resultNodes);
         return resultNodes;
     }
 
-    private static void simulateNextNode(SimpleModelNodeVO currentNode, Map<String, Object> variables, List<SimpleModelNodeVO> resultNodes) {
+    private static void simulateNextNode(BpmSimpleModelNodeVO currentNode, Map<String, Object> variables, List<BpmSimpleModelNodeVO> resultNodes) {
         // 如果不合法（包括为空），则直接结束
         if (!isValidNode(currentNode)) {
             return;
@@ -438,35 +438,35 @@ public class SimpleModelUtils {
 
         // 情况：CONDITION_BRANCH_NODE 排它，只有一个满足条件的。如果没有，就走默认的
         if (nodeType == BpmSimpleModelNodeTypeEnum.CONDITION_BRANCH_NODE) {
-            // 查找满足条件的 SimpleModelNodeVO 节点
-            SimpleModelNodeVO matchConditionNode = CollUtil.findOne(currentNode.getConditionNodes(),
+            // 查找满足条件的 BpmSimpleModelNodeVO 节点
+            BpmSimpleModelNodeVO matchConditionNode = CollUtil.findOne(currentNode.getConditionNodes(),
                     conditionNode -> !BooleanUtil.isTrue(conditionNode.getConditionSetting().getDefaultFlow())
                             && evalConditionExpress(variables, conditionNode.getConditionSetting()));
             if (matchConditionNode == null) {
                 matchConditionNode = CollUtil.findOne(currentNode.getConditionNodes(), conditionNode -> BooleanUtil.isTrue(conditionNode.getConditionSetting().getDefaultFlow()));
             }
             Assert.notNull(matchConditionNode, "找不到条件节点({})", currentNode);
-            // 遍历满足条件的 SimpleModelNodeVO 节点
+            // 遍历满足条件的 BpmSimpleModelNodeVO 节点
             simulateNextNode(matchConditionNode.getChildNode(), variables, resultNodes);
         }
 
         // 情况：INCLUSIVE_BRANCH_NODE 包容，多个满足条件的。如果没有，就走默认的
         if (nodeType == BpmSimpleModelNodeTypeEnum.INCLUSIVE_BRANCH_NODE) {
-            // 查找满足条件的 SimpleModelNodeVO 节点
-            Collection<SimpleModelNodeVO> matchConditionNodes = CollUtil.filterNew(currentNode.getConditionNodes(),
+            // 查找满足条件的 BpmSimpleModelNodeVO 节点
+            Collection<BpmSimpleModelNodeVO> matchConditionNodes = CollUtil.filterNew(currentNode.getConditionNodes(),
                     conditionNode -> !BooleanUtil.isTrue(conditionNode.getConditionSetting().getDefaultFlow())
                             && evalConditionExpress(variables, conditionNode.getConditionSetting()));
             if (CollUtil.isEmpty(matchConditionNodes)) {
                 matchConditionNodes = CollUtil.filterNew(currentNode.getConditionNodes(), conditionNode -> BooleanUtil.isTrue(conditionNode.getConditionSetting().getDefaultFlow()));
             }
             Assert.isTrue(!matchConditionNodes.isEmpty(), "找不到条件节点({})", currentNode);
-            // 遍历满足条件的 SimpleModelNodeVO 节点
+            // 遍历满足条件的 BpmSimpleModelNodeVO 节点
             matchConditionNodes.forEach(matchConditionNode -> simulateNextNode(matchConditionNode.getChildNode(), variables, resultNodes));
         }
 
         // 情况：PARALLEL_BRANCH_NODE 并行，都满足，都走
         if (nodeType == BpmSimpleModelNodeTypeEnum.PARALLEL_BRANCH_NODE) {
-            // 遍历所有 SimpleModelNodeVO 节点
+            // 遍历所有 BpmSimpleModelNodeVO 节点
             currentNode.getConditionNodes().forEach(matchConditionNode -> simulateNextNode(matchConditionNode.getChildNode(), variables, resultNodes));
         }
 
@@ -477,34 +477,34 @@ public class SimpleModelUtils {
     /**
      * 根据跳过表达式，判断是否跳过此节点
      */
-    public static boolean isSkipNode(SimpleModelNodeVO currentNode, Map<String, Object> variables) {
+    public static boolean isSkipNode(BpmSimpleModelNodeVO currentNode, Map<String, Object> variables) {
         if (StrUtil.isEmpty(currentNode.getSkipExpression())) {
             return false;
         }
         return BpmnModelUtils.evalConditionExpress(variables, currentNode.getSkipExpression());
     }
 
-    public static boolean evalConditionExpress(Map<String, Object> variables, SimpleModelNodeVO.ConditionSetting conditionSetting) {
+    public static boolean evalConditionExpress(Map<String, Object> variables, BpmSimpleModelNodeVO.ConditionSetting conditionSetting) {
         return BpmnModelUtils.evalConditionExpress(variables, buildConditionExpression(conditionSetting));
     }
 
-    private interface NodeConvert {
+    private interface BpmNodeConvert {
 
-        default List<? extends FlowElement> convertList(SimpleModelNodeVO node) {
+        default List<? extends FlowElement> convertList(BpmSimpleModelNodeVO node) {
             return Collections.singletonList(convert(node));
         }
 
-        default FlowElement convert(SimpleModelNodeVO node) {
+        default FlowElement convert(BpmSimpleModelNodeVO node) {
             throw new UnsupportedOperationException("请实现该方法");
         }
 
         BpmSimpleModelNodeTypeEnum getType();
     }
 
-    private static class StartNodeConvert implements NodeConvert {
+    private static class BpmStartNodeConvert implements BpmNodeConvert {
 
         @Override
-        public StartEvent convert(SimpleModelNodeVO node) {
+        public StartEvent convert(BpmSimpleModelNodeVO node) {
             StartEvent startEvent = new StartEvent();
             startEvent.setId(node.getId());
             startEvent.setName(node.getName());
@@ -517,10 +517,10 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class EndNodeConvert implements NodeConvert {
+    private static class BpmEndNodeConvert implements BpmNodeConvert {
 
         @Override
-        public EndEvent convert(SimpleModelNodeVO node) {
+        public EndEvent convert(BpmSimpleModelNodeVO node) {
             EndEvent endEvent = new EndEvent();
             endEvent.setId(node.getId());
             endEvent.setName(node.getName());
@@ -533,10 +533,10 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class StartUserNodeConvert implements NodeConvert {
+    private static class BpmStartUserNodeConvert implements BpmNodeConvert {
 
         @Override
-        public UserTask convert(SimpleModelNodeVO node) {
+        public UserTask convert(BpmSimpleModelNodeVO node) {
             UserTask userTask = new UserTask();
             userTask.setId(node.getId());
             userTask.setName(node.getName());
@@ -560,10 +560,10 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class ApproveNodeConvert implements NodeConvert {
+    private static class BpmApproveNodeConvert implements BpmNodeConvert {
 
         @Override
-        public List<FlowElement> convertList(SimpleModelNodeVO node) {
+        public List<FlowElement> convertList(BpmSimpleModelNodeVO node) {
             List<FlowElement> flowElements = new ArrayList<>(2);
             // 1. 构建用户任务
             UserTask userTask = buildBpmnUserTask(node);
@@ -589,7 +589,7 @@ public class SimpleModelUtils {
          * @param timeoutHandler 超时处理器
          * @return BoundaryEvent 超时事件
          */
-        private BoundaryEvent buildUserTaskTimeoutBoundaryEvent(UserTask userTask, SimpleModelNodeVO.TimeoutHandler timeoutHandler) {
+        private BoundaryEvent buildUserTaskTimeoutBoundaryEvent(UserTask userTask, BpmSimpleModelNodeVO.TimeoutHandler timeoutHandler) {
             // 1. 创建 Timeout Boundary Event
             String timeCycle = null;
             if (Objects.equals(BpmUserTaskTimeoutHandlerTypeEnum.REMINDER.getType(), timeoutHandler.getType())
@@ -603,7 +603,7 @@ public class SimpleModelUtils {
             return boundaryEvent;
         }
 
-        private UserTask buildBpmnUserTask(SimpleModelNodeVO node) {
+        private UserTask buildBpmnUserTask(BpmSimpleModelNodeVO node) {
             UserTask userTask = new UserTask();
             userTask.setId(node.getId());
             userTask.setName(node.getName());
@@ -647,7 +647,7 @@ public class SimpleModelUtils {
             return userTask;
         }
 
-        private void addUserTaskListener(SimpleModelNodeVO node, UserTask userTask) {
+        private void addUserTaskListener(BpmSimpleModelNodeVO node, UserTask userTask) {
             List<FlowableListener> flowableListeners = new ArrayList<>(3);
             if (node.getTaskCreateListener() != null && Boolean.TRUE.equals(node.getTaskCreateListener().getEnable())) {
                 FlowableListener flowableListener = new FlowableListener();
@@ -708,7 +708,7 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class TransactorNodeConvert extends ApproveNodeConvert {
+    private static class BpmTransactorNodeConvert extends BpmApproveNodeConvert {
 
         @Override
         public BpmSimpleModelNodeTypeEnum getType() {
@@ -716,10 +716,10 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class CopyNodeConvert implements NodeConvert {
+    private static class BpmCopyNodeConvert implements BpmNodeConvert {
 
         @Override
-        public ServiceTask convert(SimpleModelNodeVO node) {
+        public ServiceTask convert(BpmSimpleModelNodeVO node) {
             ServiceTask serviceTask = new ServiceTask();
             serviceTask.setId(node.getId());
             serviceTask.setName(node.getName());
@@ -739,15 +739,15 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class ConditionBranchNodeConvert implements NodeConvert {
+    private static class BpmConditionBranchNodeConvert implements BpmNodeConvert {
 
         @Override
-        public ExclusiveGateway convert(SimpleModelNodeVO node) {
+        public ExclusiveGateway convert(BpmSimpleModelNodeVO node) {
             ExclusiveGateway exclusiveGateway = new ExclusiveGateway();
             exclusiveGateway.setId(node.getId());
 
             // 设置默认的序列流（条件）
-            SimpleModelNodeVO defaultSeqFlow = CollUtil.findOne(node.getConditionNodes(), item -> BooleanUtil.isTrue(item.getConditionSetting().getDefaultFlow()));
+            BpmSimpleModelNodeVO defaultSeqFlow = CollUtil.findOne(node.getConditionNodes(), item -> BooleanUtil.isTrue(item.getConditionSetting().getDefaultFlow()));
             Assert.notNull(defaultSeqFlow, "条件分支节点({})的默认序列流不能为空", node.getId());
             exclusiveGateway.setDefaultFlow(defaultSeqFlow.getId());
             return exclusiveGateway;
@@ -759,15 +759,15 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class ParallelBranchNodeConvert implements NodeConvert {
+    private static class BpmParallelBranchNodeConvert implements BpmNodeConvert {
 
         /**
          * 并行分支使用包容网关。需要设置所有出口条件表达式的值为 true
          *
-         * @see ConditionNodeConvert#buildSequenceFlow
+         * @see BpmConditionNodeConvert#buildSequenceFlow
          */
         @Override
-        public List<InclusiveGateway> convertList(SimpleModelNodeVO node) {
+        public List<InclusiveGateway> convertList(BpmSimpleModelNodeVO node) {
 
             InclusiveGateway inclusiveGateway = new InclusiveGateway();
             inclusiveGateway.setId(node.getId());
@@ -784,14 +784,14 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class InclusiveBranchNodeConvert implements NodeConvert {
+    private static class BpmInclusiveBranchNodeConvert implements BpmNodeConvert {
 
         @Override
-        public List<InclusiveGateway> convertList(SimpleModelNodeVO node) {
+        public List<InclusiveGateway> convertList(BpmSimpleModelNodeVO node) {
             InclusiveGateway inclusiveGateway = new InclusiveGateway();
             inclusiveGateway.setId(node.getId());
             // 设置默认的序列流（条件）
-            SimpleModelNodeVO defaultSeqFlow = CollUtil.findOne(node.getConditionNodes(), item -> BooleanUtil.isTrue(item.getConditionSetting().getDefaultFlow()));
+            BpmSimpleModelNodeVO defaultSeqFlow = CollUtil.findOne(node.getConditionNodes(), item -> BooleanUtil.isTrue(item.getConditionSetting().getDefaultFlow()));
             Assert.notNull(defaultSeqFlow, "包容分支节点({})的默认序列流不能为空", node.getId());
             inclusiveGateway.setDefaultFlow(defaultSeqFlow.getId());
 
@@ -807,9 +807,9 @@ public class SimpleModelUtils {
         }
     }
 
-    public static class ConditionNodeConvert implements NodeConvert {
+    public static class BpmConditionNodeConvert implements BpmNodeConvert {
 
-        public static SequenceFlow buildSequenceFlow(String sourceId, String targetId, BpmSimpleModelNodeTypeEnum nodeType, SimpleModelNodeVO node) {
+        public static SequenceFlow buildSequenceFlow(String sourceId, String targetId, BpmSimpleModelNodeTypeEnum nodeType, BpmSimpleModelNodeVO node) {
             String conditionExpression;
             // 并行分支，使用包容网关实现，强制设置条件表达式为 true
             if (BpmSimpleModelNodeTypeEnum.PARALLEL_BRANCH_NODE == nodeType) {
@@ -821,7 +821,7 @@ public class SimpleModelUtils {
         }
 
         @Override
-        public List<? extends FlowElement> convertList(SimpleModelNodeVO node) {
+        public List<? extends FlowElement> convertList(BpmSimpleModelNodeVO node) {
             // 原因是：正常情况下，它不会被调用到
             throw new UnsupportedOperationException("条件节点不支持转换");
         }
@@ -832,10 +832,10 @@ public class SimpleModelUtils {
         }
     }
 
-    public static class DelayTimerNodeConvert implements NodeConvert {
+    public static class BpmDelayTimerNodeConvert implements BpmNodeConvert {
 
         @Override
-        public List<FlowElement> convertList(SimpleModelNodeVO node) {
+        public List<FlowElement> convertList(BpmSimpleModelNodeVO node) {
             List<FlowElement> flowElements = new ArrayList<>(2);
             // 1. 构建接收任务，通过接收任务可卡住节点
             ReceiveTask receiveTask = new ReceiveTask();
@@ -864,10 +864,10 @@ public class SimpleModelUtils {
         }
     }
 
-    public static class TriggerNodeConvert implements NodeConvert {
+    public static class BpmTriggerNodeConvert implements BpmNodeConvert {
 
         @Override
-        public List<? extends FlowElement> convertList(SimpleModelNodeVO node) {
+        public List<? extends FlowElement> convertList(BpmSimpleModelNodeVO node) {
             Assert.notNull(node.getTriggerSetting(), "触发器节点设置不能为空");
             List<FlowElement> flowElements = new ArrayList<>(2);
             // HTTP 回调请求。需要附加一个 ReceiveTask、发起请求后、等待回调执行
@@ -905,15 +905,15 @@ public class SimpleModelUtils {
         }
     }
 
-    public static class RouteBranchNodeConvert implements NodeConvert {
+    public static class BpmRouteBranchNodeConvert implements BpmNodeConvert {
 
-        public static SequenceFlow buildSequenceFlow(String nodeId, SimpleModelNodeVO.RouterSetting router) {
+        public static SequenceFlow buildSequenceFlow(String nodeId, BpmSimpleModelNodeVO.RouterSetting router) {
             String conditionExpression = SimpleModelUtils.buildConditionExpression(router);
             return buildBpmnSequenceFlow(nodeId, router.getNodeId(), null, null, conditionExpression);
         }
 
         @Override
-        public ExclusiveGateway convert(SimpleModelNodeVO node) {
+        public ExclusiveGateway convert(BpmSimpleModelNodeVO node) {
             ExclusiveGateway exclusiveGateway = new ExclusiveGateway();
             exclusiveGateway.setId(node.getId());
             // 设置默认的序列流（条件）
@@ -928,12 +928,12 @@ public class SimpleModelUtils {
         }
     }
 
-    private static class ChildProcessConvert implements NodeConvert {
+    private static class BpmChildProcessConvert implements BpmNodeConvert {
 
         @Override
-        public List<FlowElement> convertList(SimpleModelNodeVO node) {
+        public List<FlowElement> convertList(BpmSimpleModelNodeVO node) {
             final List<FlowElement> flowElements = new ArrayList<>(2);
-            SimpleModelNodeVO.ChildProcessSetting childProcessSetting = node.getChildProcessSetting();
+            BpmSimpleModelNodeVO.ChildProcessSetting childProcessSetting = node.getChildProcessSetting();
             List<IOParameter> inVariables = childProcessSetting.getInVariables() == null ? new ArrayList<>() : new ArrayList<>(childProcessSetting.getInVariables());
             CallActivity callActivity = new CallActivity();
             callActivity.setId(node.getId());

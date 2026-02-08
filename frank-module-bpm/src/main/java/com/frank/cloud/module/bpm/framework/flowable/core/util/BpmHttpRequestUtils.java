@@ -8,8 +8,8 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.common.util.spring.SpringUtils;
 import com.frank.cloud.module.api.BpmProcessInstanceStatusEvent;
-import com.frank.cloud.module.bpm.entity.vo.SimpleModelNodeVO;
-import com.frank.cloud.module.bpm.service.ProcessInstanceService;
+import com.frank.cloud.module.bpm.entity.vo.BpmSimpleModelNodeVO;
+import com.frank.cloud.module.bpm.service.BpmProcessInstanceService;
 import com.frank.cloud.module.enums.BpmHttpRequestParamTypeEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.runtime.ProcessInstance;
@@ -37,9 +37,9 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTAN
 @Slf4j
 public class BpmHttpRequestUtils {
 
-    public static void executeBpmHttpRequest(ProcessInstance processInstance, String url, List<SimpleModelNodeVO.HttpRequestParam> headerParams,
-                                             List<SimpleModelNodeVO.HttpRequestParam> bodyParams, Boolean handleResponse, List<KeyValue<String, String>> response) {
-        ProcessInstanceService processInstanceService = SpringUtils.getBean(ProcessInstanceService.class);
+    public static void executeBpmHttpRequest(ProcessInstance processInstance, String url, List<BpmSimpleModelNodeVO.HttpRequestParam> headerParams,
+                                             List<BpmSimpleModelNodeVO.HttpRequestParam> bodyParams, Boolean handleResponse, List<KeyValue<String, String>> response) {
+        BpmProcessInstanceService processInstanceService = SpringUtils.getBean(BpmProcessInstanceService.class);
 
         // 1.1 设置请求头
         MultiValueMap<String, String> headers = buildHttpHeaders(processInstance, headerParams);
@@ -95,7 +95,7 @@ public class BpmHttpRequestUtils {
         return responseEntity;
     }
 
-    public static MultiValueMap<String, String> buildHttpHeaders(ProcessInstance processInstance, List<SimpleModelNodeVO.HttpRequestParam> headerSettings) {
+    public static MultiValueMap<String, String> buildHttpHeaders(ProcessInstance processInstance, List<BpmSimpleModelNodeVO.HttpRequestParam> headerSettings) {
         MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
         headers.add(HEADER_TENANT_ID, processInstance.getTenantId());
         Map<String, Object> processVariables = processInstance.getProcessVariables();
@@ -103,7 +103,7 @@ public class BpmHttpRequestUtils {
         return headers;
     }
 
-    public static MultiValueMap<String, String> buildHttpBody(ProcessInstance processInstance, List<SimpleModelNodeVO.HttpRequestParam> bodySettings) {
+    public static MultiValueMap<String, String> buildHttpBody(ProcessInstance processInstance, List<BpmSimpleModelNodeVO.HttpRequestParam> bodySettings) {
         Map<String, Object> processVariables = processInstance.getProcessVariables();
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
         addHttpRequestParam(body, bodySettings, processVariables);
@@ -141,7 +141,7 @@ public class BpmHttpRequestUtils {
      * @param paramSettings    HTTP 请求参数设置
      * @param processVariables 流程变量
      */
-    public static void addHttpRequestParam(MultiValueMap<String, String> params, List<SimpleModelNodeVO.HttpRequestParam> paramSettings, Map<String, Object> processVariables) {
+    public static void addHttpRequestParam(MultiValueMap<String, String> params, List<BpmSimpleModelNodeVO.HttpRequestParam> paramSettings, Map<String, Object> processVariables) {
         if (CollUtil.isEmpty(paramSettings)) {
             return;
         }
