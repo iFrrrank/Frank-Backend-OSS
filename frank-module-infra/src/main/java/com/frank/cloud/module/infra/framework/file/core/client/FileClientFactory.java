@@ -7,7 +7,7 @@ public interface FileClientFactory {
     /**
      * 获得文件客户端
      *
-     * @param configId 配置编号
+     * @param configId 配置 Id
      * @return 文件客户端
      */
     FileClient getFileClient(Long configId);
@@ -15,7 +15,7 @@ public interface FileClientFactory {
     /**
      * 创建文件客户端
      *
-     * @param configId 配置编号
+     * @param configId 配置 Id
      * @param storage  存储器的枚举 {@link FileStorageEnum}
      * @param config   文件配置
      */

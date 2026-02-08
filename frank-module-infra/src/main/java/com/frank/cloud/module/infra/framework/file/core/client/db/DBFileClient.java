@@ -2,9 +2,9 @@ package com.frank.cloud.module.infra.framework.file.core.client.db;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.frank.cloud.module.infra.entity.FileContentDO;
+import com.frank.cloud.module.infra.entity.InfraFileContentDO;
 import com.frank.cloud.module.infra.framework.file.core.client.AbstractFileClient;
-import com.frank.cloud.module.infra.mapper.FileContentMapper;
+import com.frank.cloud.module.infra.mapper.InfraFileContentMapper;
 
 import java.util.Comparator;
 import java.util.List;
@@ -14,7 +14,7 @@ import java.util.List;
  */
 public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
 
-    private FileContentMapper fileContentMapper;
+    private InfraFileContentMapper fileContentMapper;
 
     public DBFileClient(Long id, DBFileClientConfig config) {
         super(id, config);
@@ -22,12 +22,12 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
 
     @Override
     protected void doInit() {
-        fileContentMapper = SpringUtil.getBean(FileContentMapper.class);
+        fileContentMapper = SpringUtil.getBean(InfraFileContentMapper.class);
     }
 
     @Override
     public String upload(byte[] content, String path, String type) {
-        FileContentDO contentDO = new FileContentDO().setConfigId(getId()).setPath(path).setContent(content);
+        InfraFileContentDO contentDO = new InfraFileContentDO().setConfigId(getId()).setPath(path).setContent(content);
         fileContentMapper.insert(contentDO);
         // 拼接返回路径
         return super.formatFileUrl(config.getDomain(), path);
@@ -40,12 +40,12 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
 
     @Override
     public byte[] getContent(String path) {
-        List<FileContentDO> list = fileContentMapper.selectListByConfigIdAndPath(getId(), path);
+        List<InfraFileContentDO> list = fileContentMapper.selectListByConfigIdAndPath(getId(), path);
         if (CollUtil.isEmpty(list)) {
             return null;
         }
         // 排序后，拿 id 最大的，即最后上传的
-        list.sort(Comparator.comparing(FileContentDO::getId));
+        list.sort(Comparator.comparing(InfraFileContentDO::getId));
         return CollUtil.getLast(list).getContent();
     }
 }
