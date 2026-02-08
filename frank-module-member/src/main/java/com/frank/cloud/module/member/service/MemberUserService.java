@@ -1,5 +1,10 @@
 package com.frank.cloud.module.member.service;
 
+import com.frank.cloud.module.member.entity.MemberUserDO;
+
+import java.util.Collection;
+import java.util.List;
+
 public interface MemberUserService {
 
     /**
@@ -17,4 +22,20 @@ public interface MemberUserService {
      * @return 用户数量
      */
     Long getUserCountByLevelId(Long levelId);
+
+    /**
+     * 通过用户昵称模糊匹配会员列表
+     *
+     * @param nickname 用户昵称，模糊匹配
+     * @return 会员列表
+     */
+    List<MemberUserDO> getUserListByNickname(String nickname);
+
+    /**
+     * 获取会员列表
+     *
+     * @param ids 会员 Ids
+     * @return 会员列表
+     */
+    List<MemberUserDO> getUserList(Collection<Long> ids);
 }

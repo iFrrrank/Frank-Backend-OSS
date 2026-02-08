@@ -1,13 +1,18 @@
 package com.frank.cloud.module.member.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import com.frank.cloud.module.api.SmsCodeApi;
 import com.frank.cloud.module.api.SocialClientApi;
+import com.frank.cloud.module.member.entity.MemberUserDO;
 import com.frank.cloud.module.member.mapper.MemberUserMapper;
 import com.frank.cloud.module.member.service.MemberUserService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
+import java.util.List;
 
 @Service
 public class MemberUserServiceImpl implements MemberUserService {
@@ -44,5 +49,30 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Override
     public Long getUserCountByLevelId(Long levelId) {
         return memberUserMapper.selectCountByLevelId(levelId);
+    }
+
+    /**
+     * 通过用户昵称模糊匹配会员列表
+     *
+     * @param nickname 用户昵称，模糊匹配
+     * @return 会员列表
+     */
+    @Override
+    public List<MemberUserDO> getUserListByNickname(String nickname) {
+        return memberUserMapper.selectListByNicknameLike(nickname);
+    }
+
+    /**
+     * 获取会员列表
+     *
+     * @param ids 会员 Ids
+     * @return 会员列表
+     */
+    @Override
+    public List<MemberUserDO> getUserList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return memberUserMapper.selectByIds(ids);
     }
 }
