@@ -38,20 +38,20 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CLUE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CLUE_TRANSFORM_FAIL_ALREADY;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_FOLLOW_UP_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_FOLLOW_UP_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSFER_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSFER_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSLATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TRANSLATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_FOLLOW_UP_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_FOLLOW_UP_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_TRANSFER_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_TRANSLATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_TRANSLATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_UPDATE_SUCCESS;
 
 @Service
 public class ClueServiceImpl implements ClueService {

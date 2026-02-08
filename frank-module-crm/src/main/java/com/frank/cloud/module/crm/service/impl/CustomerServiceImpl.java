@@ -60,27 +60,6 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_FOLLOW_UP_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_FOLLOW_UP_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_IMPORT_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LOCK_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LOCK_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_RECEIVE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_RECEIVE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TRANSFER_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_ALREADY_DEAL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_CREATE_NAME_NOT_NULL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_DELETE_FAIL_HAVE_REFERENCE;
@@ -97,6 +76,27 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_OWNER
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UNLOCK_FAIL_IS_UNLOCK;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_DEAL_STATUS_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_UPDATE_OWNER_USER_FAIL;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_FOLLOW_UP_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_FOLLOW_UP_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_IMPORT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_IMPORT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LOCK_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LOCK_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_POOL_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_POOL_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_RECEIVE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_RECEIVE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_TRANSFER_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_UPDATE_SUCCESS;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_LOCK_LIMIT;
 import static com.frank.cloud.module.enums.CrmCustomerLimitConfigTypeEnum.CUSTOMER_OWNER_LIMIT;
 import static java.util.Collections.singletonList;
@@ -136,7 +136,7 @@ public class CustomerServiceImpl implements CustomerService {
      * 创建客户
      *
      * @param createReqVO 创建客户请求
-     * @param userId      用户编号
+     * @param userId      用户 Id
      * @return 客户 Id
      */
     @Override

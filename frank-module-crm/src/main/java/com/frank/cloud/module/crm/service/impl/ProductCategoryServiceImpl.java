@@ -17,19 +17,19 @@ import java.util.List;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CATEGORY_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_EXISTS_CHILDREN;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_PARENT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_PARENT_NOT_FIRST_LEVEL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_USED;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CATEGORY_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CATEGORY_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CATEGORY_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CATEGORY_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CATEGORY_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CATEGORY_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CATEGORY_UPDATE_SUCCESS;
 import static com.frank.cloud.module.crm.entity.ProductCategoryDO.PARENT_ID_NULL;
 
 @Service

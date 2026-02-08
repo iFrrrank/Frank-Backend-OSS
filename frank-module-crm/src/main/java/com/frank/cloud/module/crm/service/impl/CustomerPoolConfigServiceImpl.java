@@ -12,9 +12,9 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.Objects;
 
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_CONFIG_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_CONFIG_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_POOL_CONFIG_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_POOL_CONFIG_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_POOL_CONFIG_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_POOL_CONFIG_TYPE;
 
 @Service
 public class CustomerPoolConfigServiceImpl implements CustomerPoolConfigService {

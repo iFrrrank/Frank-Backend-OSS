@@ -6,7 +6,7 @@ public interface ErrorCodeConstants {
 
     /**
      * System 错误码枚举类
-     * system 系统，使用 1-002-000-000 段
+     * System 系统，使用 1-002-000-000 段
      */
     // ========== AUTH 模块 1-002-000-000 ==========
     ErrorCode AUTH_LOGIN_BAD_CREDENTIALS = new ErrorCode(1_002_000_000, "登录失败，账号密码不正确");
@@ -150,7 +150,7 @@ public interface ErrorCodeConstants {
 
     /**
      * Infra 错误码枚举类
-     * infra 系统，使用 1-001-000-000 段
+     * Infra 系统，使用 1-001-000-000 段
      */
     // ========== 参数配置 1-001-000-000 ==========
     ErrorCode CONFIG_NOT_EXISTS = new ErrorCode(1_001_000_001, "参数配置不存在");
@@ -201,6 +201,10 @@ public interface ErrorCodeConstants {
     ErrorCode DEMO03_GRADE_NOT_EXISTS = new ErrorCode(1_001_201_008, "学生班级不存在");
     ErrorCode DEMO03_GRADE_EXISTS = new ErrorCode(1_001_201_009, "学生班级已存在");
 
+    /**
+     * Pay 错误码 Core 枚举类
+     * Pay 系统，使用 1-007-000-000 段
+     */
     // ========== APP 模块 1-007-000-000 ==========
     ErrorCode APP_NOT_FOUND = new ErrorCode(1_007_000_000, "App 不存在");
     ErrorCode APP_IS_DISABLE = new ErrorCode(1_007_000_002, "App 已经被禁用");
@@ -286,6 +290,10 @@ public interface ErrorCodeConstants {
     ErrorCode DEMO_WITHDRAW_UPDATE_STATUS_FAIL_PAY_CHANNEL_NOT_MATCH = new ErrorCode(1_007_901_005, "更新示例提现单状态失败，支付转账单渠道不匹配");
     ErrorCode DEMO_WITHDRAW_TRANSFER_FAIL_STATUS_NOT_WAITING_OR_CLOSED = new ErrorCode(1_007_901_008, "发起转账失败，原因：示例提现单状态不是【等待提现】或【提现关闭】");
 
+    /**
+     * Mall：Product 错误码枚举类
+     * Product 系统，使用 1-008-000-000 段
+     */
     // ========== 商品分类相关 1-008-001-000 ============
     ErrorCode CATEGORY_NOT_EXISTS = new ErrorCode(1_008_001_000, "商品分类不存在");
     ErrorCode CATEGORY_PARENT_NOT_EXISTS = new ErrorCode(1_008_001_001, "父分类不存在");
@@ -330,6 +338,10 @@ public interface ErrorCodeConstants {
     ErrorCode FAVORITE_EXISTS = new ErrorCode(1_008_008_000, "该商品已经被收藏");
     ErrorCode FAVORITE_NOT_EXISTS = new ErrorCode(1_008_008_001, "商品收藏不存在");
 
+    /**
+     * Mall：Promotion 错误码枚举类
+     * Promotion 系统，使用 1-013-000-000 段
+     */
     // ========== 促销活动相关 1-013-001-000 ============
     ErrorCode DISCOUNT_ACTIVITY_NOT_EXISTS = new ErrorCode(1_013_001_000, "限时折扣活动不存在");
     ErrorCode DISCOUNT_ACTIVITY_SPU_CONFLICTS = new ErrorCode(1_013_001_001, "存在商品参加了其它限时折扣活动【{}】");
@@ -459,6 +471,10 @@ public interface ErrorCodeConstants {
     // ========== 客服消息 1-013-020-000 ==========
     ErrorCode KEFU_MESSAGE_NOT_EXISTS = new ErrorCode(1_013_020_000, "客服消息不存在");
 
+    /**
+     * Mall：Trade 错误码枚举类
+     * Trade 系统，使用 1-011-000-000 段
+     */
     // ========== Order 模块 1-011-000-000 ==========
     ErrorCode ORDER_ITEM_NOT_FOUND = new ErrorCode(1_011_000_010, "交易订单项不存在");
     ErrorCode ORDER_NOT_FOUND = new ErrorCode(1_011_000_011, "交易订单不存在");
@@ -561,6 +577,10 @@ public interface ErrorCodeConstants {
     ErrorCode BROKERAGE_WITHDRAW_UPDATE_STATUS_FAIL_PAY_MERCHANT_EXISTS = new ErrorCode(1_011_008_008, "提现单更新转账状态失败，转账单的商户订单不匹配");
     ErrorCode BROKERAGE_WITHDRAW_UPDATE_STATUS_FAIL_PAY_CHANNEL_NOT_MATCH = new ErrorCode(1_011_008_009, "提现单更新转账状态失败，转账渠道不匹配");
 
+    /**
+     * BPM 错误码枚举类
+     * BPM 系统，使用 1-009-000-000 段
+     */
     // ========== OA 流程模块 1-009-001-000 ==========
     ErrorCode OA_LEAVE_NOT_EXISTS = new ErrorCode(1_009_001_001, "请假申请不存在");
 
@@ -637,76 +657,9 @@ public interface ErrorCodeConstants {
     // ========== BPM 流程表达式 1-009-014-000 ==========
     ErrorCode PROCESS_EXPRESSION_NOT_EXISTS = new ErrorCode(1_009_014_000, "流程表达式不存在");
 
-    // ======================= CRM_CLUE 线索 =======================
-    String CRM_CLUE_TYPE = "CRM 线索";
-    String CRM_CLUE_CREATE_SUB_TYPE = "创建线索";
-    String CRM_CLUE_CREATE_SUCCESS = "创建了线索{{#clue.name}}";
-    String CRM_CLUE_UPDATE_SUB_TYPE = "更新线索";
-    String CRM_CLUE_UPDATE_SUCCESS = "更新了线索【{{#clueName}}】: {_DIFF{#updateReqVO}}";
-    String CRM_CLUE_DELETE_SUB_TYPE = "删除线索";
-    String CRM_CLUE_DELETE_SUCCESS = "删除了线索【{{#clueName}}】";
-    String CRM_CLUE_TRANSFER_SUB_TYPE = "转移线索";
-    String CRM_CLUE_TRANSFER_SUCCESS = "将线索【{{#clue.name}}】的负责人从【{getAdminUserById{#clue.ownerUserId}}】变更为了【{getAdminUserById{#reqVO.newOwnerUserId}}】";
-    String CRM_CLUE_TRANSLATE_SUB_TYPE = "线索转化为客户";
-    String CRM_CLUE_TRANSLATE_SUCCESS = "将线索【{{#clueName}}】转化为客户";
-    String CRM_CLUE_FOLLOW_UP_SUB_TYPE = "线索跟进";
-    String CRM_CLUE_FOLLOW_UP_SUCCESS = "线索跟进【{{#clueName}}】";
-
-    // ======================= CRM_CUSTOMER 客户 =======================
-    String CRM_CUSTOMER_TYPE = "CRM 客户";
-    String CRM_CUSTOMER_CREATE_SUB_TYPE = "创建客户";
-    String CRM_CUSTOMER_CREATE_SUCCESS = "创建了客户{{#customer.name}}";
-    String CRM_CUSTOMER_UPDATE_SUB_TYPE = "更新客户";
-    String CRM_CUSTOMER_UPDATE_SUCCESS = "更新了客户【{{#customerName}}】: {_DIFF{#updateReqVO}}";
-    String CRM_CUSTOMER_DELETE_SUB_TYPE = "删除客户";
-    String CRM_CUSTOMER_DELETE_SUCCESS = "删除了客户【{{#customerName}}】";
-    String CRM_CUSTOMER_TRANSFER_SUB_TYPE = "转移客户";
-    String CRM_CUSTOMER_TRANSFER_SUCCESS = "将客户【{{#customer.name}}】的负责人从【{getAdminUserById{#customer.ownerUserId}}】变更为了【{getAdminUserById{#reqVO.newOwnerUserId}}】";
-    String CRM_CUSTOMER_LOCK_SUB_TYPE = "{{#customer.lockStatus ? '解锁客户' : '锁定客户'}}";
-    String CRM_CUSTOMER_LOCK_SUCCESS = "{{#customer.lockStatus ? '将客户【' + #customer.name + '】解锁' : '将客户【' + #customer.name + '】锁定'}}";
-    String CRM_CUSTOMER_POOL_SUB_TYPE = "客户放入公海";
-    String CRM_CUSTOMER_POOL_SUCCESS = "将客户【{{#customerName}}】放入了公海";
-    String CRM_CUSTOMER_RECEIVE_SUB_TYPE = "{{#ownerUserName != null ? '分配客户' : '领取客户'}}";
-    String CRM_CUSTOMER_RECEIVE_SUCCESS = "{{#ownerUserName != null ? '将客户【' + #customer.name + '】分配给【' + #ownerUserName + '】' : '领取客户【' + #customer.name + '】'}}";
-    String CRM_CUSTOMER_IMPORT_SUB_TYPE = "{{#isUpdate ? '导入并更新客户' : '导入客户'}}";
-    String CRM_CUSTOMER_IMPORT_SUCCESS = "{{#isUpdate ? '导入并更新了客户【'+ #customer.name +'】' : '导入了客户【'+ #customer.name +'】'}}";
-    String CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUB_TYPE = "更新客户成交状态";
-    String CRM_CUSTOMER_UPDATE_DEAL_STATUS_SUCCESS = "更新了客户【{{#customerName}}】的成交状态为【{{#dealStatus ? '已成交' : '未成交'}}】";
-    String CRM_CUSTOMER_FOLLOW_UP_SUB_TYPE = "客户跟进";
-    String CRM_CUSTOMER_FOLLOW_UP_SUCCESS = "客户跟进【{{#customerName}}】";
-
-    // ======================= CRM_CUSTOMER_LIMIT_CONFIG 客户限制配置 =======================
-    String CRM_CUSTOMER_LIMIT_CONFIG_TYPE = "CRM 客户限制配置";
-    String CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUB_TYPE = "创建客户限制配置";
-    String CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUCCESS = "创建了【{{#limitType}}】类型的客户限制配置";
-    String CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUB_TYPE = "更新客户限制配置";
-    String CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUCCESS = "更新了客户限制配置: {_DIFF{#updateReqVO}}";
-    String CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUB_TYPE = "删除客户限制配置";
-    String CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUCCESS = "删除了【{{#limitType}}】类型的客户限制配置";
-
-    // ======================= CRM_CUSTOMER_POOL_CONFIG 客户公海规则 =======================
-    String CRM_CUSTOMER_POOL_CONFIG_TYPE = "CRM 客户公海规则";
-    String CRM_CUSTOMER_POOL_CONFIG_SUB_TYPE = "{{#isPoolConfigUpdate ? '更新客户公海规则' : '创建客户公海规则'}}";
-    String CRM_CUSTOMER_POOL_CONFIG_SUCCESS = "{{#isPoolConfigUpdate ? '更新了客户公海规则' : '创建了客户公海规则'}}";
-
-    // ======================= CRM_CONTACT 联系人 =======================
-    String CRM_CONTACT_TYPE = "CRM 联系人";
-    String CRM_CONTACT_CREATE_SUB_TYPE = "创建联系人";
-    String CRM_CONTACT_CREATE_SUCCESS = "创建了联系人{{#contact.name}}";
-    String CRM_CONTACT_UPDATE_SUB_TYPE = "更新联系人";
-    String CRM_CONTACT_UPDATE_SUCCESS = "更新了联系人【{{#contactName}}】: {_DIFF{#updateReqVO}}";
-    String CRM_CONTACT_DELETE_SUB_TYPE = "删除联系人";
-    String CRM_CONTACT_DELETE_SUCCESS = "删除了联系人【{{#contactName}}】";
-    String CRM_CONTACT_TRANSFER_SUB_TYPE = "转移联系人";
-    String CRM_CONTACT_TRANSFER_SUCCESS = "将联系人【{{#contact.name}}】的负责人从【{getAdminUserById{#contact.ownerUserId}}】变更为了【{getAdminUserById{#reqVO.newOwnerUserId}}】";
-    String CRM_CONTACT_FOLLOW_UP_SUB_TYPE = "联系人跟进";
-    String CRM_CONTACT_FOLLOW_UP_SUCCESS = "联系人跟进【{{#contactName}}】";
-    String CRM_CONTACT_UPDATE_OWNER_USER_SUB_TYPE = "更新联系人负责人";
-    String CRM_CONTACT_UPDATE_OWNER_USER_SUCCESS = "将联系人【{{#contact.name}}】的负责人从【{getAdminUserById{#contact.ownerUserId}}】变更为了【{getAdminUserById{#ownerUserId}}】";
-
     /**
      * CRM 错误码枚举类
-     * crm 系统，使用 1-020-000-000 段
+     * CRM 系统，使用 1-020-000-000 段
      */
     // ========== 合同管理 1-020-000-000 ==========
     ErrorCode CONTRACT_NOT_EXISTS = new ErrorCode(1_020_000_000, "合同不存在");
@@ -804,7 +757,7 @@ public interface ErrorCodeConstants {
 
     /**
      * ERP 错误码枚举类
-     * erp 系统，使用 1-030-000-000 段
+     * ERP 系统，使用 1-030-000-000 段
      */
     // ========== ERP 供应商（1-030-100-000） ==========
     ErrorCode SUPPLIER_NOT_EXISTS = new ErrorCode(1_030_100_000, "供应商不存在");
@@ -964,7 +917,7 @@ public interface ErrorCodeConstants {
 
     /**
      * Member 错误码枚举类
-     * member 系统，使用 1-004-000-000 段
+     * Member 系统，使用 1-004-000-000 段
      */
     // ========== 用户相关  1-004-001-000 ============
     ErrorCode USER_MOBILE_NOT_EXISTS = new ErrorCode(1_004_001_001, "手机号未注册用户");

@@ -45,15 +45,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_SUBMIT_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_SUBMIT_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_CREATE_FAIL_CONTRACT_NOT_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_CREATE_FAIL_PRICE_EXCEEDS_LIMIT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_DELETE_FAIL;
@@ -64,6 +55,15 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLA
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_SUBMIT_FAIL_NOT_DRAFT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_UPDATE_FAIL_EDITING_PROHIBITED;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_SUBMIT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_SUBMIT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_UPDATE_SUCCESS;
 
 @Service
 public class ReceivableServiceImpl implements ReceivableService {

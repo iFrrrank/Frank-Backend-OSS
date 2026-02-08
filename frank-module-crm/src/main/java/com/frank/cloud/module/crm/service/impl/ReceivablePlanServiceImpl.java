@@ -25,15 +25,15 @@ import javax.annotation.Resource;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECEIVABLE_PLAN_UPDATE_FAIL;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_PLAN_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_PLAN_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_PLAN_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_PLAN_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_PLAN_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_PLAN_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_PLAN_UPDATE_SUCCESS;
 
 @Service
 public class ReceivablePlanServiceImpl implements ReceivablePlanService {

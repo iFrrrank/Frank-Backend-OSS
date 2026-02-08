@@ -59,19 +59,19 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_NOT_E
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_NO_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_SUBMIT_FAIL_NOT_DRAFT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTRACT_UPDATE_FAIL_NOT_DRAFT;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_FOLLOW_UP_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_FOLLOW_UP_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_SUBMIT_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_SUBMIT_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TRANSFER_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TRANSFER_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_FOLLOW_UP_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_FOLLOW_UP_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_SUBMIT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_SUBMIT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_TRANSFER_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_UPDATE_SUCCESS;
 
 @Service
 public class ContractServiceImpl implements ContractService {

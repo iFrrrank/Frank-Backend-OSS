@@ -23,14 +23,14 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CLUE_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTRACT_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_PLAN_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_RECEIVABLE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CLUE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTRACT_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_PLAN_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_RECEIVABLE_TYPE;
 
 @Tag(name = "管理后台 - CRM 操作日志")
 @RestController

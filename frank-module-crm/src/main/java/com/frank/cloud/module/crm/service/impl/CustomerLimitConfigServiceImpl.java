@@ -22,14 +22,14 @@ import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_LIMIT_CONFIG_NOT_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LIMIT_CONFIG_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LIMIT_CONFIG_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LIMIT_CONFIG_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CUSTOMER_LIMIT_CONFIG_UPDATE_SUCCESS;
 
 @Service
 public class CustomerLimitConfigServiceImpl implements CustomerLimitConfigService {

@@ -1,10 +1,11 @@
 package com.frank.cloud.module.constants;
 
 /**
- * System 字典类型的枚举类
+ * 字典类型的枚举类
  */
 public interface DictTypeConstants {
 
+    // System 字典类型的枚举类
     /**
      * 用户类型
      */
@@ -35,6 +36,7 @@ public interface DictTypeConstants {
      */
     String ERROR_CODE_TYPE = "system_error_code_type";
 
+    // Pay 字典类型的枚举类
     /**
      * 短信渠道编码
      */
@@ -80,6 +82,7 @@ public interface DictTypeConstants {
      */
     String TRANSFER_STATUS = "pay_transfer_status";
 
+    // Infra 字典类型的枚举类
     /**
      * 定时任务状态的枚举
      */
@@ -110,11 +113,13 @@ public interface DictTypeConstants {
      */
     String OPERATE_TYPE = "infra_operate_type";
 
+    // Mall：product 字典类型的枚举类
     /**
      * 商品 SPU 状态
      */
     String PRODUCT_SPU_STATUS = "product_spu_status";
 
+    // CRM 字典类型的枚举类
     /**
      * CRM 客户所属行业
      */
@@ -155,6 +160,7 @@ public interface DictTypeConstants {
      */
     String CRM_RECEIVABLE_RETURN_TYPE = "crm_receivable_return_type";
 
+    // ERP 字典类型的枚举类
     /**
      * ERP 审核状态
      */
@@ -164,4 +170,10 @@ public interface DictTypeConstants {
      * ERP 库存明细的业务类型
      */
     String STOCK_RECORD_BIZ_TYPE = "erp_stock_record_biz_type";
+
+    // Member 字典类型的枚举类
+    /**
+     * 会员经验记录 - 业务类型
+     */
+    String MEMBER_EXPERIENCE_BIZ_TYPE = "member_experience_biz_type";
 }

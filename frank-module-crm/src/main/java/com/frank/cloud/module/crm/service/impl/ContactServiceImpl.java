@@ -43,19 +43,19 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_E
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_DELETE_FAIL_CONTRACT_LINK_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CONTACT_UPDATE_OWNER_USER_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_FOLLOW_UP_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_FOLLOW_UP_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TRANSFER_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TRANSFER_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_OWNER_USER_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_OWNER_USER_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_CONTACT_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_FOLLOW_UP_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_FOLLOW_UP_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_TRANSFER_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_UPDATE_OWNER_USER_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_UPDATE_OWNER_USER_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_CONTACT_UPDATE_SUCCESS;
 import static java.util.Collections.singletonList;
 
 @Service

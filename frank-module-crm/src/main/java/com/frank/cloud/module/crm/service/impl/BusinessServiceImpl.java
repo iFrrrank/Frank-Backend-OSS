@@ -54,19 +54,19 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_DELET
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_UPDATE_STATUS_FAIL_END_STATUS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BUSINESS_UPDATE_STATUS_FAIL_STATUS_EQUALS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_FOLLOW_UP_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_FOLLOW_UP_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TRANSFER_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TRANSFER_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_STATUS_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_STATUS_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_BUSINESS_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_FOLLOW_UP_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_FOLLOW_UP_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_TRANSFER_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_TRANSFER_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_UPDATE_STATUS_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_UPDATE_STATUS_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_BUSINESS_UPDATE_SUCCESS;
 
 @Service
 public class BusinessServiceImpl implements BusinessService {

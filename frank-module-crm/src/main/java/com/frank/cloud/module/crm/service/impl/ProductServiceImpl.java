@@ -31,17 +31,17 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PRODUCT_UPDATE_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_CATEGORY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PRODUCT_NO_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.CRM_PRODUCT_UPDATE_SUCCESS;
 
 @Service
 public class ProductServiceImpl implements ProductService {
