@@ -1,0 +1,105 @@
+package com.frank.cloud.module.crm.mapper;
+
+import cn.hutool.core.date.LocalDateTimeUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
+import com.frank.cloud.framework.mybatis.core.query.MPJLambdaWrapperX;
+import com.frank.cloud.module.crm.entity.CrmContractConfigDO;
+import com.frank.cloud.module.crm.entity.CrmContractDO;
+import com.frank.cloud.module.crm.entity.vo.CrmContractPageReqVO;
+import com.frank.cloud.module.crm.util.CrmPermissionUtils;
+import com.frank.cloud.module.enums.CrmAuditStatusEnum;
+import com.frank.cloud.module.enums.CrmBizTypeEnum;
+import com.frank.cloud.module.enums.CrmSceneTypeEnum;
+import org.apache.ibatis.annotations.Mapper;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Mapper
+public interface CrmContractMapper extends BaseMapperX<CrmContractDO> {
+
+    default Long selectCountByBusinessId(Long businessId) {
+        return selectCount(CrmContractDO::getBusinessId, businessId);
+    }
+
+    default Long selectCountByContactId(Long contactId) {
+        return selectCount(CrmContractDO::getSignContactId, contactId);
+    }
+
+    default CrmContractDO selectByNo(String no) {
+        return selectOne(CrmContractDO::getNo, no);
+    }
+
+    default PageResult<CrmContractDO> selectPage(CrmContractPageReqVO pageReqVO, Long userId, CrmContractConfigDO config) {
+        MPJLambdaWrapperX<CrmContractDO> query = new MPJLambdaWrapperX<>();
+        // 拼接数据权限的查询条件
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CONTRACT.getType(), CrmContractDO::getId, userId, pageReqVO.getSceneType());
+        // 拼接自身的查询条件
+        query.selectAll(CrmContractDO.class)
+                .likeIfPresent(CrmContractDO::getNo, pageReqVO.getNo())
+                .likeIfPresent(CrmContractDO::getName, pageReqVO.getName())
+                .eqIfPresent(CrmContractDO::getCustomerId, pageReqVO.getCustomerId())
+                .eqIfPresent(CrmContractDO::getBusinessId, pageReqVO.getBusinessId())
+                .eqIfPresent(CrmContractDO::getAuditStatus, pageReqVO.getAuditStatus())
+                .orderByDesc(CrmContractDO::getId);
+
+        // Backlog: 即将到期的合同
+        LocalDateTime beginOfToday = LocalDateTimeUtil.beginOfDay(LocalDateTime.now());
+        LocalDateTime endOfToday = LocalDateTimeUtil.endOfDay(LocalDateTime.now());
+        // 即将到期
+        if (CrmContractPageReqVO.EXPIRY_TYPE_ABOUT_TO_EXPIRE.equals(pageReqVO.getExpiryType())) {
+            query.eq(CrmContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus()).between(CrmContractDO::getEndTime, beginOfToday, endOfToday.plusDays(config.getNotifyDays()));
+        } else if (CrmContractPageReqVO.EXPIRY_TYPE_EXPIRED.equals(pageReqVO.getExpiryType())) {
+            // 已到期
+            query.eq(CrmContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus()).lt(CrmContractDO::getEndTime, endOfToday);
+        }
+        return selectJoinPage(pageReqVO, CrmContractDO.class, query);
+    }
+
+    default PageResult<CrmContractDO> selectPageByCustomerId(CrmContractPageReqVO pageReqVO) {
+        return selectPage(pageReqVO, new LambdaQueryWrapperX<CrmContractDO>()
+                .eq(CrmContractDO::getCustomerId, pageReqVO.getCustomerId())
+                .likeIfPresent(CrmContractDO::getNo, pageReqVO.getNo())
+                .likeIfPresent(CrmContractDO::getName, pageReqVO.getName())
+                .eqIfPresent(CrmContractDO::getCustomerId, pageReqVO.getCustomerId())
+                .eqIfPresent(CrmContractDO::getBusinessId, pageReqVO.getBusinessId())
+                .orderByDesc(CrmContractDO::getId));
+    }
+
+    default PageResult<CrmContractDO> selectPageByBusinessId(CrmContractPageReqVO pageReqVO) {
+        return selectPage(pageReqVO, new LambdaQueryWrapperX<CrmContractDO>()
+                .eq(CrmContractDO::getBusinessId, pageReqVO.getBusinessId())
+                .likeIfPresent(CrmContractDO::getNo, pageReqVO.getNo())
+                .likeIfPresent(CrmContractDO::getName, pageReqVO.getName())
+                .eqIfPresent(CrmContractDO::getCustomerId, pageReqVO.getCustomerId())
+                .eqIfPresent(CrmContractDO::getBusinessId, pageReqVO.getBusinessId())
+                .orderByDesc(CrmContractDO::getId));
+    }
+
+    default Long selectCountByAudit(Long userId) {
+        MPJLambdaWrapperX<CrmContractDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CONTRACT.getType(), CrmContractDO::getId, userId, CrmSceneTypeEnum.OWNER.getType());
+        // 未审核
+        query.eq(CrmContractDO::getAuditStatus, CrmAuditStatusEnum.PROCESS.getStatus());
+        return selectCount(query);
+    }
+
+    default Long selectCountByRemind(Long userId, CrmContractConfigDO config) {
+        MPJLambdaWrapperX<CrmContractDO> query = new MPJLambdaWrapperX<>();
+        // 我负责的 + 非公海
+        CrmPermissionUtils.appendPermissionCondition(query, CrmBizTypeEnum.CRM_CONTRACT.getType(), CrmContractDO::getId, userId, CrmSceneTypeEnum.OWNER.getType());
+        // 即将到期
+        LocalDateTime beginOfToday = LocalDateTimeUtil.beginOfDay(LocalDateTime.now());
+        LocalDateTime endOfToday = LocalDateTimeUtil.endOfDay(LocalDateTime.now());
+        // 必须审批通过！
+        query.eq(CrmContractDO::getAuditStatus, CrmAuditStatusEnum.APPROVE.getStatus()).between(CrmContractDO::getEndTime, beginOfToday, endOfToday.plusDays(config.getNotifyDays()));
+        return selectCount(query);
+    }
+
+    default List<CrmContractDO> selectListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId) {
+        return selectList(new LambdaQueryWrapperX<CrmContractDO>().eq(CrmContractDO::getCustomerId, customerId).eq(CrmContractDO::getOwnerUserId, ownerUserId));
+    }
+}

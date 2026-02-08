@@ -2,8 +2,8 @@ package com.frank.cloud.module.crm.framework.redis.no;
 
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
-import com.frank.cloud.module.crm.entity.ContractDO;
-import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
+import com.frank.cloud.module.crm.entity.CrmContractDO;
+import com.frank.cloud.module.crm.entity.CrmReceivablePlanDO;
 import com.frank.cloud.module.crm.framework.redis.RedisKeyConstants;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
@@ -19,12 +19,12 @@ import java.time.LocalDateTime;
 public class CrmNoRedisDAO {
 
     /**
-     * 合同 {@link ContractDO}
+     * 合同 {@link CrmContractDO}
      */
     public static final String CONTRACT_NO_PREFIX = "HT";
 
     /**
-     * 回款 {@link ReceivablePlanDO}
+     * 回款 {@link CrmReceivablePlanDO}
      */
     public static final String RECEIVABLE_PREFIX = "HK";
 

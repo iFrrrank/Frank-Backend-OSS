@@ -7,9 +7,9 @@ import com.frank.cloud.framework.common.util.spring.SpringExpressionUtils;
 import com.frank.cloud.framework.web.core.util.WebFrameworkUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
-import com.frank.cloud.module.crm.entity.PermissionDO;
+import com.frank.cloud.module.crm.entity.CrmPermissionDO;
 import com.frank.cloud.module.crm.framework.permission.core.annotations.CrmPermission;
-import com.frank.cloud.module.crm.service.PermissionService;
+import com.frank.cloud.module.crm.service.CrmPermissionService;
 import com.frank.cloud.module.crm.util.CrmPermissionUtils;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
@@ -43,15 +43,15 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CRM_PERMISSION
 public class CrmPermissionAspect {
 
     @Resource
-    private PermissionService crmPermissionService;
+    private CrmPermissionService crmPermissionService;
 
     @Resource
     private AdminUserApi adminUserApi;
 
     /**
-     * 获得用户编号
+     * 获取用户 Id
      *
-     * @return 用户编号
+     * @return 用户 Id
      */
     private static Long getUserId() {
         return WebFrameworkUtils.getLoginUserId();
@@ -87,12 +87,12 @@ public class CrmPermissionAspect {
         Integer permissionLevel = crmPermission.level().getLevel();
 
         // 2. 逐个校验权限
-        List<PermissionDO> permissionList = crmPermissionService.getPermissionListByBiz(bizType, bizIds);
-        Map<Long, List<PermissionDO>> multiMap = convertMultiMap(permissionList, PermissionDO::getBizId);
+        List<CrmPermissionDO> permissionList = crmPermissionService.getPermissionListByBiz(bizType, bizIds);
+        Map<Long, List<CrmPermissionDO>> multiMap = convertMultiMap(permissionList, CrmPermissionDO::getBizId);
         bizIds.forEach(bizId -> validatePermission(bizType, multiMap.get(bizId), permissionLevel));
     }
 
-    private void validatePermission(Integer bizType, List<PermissionDO> bizPermissions, Integer permissionLevel) {
+    private void validatePermission(Integer bizType, List<CrmPermissionDO> bizPermissions, Integer permissionLevel) {
         // 1. 如果是超级管理员则直接通过
         if (CrmPermissionUtils.isCrmAdmin()) {
             return;
@@ -114,7 +114,7 @@ public class CrmPermissionAspect {
 
         // 2. 只考虑自的身权限
         Long userId = getUserId();
-        PermissionDO userPermission = CollUtil.findOne(bizPermissions, permission -> ObjUtil.equal(permission.getUserId(), userId));
+        CrmPermissionDO userPermission = CollUtil.findOne(bizPermissions, permission -> ObjUtil.equal(permission.getUserId(), userId));
         if (userPermission != null) {
             if (isUserPermissionValid(userPermission, permissionLevel)) {
                 return;
@@ -124,7 +124,7 @@ public class CrmPermissionAspect {
         // 3. 考虑下级的权限
         List<AdminUserRespDTO> subordinateUserIds = adminUserApi.getUserListBySubordinate(userId).getCheckedData();
         for (Long subordinateUserId : convertSet(subordinateUserIds, AdminUserRespDTO::getId)) {
-            PermissionDO subordinatePermission = CollUtil.findOne(bizPermissions, permission -> ObjUtil.equal(permission.getUserId(), subordinateUserId));
+            CrmPermissionDO subordinatePermission = CollUtil.findOne(bizPermissions, permission -> ObjUtil.equal(permission.getUserId(), subordinateUserId));
             if (subordinatePermission != null && isUserPermissionValid(subordinatePermission, permissionLevel)) {
                 return;
             }
@@ -143,7 +143,7 @@ public class CrmPermissionAspect {
      * @param permissionLevel 需要的权限级别
      * @return 是否有效
      */
-    private boolean isUserPermissionValid(PermissionDO userPermission, Integer permissionLevel) {
+    private boolean isUserPermissionValid(CrmPermissionDO userPermission, Integer permissionLevel) {
         // 2.1 情况一：如果自己是负责人，则默认有所有权限
         if (CrmPermissionLevelEnum.isOwner(userPermission.getLevel())) {
             return true;

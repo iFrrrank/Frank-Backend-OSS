@@ -1,8 +1,8 @@
 package com.frank.cloud.module.crm.framework.operatelog.core;
 
 import cn.hutool.core.util.StrUtil;
-import com.frank.cloud.module.crm.entity.CustomerDO;
-import com.frank.cloud.module.crm.service.CustomerService;
+import com.frank.cloud.module.crm.entity.CrmCustomerDO;
+import com.frank.cloud.module.crm.service.CrmCustomerService;
 import com.mzt.logapi.service.IParseFunction;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,7 +19,7 @@ public class CrmCustomerParseFunction implements IParseFunction {
     public static final String NAME = "getCustomerById";
 
     @Resource
-    private CustomerService customerService;
+    private CrmCustomerService customerService;
 
     @Override
     public boolean executeBefore() {
@@ -37,7 +37,7 @@ public class CrmCustomerParseFunction implements IParseFunction {
         if (StrUtil.isEmptyIfStr(value)) {
             return "";
         }
-        CustomerDO crmCustomerDO = customerService.getCustomer(Long.parseLong(value.toString()));
+        CrmCustomerDO crmCustomerDO = customerService.getCustomer(Long.parseLong(value.toString()));
         return crmCustomerDO == null ? "" : crmCustomerDO.getName();
     }
 }

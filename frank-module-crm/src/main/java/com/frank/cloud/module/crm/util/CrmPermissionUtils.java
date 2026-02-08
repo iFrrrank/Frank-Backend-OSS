@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.PermissionCommonApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
-import com.frank.cloud.module.crm.entity.PermissionDO;
+import com.frank.cloud.module.crm.entity.CrmPermissionDO;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
 import com.frank.cloud.module.enums.CrmPermissionLevelEnum;
 import com.frank.cloud.module.enums.CrmSceneTypeEnum;
@@ -56,10 +56,10 @@ public class CrmPermissionUtils {
             if (CrmPermissionUtils.isCrmAdmin()) {
                 return;
             }
-            query.innerJoin(PermissionDO.class, on -> on.eq(PermissionDO::getBizType, bizType)
-                    .eq(PermissionDO::getBizId, bizId)
-                    .in(PermissionDO::getLevel, CrmPermissionLevelEnum.READ.getLevel(), CrmPermissionLevelEnum.WRITE.getLevel())
-                    .eq(PermissionDO::getUserId, userId));
+            query.innerJoin(CrmPermissionDO.class, on -> on.eq(CrmPermissionDO::getBizType, bizType)
+                    .eq(CrmPermissionDO::getBizId, bizId)
+                    .in(CrmPermissionDO::getLevel, CrmPermissionLevelEnum.READ.getLevel(), CrmPermissionLevelEnum.WRITE.getLevel())
+                    .eq(CrmPermissionDO::getUserId, userId));
             query.ne(ownerUserIdField, userId);
         }
         // 场景三：下属负责的数据（下属是负责人）

@@ -1,8 +1,8 @@
 package com.frank.cloud.module.crm.framework.operatelog.core;
 
 import cn.hutool.core.util.StrUtil;
-import com.frank.cloud.module.crm.entity.ReceivablePlanDO;
-import com.frank.cloud.module.crm.service.ReceivablePlanService;
+import com.frank.cloud.module.crm.entity.CrmReceivablePlanDO;
+import com.frank.cloud.module.crm.service.CrmReceivablePlanService;
 import com.mzt.logapi.service.IParseFunction;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -19,7 +19,7 @@ public class CrmReceivablePlanParseFunction implements IParseFunction {
     public static final String NAME = "getReceivablePlanServiceById";
 
     @Resource
-    private ReceivablePlanService receivablePlanService;
+    private CrmReceivablePlanService receivablePlanService;
 
     @Override
     public boolean executeBefore() {
@@ -36,7 +36,7 @@ public class CrmReceivablePlanParseFunction implements IParseFunction {
         if (StrUtil.isEmptyIfStr(value)) {
             return "";
         }
-        ReceivablePlanDO receivablePlan = receivablePlanService.getReceivablePlan(Long.parseLong(value.toString()));
+        CrmReceivablePlanDO receivablePlan = receivablePlanService.getReceivablePlan(Long.parseLong(value.toString()));
         return receivablePlan == null ? "" : receivablePlan.getPeriod().toString();
     }
 }
