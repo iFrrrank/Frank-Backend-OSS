@@ -1,0 +1,141 @@
+package com.frank.cloud.module.member.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import lombok.experimental.Accessors;
+
+import java.util.Date;
+
+@Data
+@ToString
+@Accessors(chain = true)
+@TableName("member_user")
+@EqualsAndHashCode(callSuper = true)
+public class MemberUserDO extends BaseDO {
+
+    /**
+     * 会员用户 Id
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    /**
+     * 手机号
+     */
+    @TableField("mobile")
+    private String mobile;
+
+    /**
+     * 密码
+     */
+    @TableField("password")
+    private String password;
+
+    /**
+     * 状态
+     */
+    @TableField("status")
+    private Integer status;
+
+    /**
+     * 注册 IP
+     */
+    @TableField("register_ip")
+    private String registerIp;
+
+    /**
+     * 注册终端
+     */
+    @TableField("register_terminal")
+    private Integer registerTerminal;
+
+    /**
+     * 最后登录 IP
+     */
+    @TableField("login_ip")
+    private String loginIp;
+
+    /**
+     * 最后登录时间
+     */
+    @TableField("login_date")
+    private Date loginDate;
+
+    /**
+     * 用户昵称
+     */
+    @TableField("nickname")
+    private String nickname;
+
+    /**
+     * 头像
+     */
+    @TableField("avatar")
+    private String avatar;
+
+    /**
+     * 真实名字
+     */
+    @TableField("name")
+    private String name;
+
+    /**
+     * 用户性别
+     */
+    @TableField("sex")
+    private Integer sex;
+
+    /**
+     * 所在地
+     */
+    @TableField("area_id")
+    private Long areaId;
+
+    /**
+     * 出生日期
+     */
+    @TableField("birthday")
+    private Date birthday;
+
+    /**
+     * 会员备注
+     */
+    @TableField("mark")
+    private String mark;
+
+    /**
+     * 积分
+     */
+    @TableField("point")
+    private Integer point;
+
+    /**
+     * 用户标签 Id 列表
+     */
+    @TableField("tag_ids")
+    private String tagIds;
+
+    /**
+     * 等级 Id
+     */
+    @TableField("level_id")
+    private Long levelId;
+
+    /**
+     * 经验
+     */
+    @TableField("experience")
+    private Integer experience;
+
+    /**
+     * 用户分组 Id
+     */
+    @TableField("group_id")
+    private Long groupId;
+}

@@ -20,6 +20,7 @@
         <module>frank-module-bpm</module>
         <module>frank-module-crm</module>
         <module>frank-module-erp</module>
+        <module>frank-module-member</module>
     </modules>
 
     <properties>
