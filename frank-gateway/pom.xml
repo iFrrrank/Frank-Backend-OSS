@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="http://maven.apache.org/POM/4.0.0"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <artifactId>frank-gateway</artifactId>
+    
+    <dependencies>
+        <!-- 业务依赖组件 -->
+        <dependency>
+            <artifactId>frank-spring-boot-starter-monitor</artifactId>
+            <groupId>com.frank.cloud</groupId>
+        </dependency>
+        <!-- Gateway 网关相关 -->
+        <dependency>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+            <groupId>org.springframework.cloud</groupId>
+        </dependency>
+        <!-- Config 配置中心相关 -->
+        <dependency>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+            <groupId>com.alibaba.cloud</groupId>
+        </dependency>
+        <!-- Registry 注册中心相关 -->
+        <dependency>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+            <groupId>com.alibaba.cloud</groupId>
+        </dependency>
+        <!-- RPC 远程调用相关 -->
+        <dependency>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+            <groupId>org.springframework.cloud</groupId>
+        </dependency>
+        <dependency>
+            <artifactId>javax.servlet-api</artifactId>
+            <groupId>javax.servlet</groupId>
+        </dependency>
+        <!-- 工具类相关 -->
+        <dependency>
+            <artifactId>guava</artifactId>
+            <groupId>com.google.guava</groupId>
+        </dependency>
+        <dependency>
+            <artifactId>knife4j-gateway-spring-boot-starter</artifactId> <!-- 接口文档 -->
+            <groupId>com.github.xiaoymin</groupId>
+        </dependency>
+        <dependency>
+            <artifactId>caffeine</artifactId>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+        </dependency>
+    </dependencies>
+    <modelVersion>4.0.0</modelVersion>
+    
+    <packaging>jar</packaging>
+    
+    <parent>
+        <artifactId>Frank-Backend</artifactId>
+        <groupId>com.frank.cloud</groupId>
+        <version>${revision}</version>
+    </parent>
+
+</project>

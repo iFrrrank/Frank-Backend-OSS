@@ -42,6 +42,11 @@ public class JsonUtils {
         objectMapper.registerModules(new JavaTimeModule());
     }
 
+    private JsonUtils() {
+        // 防止工具类被 new
+        throw new UnsupportedOperationException("工具类不允许实例化");
+    }
+
     /**
      * 初始化 objectMapper 属性
      * 通过这样的方式，使用 Spring 创建的 ObjectMapper Bean
@@ -228,7 +233,8 @@ public class JsonUtils {
             return new ArrayList<>();
         }
         try {
-            return objectMapper.readValue(text, objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
+            return objectMapper.readValue(text,
+                    objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
         } catch (IOException e) {
             log.error("json 解析失败，json:{}", text, e);
             throw new RuntimeException(e);
@@ -242,7 +248,8 @@ public class JsonUtils {
         try {
             JsonNode treeNode = objectMapper.readTree(text);
             JsonNode pathNode = treeNode.path(path);
-            return objectMapper.readValue(pathNode.toString(), objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
+            return objectMapper.readValue(pathNode.toString(),
+                    objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
         } catch (IOException e) {
             log.error("json 解析失败，json:{}", text, e);
             throw new RuntimeException(e);
