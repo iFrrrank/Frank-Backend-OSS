@@ -32,4 +32,8 @@ public interface SystemRoleMenuMapper extends BaseMapperX<SystemRoleMenuDO> {
     default void deleteListByMenuId(Long menuId) {
         delete(new LambdaQueryWrapper<SystemRoleMenuDO>().eq(SystemRoleMenuDO::getMenuId, menuId));
     }
+
+    default List<SystemRoleMenuDO> selectListByMenuId(Long menuId) {
+        return selectList(SystemRoleMenuDO::getMenuId, menuId);
+    }
 }

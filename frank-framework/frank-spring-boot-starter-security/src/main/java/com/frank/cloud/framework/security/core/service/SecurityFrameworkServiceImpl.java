@@ -1,11 +1,10 @@
 package com.frank.cloud.framework.security.core.service;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.core.KeyValue;
 import com.frank.cloud.framework.security.core.LoginUser;
 import com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils;
-import com.frank.cloud.module.api.PermissionCommonApi;
+import com.frank.cloud.module.api.PermissionApi;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lombok.AllArgsConstructor;
@@ -25,7 +24,7 @@ import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtil
 @AllArgsConstructor
 public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
 
-    private final PermissionCommonApi permissionApi;
+    private final PermissionApi permissionApi;
 
     /**
      * 针对 {@link #hasAnyRoles(String...)} 的缓存
@@ -37,7 +36,8 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
                 @NotNull
                 @Override
                 public Boolean load(KeyValue<Long, List<String>> key) {
-                    return permissionApi.hasAnyRoles(key.getKey(), key.getValue().toArray(new String[0])).getCheckedData();
+                    return permissionApi.hasAnyRoles(key.getKey(), key.getValue().toArray(new String[0]))
+                            .getCheckedData();
                 }
             });
 
@@ -51,8 +51,8 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
                 @NotNull
                 @Override
                 public Boolean load(@NotNull KeyValue<Long, List<String>> key) {
-                    String permsStr = StrUtil.join(",", key.getValue());
-                    return permissionApi.hasAnyPermissions(key.getKey(), permsStr).getCheckedData();
+                    return permissionApi.hasAnyPermissions(key.getKey(), key.getValue().toArray(new String[0]))
+                            .getCheckedData();
                 }
             });
 

@@ -24,4 +24,8 @@ public interface SystemMenuMapper extends BaseMapperX<SystemMenuDO> {
                 .likeIfPresent(SystemMenuDO::getName, reqVO.getName())
                 .eqIfPresent(SystemMenuDO::getStatus, reqVO.getStatus()));
     }
+
+    default List<SystemMenuDO> selectListByPermission(String permission) {
+        return selectList(SystemMenuDO::getPermission, permission);
+    }
 }

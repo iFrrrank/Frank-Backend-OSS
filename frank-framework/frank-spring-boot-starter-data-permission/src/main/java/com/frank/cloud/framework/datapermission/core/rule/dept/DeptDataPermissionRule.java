@@ -12,7 +12,7 @@ import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import com.frank.cloud.framework.mybatis.core.util.MyBatisUtils;
 import com.frank.cloud.framework.security.core.LoginUser;
 import com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils;
-import com.frank.cloud.module.api.PermissionCommonApi;
+import com.frank.cloud.module.api.PermissionApi;
 import com.frank.cloud.module.api.dto.DeptDataPermissionRespDTO;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -64,7 +64,7 @@ public class DeptDataPermissionRule implements DataPermissionRule {
      */
     private static final Set<String> TABLE_NAMES = new HashSet<>();
 
-    private final PermissionCommonApi permissionApi;
+    private final PermissionApi permissionApi;
 
     /**
      * 基于部门的表字段配置
@@ -100,7 +100,8 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         }
 
         // 获取数据权限
-        DeptDataPermissionRespDTO deptDataPermission = loginUser.getContext(CONTEXT_KEY, DeptDataPermissionRespDTO.class);
+        DeptDataPermissionRespDTO deptDataPermission = loginUser.getContext(CONTEXT_KEY,
+                DeptDataPermissionRespDTO.class);
         // 从上下文中拿不到，则调用逻辑进行获取
         if (deptDataPermission == null) {
             deptDataPermission = permissionApi.getDeptDataPermission(loginUser.getId()).getCheckedData();
@@ -126,11 +127,13 @@ public class DeptDataPermissionRule implements DataPermissionRule {
 
         // 情况三，拼接 Dept 和 User 的条件，最后组合
         Expression deptExpression = buildDeptExpression(tableName, tableAlias, deptDataPermission.getDeptIds());
-        Expression userExpression = buildUserExpression(tableName, tableAlias, deptDataPermission.getSelf(), loginUser.getId());
+        Expression userExpression = buildUserExpression(tableName, tableAlias, deptDataPermission.getSelf(),
+                loginUser.getId());
         if (deptExpression == null && userExpression == null) {
             // TODO Frank：获取不到条件的时候，暂时不抛出异常，而是不返回数据
             log.warn("[getExpression][LoginUser({}) Table({}/{}) DeptDataPermission({}) 构建的条件为空]",
-                    JsonUtils.toJsonString(loginUser), tableName, tableAlias, JsonUtils.toJsonString(deptDataPermission));
+                    JsonUtils.toJsonString(loginUser), tableName, tableAlias,
+                    JsonUtils.toJsonString(deptDataPermission));
             // throw new NullPointerException(String.format("LoginUser(%d) Table(%s/%s) 构建的条件为空",
             //         loginUser.getId(), tableName, tableAlias.getName()));
             return EXPRESSION_NULL;

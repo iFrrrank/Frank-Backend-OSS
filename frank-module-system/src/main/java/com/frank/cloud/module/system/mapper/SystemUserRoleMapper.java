@@ -28,4 +28,8 @@ public interface SystemUserRoleMapper extends BaseMapperX<SystemUserRoleDO> {
                 .eq(SystemUserRoleDO::getUserId, userId)
                 .in(SystemUserRoleDO::getRoleId, roleIds));
     }
+
+    default List<SystemUserRoleDO> selectListByRoleIds(Collection<Long> roleIds) {
+        return selectList(SystemUserRoleDO::getRoleId, roleIds);
+    }
 }

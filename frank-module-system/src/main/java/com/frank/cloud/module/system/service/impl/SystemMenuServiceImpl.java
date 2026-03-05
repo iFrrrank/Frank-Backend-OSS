@@ -15,6 +15,7 @@ import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_EXISTS_CHILDREN;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_NAME_DUPLICATE;
@@ -186,6 +188,19 @@ public class SystemMenuServiceImpl implements SystemMenuService {
     @Override
     public SystemMenuDO getMenu(Long id) {
         return menuMapper.selectById(id);
+    }
+
+    /**
+     * 获取权限对应的菜单 Ids
+     *
+     * @param permission 权限标识
+     * @return 菜单 Ids
+     */
+    @Override
+    @Cacheable(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, key = "#permission")
+    public List<Long> getMenuIdListByPermissionFromCache(String permission) {
+        List<SystemMenuDO> menus = menuMapper.selectListByPermission(permission);
+        return convertList(menus, SystemMenuDO::getId);
     }
 
     /**

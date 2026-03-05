@@ -8,6 +8,7 @@ import com.frank.cloud.module.system.entity.vo.SystemDeptSaveReqVO;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public interface SystemDeptService {
 
@@ -84,4 +85,12 @@ public interface SystemDeptService {
      * @return 子部门列表
      */
     List<SystemDeptDO> getChildDeptList(Long id);
+
+    /**
+     * 从缓存中获取所有子部门
+     *
+     * @param id 父部门 Id
+     * @return 子部门列表
+     */
+    Set<Long> getChildDeptIdListFromCache(Long id);
 }

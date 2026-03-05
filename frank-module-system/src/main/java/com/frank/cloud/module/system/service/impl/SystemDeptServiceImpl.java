@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.datapermission.core.annotation.DataPermission;
 import com.frank.cloud.module.system.entity.SystemDeptDO;
 import com.frank.cloud.module.system.entity.vo.SystemDeptListReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemDeptSaveReqVO;
@@ -12,6 +13,7 @@ import com.frank.cloud.module.system.service.SystemDeptService;
 import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -22,6 +24,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
@@ -193,6 +196,20 @@ public class SystemDeptServiceImpl implements SystemDeptService {
             parentIds = convertSet(depts, SystemDeptDO::getId);
         }
         return children;
+    }
+
+    /**
+     * 从缓存中获取所有子部门
+     *
+     * @param id 父部门 Id
+     * @return 子部门列表
+     */
+    @Override
+    @DataPermission(enable = false) // 禁用数据权限，避免建立不正确的缓存
+    @Cacheable(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST, key = "#id")
+    public Set<Long> getChildDeptIdListFromCache(Long id) {
+        List<SystemDeptDO> children = getChildDeptList(id);
+        return convertSet(children, SystemDeptDO::getId);
     }
 
     /**

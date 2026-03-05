@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.frank.cloud.module.api.AdminUserApi;
-import com.frank.cloud.module.api.PermissionCommonApi;
+import com.frank.cloud.module.api.PermissionApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.crm.entity.CrmPermissionDO;
 import com.frank.cloud.module.enums.CrmBizTypeEnum;
@@ -30,7 +30,7 @@ public class CrmPermissionUtils {
      * @return 用户是否是 CRM 管理员
      */
     public static boolean isCrmAdmin() {
-        PermissionCommonApi permissionApi = SpringUtil.getBean(PermissionCommonApi.class);
+        PermissionApi permissionApi = SpringUtil.getBean(PermissionApi.class);
         return permissionApi.hasAnyRoles(getLoginUserId(), RoleCodeEnum.CRM_ADMIN.getCode()).getCheckedData();
     }
 
@@ -43,7 +43,8 @@ public class CrmPermissionUtils {
      * @param userId    用户 Id
      * @param sceneType 场景类型
      */
-    public static <T extends MPJLambdaWrapper<?>, S> void appendPermissionCondition(T query, Integer bizType, SFunction<S, ?> bizId, Long userId, Integer sceneType) {
+    public static <T extends MPJLambdaWrapper<?>, S> void appendPermissionCondition(T query, Integer bizType,
+            SFunction<S, ?> bizId, Long userId, Integer sceneType) {
         MybatisPlusJoinProperties mybatisPlusJoinProperties = SpringUtil.getBean(MybatisPlusJoinProperties.class);
         final String ownerUserIdField = mybatisPlusJoinProperties.getTableAlias() + ".owner_user_id";
         // 场景一：我负责的数据
@@ -58,7 +59,8 @@ public class CrmPermissionUtils {
             }
             query.innerJoin(CrmPermissionDO.class, on -> on.eq(CrmPermissionDO::getBizType, bizType)
                     .eq(CrmPermissionDO::getBizId, bizId)
-                    .in(CrmPermissionDO::getLevel, CrmPermissionLevelEnum.READ.getLevel(), CrmPermissionLevelEnum.WRITE.getLevel())
+                    .in(CrmPermissionDO::getLevel, CrmPermissionLevelEnum.READ.getLevel(),
+                            CrmPermissionLevelEnum.WRITE.getLevel())
                     .eq(CrmPermissionDO::getUserId, userId));
             query.ne(ownerUserIdField, userId);
         }

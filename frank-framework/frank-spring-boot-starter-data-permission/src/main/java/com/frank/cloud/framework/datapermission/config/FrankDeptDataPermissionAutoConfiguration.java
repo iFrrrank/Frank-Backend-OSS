@@ -4,7 +4,7 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.datapermission.core.rule.dept.DeptDataPermissionRule;
 import com.frank.cloud.framework.datapermission.core.rule.dept.DeptDataPermissionRuleCustomizer;
 import com.frank.cloud.framework.security.core.LoginUser;
-import com.frank.cloud.module.api.PermissionCommonApi;
+import com.frank.cloud.module.api.PermissionApi;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -21,11 +21,11 @@ import java.util.List;
 public class FrankDeptDataPermissionAutoConfiguration {
 
     @Bean
-    public DeptDataPermissionRule deptDataPermissionRule(PermissionCommonApi permissionApi,
-                                                         List<DeptDataPermissionRuleCustomizer> customizers) {
+    public DeptDataPermissionRule deptDataPermissionRule(PermissionApi permissionApi,
+            List<DeptDataPermissionRuleCustomizer> customizers) {
         // Cloud 专属逻辑：优先使用本地的 PermissionApi 实现类，而不是 Feign 调用
         try {
-            PermissionCommonApi permissionApiImpl = SpringUtil.getBean("permissionApiImpl", PermissionCommonApi.class);
+            PermissionApi permissionApiImpl = SpringUtil.getBean("permissionApiImpl", PermissionApi.class);
             if (permissionApiImpl != null) {
                 permissionApi = permissionApiImpl;
             }

@@ -9,7 +9,7 @@ import com.frank.cloud.framework.security.core.service.SecurityFrameworkService;
 import com.frank.cloud.framework.security.core.service.SecurityFrameworkServiceImpl;
 import com.frank.cloud.framework.web.core.handler.GlobalExceptionHandler;
 import com.frank.cloud.module.api.OAuth2TokenApi;
-import com.frank.cloud.module.api.PermissionCommonApi;
+import com.frank.cloud.module.api.PermissionApi;
 import org.springframework.beans.factory.config.MethodInvokingFactoryBean;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
@@ -29,8 +29,10 @@ import javax.annotation.Resource;
  * 参见 <a href="https://stackoverflow.com/questions/53847050/spring-boot-delegatebuilder-cannot-be-null-on-autowiring-authenticationmanager">文档</a> 文档。
  */
 @AutoConfiguration
-@AutoConfigureOrder(-1) // 目的：先于 Spring Security 自动配置（设置顺序为 0），确保自定义的安全组件比 Spring Boot 默认的 Spring Security 组件先加载，防止默认配置覆盖自定义配置
-@EnableConfigurationProperties(SecurityProperties.class) // 开启对 SecurityProperties 的支持。将 application.yml 中相关的配置映射到这个属性类中，方便后续注入使用
+@AutoConfigureOrder(-1)
+// 目的：先于 Spring Security 自动配置（设置顺序为 0），确保自定义的安全组件比 Spring Boot 默认的 Spring Security 组件先加载，防止默认配置覆盖自定义配置
+@EnableConfigurationProperties(SecurityProperties.class)
+// 开启对 SecurityProperties 的支持。将 application.yml 中相关的配置映射到这个属性类中，方便后续注入使用
 public class FrankSecurityAutoConfiguration {
 
     @Resource
@@ -76,7 +78,8 @@ public class FrankSecurityAutoConfiguration {
      * Token 认证过滤器 Bean
      */
     @Bean
-    public TokenAuthenticationFilter authenticationTokenFilter(GlobalExceptionHandler globalExceptionHandler, OAuth2TokenApi oauth2TokenApi) {
+    public TokenAuthenticationFilter authenticationTokenFilter(GlobalExceptionHandler globalExceptionHandler,
+            OAuth2TokenApi oauth2TokenApi) {
         return new TokenAuthenticationFilter(securityProperties, globalExceptionHandler, oauth2TokenApi);
     }
 
@@ -84,7 +87,7 @@ public class FrankSecurityAutoConfiguration {
      * 简化 Controller 层的权限判断代码。当请求到达时，Spring 会调用 SecurityFrameworkServiceImpl.hasPermission 方法去比对权限
      */
     @Bean("ss") // 使用 Spring Security 的缩写，方便使用
-    public SecurityFrameworkService securityFrameworkService(PermissionCommonApi permissionApi) {
+    public SecurityFrameworkService securityFrameworkService(PermissionApi permissionApi) {
         return new SecurityFrameworkServiceImpl(permissionApi);
     }
 

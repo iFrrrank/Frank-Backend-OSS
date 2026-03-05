@@ -15,8 +15,8 @@ import java.util.Collection;
 import java.util.Set;
 
 @Tag(name = "RPC 服务 - 权限")
-@FeignClient(name = RpcConstants.SYSTEM_SERVER_NAME, contextId = "PermissionCommonApi")
-public interface PermissionCommonApi {
+@FeignClient(name = RpcConstants.SYSTEM_SERVER_NAME, contextId = "PermissionApi")
+public interface PermissionApi {
 
     String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/permission";
 
@@ -32,7 +32,7 @@ public interface PermissionCommonApi {
             @Parameter(name = "permissions", description = "权限", example = "read,write", required = true)
     })
     CommonResult<Boolean> hasAnyPermissions(@RequestParam("userId") Long userId,
-                                            @RequestParam("permissions") String permissions);
+            @RequestParam("permissions") String... permissions);
 
     @GetMapping(PREFIX + "/has-any-roles")
     @Operation(summary = "判断是否有角色，任一一个即可")
@@ -40,8 +40,7 @@ public interface PermissionCommonApi {
             @Parameter(name = "userId", description = "用户 Id", example = "1", required = true),
             @Parameter(name = "roles", description = "角色数组", example = "2", required = true)
     })
-    CommonResult<Boolean> hasAnyRoles(@RequestParam("userId") Long userId,
-                                      @RequestParam("roles") String... roles);
+    CommonResult<Boolean> hasAnyRoles(@RequestParam("userId") Long userId, @RequestParam("roles") String... roles);
 
     @GetMapping(PREFIX + "/get-dept-data-permission")
     @Operation(summary = "获取登陆用户的部门数据权限")

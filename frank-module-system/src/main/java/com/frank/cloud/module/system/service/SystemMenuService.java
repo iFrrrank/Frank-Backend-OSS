@@ -69,4 +69,12 @@ public interface SystemMenuService {
      * @return 菜单信息
      */
     SystemMenuDO getMenu(Long id);
+
+    /**
+     * 获取权限对应的菜单 Ids
+     *
+     * @param permission 权限标识
+     * @return 菜单 Ids
+     */
+    List<Long> getMenuIdListByPermissionFromCache(String permission);
 }
