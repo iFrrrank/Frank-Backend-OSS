@@ -2,7 +2,7 @@ package com.frank.cloud.module.api;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.FileCreateReqDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import javax.validation.Valid;
 
 @Tag(name = "RPC 服务 - 文件")
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME, contextId = "FileApi")
+@FeignClient(name = RpcConstants.INFRA_SERVER_NAME, contextId = "FileApi")
 public interface FileApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/file";
+    String PREFIX = RpcConstants.INFRA_SERVER_PREFIX + "/file";
 
     /**
      * 保存文件，并返回文件的访问路径

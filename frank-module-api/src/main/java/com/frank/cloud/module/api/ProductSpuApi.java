@@ -2,7 +2,7 @@ package com.frank.cloud.module.api;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,11 +16,11 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.PRODUCT_SERVER_NAME, contextId = "ProductSpuApi")
 @Tag(name = "RPC 服务 - 商品 SPU")
 public interface ProductSpuApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/spu";
+    String PREFIX = RpcConstants.PRODUCT_SERVER_PREFIX + "/spu";
 
     @GetMapping(PREFIX + "/list")
     @Schema(description = "批量查询商品 SPU 数组")

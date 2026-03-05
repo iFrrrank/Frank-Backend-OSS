@@ -11,9 +11,12 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
+/**
+ * 统一管理所有 API 的前缀，防止硬编码
+ */
 @Data
 @Validated
-@ConfigurationProperties(prefix = "frank.web")
+@ConfigurationProperties(prefix = "frank.web") // 对应 application.yml 中的 frank.web 开头的配置
 public class WebProperties {
 
     @NotNull(message = "APP API 不能为空")

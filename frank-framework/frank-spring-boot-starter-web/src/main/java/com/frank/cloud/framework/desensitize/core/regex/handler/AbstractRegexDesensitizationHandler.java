@@ -7,8 +7,7 @@ import java.lang.annotation.Annotation;
 /**
  * 正则表达式脱敏处理器抽象类，已实现通用的方法
  */
-public abstract class AbstractRegexDesensitizationHandler<T extends Annotation>
-        implements DesensitizationHandler<T> {
+public abstract class AbstractRegexDesensitizationHandler<T extends Annotation> implements DesensitizationHandler<T> {
 
     @Override
     public String desensitize(String origin, T annotation) {
@@ -32,5 +31,4 @@ public abstract class AbstractRegexDesensitizationHandler<T extends Annotation>
      * @return 待替换的字符串
      */
     abstract String getReplacer(T annotation);
-
 }

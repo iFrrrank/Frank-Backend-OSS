@@ -1,7 +1,7 @@
 package com.frank.cloud.module.system.framework.security;
 
 import com.frank.cloud.framework.security.config.AuthorizeRequestsCustomizer;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,7 +29,7 @@ public class SystemSecurityConfiguration {
                 registry.antMatchers("/actuator").anonymous()
                         .antMatchers("/actuator/**").anonymous();
                 // RPC 服务的安全配置
-                registry.antMatchers(ApiConstants.PREFIX + "/**").permitAll();
+                registry.antMatchers(RpcConstants.SYSTEM_SERVER_PREFIX + "/**").permitAll();
             }
         };
     }

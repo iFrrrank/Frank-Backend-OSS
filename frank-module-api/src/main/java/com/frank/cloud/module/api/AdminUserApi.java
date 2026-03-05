@@ -6,7 +6,7 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.service.AutoTransable;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,12 +19,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.SYSTEM_SERVER_NAME, contextId = "AdminUserApi")
 @Tag(name = "RPC 服务 - 管理员用户")
 @AutoTrans(namespace = AdminUserApi.PREFIX, fields = {"nickname"})
 public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
 
-    String PREFIX = ApiConstants.PREFIX + "/user";
+    String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/user";
 
     @GetMapping(PREFIX + "/get")
     @Operation(summary = "通过用户 Id 查询用户")

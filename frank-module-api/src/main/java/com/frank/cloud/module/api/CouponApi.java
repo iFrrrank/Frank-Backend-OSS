@@ -3,7 +3,7 @@ package com.frank.cloud.module.api;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.CouponRespDTO;
 import com.frank.cloud.module.api.dto.CouponUseReqDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -19,11 +19,11 @@ import javax.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.PROMOTION_SERVER_NAME, contextId = "CouponApi")
 @Tag(name = "RPC 服务 - 优惠劵")
 public interface CouponApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/coupon";
+    String PREFIX = RpcConstants.PROMOTION_SERVER_PREFIX + "/coupon";
 
     @GetMapping(PREFIX + "/list-by-user-id")
     @Operation(summary = "获得用户的优惠劵列表")

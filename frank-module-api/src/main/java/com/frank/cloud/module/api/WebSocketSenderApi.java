@@ -3,7 +3,7 @@ package com.frank.cloud.module.api;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.module.api.dto.WebSocketSendReqDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME, contextId = "WebSocketSenderApi")
+@FeignClient(name = RpcConstants.INFRA_SERVER_NAME, contextId = "WebSocketSenderApi")
 @Tag(name = "RPC 服务 - WebSocket 发送器的") // 对 WebSocketMessageSender 进行封装，提供给其它模块使用
 public interface WebSocketSenderApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/websocket";
+    String PREFIX = RpcConstants.INFRA_SERVER_PREFIX + "/websocket";
 
     @PostMapping(PREFIX + "/send")
     @Operation(summary = "发送 WebSocket 消息")

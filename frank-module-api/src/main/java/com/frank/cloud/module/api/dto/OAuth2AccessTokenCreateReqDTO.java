@@ -13,8 +13,8 @@ import java.util.List;
 @Data
 public class OAuth2AccessTokenCreateReqDTO implements Serializable {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
-    @NotNull(message = "用户编号不能为空")
+    @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotNull(message = "用户 Id 不能为空")
     private Long userId;
 
     @Schema(description = "用户类型，参见 UserTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
@@ -22,11 +22,10 @@ public class OAuth2AccessTokenCreateReqDTO implements Serializable {
     @InEnum(value = UserTypeEnum.class, message = "用户类型必须是 {value}")
     private Integer userType;
 
-    @Schema(description = "客户端编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank")
-    @NotNull(message = "客户端编号不能为空")
+    @Schema(description = "客户端 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "AX28912")
+    @NotNull(message = "客户端 Id 不能为空")
     private String clientId;
 
     @Schema(description = "授权范围的数组", example = "user_info")
     private List<String> scopes;
 }
-

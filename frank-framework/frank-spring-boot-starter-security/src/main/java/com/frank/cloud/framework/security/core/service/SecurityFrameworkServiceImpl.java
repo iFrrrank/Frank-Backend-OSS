@@ -1,6 +1,7 @@
 package com.frank.cloud.framework.security.core.service;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.core.KeyValue;
 import com.frank.cloud.framework.security.core.LoginUser;
 import com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils;
@@ -9,6 +10,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
 import java.util.Arrays;
@@ -32,6 +34,7 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
             // 过期时间 1 分钟
             Duration.ofMinutes(1L),
             new CacheLoader<KeyValue<Long, List<String>>, Boolean>() {
+                @NotNull
                 @Override
                 public Boolean load(KeyValue<Long, List<String>> key) {
                     return permissionApi.hasAnyRoles(key.getKey(), key.getValue().toArray(new String[0])).getCheckedData();
@@ -45,9 +48,11 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
             // 过期时间 1 分钟
             Duration.ofMinutes(1L),
             new CacheLoader<KeyValue<Long, List<String>>, Boolean>() {
+                @NotNull
                 @Override
-                public Boolean load(KeyValue<Long, List<String>> key) {
-                    return permissionApi.hasAnyPermissions(key.getKey(), key.getValue().toArray(new String[0])).getCheckedData();
+                public Boolean load(@NotNull KeyValue<Long, List<String>> key) {
+                    String permsStr = StrUtil.join(",", key.getValue());
+                    return permissionApi.hasAnyPermissions(key.getKey(), permsStr).getCheckedData();
                 }
             });
 

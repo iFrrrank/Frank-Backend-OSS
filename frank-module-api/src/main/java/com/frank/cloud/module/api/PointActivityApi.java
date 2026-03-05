@@ -2,7 +2,7 @@ package com.frank.cloud.module.api;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.PointValidateJoinRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.PROMOTION_SERVER_NAME, contextId = "PointActivityApi")
 @Tag(name = "RPC 服务 - 秒杀活动")
 public interface PointActivityApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/point-activity";
+    String PREFIX = RpcConstants.PROMOTION_SERVER_PREFIX + "/point-activity";
 
     @GetMapping(PREFIX + "/validate-join")
     @Operation(summary = "【下单前】校验是否参与积分商城活动")

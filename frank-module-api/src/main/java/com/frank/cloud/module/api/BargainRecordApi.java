@@ -2,7 +2,7 @@ package com.frank.cloud.module.api;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.BargainValidateJoinRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.PROMOTION_SERVER_NAME, contextId = "BargainRecordApi")
 @Tag(name = "RPC 服务 - 砍价记录")
 public interface BargainRecordApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/bargain-record";
+    String PREFIX = RpcConstants.PROMOTION_SERVER_PREFIX + "/bargain-record";
 
     @GetMapping(PREFIX + "/validate-join")
     @Operation(summary = "【下单前】校验是否参与砍价活动") // 如果校验失败，则抛出业务异常

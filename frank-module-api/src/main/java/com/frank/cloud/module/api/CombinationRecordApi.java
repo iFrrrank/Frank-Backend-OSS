@@ -5,7 +5,7 @@ import com.frank.cloud.module.api.dto.CombinationRecordCreateReqDTO;
 import com.frank.cloud.module.api.dto.CombinationRecordCreateRespDTO;
 import com.frank.cloud.module.api.dto.CombinationRecordRespDTO;
 import com.frank.cloud.module.api.dto.CombinationValidateJoinRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.validation.Valid;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.PROMOTION_SERVER_NAME, contextId = "CombinationRecordApi")
 @Tag(name = "RPC 服务 - 拼团记录")
 public interface CombinationRecordApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/combination-record";
+    String PREFIX = RpcConstants.PROMOTION_SERVER_PREFIX + "/combination-record";
 
     @GetMapping(PREFIX + "/validate")
     @Operation(summary = "校验是否满足拼团条件")

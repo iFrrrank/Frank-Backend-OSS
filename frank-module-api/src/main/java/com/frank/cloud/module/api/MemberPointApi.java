@@ -1,7 +1,7 @@
 package com.frank.cloud.module.api;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.validation.constraints.Min;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.MEMBER_SERVER_NAME, contextId = "MemberPointApi")
 @Tag(name = "RPC 服务 - 用户积分")
 public interface MemberPointApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/point";
+    String PREFIX = RpcConstants.MEMBER_SERVER_PREFIX + "/point";
 
     @PostMapping(PREFIX + "/add")
     @Operation(summary = "增加用户积分")

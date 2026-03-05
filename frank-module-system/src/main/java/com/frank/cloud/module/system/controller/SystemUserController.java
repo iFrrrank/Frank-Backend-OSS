@@ -172,7 +172,7 @@ public class SystemUserController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取用户详情")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "用户 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:user:query')")
     public CommonResult<SystemUserRespVO> getUser(@RequestParam("id") Long id) {
         SystemUserDO user = userService.getUser(id);

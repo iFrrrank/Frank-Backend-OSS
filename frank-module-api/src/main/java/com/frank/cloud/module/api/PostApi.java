@@ -5,7 +5,7 @@ import cn.hutool.core.map.MapUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.api.dto.PostRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,11 +17,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.SYSTEM_SERVER_NAME, contextId = "PostApi")
 @Tag(name = "RPC 服务 - 岗位")
 public interface PostApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/post";
+    String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/post";
 
     @GetMapping(PREFIX + "/valid")
     @Operation(summary = "校验岗位是否合法")

@@ -5,7 +5,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.dto.OperateLogCreateReqDTO;
 import com.frank.cloud.module.api.dto.OperateLogPageReqDTO;
 import com.frank.cloud.module.api.dto.OperateLogRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import feign.QueryMap;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,11 +15,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME, contextId = "OperateLogApi")
+@FeignClient(name = RpcConstants.SYSTEM_SERVER_NAME, contextId = "OperateLogApi")
 @Tag(name = "RPC 服务 - 操作日志")
 public interface OperateLogApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/operate-log";
+    String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/operate-log";
 
     @PostMapping(PREFIX + "/create")
     @Operation(summary = "创建操作日志")

@@ -3,7 +3,7 @@ package com.frank.cloud.module.api;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.PayOrderCreateReqDTO;
 import com.frank.cloud.module.api.dto.PayOrderRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import javax.annotation.security.PermitAll;
 import javax.validation.Valid;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.PAY_SERVER_NAME, contextId = "PayOrderApi")
 @Tag(name = "RPC 服务 - 支付单")
 public interface PayOrderApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/order";
+    String PREFIX = RpcConstants.PAY_SERVER_PREFIX + "/order";
 
     @PostMapping(PREFIX + "/create")
     @Operation(summary = "创建支付单")

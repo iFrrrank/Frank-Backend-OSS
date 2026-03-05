@@ -22,7 +22,7 @@ public class LoginUser {
     public static final String INFO_KEY_DEPT_ID = "deptId";
 
     /**
-     * 用户编号
+     * 用户 Id
      */
     private Long id;
 
@@ -36,11 +36,6 @@ public class LoginUser {
      * 额外的用户信息
      */
     private Map<String, String> info;
-
-    /**
-     * 租户编号
-     */
-    private Long tenantId;
 
     /**
      * 授权范围

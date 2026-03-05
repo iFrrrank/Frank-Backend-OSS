@@ -2,7 +2,7 @@ package com.frank.cloud.module.api;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.MemberUserRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,11 +16,11 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.MEMBER_SERVER_NAME, contextId = "MemberUserApi")
 @Tag(name = "RPC 服务 - 会员用户")
 public interface MemberUserApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/user";
+    String PREFIX = RpcConstants.MEMBER_SERVER_PREFIX + "/user";
 
     @GetMapping(PREFIX + "/get")
     @Operation(summary = "获取会员用户详情")

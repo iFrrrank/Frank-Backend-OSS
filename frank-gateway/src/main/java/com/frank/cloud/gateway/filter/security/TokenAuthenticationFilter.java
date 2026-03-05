@@ -2,13 +2,13 @@ package com.frank.cloud.gateway.filter.security;
 
 import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.frank.cloud.framework.common.biz.OAuth2TokenCommonApi;
-import com.frank.cloud.framework.common.biz.dto.OAuth2AccessTokenCheckRespDTO;
 import com.frank.cloud.framework.common.core.KeyValue;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.gateway.utils.SecurityFrameworkUtils;
+import com.frank.cloud.module.api.OAuth2TokenApi;
+import com.frank.cloud.module.api.dto.OAuth2AccessTokenCheckRespDTO;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import org.springframework.cloud.client.loadbalancer.reactive.ReactorLoadBalancerExchangeFilterFunction;
@@ -129,7 +129,7 @@ public class TokenAuthenticationFilter implements GlobalFilter, Ordered {
 
     private Mono<String> checkAccessToken(String token) {
         return webClient.get()
-            .uri(OAuth2TokenCommonApi.URL_CHECK, uriBuilder -> uriBuilder.queryParam("accessToken", token).build())
+            .uri(OAuth2TokenApi.URL_CHECK, uriBuilder -> uriBuilder.queryParam("accessToken", token).build())
             .retrieve().bodyToMono(String.class);
     }
 

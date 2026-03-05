@@ -38,14 +38,12 @@ public @interface ApiAccessLog {
     String[] sanitizeKeys() default {};
 
     /**
-     * 操作模块
-     * 为空时，会尝试读取类上的 {@link io.swagger.v3.oas.annotations.tags.Tag#name()} 属性
+     * 操作模块为空时，会尝试读取类上的 {@link io.swagger.v3.oas.annotations.tags.Tag#name()} 属性
      */
     String operateModule() default "";
 
     /**
-     * 操作名
-     * 为空时，会尝试读取方法上的 {@link io.swagger.v3.oas.annotations.Operation#summary()} 属性
+     * 操作名为空时，会尝试读取方法上的 {@link io.swagger.v3.oas.annotations.Operation#summary()} 属性
      */
     String operateName() default "";
 

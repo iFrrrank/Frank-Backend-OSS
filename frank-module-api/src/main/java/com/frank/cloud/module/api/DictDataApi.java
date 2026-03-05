@@ -2,7 +2,7 @@ package com.frank.cloud.module.api;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.DictDataRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -17,10 +17,10 @@ import java.util.List;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 
 @Tag(name = "RPC 服务 - 字典数据")
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME, contextId = "DictDataApi")
+@FeignClient(name = RpcConstants.SYSTEM_SERVER_NAME, contextId = "DictDataApi")
 public interface DictDataApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/dict-data";
+    String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/dict-data";
 
     @GetMapping(PREFIX + "/valid")
     @Operation(summary = "校验字典数据们是否有效")

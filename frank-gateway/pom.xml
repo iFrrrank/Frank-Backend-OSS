@@ -7,45 +7,50 @@
     <dependencies>
         <!-- 业务依赖组件 -->
         <dependency>
-            <artifactId>frank-spring-boot-starter-monitor</artifactId>
             <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-monitor</artifactId>
+        </dependency>
+        <dependency>
+            <artifactId>frank-module-api</artifactId>
+            <groupId>com.frank.cloud</groupId>
+            <version>${revision}</version>
         </dependency>
         <!-- Gateway 网关相关 -->
         <dependency>
-            <artifactId>spring-cloud-starter-gateway</artifactId>
             <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
         </dependency>
         <!-- Config 配置中心相关 -->
         <dependency>
-            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
             <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
         <!-- Registry 注册中心相关 -->
         <dependency>
-            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
             <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
         <!-- RPC 远程调用相关 -->
         <dependency>
-            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
             <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
         </dependency>
         <dependency>
-            <artifactId>javax.servlet-api</artifactId>
             <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
         </dependency>
         <!-- 工具类相关 -->
         <dependency>
-            <artifactId>guava</artifactId>
             <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
         </dependency>
         <dependency>
-            <artifactId>knife4j-gateway-spring-boot-starter</artifactId> <!-- 接口文档 -->
             <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-gateway-spring-boot-starter</artifactId> <!-- 接口文档 -->
         </dependency>
         <dependency>
-            <artifactId>caffeine</artifactId>
             <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
         </dependency>
     </dependencies>
     <modelVersion>4.0.0</modelVersion>

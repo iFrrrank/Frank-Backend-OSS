@@ -2,7 +2,7 @@ package com.frank.cloud.module.api;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.MemberLevelRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.MEMBER_SERVER_NAME, contextId = "MemberLevelApi")
 @Tag(name = "RPC 服务 - 会员等级")
 public interface MemberLevelApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/level";
+    String PREFIX = RpcConstants.MEMBER_SERVER_PREFIX + "/level";
 
     @GetMapping(PREFIX + "/get")
     @Operation(summary = "获得会员等级")

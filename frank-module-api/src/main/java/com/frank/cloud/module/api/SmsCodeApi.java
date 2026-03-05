@@ -4,7 +4,7 @@ import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.dto.SmsCodeSendReqDTO;
 import com.frank.cloud.module.api.dto.SmsCodeUseReqDTO;
 import com.frank.cloud.module.api.dto.SmsCodeValidateReqDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -15,11 +15,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import javax.validation.Valid;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME, contextId = "SmsCodeApi")
+@FeignClient(name = RpcConstants.SYSTEM_SERVER_NAME, contextId = "SmsCodeApi")
 @Tag(name = "RPC 服务 - 短信验证码")
 public interface SmsCodeApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/oauth2/sms/code";
+    String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/oauth2/sms/code";
 
     @PostMapping(PREFIX + "/send")
     @Operation(summary = "创建短信验证码，并进行发送")

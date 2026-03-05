@@ -42,9 +42,7 @@ public class JsonUtils {
         objectMapper.registerModules(new JavaTimeModule());
     }
 
-    private JsonUtils() {
-        // 防止工具类被 new
-        throw new UnsupportedOperationException("工具类不允许实例化");
+    public JsonUtils() {
     }
 
     /**

@@ -1,11 +1,11 @@
 package com.frank.cloud.framework.web.core.util;
 
 import cn.hutool.core.util.NumberUtil;
-import com.frank.cloud.framework.common.enums.RpcConstants;
 import com.frank.cloud.framework.common.enums.TerminalEnum;
 import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.web.config.WebProperties;
+import com.frank.cloud.module.constants.RpcConstants;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;

@@ -38,8 +38,7 @@ public class SecurityFrameworkUtils {
      * @param parameterName 认证 Token 对应的 Parameter 名字
      * @return 认证 Token
      */
-    public static String obtainAuthorization(HttpServletRequest request,
-                                             String headerName, String parameterName) {
+    public static String obtainAuthorization(HttpServletRequest request, String headerName, String parameterName) {
         // 1. 获取 Token。优先级：Header > Parameter
         String token = request.getHeader(headerName);
         if (StrUtil.isEmpty(token)) {
@@ -81,9 +80,9 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获取当前用户的编号，从上下文中
+     * 从上下文中获取当前用户 Id
      *
-     * @return 用户编号
+     * @return 用户 Id
      */
     @Nullable
     public static Long getLoginUserId() {
@@ -103,9 +102,9 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获取当前用户的部门编号，从上下文中
+     * 从上下文中获取当前用户的部门 Id
      *
-     * @return 部门编号
+     * @return 部门 Id
      */
     @Nullable
     public static Long getLoginUserDeptId() {
@@ -139,8 +138,9 @@ public class SecurityFrameworkUtils {
      */
     private static Authentication buildAuthentication(LoginUser loginUser, HttpServletRequest request) {
         // 创建 UsernamePasswordAuthenticationToken 对象
-        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                loginUser, null, Collections.emptyList());
+        // 这里传入 Collections.emptyList() 既可以让用户认证成功（轻量化，只认人，不管权限，将权限校验交给 ss），也可以放弃 Spring Security 原生的静态权限比对机制，转而使用了自定义的动态权限校验 @ss
+        // 之后系统会去调用自定义的 @ss Bean，会从上下文中拿到 LoginUser 的 Id，然后实时去 Redis 或数据库里该用户是否有 system:user:xxx 权限
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(loginUser, null, Collections.emptyList());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         return authenticationToken;
     }

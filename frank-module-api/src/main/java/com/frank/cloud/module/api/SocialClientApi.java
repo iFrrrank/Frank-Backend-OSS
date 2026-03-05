@@ -8,7 +8,7 @@ import com.frank.cloud.module.api.dto.SocialWxaOrderNotifyConfirmReceiveReqDTO;
 import com.frank.cloud.module.api.dto.SocialWxaOrderUploadShippingInfoReqDTO;
 import com.frank.cloud.module.api.dto.SocialWxaSubscribeMessageSendReqDTO;
 import com.frank.cloud.module.api.dto.SocialWxaSubscribeTemplateRespDTO;
-import com.frank.cloud.module.constants.ApiConstants;
+import com.frank.cloud.module.constants.RpcConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -23,11 +23,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import javax.validation.Valid;
 import java.util.List;
 
-@FeignClient(name = ApiConstants.SYSTEM_SERVER_NAME)
+@FeignClient(name = RpcConstants.SYSTEM_SERVER_NAME, contextId = "SocialClientApi")
 @Tag(name = "RPC 服务 - 社交应用")
 public interface SocialClientApi {
 
-    String PREFIX = ApiConstants.PREFIX + "/social-client";
+    String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/social-client";
 
     @GetMapping(PREFIX + "/get-authorize-url")
     @Operation(summary = "获得社交平台的授权 URL")
