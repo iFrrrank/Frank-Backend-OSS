@@ -87,7 +87,10 @@ spring:
 # ================== MQ 消息队列相关配置 ==================
 # rocketmq 配置项，对应 RocketMQProperties 配置类
 rocketmq:
-  name-server: your_host:your_port # RocketMQ Namesrv
+  name-server: your_host:your_port # RocketMQ name server
+  # Producer 配置项
+  producer:
+    group: ${spring.application.name}_PRODUCER # 生产者分组
 
 # ================== 定时任务相关配置 ==================
 xxl:
@@ -95,6 +98,10 @@ xxl:
     enabled: false # 是否开启调度中心，默认为 true 开启
     admin:
       addresses: http://your_host:your_port/xxl-job-admin # 调度中心部署跟地址
+    executor:
+      appname: ${spring.application.name} # 执行器 AppName
+      logpath: ${user.home}/logs/xxl-job/${spring.application.name} # 执行器运行日志文件存储磁盘路径
+    accessToken: default_token # 执行器通讯 TOKEN
 
 # ================== 服务保障相关配置 ==================
 # Lock4j 配置项
@@ -140,10 +147,21 @@ wx:
 # ================== Frank相关配置 ==================
 # Frank配置项，设置当前项目所有自定义的配置
 frank:
+  info:
+    version: 1.0.0
+    base-package: com.frank.cloud.module.system
+  web:
+    admin-ui:
+      url: http://dashboard.frank.tech.cn # Admin 管理后台 UI 的地址
+  swagger:
+    title: 管理后台
+    description: 提供管理员管理的所有功能
+    version: ${frank.info.version}
+    base-package: ${frank.info.base-package}
   env: # 多环境的配置项
     tag: ${HOSTNAME}
   captcha:
-    enable: true # 本地环境，暂时关闭图片验证码，方便登录等接口的测试
+    enable: false # 验证码开关，默认为 false，暂时关闭图片验证码，方便登录等接口的测试
   xss:
     enable: false
     exclude-urls: # 如下两个 url，仅仅是为了演示，去掉配置也没关系
@@ -156,7 +174,14 @@ frank:
   access-log: # 访问日志的配置项
     enable: true
   demo: false # 关闭演示模式
-
+  sms-code: # 短信验证码相关的配置项
+    expire-times: 10m
+    send-frequency: 1m
+    send-maximum-quantity-per-day: 10
+    begin-code: 9999 # 这里配置 9999 的原因是，测试方便
+    end-code: 9999 # 这里配置 9999 的原因是，测试方便
+  wxa-code:
+    env-version: 0.0.1
 
 justauth:
   enabled: true

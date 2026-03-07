@@ -1,7 +1,9 @@
 package com.frank.cloud.module.member.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.module.enums.MemberExperienceBizTypeEnum;
 import com.frank.cloud.module.member.entity.MemberLevelDO;
 import com.frank.cloud.module.member.entity.MemberLevelRecordDO;
@@ -17,12 +19,15 @@ import com.frank.cloud.module.member.service.MemberExperienceRecordService;
 import com.frank.cloud.module.member.service.MemberLevelRecordService;
 import com.frank.cloud.module.member.service.MemberLevelService;
 import com.frank.cloud.module.member.service.MemberUserService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -34,7 +39,9 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.LEVEL_NOT_EXIS
 import static com.frank.cloud.module.constants.ErrorCodeConstants.LEVEL_VALUE_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 
+@Slf4j
 @Service
+@Validated
 public class MemberLevelServiceImpl implements MemberLevelService {
 
     @Resource
@@ -190,6 +197,45 @@ public class MemberLevelServiceImpl implements MemberLevelService {
     }
 
     /**
+     * 增加会员经验
+     *
+     * @param userId     会员 Id
+     * @param experience 经验数值
+     * @param bizType    业务类型
+     * @param bizId      业务 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void addExperience(Long userId, Integer experience, MemberExperienceBizTypeEnum bizType, String bizId) {
+        if (experience == 0) {
+            return;
+        }
+        if (!bizType.isAdd() && experience > 0) {
+            experience = -experience;
+        }
+
+        // 1. 创建经验记录
+        MemberUserDO user = memberUserService.getUser(userId);
+        Integer userExperience = ObjUtil.defaultIfNull(user.getExperience(), 0);
+        // 防止扣出负数
+        userExperience = NumberUtil.max(userExperience + experience, 0);
+        MemberLevelRecordDO levelRecord = new MemberLevelRecordDO().setUserId(user.getId()).setExperience(experience).setUserExperience(userExperience).setLevelId(user.getLevelId());
+        memberExperienceRecordService.createExperienceRecord(userId, experience, userExperience, bizType, bizId);
+
+        // 2.1 保存等级变更记录
+        MemberLevelDO newLevel = calculateNewLevel(user, userExperience);
+        if (newLevel != null) {
+            MemberLevelRecordConvert.INSTANCE.copyTo(newLevel, levelRecord);
+            memberLevelRecordService.createLevelRecord(levelRecord);
+
+            // 2.2 TODO：给会员发送等级变动消息
+        }
+
+        // 3. 更新会员表上的等级编号、经验值
+        memberUserService.updateUserLevel(user.getId(), levelRecord.getLevelId(), userExperience);
+    }
+
+    /**
      * 校验会员配置是否有效
      *
      * @param id         会员配置 Id
@@ -295,5 +341,36 @@ public class MemberLevelServiceImpl implements MemberLevelService {
         if (count > 0) {
             throw exception(LEVEL_HAS_USER);
         }
+    }
+
+    /**
+     * 计算会员等级
+     *
+     * @param user           会员用户
+     * @param userExperience 会员用户当前的经验值
+     * @return 会员新的等级（null 表示无变化）
+     */
+    private MemberLevelDO calculateNewLevel(MemberUserDO user, int userExperience) {
+        List<MemberLevelDO> list = getEnableLevelList();
+        if (CollUtil.isEmpty(list)) {
+            log.warn("计算会员等级失败：会员等级配置不存在");
+            return null;
+        }
+
+        MemberLevelDO matchLevel = list.stream()
+                .filter(level -> userExperience >= level.getExperience())
+                .max(Comparator.nullsFirst(Comparator.comparing(MemberLevelDO::getLevel)))
+                .orElse(null);
+        if (matchLevel == null) {
+            log.warn("计算会员等级失败：未找到会员{}经验{}对应的等级配置", user.getId(), userExperience);
+            return null;
+        }
+
+        // 等级没有变化
+        if (ObjectUtil.equal(matchLevel.getId(), user.getLevelId())) {
+            return null;
+        }
+
+        return matchLevel;
     }
 }

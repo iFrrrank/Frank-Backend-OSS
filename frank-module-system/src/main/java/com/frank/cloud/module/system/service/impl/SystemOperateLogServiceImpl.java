@@ -1,6 +1,9 @@
 package com.frank.cloud.module.system.service.impl;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.dto.OperateLogCreateReqDTO;
+import com.frank.cloud.module.api.dto.OperateLogPageReqDTO;
 import com.frank.cloud.module.system.entity.SystemOperateLogDO;
 import com.frank.cloud.module.system.entity.vo.SystemOperateLogPageReqVO;
 import com.frank.cloud.module.system.mapper.SystemOperateLogMapper;
@@ -20,6 +23,17 @@ public class SystemOperateLogServiceImpl implements SystemOperateLogService {
     private SystemOperateLogMapper operateLogMapper;
 
     /**
+     * 创建操作日志
+     *
+     * @param createReqDTO 创建操作日志请求
+     */
+    @Override
+    public void createOperateLog(OperateLogCreateReqDTO createReqDTO) {
+        SystemOperateLogDO log = BeanUtils.toBean(createReqDTO, SystemOperateLogDO.class);
+        operateLogMapper.insert(log);
+    }
+
+    /**
      * 获取操作日志分页列表
      *
      * @param pageReqVO 分页请求
@@ -28,5 +42,16 @@ public class SystemOperateLogServiceImpl implements SystemOperateLogService {
     @Override
     public PageResult<SystemOperateLogDO> getOperateLogPage(SystemOperateLogPageReqVO pageReqVO) {
         return operateLogMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取操作日志分页列表
+     *
+     * @param pageReqDTO 操作日志分页请求
+     * @return 操作日志分页列表
+     */
+    @Override
+    public PageResult<SystemOperateLogDO> getOperateLogPage(OperateLogPageReqDTO pageReqDTO) {
+        return operateLogMapper.selectPage(pageReqDTO);
     }
 }

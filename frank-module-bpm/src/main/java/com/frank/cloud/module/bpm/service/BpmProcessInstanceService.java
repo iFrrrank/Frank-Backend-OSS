@@ -1,6 +1,7 @@
 package com.frank.cloud.module.bpm.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.dto.BpmProcessInstanceCreateReqDTO;
 import com.frank.cloud.module.bpm.entity.vo.BpmApprovalDetailReqVO;
 import com.frank.cloud.module.bpm.entity.vo.BpmApprovalDetailRespVO;
 import com.frank.cloud.module.bpm.entity.vo.BpmProcessInstanceBpmnModelViewRespVO;
@@ -27,6 +28,15 @@ public interface BpmProcessInstanceService {
      * @return 流程实例 Id
      */
     String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqVO createReqVO);
+
+    /**
+     * 创建流程实例（提供给内部）
+     *
+     * @param userId       用户 Id
+     * @param createReqDTO 创建流程实例请求
+     * @return 流程实例 Id
+     */
+    String createProcessInstance(Long userId, @Valid BpmProcessInstanceCreateReqDTO createReqDTO);
 
     /**
      * 获取流程实例

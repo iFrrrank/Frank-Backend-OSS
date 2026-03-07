@@ -1,13 +1,17 @@
 package com.frank.cloud.module.promotion.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.module.api.ProductSkuApi;
 import com.frank.cloud.module.api.ProductSpuApi;
 import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
 import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
+import com.frank.cloud.module.api.dto.SeckillValidateJoinRespDTO;
 import com.frank.cloud.module.promotion.entity.PromotionSeckillActivityDO;
+import com.frank.cloud.module.promotion.entity.PromotionSeckillConfigDO;
 import com.frank.cloud.module.promotion.entity.PromotionSeckillProductDO;
 import com.frank.cloud.module.promotion.entity.convert.PromotionSeckillActivityConvert;
 import com.frank.cloud.module.promotion.entity.vo.PromotionSeckillActivityCreateReqVO;
@@ -40,6 +44,11 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVI
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_SPU_CONFLICTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_UPDATE_STOCK_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_PRODUCT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_SINGLE_LIMIT_COUNT_EXCEED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_TIME_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
 import static java.util.Collections.singletonList;
@@ -210,6 +219,98 @@ public class PromotionSeckillActivityServiceImpl implements PromotionSeckillActi
     @Override
     public List<PromotionSeckillActivityDO> getSeckillActivityListByIds(List<Long> ids) {
         return seckillActivityMapper.selectList(PromotionSeckillActivityDO::getId, ids);
+    }
+
+    /**
+     * 更新秒杀库存（减少）
+     *
+     * @param id    活动 Id
+     * @param skuId SKU Id
+     * @param count 扣减的库存数量（正数）
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSeckillStockDecr(Long id, Long skuId, Integer count) {
+        // 1.1 校验活动库存是否充足
+        PromotionSeckillActivityDO seckillActivity = validateSeckillActivityExists(id);
+        if (count > seckillActivity.getStock()) {
+            throw exception(SECKILL_ACTIVITY_UPDATE_STOCK_FAIL);
+        }
+        // 1.2 校验商品库存是否充足
+        PromotionSeckillProductDO product = seckillProductMapper.selectByActivityIdAndSkuId(id, skuId);
+        if (product == null || count > product.getStock()) {
+            throw exception(SECKILL_ACTIVITY_UPDATE_STOCK_FAIL);
+        }
+
+        // 2.1 更新活动商品库存
+        int updateCount = seckillProductMapper.updateStockDecr(product.getId(), count);
+        if (updateCount == 0) {
+            throw exception(SECKILL_ACTIVITY_UPDATE_STOCK_FAIL);
+        }
+
+        // 2.2 更新活动库存
+        updateCount = seckillActivityMapper.updateStockDecr(seckillActivity.getId(), count);
+        if (updateCount == 0) {
+            throw exception(SECKILL_ACTIVITY_UPDATE_STOCK_FAIL);
+        }
+    }
+
+    /**
+     * 更新秒杀库存（增加）
+     *
+     * @param id    活动 Id
+     * @param skuId SKU Id
+     * @param count 扣减的库存数量（正数）
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSeckillStockIncr(Long id, Long skuId, Integer count) {
+        PromotionSeckillProductDO product = seckillProductMapper.selectByActivityIdAndSkuId(id, skuId);
+        // 更新活动商品库存
+        seckillProductMapper.updateStockIncr(product.getId(), count);
+        // 更新活动库存
+        seckillActivityMapper.updateStockIncr(id, count);
+    }
+
+    /**
+     * 校验是否参与秒杀商品
+     * 如果校验失败，则抛出业务异常
+     *
+     * @param activityId 活动 Id
+     * @param skuId      SKU Id
+     * @param count      扣减的库存数量
+     * @return 秒杀活动详情
+     */
+    @Override
+    public SeckillValidateJoinRespDTO validateJoinSeckill(Long activityId, Long skuId, Integer count) {
+        // 1.1 校验秒杀活动是否存在
+        PromotionSeckillActivityDO activity = validateSeckillActivityExists(activityId);
+        if (CommonStatusEnum.isDisable(activity.getStatus())) {
+            throw exception(SECKILL_JOIN_ACTIVITY_STATUS_CLOSED);
+        }
+        // 1.2 是否在活动时间范围内
+        if (!LocalDateTimeUtils.isBetween(activity.getStartTime(), activity.getEndTime())) {
+            throw exception(SECKILL_JOIN_ACTIVITY_TIME_ERROR);
+        }
+        PromotionSeckillConfigDO config = seckillConfigService.getCurrentSeckillConfig();
+        if (config == null || !CollectionUtil.contains(activity.getConfigIds(), config.getId()) || !LocalDateTimeUtils.isBetween(config.getStartTime(), config.getEndTime())) {
+            throw exception(SECKILL_JOIN_ACTIVITY_TIME_ERROR);
+        }
+        // 1.3 超过单次购买限制
+        if (count > activity.getSingleLimitCount()) {
+            throw exception(SECKILL_JOIN_ACTIVITY_SINGLE_LIMIT_COUNT_EXCEED);
+        }
+
+        // 2.1 校验秒杀商品是否存在
+        PromotionSeckillProductDO product = seckillProductMapper.selectByActivityIdAndSkuId(activityId, skuId);
+        if (product == null) {
+            throw exception(SECKILL_JOIN_ACTIVITY_PRODUCT_NOT_EXISTS);
+        }
+        // 2.2 校验库存是否充足
+        if (count > product.getStock()) {
+            throw exception(SECKILL_ACTIVITY_UPDATE_STOCK_FAIL);
+        }
+        return PromotionSeckillActivityConvert.INSTANCE.convert(activity, product);
     }
 
     /**

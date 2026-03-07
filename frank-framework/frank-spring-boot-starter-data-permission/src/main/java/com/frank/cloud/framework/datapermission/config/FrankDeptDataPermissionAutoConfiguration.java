@@ -21,8 +21,7 @@ import java.util.List;
 public class FrankDeptDataPermissionAutoConfiguration {
 
     @Bean
-    public DeptDataPermissionRule deptDataPermissionRule(PermissionApi permissionApi,
-            List<DeptDataPermissionRuleCustomizer> customizers) {
+    public DeptDataPermissionRule deptDataPermissionRule(PermissionApi permissionApi, List<DeptDataPermissionRuleCustomizer> customizers) {
         // Cloud 专属逻辑：优先使用本地的 PermissionApi 实现类，而不是 Feign 调用
         try {
             PermissionApi permissionApiImpl = SpringUtil.getBean("permissionApiImpl", PermissionApi.class);

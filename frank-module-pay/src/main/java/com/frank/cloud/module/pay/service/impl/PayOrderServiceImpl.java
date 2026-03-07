@@ -6,8 +6,10 @@ import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.framework.common.util.number.MoneyUtils;
+import com.frank.cloud.module.api.dto.PayOrderCreateReqDTO;
 import com.frank.cloud.module.enums.PayNotifyTypeEnum;
 import com.frank.cloud.module.enums.PayOrderStatusEnum;
+import com.frank.cloud.module.pay.entity.PayAppDO;
 import com.frank.cloud.module.pay.entity.PayChannelDO;
 import com.frank.cloud.module.pay.entity.PayOrderDO;
 import com.frank.cloud.module.pay.entity.PayOrderExtensionDO;
@@ -45,9 +47,11 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_EXTE
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_EXTENSION_STATUS_IS_NOT_WAITING;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_IS_EXPIRED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_NOT_FOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_REFUND_FAIL_STATUS_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_STATUS_IS_NOT_WAITING;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_STATUS_IS_SUCCESS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_SUBMIT_CHANNEL_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REFUND_PRICE_EXCEED;
 
 @Validated
 @Slf4j
@@ -76,6 +80,37 @@ public class PayOrderServiceImpl implements PayOrderService {
     private PayNotifyService notifyService;
 
     /**
+     * 创建支付单
+     *
+     * @param reqDTO 创建支付单请求
+     * @return 支付单编号
+     */
+    @Override
+    public Long createOrder(PayOrderCreateReqDTO reqDTO) {
+        // 校验 App
+        PayAppDO app = appService.validPayApp(reqDTO.getAppKey());
+
+        // 查询对应的支付交易单是否已经存在。如果是，则直接返回
+        PayOrderDO order = orderMapper.selectByAppIdAndMerchantOrderId(app.getId(), reqDTO.getMerchantOrderId());
+        if (order != null) {
+            // 理论来说，不会出现这个情况，以往万一，兜底处理
+            log.warn("[createOrder][appId({}) merchantOrderId({}) 已经存在对应的支付单({})]", order.getAppId(), order.getMerchantOrderId(), toJsonString(order));
+            return order.getId();
+        }
+
+        // 创建支付交易单
+        order = PayOrderConvert.INSTANCE.convert(reqDTO).setAppId(app.getId())
+                // 商户相关字段
+                .setNotifyUrl(app.getOrderNotifyUrl())
+                // 订单相关字段
+                .setStatus(PayOrderStatusEnum.WAITING.getStatus())
+                // 退款相关字段
+                .setRefundPrice(0);
+        orderMapper.insert(order);
+        return order.getId();
+    }
+
+    /**
      * 获取支付订单
      *
      * @param id 支付订单号
@@ -84,6 +119,18 @@ public class PayOrderServiceImpl implements PayOrderService {
     @Override
     public PayOrderDO getOrder(Long id) {
         return orderMapper.selectById(id);
+    }
+
+    /**
+     * 获取支付订单
+     *
+     * @param appId           应用 Id
+     * @param merchantOrderId 商户订单编号
+     * @return 支付订单
+     */
+    @Override
+    public PayOrderDO getOrder(Long appId, String merchantOrderId) {
+        return orderMapper.selectByAppIdAndMerchantOrderId(appId, merchantOrderId);
     }
 
     /**
@@ -246,6 +293,55 @@ public class PayOrderServiceImpl implements PayOrderService {
     @Override
     public PayOrderExtensionDO getOrderExtensionByNo(String no) {
         return orderExtensionMapper.selectByNo(no);
+    }
+
+    /**
+     * 更新支付订单价格
+     *
+     * @param id       支付单编号
+     * @param payPrice 支付单价格
+     */
+    @Override
+    public void updatePayOrderPrice(Long id, Integer payPrice) {
+        PayOrderDO order = orderMapper.selectById(id);
+        if (order == null) {
+            throw exception(PAY_ORDER_NOT_FOUND);
+        }
+        if (ObjectUtil.notEqual(PayOrderStatusEnum.WAITING.getStatus(), order.getStatus())) {
+            throw exception(PAY_ORDER_STATUS_IS_NOT_WAITING);
+        }
+        if (ObjectUtil.equal(order.getPrice(), payPrice)) {
+            return;
+        }
+
+        orderMapper.updateById(new PayOrderDO().setId(order.getId()).setPrice(payPrice));
+    }
+
+    /**
+     * 更新支付订单的退款金额
+     *
+     * @param id              订单编号
+     * @param incrRefundPrice 增加的退款金额
+     */
+    @Override
+    public void updateOrderRefundPrice(Long id, Integer incrRefundPrice) {
+        PayOrderDO order = orderMapper.selectById(id);
+        if (order == null) {
+            throw exception(PAY_ORDER_NOT_FOUND);
+        }
+        if (!PayOrderStatusEnum.isSuccessOrRefund(order.getStatus())) {
+            throw exception(PAY_ORDER_REFUND_FAIL_STATUS_ERROR);
+        }
+        if (order.getRefundPrice() + incrRefundPrice > order.getPrice()) {
+            throw exception(REFUND_PRICE_EXCEED);
+        }
+
+        // 更新订单
+        PayOrderDO updateObj = new PayOrderDO().setRefundPrice(order.getRefundPrice() + incrRefundPrice).setStatus(PayOrderStatusEnum.REFUND.getStatus());
+        int updateCount = orderMapper.updateByIdAndStatus(id, order.getStatus(), updateObj);
+        if (updateCount == 0) {
+            throw exception(PAY_ORDER_REFUND_FAIL_STATUS_ERROR);
+        }
     }
 
     /**

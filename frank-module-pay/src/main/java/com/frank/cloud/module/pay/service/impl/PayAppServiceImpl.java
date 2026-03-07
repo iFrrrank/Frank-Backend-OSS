@@ -172,6 +172,19 @@ public class PayAppServiceImpl implements PayAppService {
     }
 
     /**
+     * 校验支付应用的合法性
+     * 如果不合法，抛出 {@link ServiceException} 业务异常
+     *
+     * @param appKey 应用标识
+     * @return 支付应用
+     */
+    @Override
+    public PayAppDO validPayApp(String appKey) {
+        PayAppDO app = appMapper.selectByAppKey(appKey);
+        return validatePayApp(app);
+    }
+
+    /**
      * 验证 appKey 是否重复
      *
      * @param id     支付应用 Id

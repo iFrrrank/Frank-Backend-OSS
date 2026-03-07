@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.enums.ProductSpuStatusEnum;
 import com.frank.cloud.module.enums.SpuStatusEnum;
 import com.frank.cloud.module.product.entity.ProductSpuDO;
 import com.frank.cloud.module.product.entity.vo.ProductSkuSaveReqVO;
@@ -32,6 +33,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getMinValue;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_RECYCLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_SAVE_FAIL_CATEGORY_LEVEL_ERROR;
@@ -248,6 +250,46 @@ public class ProductSpuServiceImpl implements ProductSpuService {
         // 查询回收站中的商品数量
         counts.put(ProductSpuPageReqVO.RECYCLE_BIN, spuMapper.selectCount(ProductSpuDO::getStatus, SpuStatusEnum.RECYCLE.getStatus()));
         return counts;
+    }
+
+    /**
+     * 更新商品 SPU 库存（增量）
+     *
+     * @param stockIncrCounts SPU Id 与库存变化（增量）的 Map 关系
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSpuStock(Map<Long, Integer> stockIncrCounts) {
+        stockIncrCounts.forEach((id, incCount) -> spuMapper.updateStock(id, incCount));
+    }
+
+    /**
+     * 校验商品是否有效。如下情况，视为无效：
+     * 1. 商品 Id 不存在
+     * 2. 商品被禁用
+     *
+     * @param ids 商品 Ids
+     * @return 商品 SPU 列表
+     */
+    @Override
+    public List<ProductSpuDO> validateSpuList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        // 获取商品信息
+        List<ProductSpuDO> list = spuMapper.selectByIds(ids);
+        Map<Long, ProductSpuDO> spuMap = CollectionUtils.convertMap(list, ProductSpuDO::getId);
+        // 校验
+        ids.forEach(id -> {
+            ProductSpuDO spu = spuMap.get(id);
+            if (spu == null) {
+                throw exception(SPU_NOT_EXISTS);
+            }
+            if (!ProductSpuStatusEnum.isEnable(spu.getStatus())) {
+                throw exception(SPU_NOT_ENABLE, spu.getName());
+            }
+        });
+        return list;
     }
 
     /**

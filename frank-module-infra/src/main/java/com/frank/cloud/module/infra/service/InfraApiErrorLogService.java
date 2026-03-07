@@ -1,12 +1,20 @@
 package com.frank.cloud.module.infra.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.dto.ApiErrorLogCreateReqDTO;
 import com.frank.cloud.module.infra.entity.InfraApiErrorLogDO;
 import com.frank.cloud.module.infra.entity.vo.InfraApiErrorLogPageReqVO;
 
 import javax.validation.Valid;
 
 public interface InfraApiErrorLogService {
+
+    /**
+     * 创建 API 错误日志
+     *
+     * @param createReqDTO API 错误日志
+     */
+    void createApiErrorLog(ApiErrorLogCreateReqDTO createReqDTO);
 
     /**
      * 更新 API 错误日志的状态

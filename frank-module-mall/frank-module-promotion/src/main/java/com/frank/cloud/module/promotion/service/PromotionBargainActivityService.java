@@ -28,6 +28,15 @@ public interface PromotionBargainActivityService {
     void updateBargainActivity(@Valid PromotionBargainActivityUpdateReqVO updateReqVO);
 
     /**
+     * 更新砍价活动库存
+     * 如果更新失败（库存不足），则抛出业务异常
+     *
+     * @param id    砍价活动 Id
+     * @param count 购买数量（扣减的库存数量）
+     */
+    void updateBargainActivityStock(Long id, Integer count);
+
+    /**
      * 关闭砍价活动
      *
      * @param id 砍价活动 Id
@@ -64,4 +73,12 @@ public interface PromotionBargainActivityService {
      * @return 砍价活动列表
      */
     List<PromotionBargainActivityDO> getBargainActivityList(Set<Long> ids);
+
+    /**
+     * 校验砍价活动是否可以参与（发起砍价、下单、帮好友砍价）
+     *
+     * @param id 砍价活动 Id
+     * @return 砍价活动
+     */
+    PromotionBargainActivityDO validateBargainActivityCanJoin(Long id);
 }

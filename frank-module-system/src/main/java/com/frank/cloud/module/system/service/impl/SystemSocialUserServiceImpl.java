@@ -146,6 +146,27 @@ public class SystemSocialUserServiceImpl implements SystemSocialUserService {
     }
 
     /**
+     * 通过 userId 获取社交用户
+     *
+     * @param userType   用户类型
+     * @param userId     用户 Id
+     * @param socialType 社交平台类型
+     * @return 社交用户
+     */
+    @Override
+    public SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType) {
+        // 获取绑定用户
+        SystemSocialUserBindDO socialUserBind = socialUserBindMapper.selectByUserIdAndUserTypeAndSocialType(userId, userType, socialType);
+        if (socialUserBind == null) {
+            return null;
+        }
+        // 获取社交用户
+        SystemSocialUserDO socialUser = socialUserMapper.selectById(socialUserBind.getSocialUserId());
+        Assert.notNull(socialUser, "社交用户不能为空");
+        return new SocialUserRespDTO(socialUser.getOpenid(), socialUser.getNickname(), socialUser.getAvatar(), socialUserBind.getUserId());
+    }
+
+    /**
      * 授权获取对应的社交用户
      * 如果授权失败，则会抛出 {@link ServiceException} 异常
      *

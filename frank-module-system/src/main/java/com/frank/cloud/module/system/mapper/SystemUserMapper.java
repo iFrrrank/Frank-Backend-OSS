@@ -38,4 +38,8 @@ public interface SystemUserMapper extends BaseMapperX<SystemUserDO> {
     default List<SystemUserDO> selectListByStatus(Integer status) {
         return selectList(SystemUserDO::getStatus, status);
     }
+
+    default List<SystemUserDO> selectListByDeptIds(Collection<Long> deptIds) {
+        return selectList(SystemUserDO::getDeptId, deptIds);
+    }
 }

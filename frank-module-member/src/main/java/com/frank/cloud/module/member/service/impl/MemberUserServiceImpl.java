@@ -169,6 +169,17 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     /**
+     * 通过手机号码查询会员用户
+     *
+     * @param mobile 手机号码
+     * @return 会员用户
+     */
+    @Override
+    public MemberUserDO getUserByMobile(String mobile) {
+        return memberUserMapper.selectByMobile(mobile);
+    }
+
+    /**
      * 校验会员用户是否存在
      *
      * @param id 会员用户 Id

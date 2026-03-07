@@ -1,11 +1,13 @@
 package com.frank.cloud.module.api.dto;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /**
  * 校验参与拼团 Response DTO
  */
 @Data
+@Accessors(chain = true)
 public class CombinationValidateJoinRespDTO {
 
     /**

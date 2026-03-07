@@ -1,10 +1,16 @@
 package com.frank.cloud.module.promotion.entity.convert;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.dto.CombinationRecordCreateReqDTO;
+import com.frank.cloud.module.api.dto.CombinationRecordCreateRespDTO;
+import com.frank.cloud.module.api.dto.MemberUserRespDTO;
+import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
 import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
+import com.frank.cloud.module.enums.CombinationRecordStatusEnum;
 import com.frank.cloud.module.promotion.entity.PromotionCombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.PromotionCombinationProductDO;
 import com.frank.cloud.module.promotion.entity.PromotionCombinationRecordDO;
@@ -46,7 +52,7 @@ public interface PromotionCombinationActivityConvert {
     }
 
     default PageResult<PromotionCombinationRecordPageItemRespVO> convert(PageResult<PromotionCombinationRecordDO> recordPage,
-                                                                         List<PromotionCombinationActivityDO> activities, List<PromotionCombinationProductDO> products) {
+            List<PromotionCombinationActivityDO> activities, List<PromotionCombinationProductDO> products) {
         PageResult<PromotionCombinationRecordPageItemRespVO> result = convert(recordPage);
         // 拼接关联属性
         Map<Long, PromotionCombinationActivityDO> activityMap = convertMap(activities, PromotionCombinationActivityDO::getId);
@@ -58,6 +64,21 @@ public interface PromotionCombinationActivityConvert {
             return item;
         }));
         return result;
+    }
+
+    PromotionCombinationRecordDO convert(CombinationRecordCreateReqDTO reqDTO);
+
+    default PromotionCombinationRecordDO convert(CombinationRecordCreateReqDTO reqDTO, PromotionCombinationActivityDO activity, MemberUserRespDTO user, ProductSpuRespDTO spu, ProductSkuRespDTO sku) {
+        return convert(reqDTO).setVirtualGroup(false)
+                .setStatus(CombinationRecordStatusEnum.IN_PROGRESS.getStatus()) // 创建后默认状态为进行中
+                .setUserSize(activity.getUserSize()).setUserCount(1) // 默认就是 1 插入后会接着更新一次所有的拼团记录
+                .setNickname(user.getNickname()).setAvatar(user.getAvatar()) // 用户信息
+                .setSpuName(spu.getName()).setPicUrl(ObjectUtil.defaultIfBlank(sku.getPicUrl(), spu.getPicUrl())); // 商品信息
+    }
+
+    default CombinationRecordCreateRespDTO convert(PromotionCombinationRecordDO combinationRecord) {
+        return new CombinationRecordCreateRespDTO().setCombinationActivityId(combinationRecord.getActivityId())
+                .setCombinationRecordId(combinationRecord.getId()).setCombinationHeadId(combinationRecord.getHeadId());
     }
 
     List<PromotionCombinationProductRespVO> convertList(List<PromotionCombinationProductDO> productDOs);
@@ -82,8 +103,8 @@ public interface PromotionCombinationActivityConvert {
     PageResult<PromotionCombinationActivityPageItemRespVO> convertPage(PageResult<PromotionCombinationActivityDO> page);
 
     default PageResult<PromotionCombinationActivityPageItemRespVO> convertPage(PageResult<PromotionCombinationActivityDO> page, List<PromotionCombinationProductDO> productList,
-                                                                               Map<Long, Integer> groupCountMap, Map<Long, Integer> groupSuccessCountMap,
-                                                                               Map<Long, Integer> recordCountMap, List<ProductSpuRespDTO> spuList) {
+            Map<Long, Integer> groupCountMap, Map<Long, Integer> groupSuccessCountMap,
+            Map<Long, Integer> recordCountMap, List<ProductSpuRespDTO> spuList) {
         PageResult<PromotionCombinationActivityPageItemRespVO> pageResult = convertPage(page);
         Map<Long, ProductSpuRespDTO> spuMap = convertMap(spuList, ProductSpuRespDTO::getId);
         Map<Long, List<PromotionCombinationProductDO>> productMap = convertMultiMap(productList, PromotionCombinationProductDO::getActivityId);

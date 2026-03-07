@@ -1,8 +1,10 @@
 package com.frank.cloud.module.product.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.dto.ProductSkuUpdateStockReqDTO;
 import com.frank.cloud.module.product.entity.ProductPropertyDO;
 import com.frank.cloud.module.product.entity.ProductPropertyValueDO;
 import com.frank.cloud.module.product.entity.ProductSkuDO;
@@ -12,6 +14,7 @@ import com.frank.cloud.module.product.mapper.ProductSkuMapper;
 import com.frank.cloud.module.product.service.ProductPropertyService;
 import com.frank.cloud.module.product.service.ProductPropertyValueService;
 import com.frank.cloud.module.product.service.ProductSkuService;
+import com.frank.cloud.module.product.service.ProductSpuService;
 import org.hibernate.validator.internal.util.stereotypes.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +35,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROPERTY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_PROPERTIES_DUPLICATED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_STOCK_NOT_ENOUGH;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_ATTR_NUMBERS_MUST_BE_EQUALS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_SKU_NOT_DUPLICATE;
 
@@ -47,6 +51,10 @@ public class ProductSkuServiceImpl implements ProductSkuService {
 
     @Resource
     private ProductPropertyValueService propertyValueService;
+
+    @Resource
+    @Lazy
+    private ProductSpuService spuService;
 
     /**
      * 获取商品 SKU 详情
@@ -82,13 +90,13 @@ public class ProductSkuServiceImpl implements ProductSkuService {
      */
     @SuppressWarnings("checkstyle:AbbreviationAsWordInName")
     @Override
-    public int updateSkuProperty(Long propertyId, String propertyName) {
+    public void updateSkuProperty(Long propertyId, String propertyName) {
         // 获取所有的 sku
         List<ProductSkuDO> skuDOList = skuMapper.selectList();
         // 处理后需要更新的 sku
         List<ProductSkuDO> updateSkus = new ArrayList<>();
         if (CollUtil.isEmpty(skuDOList)) {
-            return 0;
+            return;
         }
         skuDOList.stream().filter(sku -> sku.getProperties() != null).forEach(sku -> sku.getProperties().forEach(property -> {
             if (property.getPropertyId().equals(propertyId)) {
@@ -97,11 +105,10 @@ public class ProductSkuServiceImpl implements ProductSkuService {
             }
         }));
         if (CollUtil.isEmpty(updateSkus)) {
-            return 0;
+            return;
         }
 
         skuMapper.updateBatch(updateSkus);
-        return updateSkus.size();
     }
 
     /**
@@ -109,17 +116,16 @@ public class ProductSkuServiceImpl implements ProductSkuService {
      *
      * @param propertyValueId   属性值 Id
      * @param propertyValueName 属性值名
-     * @return 影响的行数
      */
     @SuppressWarnings("checkstyle:AbbreviationAsWordInName")
     @Override
-    public int updateSkuPropertyValue(Long propertyValueId, String propertyValueName) {
+    public void updateSkuPropertyValue(Long propertyValueId, String propertyValueName) {
         // 获取所有的 sku
         List<ProductSkuDO> skuDOList = skuMapper.selectList();
         // 处理后需要更新的 sku
         List<ProductSkuDO> updateSkus = new ArrayList<>();
         if (CollUtil.isEmpty(skuDOList)) {
-            return 0;
+            return;
         }
         skuDOList.stream().filter(sku -> sku.getProperties() != null).forEach(sku -> sku.getProperties().forEach(property -> {
             if (property.getValueId().equals(propertyValueId)) {
@@ -128,11 +134,10 @@ public class ProductSkuServiceImpl implements ProductSkuService {
             }
         }));
         if (CollUtil.isEmpty(updateSkus)) {
-            return 0;
+            return;
         }
 
         skuMapper.updateBatch(updateSkus);
-        return updateSkus.size();
     }
 
     /**
@@ -285,5 +290,46 @@ public class ProductSkuServiceImpl implements ProductSkuService {
             return Collections.emptyList();
         }
         return skuMapper.selectListBySpuId(spuIds);
+    }
+
+    /**
+     * 获取商品 SKU 列表
+     *
+     * @param ids 商品 SKU Ids
+     * @return 商品 SKU 列表
+     */
+    @Override
+    public List<ProductSkuDO> getSkuList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return ListUtil.empty();
+        }
+        return skuMapper.selectByIds(ids);
+    }
+
+    /**
+     * 更新 SKU 库存（增量）
+     * 如果更新的库存不足，会抛出异常
+     *
+     * @param updateStockReqDTO 更新 SKU 库存请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateSkuStock(ProductSkuUpdateStockReqDTO updateStockReqDTO) {
+        // 更新 SKU 库存
+        updateStockReqDTO.getItems().forEach(item -> {
+            if (item.getIncrCount() > 0) {
+                skuMapper.updateStockIncr(item.getId(), item.getIncrCount());
+            } else if (item.getIncrCount() < 0) {
+                int updateStockIncr = skuMapper.updateStockDecr(item.getId(), item.getIncrCount());
+                if (updateStockIncr == 0) {
+                    throw exception(SKU_STOCK_NOT_ENOUGH);
+                }
+            }
+        });
+
+        // 更新 SPU 库存
+        List<ProductSkuDO> skus = skuMapper.selectByIds(convertSet(updateStockReqDTO.getItems(), ProductSkuUpdateStockReqDTO.Item::getId));
+        Map<Long, Integer> spuStockIncrCounts = ProductSkuConvert.INSTANCE.convertSpuStockMap(updateStockReqDTO.getItems(), skus);
+        spuService.updateSpuStock(spuStockIncrCounts);
     }
 }

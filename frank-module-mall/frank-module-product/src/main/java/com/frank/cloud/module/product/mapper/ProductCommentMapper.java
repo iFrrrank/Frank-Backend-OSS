@@ -21,4 +21,10 @@ public interface ProductCommentMapper extends BaseMapperX<ProductCommentDO> {
                 .likeIfPresent(ProductCommentDO::getSpuName, reqVO.getSpuName())
                 .orderByDesc(ProductCommentDO::getId));
     }
+
+    default ProductCommentDO selectByUserIdAndOrderItemId(Long userId, Long orderItemId) {
+        return selectOne(new LambdaQueryWrapperX<ProductCommentDO>()
+                .eq(ProductCommentDO::getUserId, userId)
+                .eq(ProductCommentDO::getOrderItemId, orderItemId));
+    }
 }

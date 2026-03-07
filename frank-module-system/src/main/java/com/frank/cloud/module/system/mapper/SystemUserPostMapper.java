@@ -25,4 +25,8 @@ public interface SystemUserPostMapper extends BaseMapperX<SystemUserPostDO> {
     default void deleteByUserId(Long userId) {
         delete(Wrappers.lambdaUpdate(SystemUserPostDO.class).eq(SystemUserPostDO::getUserId, userId));
     }
+
+    default List<SystemUserPostDO> selectListByPostIds(Collection<Long> postIds) {
+        return selectList(SystemUserPostDO::getPostId, postIds);
+    }
 }

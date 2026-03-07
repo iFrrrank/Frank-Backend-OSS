@@ -3,6 +3,7 @@ package com.frank.cloud.module.promotion.service.impl;
 import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.module.api.ProductSkuApi;
 import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
 import com.frank.cloud.module.promotion.entity.PromotionBargainActivityDO;
@@ -24,7 +25,10 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.a
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BARGAIN_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BARGAIN_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BARGAIN_ACTIVITY_SPU_CONFLICTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BARGAIN_ACTIVITY_STATUS_CLOSED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.BARGAIN_ACTIVITY_STATUS_DISABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BARGAIN_ACTIVITY_STOCK_NOT_ENOUGH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BARGAIN_ACTIVITY_TIME_END;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
 
 @Service
@@ -84,6 +88,26 @@ public class PromotionBargainActivityServiceImpl implements PromotionBargainActi
             updateObj.setTotalStock(updateObj.getStock());
         }
         bargainActivityMapper.updateById(updateObj);
+    }
+
+    /**
+     * 更新砍价活动库存
+     * 如果更新失败（库存不足），则抛出业务异常
+     *
+     * @param id    砍价活动 Id
+     * @param count 购买数量（扣减的库存数量）
+     */
+    @Override
+    public void updateBargainActivityStock(Long id, Integer count) {
+        if (count < 0) {
+            // 更新库存。如果更新失败，则抛出异常
+            int updateCount = bargainActivityMapper.updateStock(id, count);
+            if (updateCount == 0) {
+                throw exception(BARGAIN_ACTIVITY_STOCK_NOT_ENOUGH);
+            }
+        } else if (count > 0) {
+            bargainActivityMapper.updateStock(id, count);
+        }
     }
 
     /**
@@ -153,6 +177,30 @@ public class PromotionBargainActivityServiceImpl implements PromotionBargainActi
     @Override
     public List<PromotionBargainActivityDO> getBargainActivityList(Set<Long> ids) {
         return bargainActivityMapper.selectByIds(ids);
+    }
+
+    /**
+     * 校验砍价活动是否可以参与（发起砍价、下单、帮好友砍价）
+     *
+     * @param id 砍价活动 Id
+     * @return 砍价活动
+     */
+    @Override
+    public PromotionBargainActivityDO validateBargainActivityCanJoin(Long id) {
+        PromotionBargainActivityDO activity = bargainActivityMapper.selectById(id);
+        if (activity == null) {
+            throw exception(BARGAIN_ACTIVITY_NOT_EXISTS);
+        }
+        if (CommonStatusEnum.isDisable(activity.getStatus())) {
+            throw exception(BARGAIN_ACTIVITY_STATUS_CLOSED);
+        }
+        if (activity.getStock() <= 0) {
+            throw exception(BARGAIN_ACTIVITY_STOCK_NOT_ENOUGH);
+        }
+        if (!LocalDateTimeUtils.isBetween(activity.getStartTime(), activity.getEndTime())) {
+            throw exception(BARGAIN_ACTIVITY_TIME_END);
+        }
+        return activity;
     }
 
     /**

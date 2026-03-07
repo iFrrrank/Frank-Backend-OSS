@@ -1,5 +1,6 @@
 package com.frank.cloud.module.product.service;
 
+import com.frank.cloud.module.api.dto.ProductSkuUpdateStockReqDTO;
 import com.frank.cloud.module.product.entity.ProductSkuDO;
 import com.frank.cloud.module.product.entity.vo.ProductSkuSaveReqVO;
 
@@ -30,18 +31,16 @@ public interface ProductSkuService {
      *
      * @param propertyId   属性 Id
      * @param propertyName 属性名
-     * @return 影响的行数
      */
-    int updateSkuProperty(Long propertyId, String propertyName);
+    void updateSkuProperty(Long propertyId, String propertyName);
 
     /**
      * 更新 SKU 属性值
      *
      * @param propertyValueId   属性值 Id
      * @param propertyValueName 属性值名
-     * @return 影响的行数
      */
-    int updateSkuPropertyValue(Long propertyValueId, String propertyValueName);
+    void updateSkuPropertyValue(Long propertyValueId, String propertyValueName);
 
     /**
      * 对 SKU 的组合的属性进行合法性校验
@@ -89,4 +88,20 @@ public interface ProductSkuService {
      * @return 商品 SKU 集合
      */
     List<ProductSkuDO> getSkuListBySpuId(Collection<Long> spuIds);
+
+    /**
+     * 获取商品 SKU 列表
+     *
+     * @param ids 商品 SKU Ids
+     * @return 商品 SKU 列表
+     */
+    List<ProductSkuDO> getSkuList(Collection<Long> ids);
+
+    /**
+     * 更新 SKU 库存（增量）
+     * 如果更新的库存不足，会抛出异常
+     *
+     * @param updateStockReqDTO 更新 SKU 库存请求
+     */
+    void updateSkuStock(ProductSkuUpdateStockReqDTO updateStockReqDTO);
 }

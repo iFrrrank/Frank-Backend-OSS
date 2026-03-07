@@ -105,4 +105,21 @@ public interface ProductSpuService {
      * @return SPU 列表标签对应的 Count 数量
      */
     Map<Integer, Long> getTabsCount();
+
+    /**
+     * 更新商品 SPU 库存（增量）
+     *
+     * @param stockIncrCounts SPU Id 与库存变化（增量）的 Map 关系
+     */
+    void updateSpuStock(Map<Long, Integer> stockIncrCounts);
+
+    /**
+     * 校验商品是否有效。如下情况，视为无效：
+     * 1. 商品 Id 不存在
+     * 2. 商品被禁用
+     *
+     * @param ids 商品 Ids
+     * @return 商品 SPU 列表
+     */
+    List<ProductSpuDO> validateSpuList(Collection<Long> ids);
 }

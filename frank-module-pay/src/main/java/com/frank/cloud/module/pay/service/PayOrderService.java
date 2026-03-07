@@ -1,6 +1,7 @@
 package com.frank.cloud.module.pay.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.dto.PayOrderCreateReqDTO;
 import com.frank.cloud.module.pay.entity.PayOrderDO;
 import com.frank.cloud.module.pay.entity.PayOrderExtensionDO;
 import com.frank.cloud.module.pay.entity.vo.PayOrderExportReqVO;
@@ -16,12 +17,29 @@ import java.util.List;
 public interface PayOrderService {
 
     /**
+     * 创建支付单
+     *
+     * @param reqDTO 创建支付单请求
+     * @return 支付单编号
+     */
+    Long createOrder(@Valid PayOrderCreateReqDTO reqDTO);
+
+    /**
      * 获取支付订单
      *
      * @param id 支付订单号
      * @return 支付订单
      */
     PayOrderDO getOrder(Long id);
+
+    /**
+     * 获取支付订单
+     *
+     * @param appId           应用 Id
+     * @param merchantOrderId 商户订单编号
+     * @return 支付订单
+     */
+    PayOrderDO getOrder(Long appId, String merchantOrderId);
 
     /**
      * 获取指定支付应用的订单数量
@@ -89,4 +107,20 @@ public interface PayOrderService {
      * @return 支付订单
      */
     PayOrderExtensionDO getOrderExtensionByNo(String no);
+
+    /**
+     * 更新支付订单价格
+     *
+     * @param id       支付单编号
+     * @param payPrice 支付单价格
+     */
+    void updatePayOrderPrice(Long id, Integer payPrice);
+
+    /**
+     * 更新支付订单的退款金额
+     *
+     * @param id              订单编号
+     * @param incrRefundPrice 增加的退款金额
+     */
+    void updateOrderRefundPrice(Long id, Integer incrRefundPrice);
 }

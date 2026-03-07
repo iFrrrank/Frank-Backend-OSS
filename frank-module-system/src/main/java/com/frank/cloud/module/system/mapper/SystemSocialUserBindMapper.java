@@ -32,4 +32,11 @@ public interface SystemSocialUserBindMapper extends BaseMapperX<SystemSocialUser
                 .eq(SystemSocialUserBindDO::getUserId, userId)
                 .eq(SystemSocialUserBindDO::getUserType, userType));
     }
+
+    default SystemSocialUserBindDO selectByUserIdAndUserTypeAndSocialType(Long userId, Integer userType, Integer socialType) {
+        return selectOne(new LambdaQueryWrapperX<SystemSocialUserBindDO>()
+                .eq(SystemSocialUserBindDO::getUserId, userId)
+                .eq(SystemSocialUserBindDO::getUserType, userType)
+                .eq(SystemSocialUserBindDO::getSocialType, socialType));
+    }
 }

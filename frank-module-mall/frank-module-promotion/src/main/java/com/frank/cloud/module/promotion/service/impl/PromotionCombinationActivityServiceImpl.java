@@ -199,6 +199,18 @@ public class PromotionCombinationActivityServiceImpl implements PromotionCombina
     }
 
     /**
+     * 获取指定活动、指定 SKU Id 的商品
+     *
+     * @param activityId 活动 Id
+     * @param skuId      SKU Id
+     * @return 活动商品信息
+     */
+    @Override
+    public PromotionCombinationProductDO selectByActivityIdAndSkuId(Long activityId, Long skuId) {
+        return combinationProductMapper.selectOne(PromotionCombinationProductDO::getActivityId, activityId, PromotionCombinationProductDO::getSkuId, skuId);
+    }
+
+    /**
      * 校验拼团商品参与的活动是否存在冲突
      *
      * @param spuId      商品 SPU Id
@@ -225,6 +237,7 @@ public class PromotionCombinationActivityServiceImpl implements PromotionCombina
      */
     private void validateProductExists(Long spuId, List<PromotionCombinationProductBaseVO> products) {
         // 1. 校验商品 SPU 是否存在
+        // TODO：Duplicated code
         ProductSpuRespDTO spu = productSpuApi.getSpu(spuId).getCheckedData();
         if (spu == null) {
             throw exception(SPU_NOT_EXISTS);

@@ -45,4 +45,8 @@ public interface PayOrderMapper extends BaseMapperX<PayOrderDO> {
                 .betweenIfPresent(PayOrderDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(PayOrderDO::getId));
     }
+
+    default PayOrderDO selectByAppIdAndMerchantOrderId(Long appId, String merchantOrderId) {
+        return selectOne(PayOrderDO::getAppId, appId, PayOrderDO::getMerchantOrderId, merchantOrderId);
+    }
 }

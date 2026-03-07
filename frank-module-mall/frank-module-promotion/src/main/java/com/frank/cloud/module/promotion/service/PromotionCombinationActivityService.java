@@ -81,4 +81,13 @@ public interface PromotionCombinationActivityService {
      * @return 拼团活动分页列表
      */
     PageResult<PromotionCombinationActivityDO> getCombinationActivityPage(@Valid PromotionCombinationActivityPageReqVO pageVO);
+
+    /**
+     * 获取指定活动、指定 SKU Id 的商品
+     *
+     * @param activityId 活动 Id
+     * @param skuId      SKU Id
+     * @return 活动商品信息
+     */
+    PromotionCombinationProductDO selectByActivityIdAndSkuId(Long activityId, Long skuId);
 }

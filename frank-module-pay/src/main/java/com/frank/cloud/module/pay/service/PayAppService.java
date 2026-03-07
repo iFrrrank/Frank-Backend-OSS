@@ -95,4 +95,13 @@ public interface PayAppService {
      * @return 支付应用
      */
     PayAppDO validPayApp(Long id);
+
+    /**
+     * 校验支付应用的合法性
+     * 如果不合法，抛出 {@link ServiceException} 业务异常
+     *
+     * @param appKey 应用标识
+     * @return 支付应用
+     */
+    PayAppDO validPayApp(String appKey);
 }

@@ -118,7 +118,7 @@ public class PromotionCombinationRecordDO extends BaseDO {
      * 参与状态，1：进行中；2：已完成；3：未完成
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
 
     /**
      * 拼团商品单价，单位分

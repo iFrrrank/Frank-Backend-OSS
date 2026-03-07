@@ -1,6 +1,7 @@
 package com.frank.cloud.module.member.service;
 
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.module.enums.MemberExperienceBizTypeEnum;
 import com.frank.cloud.module.member.entity.MemberLevelDO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelCreateReqVO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelListReqVO;
@@ -82,4 +83,14 @@ public interface MemberLevelService {
      * @return 会员等级列表
      */
     List<MemberLevelDO> getLevelList(Collection<Long> ids);
+
+    /**
+     * 增加会员经验
+     *
+     * @param userId     会员 Id
+     * @param experience 经验数值
+     * @param bizType    业务类型
+     * @param bizId      业务 Id
+     */
+    void addExperience(Long userId, Integer experience, MemberExperienceBizTypeEnum bizType, String bizId);
 }

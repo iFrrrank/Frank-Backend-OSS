@@ -20,6 +20,8 @@ import java.util.Comparator;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.findFirst;
+import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.isBetween;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_DISABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_CONFIG_TIME_CONFLICTS;
@@ -137,6 +139,18 @@ public class PromotionSeckillConfigServiceImpl implements PromotionSeckillConfig
     @Override
     public PageResult<PromotionSeckillConfigDO> getSeckillConfigPage(PromotionSeckillConfigPageReqVO pageVO) {
         return seckillConfigMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 获取当前的秒杀时段
+     * 要求必须处于开启状态、且在当前时间段内
+     *
+     * @return 秒杀时段
+     */
+    @Override
+    public PromotionSeckillConfigDO getCurrentSeckillConfig() {
+        List<PromotionSeckillConfigDO> list = seckillConfigMapper.selectList(PromotionSeckillConfigDO::getStatus, CommonStatusEnum.ENABLE.getStatus());
+        return findFirst(list, config -> isBetween(config.getStartTime(), config.getEndTime()));
     }
 
     /**

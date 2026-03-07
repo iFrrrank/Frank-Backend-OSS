@@ -1,6 +1,9 @@
 package com.frank.cloud.module.product.service.impl;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.MemberUserApi;
+import com.frank.cloud.module.api.dto.MemberUserRespDTO;
+import com.frank.cloud.module.api.dto.ProductCommentCreateReqDTO;
 import com.frank.cloud.module.product.entity.ProductCommentDO;
 import com.frank.cloud.module.product.entity.ProductSkuDO;
 import com.frank.cloud.module.product.entity.ProductSpuDO;
@@ -21,6 +24,7 @@ import java.time.LocalDateTime;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMMENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMMENT_ORDER_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
 
@@ -37,6 +41,9 @@ public class ProductCommentServiceImpl implements ProductCommentService {
     @Lazy
     private ProductSkuService skuService;
 
+    @Resource
+    private MemberUserApi memberUserApi;
+
     /**
      * 创建商品评论
      *
@@ -52,6 +59,29 @@ public class ProductCommentServiceImpl implements ProductCommentService {
         // 创建评论
         ProductCommentDO comment = ProductCommentConvert.INSTANCE.convert(createReqVO, spu, sku);
         commentMapper.insert(comment);
+    }
+
+    /**
+     * 【APP 端】创建商品评论
+     *
+     * @param createReqDTO 创建商品评论请求
+     * @return 商品评论 Id
+     */
+    @Override
+    public Long createComment(ProductCommentCreateReqDTO createReqDTO) {
+        // 校验 SKU
+        ProductSkuDO sku = validateSku(createReqDTO.getSkuId());
+        // 校验 SPU
+        ProductSpuDO spu = validateSpu(sku.getSpuId());
+        // 校验评论
+        validateCommentExists(createReqDTO.getUserId(), createReqDTO.getOrderItemId());
+        // 获取用户详细信息
+        MemberUserRespDTO user = memberUserApi.getUser(createReqDTO.getUserId()).getCheckedData();
+
+        // 创建评论
+        ProductCommentDO comment = ProductCommentConvert.INSTANCE.convert(createReqDTO, spu, sku, user);
+        commentMapper.insert(comment);
+        return comment.getId();
     }
 
     /**
@@ -127,13 +157,24 @@ public class ProductCommentServiceImpl implements ProductCommentService {
      * 校验评论是否存在
      *
      * @param id 评论 Id
-     * @return 商品评论
      */
-    private ProductCommentDO validateCommentExists(Long id) {
+    private void validateCommentExists(Long id) {
         ProductCommentDO productComment = commentMapper.selectById(id);
         if (productComment == null) {
             throw exception(COMMENT_NOT_EXISTS);
         }
-        return productComment;
+    }
+
+    /**
+     * 校验当前订单的指定商品用户是否评价过
+     *
+     * @param userId      用户 Id
+     * @param orderItemId 订单项编号
+     */
+    private void validateCommentExists(Long userId, Long orderItemId) {
+        ProductCommentDO exist = commentMapper.selectByUserIdAndOrderItemId(userId, orderItemId);
+        if (exist != null) {
+            throw exception(COMMENT_ORDER_EXISTS);
+        }
     }
 }

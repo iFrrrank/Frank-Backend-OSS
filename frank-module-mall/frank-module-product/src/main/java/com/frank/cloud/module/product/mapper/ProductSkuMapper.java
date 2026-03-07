@@ -1,5 +1,7 @@
 package com.frank.cloud.module.product.mapper;
 
+import cn.hutool.core.lang.Assert;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.product.entity.ProductSkuDO;
@@ -26,5 +28,37 @@ public interface ProductSkuMapper extends BaseMapperX<ProductSkuDO> {
 
     default void deleteBySpuId(Long spuId) {
         delete(new LambdaQueryWrapperX<ProductSkuDO>().eq(ProductSkuDO::getSpuId, spuId));
+    }
+
+    /**
+     * 更新 SKU 库存（增加）、销量（减少）
+     *
+     * @param id        商品 SKU Id
+     * @param incrCount 增加库存（正数）
+     */
+    default void updateStockIncr(Long id, Integer incrCount) {
+        Assert.isTrue(incrCount > 0);
+        LambdaUpdateWrapper<ProductSkuDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<ProductSkuDO>()
+                .setSql(" stock = stock + " + incrCount + ", sales_count = sales_count - " + incrCount)
+                .eq(ProductSkuDO::getId, id);
+        update(null, lambdaUpdateWrapper);
+    }
+
+    /**
+     * 更新 SKU 库存（减少）、销量（增加）
+     *
+     * @param id        商品 SKU Id
+     * @param incrCount 减少库存（负数）
+     * @return 更新条数
+     */
+    default int updateStockDecr(Long id, Integer incrCount) {
+        Assert.isTrue(incrCount < 0);
+        // 取正
+        incrCount = -incrCount;
+        LambdaUpdateWrapper<ProductSkuDO> updateWrapper = new LambdaUpdateWrapper<ProductSkuDO>()
+                .setSql(" stock = stock - " + incrCount + ", sales_count = sales_count + " + incrCount)
+                .eq(ProductSkuDO::getId, id)
+                .ge(ProductSkuDO::getStock, incrCount);
+        return update(null, updateWrapper);
     }
 }

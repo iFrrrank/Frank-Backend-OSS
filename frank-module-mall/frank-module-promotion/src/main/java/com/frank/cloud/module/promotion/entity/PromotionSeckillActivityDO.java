@@ -5,12 +5,14 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -70,8 +72,8 @@ public class PromotionSeckillActivityDO extends BaseDO {
     /**
      * 秒杀时段 Id 数组
      */
-    @TableField("config_ids")
-    private String configIds;
+    @TableField(value = "config_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> configIds;
 
     /**
      * 总限购数量

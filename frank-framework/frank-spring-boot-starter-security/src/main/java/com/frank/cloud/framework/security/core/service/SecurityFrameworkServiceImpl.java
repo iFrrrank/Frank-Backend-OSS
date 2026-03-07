@@ -35,9 +35,8 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
             new CacheLoader<KeyValue<Long, List<String>>, Boolean>() {
                 @NotNull
                 @Override
-                public Boolean load(KeyValue<Long, List<String>> key) {
-                    return permissionApi.hasAnyRoles(key.getKey(), key.getValue().toArray(new String[0]))
-                            .getCheckedData();
+                public Boolean load(@NotNull KeyValue<Long, List<String>> key) {
+                    return permissionApi.hasAnyRoles(key.getKey(), key.getValue().toArray(new String[0])).getCheckedData();
                 }
             });
 
@@ -51,8 +50,7 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
                 @NotNull
                 @Override
                 public Boolean load(@NotNull KeyValue<Long, List<String>> key) {
-                    return permissionApi.hasAnyPermissions(key.getKey(), key.getValue().toArray(new String[0]))
-                            .getCheckedData();
+                    return permissionApi.hasAnyPermissions(key.getKey(), key.getValue().toArray(new String[0])).getCheckedData();
                 }
             });
 

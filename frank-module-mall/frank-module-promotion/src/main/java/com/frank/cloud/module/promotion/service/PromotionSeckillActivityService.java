@@ -1,6 +1,7 @@
 package com.frank.cloud.module.promotion.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.dto.SeckillValidateJoinRespDTO;
 import com.frank.cloud.module.promotion.entity.PromotionSeckillActivityDO;
 import com.frank.cloud.module.promotion.entity.PromotionSeckillProductDO;
 import com.frank.cloud.module.promotion.entity.vo.PromotionSeckillActivityCreateReqVO;
@@ -81,4 +82,33 @@ public interface PromotionSeckillActivityService {
      * @return 秒杀活动列表
      */
     List<PromotionSeckillActivityDO> getSeckillActivityListByIds(List<Long> ids);
+
+    /**
+     * 更新秒杀库存（减少）
+     *
+     * @param id    活动 Id
+     * @param skuId SKU Id
+     * @param count 扣减的库存数量（正数）
+     */
+    void updateSeckillStockDecr(Long id, Long skuId, Integer count);
+
+    /**
+     * 更新秒杀库存（增加）
+     *
+     * @param id    活动 Id
+     * @param skuId SKU Id
+     * @param count 扣减的库存数量（正数）
+     */
+    void updateSeckillStockIncr(Long id, Long skuId, Integer count);
+
+    /**
+     * 校验是否参与秒杀商品
+     * 如果校验失败，则抛出业务异常
+     *
+     * @param activityId 活动 Id
+     * @param skuId      SKU Id
+     * @param count      扣减的库存数量
+     * @return 秒杀活动详情
+     */
+    SeckillValidateJoinRespDTO validateJoinSeckill(Long activityId, Long skuId, Integer count);
 }

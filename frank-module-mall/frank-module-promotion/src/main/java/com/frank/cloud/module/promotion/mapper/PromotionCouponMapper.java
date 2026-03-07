@@ -35,4 +35,16 @@ public interface PromotionCouponMapper extends BaseMapperX<PromotionCouponDO> {
                 .in(PromotionCouponDO::getUserId, userIds)
         );
     }
+
+    default List<PromotionCouponDO> selectListByUserIdAndStatus(Long userId, Integer status) {
+        return selectList(new LambdaQueryWrapperX<PromotionCouponDO>().eq(PromotionCouponDO::getUserId, userId).eq(PromotionCouponDO::getStatus, status));
+    }
+
+    default PromotionCouponDO selectByIdAndUserId(Long id, Long userId) {
+        return selectOne(new LambdaQueryWrapperX<PromotionCouponDO>().eq(PromotionCouponDO::getId, id).eq(PromotionCouponDO::getUserId, userId));
+    }
+
+    default int updateByIdAndStatus(Long id, Integer status, PromotionCouponDO updateObj) {
+        return update(updateObj, new LambdaUpdateWrapper<PromotionCouponDO>().eq(PromotionCouponDO::getId, id).eq(PromotionCouponDO::getStatus, status));
+    }
 }

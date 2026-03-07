@@ -1,9 +1,18 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.module.api.dto.PayRefundCreateReqDTO;
 import com.frank.cloud.module.pay.entity.PayRefundDO;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.refund.PayRefundRespDTO;
 
 public interface PayRefundService {
+
+    /**
+     * 创建退款申请
+     *
+     * @param reqDTO 退款申请请求
+     * @return 退款单号
+     */
+    Long createRefund(PayRefundCreateReqDTO reqDTO);
 
     /**
      * 获取指定支付应用的退款数量

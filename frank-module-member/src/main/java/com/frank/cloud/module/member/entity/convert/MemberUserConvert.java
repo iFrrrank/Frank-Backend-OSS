@@ -1,6 +1,7 @@
 package com.frank.cloud.module.member.entity.convert;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.dto.MemberUserRespDTO;
 import com.frank.cloud.module.member.entity.MemberGroupDO;
 import com.frank.cloud.module.member.entity.MemberLevelDO;
 import com.frank.cloud.module.member.entity.MemberTagDO;
@@ -24,8 +25,12 @@ public interface MemberUserConvert {
 
     MemberUserDO convert(MemberUserUpdateReqVO bean);
 
+    MemberUserRespDTO convert2(MemberUserDO bean);
+
     @Mapping(source = "areaId", target = "areaName", qualifiedByName = "convertAreaIdToAreaName")
     MemberUserRespVO convert03(MemberUserDO bean);
+
+    List<MemberUserRespDTO> convertList2(List<MemberUserDO> list);
 
     PageResult<MemberUserRespVO> convertPage(PageResult<MemberUserDO> page);
 

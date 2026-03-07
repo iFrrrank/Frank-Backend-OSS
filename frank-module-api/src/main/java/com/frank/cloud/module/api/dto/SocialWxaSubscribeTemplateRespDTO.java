@@ -2,9 +2,11 @@ package com.frank.cloud.module.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 @Schema(description = "RPC 服务 - 小程序订阅消息模版 Response DTO")
 @Data
+@Accessors(chain = true)
 public class SocialWxaSubscribeTemplateRespDTO {
 
     @Schema(description = "模版 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

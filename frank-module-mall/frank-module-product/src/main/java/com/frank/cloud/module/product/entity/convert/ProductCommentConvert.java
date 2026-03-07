@@ -1,6 +1,8 @@
 package com.frank.cloud.module.product.entity.convert;
 
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.dto.MemberUserRespDTO;
+import com.frank.cloud.module.api.dto.ProductCommentCreateReqDTO;
 import com.frank.cloud.module.product.entity.ProductCommentDO;
 import com.frank.cloud.module.product.entity.ProductSkuDO;
 import com.frank.cloud.module.product.entity.ProductSpuDO;
@@ -20,6 +22,20 @@ public interface ProductCommentConvert {
         ProductCommentDO comment = BeanUtils.toBean(createReq, ProductCommentDO.class)
                 .setVisible(true).setUserId(0L).setAnonymous(false)
                 .setScores(convertScores(createReq.getDescriptionScores(), createReq.getBenefitScores()));
+        if (spu != null) {
+            comment.setSpuId(spu.getId()).setSpuName(spu.getName());
+        }
+        if (sku != null) {
+            comment.setSkuPicUrl(sku.getPicUrl()).setSkuProperties(sku.getProperties());
+        }
+        return comment;
+    }
+
+    default ProductCommentDO convert(ProductCommentCreateReqDTO createReqDTO, ProductSpuDO spu, ProductSkuDO sku, MemberUserRespDTO user) {
+        ProductCommentDO comment = BeanUtils.toBean(createReqDTO, ProductCommentDO.class).setScores(convertScores(createReqDTO.getDescriptionScores(), createReqDTO.getBenefitScores()));
+        if (user != null) {
+            comment.setUserId(user.getId()).setUserNickname(user.getNickname()).setUserAvatar(user.getAvatar());
+        }
         if (spu != null) {
             comment.setSpuId(spu.getId()).setSpuName(spu.getName());
         }

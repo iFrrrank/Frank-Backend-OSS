@@ -66,4 +66,14 @@ public interface SystemSocialUserService {
      * @return 社交用户
      */
     SocialUserRespDTO getSocialUserByCode(Integer userType, Integer socialType, String code, String state);
+
+    /**
+     * 通过 userId 获取社交用户
+     *
+     * @param userType   用户类型
+     * @param userId     用户 Id
+     * @param socialType 社交平台类型
+     * @return 社交用户
+     */
+    SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType);
 }

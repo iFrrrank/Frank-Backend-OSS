@@ -19,6 +19,10 @@ import java.util.Map;
 @Mapper
 public interface PromotionCombinationRecordMapper extends BaseMapperX<PromotionCombinationRecordDO> {
 
+    default PromotionCombinationRecordDO selectByUserIdAndOrderId(Long userId, Long orderId) {
+        return selectOne(PromotionCombinationRecordDO::getUserId, userId, PromotionCombinationRecordDO::getOrderId, orderId);
+    }
+
     default Map<Long, Integer> selectCombinationRecordCountMapByActivityIdAndStatusAndHeadId(Collection<Long> activityIds, Integer status, Long headId) {
         // SQL count 查询
         List<Map<String, Object>> result = selectMaps(new QueryWrapper<PromotionCombinationRecordDO>()
@@ -67,5 +71,30 @@ public interface PromotionCombinationRecordMapper extends BaseMapperX<PromotionC
                 .eqIfPresent(PromotionCombinationRecordDO::getStatus, status)
                 .eqIfPresent(PromotionCombinationRecordDO::getVirtualGroup, virtualGroup)
                 .eqIfPresent(PromotionCombinationRecordDO::getHeadId, headId));
+    }
+
+    /**
+     * 查询拼团记录
+     *
+     * @param headId 团长 Id
+     * @return 拼团记录
+     */
+    default PromotionCombinationRecordDO selectByHeadId(Long headId, Integer status) {
+        return selectOne(new LambdaQueryWrapperX<PromotionCombinationRecordDO>()
+                .eq(PromotionCombinationRecordDO::getId, headId)
+                .eq(PromotionCombinationRecordDO::getStatus, status));
+    }
+
+    /**
+     * 查询拼团记录
+     *
+     * @param userId     用户 Id
+     * @param activityId 活动 Id
+     * @return 拼团记录
+     */
+    default List<PromotionCombinationRecordDO> selectListByUserIdAndActivityId(Long userId, Long activityId) {
+        return selectList(new LambdaQueryWrapperX<PromotionCombinationRecordDO>()
+                .eq(PromotionCombinationRecordDO::getUserId, userId)
+                .eq(PromotionCombinationRecordDO::getActivityId, activityId));
     }
 }

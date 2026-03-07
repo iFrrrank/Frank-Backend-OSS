@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -12,6 +13,7 @@ import java.util.Map;
 
 @Schema(description = "RPC 服务 - 微信小程序订阅消息发送 Request DTO")
 @Data
+@Accessors(chain = true)
 public class SocialWxaSubscribeMessageSendReqDTO {
 
     @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

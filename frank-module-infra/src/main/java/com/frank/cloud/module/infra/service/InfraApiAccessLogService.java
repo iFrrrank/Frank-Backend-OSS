@@ -1,10 +1,18 @@
 package com.frank.cloud.module.infra.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.dto.ApiAccessLogCreateReqDTO;
 import com.frank.cloud.module.infra.entity.InfraApiAccessLogDO;
 import com.frank.cloud.module.infra.entity.vo.InfraApiAccessLogPageReqVO;
 
 public interface InfraApiAccessLogService {
+
+    /**
+     * 创建 API 访问日志
+     *
+     * @param createDTO API 访问日志
+     */
+    void createApiAccessLog(ApiAccessLogCreateReqDTO createDTO);
 
     /**
      * 获取 API 访问日志分页列表

@@ -1,5 +1,6 @@
 package com.frank.cloud.module.member.entity.convert;
 
+import com.frank.cloud.module.api.dto.MemberLevelRespDTO;
 import com.frank.cloud.module.member.entity.MemberLevelDO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelCreateReqVO;
 import com.frank.cloud.module.member.entity.vo.MemberLevelRespVO;
@@ -23,6 +24,8 @@ public interface MemberLevelConvert {
     MemberLevelDO convert(MemberLevelUpdateReqVO bean);
 
     MemberLevelRespVO convert(MemberLevelDO bean);
+
+    MemberLevelRespDTO convert2(MemberLevelDO bean);
 
     List<MemberLevelRespVO> convertList(List<MemberLevelDO> list);
 

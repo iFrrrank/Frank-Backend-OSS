@@ -3,6 +3,8 @@ package com.frank.cloud.module.pay.entity.convert;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
+import com.frank.cloud.module.api.dto.PayOrderCreateReqDTO;
+import com.frank.cloud.module.api.dto.PayOrderRespDTO;
 import com.frank.cloud.module.pay.entity.PayAppDO;
 import com.frank.cloud.module.pay.entity.PayOrderDO;
 import com.frank.cloud.module.pay.entity.PayOrderExtensionDO;
@@ -11,7 +13,6 @@ import com.frank.cloud.module.pay.entity.vo.PayOrderExcelVO;
 import com.frank.cloud.module.pay.entity.vo.PayOrderPageItemRespVO;
 import com.frank.cloud.module.pay.entity.vo.PayOrderSubmitReqVO;
 import com.frank.cloud.module.pay.entity.vo.PayOrderSubmitRespVO;
-import com.frank.cloud.module.pay.framework.pay.core.client.dto.order.PayOrderRespDTO;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.order.PayOrderUnifiedReqDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -29,11 +30,13 @@ public interface PayOrderConvert {
 
     PayOrderDetailsRespVO.PayOrderExtension convert(PayOrderExtensionDO bean);
 
+    PayOrderDO convert(PayOrderCreateReqDTO bean);
+
     @Mapping(target = "id", ignore = true)
     PayOrderExtensionDO convert(PayOrderSubmitReqVO bean, String userIp);
 
     @Mapping(source = "order.status", target = "status")
-    PayOrderSubmitRespVO convert(PayOrderDO order, PayOrderRespDTO respDTO);
+    PayOrderSubmitRespVO convert(PayOrderDO order, com.frank.cloud.module.pay.framework.pay.core.client.dto.order.PayOrderRespDTO respDTO);
 
     default PayOrderDetailsRespVO convert(PayOrderDO order, PayOrderExtensionDO orderExtension, PayAppDO app) {
         PayOrderDetailsRespVO respVO = convertDetail(order);
@@ -43,6 +46,8 @@ public interface PayOrderConvert {
         }
         return respVO;
     }
+
+    PayOrderRespDTO convert2(PayOrderDO order);
 
     PayOrderUnifiedReqDTO convert2(PayOrderSubmitReqVO reqVO, String userIp);
 

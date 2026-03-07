@@ -91,4 +91,12 @@ public interface MemberUserService {
      * @return 用户数量
      */
     Long getUserCountByTagId(Long tagId);
+
+    /**
+     * 通过手机号码查询会员用户
+     *
+     * @param mobile 手机号码
+     * @return 会员用户
+     */
+    MemberUserDO getUserByMobile(String mobile);
 }

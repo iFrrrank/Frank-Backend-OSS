@@ -1,11 +1,13 @@
 package com.frank.cloud.module.api.dto;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /**
  * 拼团记录的创建 Response DTO
  */
 @Data
+@Accessors(chain = true)
 public class CombinationRecordCreateRespDTO {
 
     /**

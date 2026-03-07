@@ -4,7 +4,9 @@ import cn.hutool.core.collection.CollStreamUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
 import com.frank.cloud.module.api.MemberUserApi;
@@ -19,10 +21,16 @@ import com.frank.cloud.module.promotion.entity.vo.PromotionCouponPageReqVO;
 import com.frank.cloud.module.promotion.mapper.PromotionCouponMapper;
 import com.frank.cloud.module.promotion.service.PromotionCouponService;
 import com.frank.cloud.module.promotion.service.PromotionCouponTemplateService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,16 +40,22 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_DELETE_FAIL_USED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_STATUS_NOT_UNUSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_STATUS_NOT_USED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_CANNOT_TAKE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_EXPIRED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_NOT_ENOUGH;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_USER_ALREADY_TAKE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_VALID_TIME_NOT_NOW;
 import static java.util.Arrays.asList;
 
+@Slf4j
 @Service
+@Validated
 public class PromotionCouponServiceImpl implements PromotionCouponService {
 
     @Resource
@@ -133,6 +147,120 @@ public class PromotionCouponServiceImpl implements PromotionCouponService {
     }
 
     /**
+     * 获取用户的优惠劵列表
+     *
+     * @param userId 用户 Id
+     * @param status 优惠劵状态
+     * @return 优惠劵列表
+     */
+    @Override
+    public List<PromotionCouponDO> getCouponList(Long userId, Integer status) {
+        return couponMapper.selectListByUserIdAndStatus(userId, status);
+    }
+
+    /**
+     * 使用优惠劵
+     *
+     * @param id      优惠劵 Id
+     * @param userId  用户 Id
+     * @param orderId 订单编号
+     */
+    @Override
+    public void useCoupon(Long id, Long userId, Long orderId) {
+        // 校验状态
+        PromotionCouponDO coupon = couponMapper.selectByIdAndUserId(id, userId);
+        if (ObjectUtil.notEqual(coupon.getStatus(), CouponStatusEnum.UNUSED.getStatus())) {
+            throw exception(COUPON_STATUS_NOT_UNUSED);
+        }
+        // 校验有效期；为避免定时器没跑，实际优惠劵已经过期
+        if (!LocalDateTimeUtils.isBetween(coupon.getValidStartTime(), coupon.getValidEndTime())) {
+            throw exception(COUPON_VALID_TIME_NOT_NOW);
+        }
+
+        // 更新状态
+        int updateCount = couponMapper.updateByIdAndStatus(id, CouponStatusEnum.UNUSED.getStatus(),
+                new PromotionCouponDO().setStatus(CouponStatusEnum.USED.getStatus()).setUseOrderId(orderId).setUseTime(LocalDateTime.now()));
+        if (updateCount == 0) {
+            throw exception(COUPON_STATUS_NOT_UNUSED);
+        }
+    }
+
+    /**
+     * 退还已使用的优惠券
+     *
+     * @param id 优惠券 Id
+     */
+    @Override
+    public void returnUsedCoupon(Long id) {
+        // 校验存在
+        PromotionCouponDO coupon = couponMapper.selectById(id);
+        if (coupon == null) {
+            throw exception(COUPON_NOT_EXISTS);
+        }
+        // 校验状态
+        if (ObjectUtil.notEqual(coupon.getStatus(), CouponStatusEnum.USED.getStatus())) {
+            throw exception(COUPON_STATUS_NOT_USED);
+        }
+
+        // 退还
+        Integer status = LocalDateTimeUtils.beforeNow(coupon.getValidEndTime()) ? CouponStatusEnum.EXPIRE.getStatus() : CouponStatusEnum.UNUSED.getStatus();
+        int updateCount = couponMapper.updateByIdAndStatus(id, CouponStatusEnum.USED.getStatus(), new PromotionCouponDO().setStatus(status));
+        if (updateCount == 0) {
+            throw exception(COUPON_STATUS_NOT_USED);
+        }
+    }
+
+    /**
+     * 【管理员】给指定用户批量发送优惠券
+     *
+     * @param giveCoupons key: 优惠劵模版 Id，value：对应的数量
+     * @param userId      用户 Id
+     * @return 优惠券 Ids
+     */
+    @Override
+    public List<Long> takeCouponsByAdmin(Map<Long, Integer> giveCoupons, Long userId) {
+        if (CollUtil.isEmpty(giveCoupons)) {
+            return Collections.emptyList();
+        }
+
+        List<Long> couponIds = new ArrayList<>();
+        // 循环发放
+        for (Map.Entry<Long, Integer> entry : giveCoupons.entrySet()) {
+            try {
+                for (int i = 0; i < entry.getValue(); i++) {
+                    Map<Long, List<Long>> userCouponIdsMap = getSelf().takeCoupon(entry.getKey(), CollUtil.newHashSet(userId), CouponTakeTypeEnum.ADMIN);
+                    findAndThen(userCouponIdsMap, userId, couponIds::addAll);
+                }
+            } catch (Exception e) {
+                log.error("[takeCouponsByAdmin][coupon({}) 优惠券发放失败 userId({})]", entry, userId, e);
+            }
+        }
+        return couponIds;
+    }
+
+    /**
+     * 【管理员】作废指定用户的指定优惠劵
+     *
+     * @param giveCouponIds 赠送的优惠券 Id
+     * @param userId        用户 Id
+     */
+    @Override
+    public void invalidateCouponsByAdmin(List<Long> giveCouponIds, Long userId) {
+        // 循环收回
+        for (Long couponId : giveCouponIds) {
+            // couponId 为空或 0 则跳过
+            if (null == couponId || couponId <= 0) {
+                continue;
+            }
+            try {
+                getSelf().invalidateCoupon(couponId, userId);
+            } catch (Exception e) {
+                log.error("[invalidateCouponsByAdmin][couponId({}) 收回优惠券失败]", couponId, e);
+            }
+        }
+    }
+
+    /**
      * 校验优惠券是否存在
      *
      * @param id 优惠券 Id
@@ -198,5 +326,47 @@ public class PromotionCouponServiceImpl implements PromotionCouponService {
                 throw exception(COUPON_TEMPLATE_EXPIRED);
             }
         }
+    }
+
+    /**
+     * 【管理员】收回优惠券
+     *
+     * @param couponId 优惠券模版 Id
+     * @param userId   用户 Id
+     */
+    @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW) // 每次调用开启一个新的事务，避免在一个大的事务里面
+    public void invalidateCoupon(Long couponId, Long userId) {
+        if (couponId == null || couponId <= 0) {
+            return;
+        }
+        // 1.1 校验优惠券
+        PromotionCouponDO coupon = couponMapper.selectByIdAndUserId(couponId, userId);
+        if (coupon == null) {
+            throw exception(COUPON_NOT_EXISTS);
+        }
+        // 1.2 校验模板
+        PromotionCouponTemplateDO couponTemplate = couponTemplateService.getCouponTemplate(coupon.getTemplateId());
+        if (couponTemplate == null) {
+            throw exception(COUPON_TEMPLATE_NOT_EXISTS);
+        }
+        // 1.3 校验优惠券是否已经使用，如若使用则先不管
+        if (ObjUtil.equal(coupon.getStatus(), CouponStatusEnum.USED.getStatus())) {
+            log.info("[invalidateCoupon][coupon({}) 已经使用，无法作废]", couponId);
+            return;
+        }
+
+        // 2.1 减少优惠劵模板的领取数量
+        couponTemplateService.updateCouponTemplateTakeCount(couponTemplate.getId(), -1);
+        // 2.2 作废优惠劵
+        couponMapper.deleteById(couponId);
+    }
+
+    /**
+     * 获取自身的代理对象，解决 AOP 生效问题
+     *
+     * @return 自己
+     */
+    private PromotionCouponServiceImpl getSelf() {
+        return SpringUtil.getBean(getClass());
     }
 }

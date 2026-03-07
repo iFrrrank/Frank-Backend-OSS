@@ -78,4 +78,12 @@ public interface PromotionSeckillConfigService {
      * @param configIds 秒杀配置 Ids
      */
     void validateSeckillConfigExists(List<Long> configIds);
+
+    /**
+     * 获取当前的秒杀时段
+     * 要求必须处于开启状态、且在当前时间段内
+     *
+     * @return 秒杀时段
+     */
+    PromotionSeckillConfigDO getCurrentSeckillConfig();
 }

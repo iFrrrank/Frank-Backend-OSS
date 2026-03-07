@@ -1,6 +1,7 @@
 package com.frank.cloud.module.product.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.module.api.dto.ProductCommentCreateReqDTO;
 import com.frank.cloud.module.product.entity.ProductCommentDO;
 import com.frank.cloud.module.product.entity.vo.ProductCommentCreateReqVO;
 import com.frank.cloud.module.product.entity.vo.ProductCommentPageReqVO;
@@ -17,6 +18,14 @@ public interface ProductCommentService {
      * @param createReqVO 创建商品评论请求
      */
     void createComment(@Valid ProductCommentCreateReqVO createReqVO);
+
+    /**
+     * 【APP 端】创建商品评论
+     *
+     * @param createReqDTO 创建商品评论请求
+     * @return 商品评论 Id
+     */
+    Long createComment(ProductCommentCreateReqDTO createReqDTO);
 
     /**
      * 获取商品评价分页列表

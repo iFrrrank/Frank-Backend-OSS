@@ -47,4 +47,47 @@ public interface PromotionCouponService {
      * @return key: userId, value: 优惠券 Ids
      */
     Map<Long, List<Long>> takeCoupon(Long templateId, Set<Long> userIds, CouponTakeTypeEnum takeType);
+
+    /**
+     * 获取用户的优惠劵列表
+     *
+     * @param userId 用户 Id
+     * @param status 优惠劵状态
+     * @return 优惠劵列表
+     */
+    List<PromotionCouponDO> getCouponList(Long userId, Integer status);
+
+    /**
+     * 使用优惠劵
+     *
+     * @param id      优惠劵 Id
+     * @param userId  用户 Id
+     * @param orderId 订单编号
+     */
+    void useCoupon(Long id, Long userId, Long orderId);
+
+    /**
+     * 退还已使用的优惠券
+     *
+     * @param id 优惠券 Id
+     */
+    void returnUsedCoupon(Long id);
+
+    /**
+     * 【管理员】给指定用户批量发送优惠券
+     *
+     * @param giveCoupons key: 优惠劵模版 Id，value：对应的数量
+     * @param userId      用户 Id
+     * @return 优惠券 Ids
+     */
+    List<Long> takeCouponsByAdmin(Map<Long, Integer> giveCoupons, Long userId);
+
+
+    /**
+     * 【管理员】作废指定用户的指定优惠劵
+     *
+     * @param giveCouponIds 赠送的优惠券 Id
+     * @param userId        用户 Id
+     */
+    void invalidateCouponsByAdmin(List<Long> giveCouponIds, Long userId);
 }

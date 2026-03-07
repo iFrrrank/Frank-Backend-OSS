@@ -64,4 +64,12 @@ public interface SystemDictDataService {
      * @return 数据数量
      */
     long getDictDataCountByDictType(String dictType);
+
+    /**
+     * 获取指定数据类型的字典数据列表
+     *
+     * @param dictType 字典类型
+     * @return 字典数据列表
+     */
+    List<SystemDictDataDO> getDictDataListByDictType(String dictType);
 }

@@ -44,6 +44,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -51,6 +52,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_LIST_IS_EMPTY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IS_DISABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_PASSWORD_FAILED;
@@ -381,6 +383,79 @@ public class SystemUserServiceImpl implements SystemUserService {
         sysUserDO.setAvatar(avatar);
         userMapper.updateById(sysUserDO);
         return avatar;
+    }
+
+    /**
+     * 获取指定部门的用户 Ids
+     *
+     * @param deptIds 部门 Ids
+     * @return 用户 Ids
+     */
+    @Override
+    public List<SystemUserDO> getUserListByDeptIds(Collection<Long> deptIds) {
+        if (CollUtil.isEmpty(deptIds)) {
+            return Collections.emptyList();
+        }
+        return userMapper.selectListByDeptIds(deptIds);
+    }
+
+    /**
+     * 获取用户列表
+     *
+     * @param ids 用户 Ids
+     * @return 用户列表
+     */
+    @Override
+    public List<SystemUserDO> getUserList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return userMapper.selectByIds(ids);
+    }
+
+    /**
+     * 获取指定岗位的用户 Ids
+     *
+     * @param postIds 岗位数组
+     * @return 用户 Ids
+     */
+    @Override
+    public List<SystemUserDO> getUserListByPostIds(Collection<Long> postIds) {
+        if (CollUtil.isEmpty(postIds)) {
+            return Collections.emptyList();
+        }
+        Set<Long> userIds = convertSet(userPostMapper.selectListByPostIds(postIds), SystemUserPostDO::getUserId);
+        if (CollUtil.isEmpty(userIds)) {
+            return Collections.emptyList();
+        }
+        return userMapper.selectByIds(userIds);
+    }
+
+    /**
+     * 校验用户是否有效。如下情况，视为无效：
+     * 1. 用户 Id 不存在
+     * 2. 用户被禁用
+     *
+     * @param ids 用户 Ids
+     */
+    @Override
+    public void validateUserList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        // 获取岗位信息
+        List<SystemUserDO> users = userMapper.selectByIds(ids);
+        Map<Long, SystemUserDO> userMap = CollectionUtils.convertMap(users, SystemUserDO::getId);
+        // 校验
+        ids.forEach(id -> {
+            SystemUserDO user = userMap.get(id);
+            if (user == null) {
+                throw exception(USER_NOT_EXISTS);
+            }
+            if (!CommonStatusEnum.ENABLE.getStatus().equals(user.getStatus())) {
+                throw exception(USER_IS_DISABLE, user.getNickname());
+            }
+        });
     }
 
     /**

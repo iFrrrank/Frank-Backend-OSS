@@ -84,4 +84,11 @@ public interface RedisKeyConstants {
      * VALUE 数据格式：String 模版信息
      */
     String NOTIFY_TEMPLATE = "notify_template";
+
+    /**
+     * 小程序订阅模版的缓存
+     * KEY 格式：wxa_subscribe_template:{userType}
+     * VALUE 数据格式：String 模版信息
+     */
+    String WXA_SUBSCRIBE_TEMPLATE = "wxa_subscribe_template";
 }

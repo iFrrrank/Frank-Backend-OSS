@@ -1,6 +1,8 @@
 package com.frank.cloud.module.product.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.product.entity.ProductCategoryDO;
 import com.frank.cloud.module.product.entity.vo.ProductCategoryListReqVO;
@@ -12,7 +14,9 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -22,6 +26,8 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_HAVE_
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_PARENT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_PARENT_NOT_FIRST_LEVEL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_SAVE_FAIL_CATEGORY_LEVEL_ERROR;
+import static com.frank.cloud.module.product.entity.ProductCategoryDO.CATEGORY_LEVEL;
 import static com.frank.cloud.module.product.entity.ProductCategoryDO.PARENT_ID_NULL;
 
 @Service
@@ -153,6 +159,40 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
             id = category.getParentId();
         }
         return level;
+    }
+
+    /**
+     * 校验商品分类是否有效。如下情况，视为无效：
+     * 1. 商品分类 Id 不存在
+     * 2. 商品分类被禁用
+     * 3. 商品分类层级校验，必须使用第二级的商品分类及以下
+     *
+     * @param ids 商品分类 Ids
+     */
+    @Override
+    public void validateCategoryList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        // 获得商品分类信息
+        List<ProductCategoryDO> list = categoryMapper.selectByIds(ids);
+        Map<Long, ProductCategoryDO> categoryMap = CollectionUtils.convertMap(list, ProductCategoryDO::getId);
+        // 校验
+        ids.forEach(id -> {
+            // 校验分类是否存在
+            ProductCategoryDO category = categoryMap.get(id);
+            if (category == null) {
+                throw exception(CATEGORY_NOT_EXISTS);
+            }
+            // 校验分类是否启用
+            if (!CommonStatusEnum.ENABLE.getStatus().equals(category.getStatus())) {
+                throw exception(CATEGORY_DISABLED, category.getName());
+            }
+            // 商品分类层级校验，必须使用第二级的商品分类
+            if (getCategoryLevel(id) < CATEGORY_LEVEL) {
+                throw exception(SPU_SAVE_FAIL_CATEGORY_LEVEL_ERROR);
+            }
+        });
     }
 
     /**

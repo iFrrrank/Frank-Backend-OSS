@@ -1,11 +1,15 @@
 package com.frank.cloud.module.infra.service.impl;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.common.util.string.StrUtils;
+import com.frank.cloud.module.api.dto.ApiErrorLogCreateReqDTO;
 import com.frank.cloud.module.enums.ApiErrorLogProcessStatusEnum;
 import com.frank.cloud.module.infra.entity.InfraApiErrorLogDO;
 import com.frank.cloud.module.infra.entity.vo.InfraApiErrorLogPageReqVO;
 import com.frank.cloud.module.infra.mapper.InfraApiErrorLogMapper;
 import com.frank.cloud.module.infra.service.InfraApiErrorLogService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -14,12 +18,30 @@ import java.time.LocalDateTime;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.API_ERROR_LOG_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.API_ERROR_LOG_PROCESSED;
+import static com.frank.cloud.module.infra.entity.InfraApiErrorLogDO.REQUEST_PARAMS_MAX_LENGTH;
 
+@Slf4j
 @Service
 public class InfraApiErrorLogServiceImpl implements InfraApiErrorLogService {
 
     @Resource
     private InfraApiErrorLogMapper apiErrorLogMapper;
+
+    /**
+     * 创建 API 错误日志
+     *
+     * @param createReqDTO API 错误日志
+     */
+    @Override
+    public void createApiErrorLog(ApiErrorLogCreateReqDTO createReqDTO) {
+        InfraApiErrorLogDO apiErrorLog = BeanUtils.toBean(createReqDTO, InfraApiErrorLogDO.class).setProcessStatus(ApiErrorLogProcessStatusEnum.INIT.getStatus());
+        apiErrorLog.setRequestParams(StrUtils.maxLength(apiErrorLog.getRequestParams(), REQUEST_PARAMS_MAX_LENGTH));
+        try {
+            apiErrorLogMapper.insert(apiErrorLog);
+        } catch (Exception ex) {
+            log.error("[createApiErrorLog][记录时({}) 发生异常]", createReqDTO, ex);
+        }
+    }
 
     @Override
     public void updateApiErrorLogProcess(Long id, Integer processStatus, Long processUserId) {

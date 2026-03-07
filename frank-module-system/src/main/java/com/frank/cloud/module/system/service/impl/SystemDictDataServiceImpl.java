@@ -136,6 +136,19 @@ public class SystemDictDataServiceImpl implements SystemDictDataService {
     }
 
     /**
+     * 获取指定数据类型的字典数据列表
+     *
+     * @param dictType 字典类型
+     * @return 字典数据列表
+     */
+    @Override
+    public List<SystemDictDataDO> getDictDataListByDictType(String dictType) {
+        List<SystemDictDataDO> list = dictDataMapper.selectList(SystemDictDataDO::getDictType, dictType);
+        list.sort(Comparator.comparing(SystemDictDataDO::getSort));
+        return list;
+    }
+
+    /**
      * 校验字典类型是否有效
      *
      * @param type 字典类型

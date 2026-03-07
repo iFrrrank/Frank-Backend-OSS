@@ -18,6 +18,16 @@ import java.util.Date;
 public class InfraApiAccessLogDO extends BaseDO {
 
     /**
+     * {@link #requestParams} 的最大长度
+     */
+    public static final Integer REQUEST_PARAMS_MAX_LENGTH = 8000;
+
+    /**
+     * {@link #resultMsg} 的最大长度
+     */
+    public static final Integer RESULT_MSG_MAX_LENGTH = 512;
+
+    /**
      * 访问日志 Id
      */
     @TableId(value = "id", type = IdType.AUTO)

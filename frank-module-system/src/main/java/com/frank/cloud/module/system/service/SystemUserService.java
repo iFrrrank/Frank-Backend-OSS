@@ -11,6 +11,7 @@ import com.frank.cloud.module.system.entity.vo.SystemUserSaveReqVO;
 
 import javax.validation.Valid;
 import java.io.InputStream;
+import java.util.Collection;
 import java.util.List;
 
 public interface SystemUserService {
@@ -142,4 +143,37 @@ public interface SystemUserService {
      * @param avatarFile 头像文件
      */
     String updateUserAvatar(Long id, InputStream avatarFile) throws Exception;
+
+    /**
+     * 获取指定部门的用户 Ids
+     *
+     * @param deptIds 部门 Ids
+     * @return 用户 Ids
+     */
+    List<SystemUserDO> getUserListByDeptIds(Collection<Long> deptIds);
+
+    /**
+     * 获取用户列表
+     *
+     * @param ids 用户 Ids
+     * @return 用户列表
+     */
+    List<SystemUserDO> getUserList(Collection<Long> ids);
+
+    /**
+     * 获取指定岗位的用户 Ids
+     *
+     * @param postIds 岗位数组
+     * @return 用户 Ids
+     */
+    List<SystemUserDO> getUserListByPostIds(Collection<Long> postIds);
+
+    /**
+     * 校验用户是否有效。如下情况，视为无效：
+     * 1. 用户 Id 不存在
+     * 2. 用户被禁用
+     *
+     * @param ids 用户 Ids
+     */
+    void validateUserList(Collection<Long> ids);
 }

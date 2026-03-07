@@ -9,7 +9,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 /**
  * 退款订单
@@ -95,13 +95,13 @@ public class PayRefundDO extends BaseDO {
      * 支付金额，单位：分
      */
     @TableField("pay_price")
-    private Long payPrice;
+    private Integer payPrice;
 
     /**
      * 退款金额，单位：分
      */
     @TableField("refund_price")
-    private Long refundPrice;
+    private Integer refundPrice;
 
     /**
      * 退款原因
@@ -133,7 +133,7 @@ public class PayRefundDO extends BaseDO {
      * 退款成功时间
      */
     @TableField("success_time")
-    private Date successTime;
+    private LocalDateTime successTime;
 
     /**
      * 调用渠道的错误码

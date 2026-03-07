@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
+import com.frank.cloud.module.api.dto.SeckillValidateJoinRespDTO;
 import com.frank.cloud.module.promotion.entity.PromotionSeckillActivityDO;
 import com.frank.cloud.module.promotion.entity.PromotionSeckillProductDO;
 import com.frank.cloud.module.promotion.entity.vo.PromotionSeckillActivityCreateReqVO;
@@ -37,6 +38,8 @@ public interface PromotionSeckillActivityConvert {
     default PromotionSeckillActivityDetailRespVO convert(PromotionSeckillActivityDO activity, List<PromotionSeckillProductDO> products) {
         return convert1(activity).setProducts(convertList2(products));
     }
+
+    SeckillValidateJoinRespDTO convert(PromotionSeckillActivityDO activity, PromotionSeckillProductDO product);
 
     PromotionSeckillActivityDetailRespVO convert1(PromotionSeckillActivityDO activity);
 
