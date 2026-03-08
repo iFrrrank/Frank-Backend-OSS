@@ -18,32 +18,23 @@ import javax.servlet.http.HttpServletRequest;
  */
 public class WebFrameworkUtils {
 
-    public static final String HEADER_TENANT_ID = "tenant-id";
     /**
      * 终端的 Header
      *
      * @see TerminalEnum
      */
     public static final String HEADER_TERMINAL = "terminal";
+
     private static final String REQUEST_ATTRIBUTE_LOGIN_USER_ID = "login_user_id";
+
     private static final String REQUEST_ATTRIBUTE_LOGIN_USER_TYPE = "login_user_type";
+
     private static final String REQUEST_ATTRIBUTE_COMMON_RESULT = "common_result";
+
     private static WebProperties properties;
 
     public WebFrameworkUtils(WebProperties webProperties) {
         WebFrameworkUtils.properties = webProperties;
-    }
-
-    /**
-     * 获取租户编号，从 header 中
-     * 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtils 统一提供
-     *
-     * @param request 请求
-     * @return 租户编号
-     */
-    public static Long getTenantId(HttpServletRequest request) {
-        String tenantId = request.getHeader(HEADER_TENANT_ID);
-        return NumberUtil.isNumber(tenantId) ? Long.valueOf(tenantId) : null;
     }
 
     public static void setLoginUserId(ServletRequest request, Long userId) {

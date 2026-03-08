@@ -5,8 +5,8 @@ import cn.hutool.core.util.TypeUtil;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.websocket.core.listener.WebSocketMessageListener;
 import com.frank.cloud.framework.websocket.core.message.JsonWebSocketMessage;
-import com.frank.cloud.framework.websocket.core.util.WebSocketFrameworkUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketSession;
@@ -38,7 +38,7 @@ public class JsonWebSocketMessageHandler extends TextWebSocketHandler {
     }
 
     @Override
-    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+    protected void handleTextMessage(@NotNull WebSocketSession session, TextMessage message) throws Exception {
         // 1.1 空消息，跳过
         if (message.getPayloadLength() == 0) {
             return;
@@ -69,8 +69,6 @@ public class JsonWebSocketMessageHandler extends TextWebSocketHandler {
             // 2.3 处理消息
             Type type = TypeUtil.getTypeArgument(messageListener.getClass(), 0);
             Object messageObj = JsonUtils.parseObject(jsonMessage.getContent(), type);
-            Long tenantId = WebSocketFrameworkUtils.getTenantId(session);
-            // TenantUtils.execute(tenantId, () -> messageListener.onMessage(session, messageObj));
         } catch (Throwable ex) {
             log.error("[handleTextMessage][session({}) message({}) 处理异常]", session.getId(), message.getPayload());
         }

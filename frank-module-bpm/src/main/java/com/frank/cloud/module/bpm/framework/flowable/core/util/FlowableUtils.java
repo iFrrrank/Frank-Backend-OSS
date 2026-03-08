@@ -9,6 +9,7 @@ import com.frank.cloud.module.bpm.entity.BpmProcessDefinitionInfoDO;
 import com.frank.cloud.module.bpm.entity.vo.BpmFormFieldVO;
 import com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVariableConstants;
 import com.frank.cloud.module.enums.BpmModelFormTypeEnum;
+import lombok.SneakyThrows;
 import org.flowable.common.engine.api.delegate.Expression;
 import org.flowable.common.engine.api.variable.VariableContainer;
 import org.flowable.common.engine.impl.el.ExpressionManager;
@@ -55,13 +56,12 @@ public class FlowableUtils {
         }
     }
 
-    public static void execute(String tenantIdStr, Runnable runnable) {
+    @SneakyThrows
+    public static <V> V execute(String tenantIdStr, Callable<V> callable) {
         if (ObjectUtil.isEmpty(tenantIdStr) || Objects.equals(tenantIdStr, ProcessEngineConfiguration.NO_TENANT_ID)) {
-            runnable.run();
-        } else {
-            Long tenantId = Long.valueOf(tenantIdStr);
-            // TenantUtils.execute(tenantId, runnable);
+            return callable.call();
         }
+        return null;
     }
 
     /**

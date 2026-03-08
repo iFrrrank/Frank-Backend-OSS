@@ -45,7 +45,7 @@ public interface BpmTaskConvert {
     }
 
     default PageResult<BpmTaskRespVO> buildTodoTaskPage(PageResult<Task> pageResult, Map<String, ProcessInstance> processInstanceMap,
-                                                        Map<Long, AdminUserRespDTO> userMap, Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap) {
+            Map<Long, AdminUserRespDTO> userMap, Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap) {
         return BeanUtils.toBean(pageResult, BpmTaskRespVO.class, taskVO -> {
             ProcessInstance processInstance = processInstanceMap.get(taskVO.getProcessInstanceId());
             if (processInstance == null) {
@@ -62,8 +62,8 @@ public interface BpmTaskConvert {
     }
 
     default PageResult<BpmTaskRespVO> buildTaskPage(PageResult<HistoricTaskInstance> pageResult, Map<String, HistoricProcessInstance> processInstanceMap,
-                                                    Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap,
-                                                    Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap) {
+            Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap,
+            Map<String, BpmProcessDefinitionInfoDO> processDefinitionInfoMap) {
         List<BpmTaskRespVO> taskVOList = CollectionUtils.convertList(pageResult.getList(), task -> {
             BpmTaskRespVO taskVO = BeanUtils.toBean(task, BpmTaskRespVO.class);
             taskVO.setStatus(FlowableUtils.getTaskStatus(task)).setReason(FlowableUtils.getTaskReason(task));
@@ -89,7 +89,7 @@ public interface BpmTaskConvert {
     }
 
     default List<BpmTaskRespVO> buildTaskListByProcessInstanceId(List<HistoricTaskInstance> taskList, Map<Long, BpmFormDO> formMap,
-                                                                 Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap) {
+            Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap) {
         return CollectionUtils.convertList(taskList, task -> {
             // 特殊：已取消的任务，不返回
             BpmTaskRespVO taskVO = BeanUtils.toBean(task, BpmTaskRespVO.class);
@@ -146,7 +146,6 @@ public interface BpmTaskConvert {
         childTask.setTaskDefinitionId(parentTask.getTaskDefinitionId());
         childTask.setPriority(parentTask.getPriority());
         childTask.setCreateTime(new Date());
-        childTask.setTenantId(parentTask.getTenantId());
     }
 
     default List<BpmTaskRespVO> buildTaskListByParentTaskId(List<Task> taskList, Map<Long, AdminUserRespDTO> userMap, Map<Long, DeptRespDTO> deptMap) {

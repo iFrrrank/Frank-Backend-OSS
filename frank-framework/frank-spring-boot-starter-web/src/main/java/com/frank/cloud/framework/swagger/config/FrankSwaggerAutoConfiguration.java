@@ -5,7 +5,6 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
-import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
@@ -31,8 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static com.frank.cloud.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
-
 /**
  * Swagger 自动配置类，基于 OpenAPI + Springdoc 实现
  * 友情提示：
@@ -56,27 +53,8 @@ public class FrankSwaggerAutoConfiguration {
         return GroupedOpenApi.builder()
                 .group(group)
                 .pathsToMatch("/admin-api/" + path + "/**", "/app-api/" + path + "/**", "/**")
-                .addOperationCustomizer((operation, handlerMethod) -> operation
-                        .addParametersItem(buildTenantHeaderParameter())
-                        .addParametersItem(buildSecurityHeaderParameter()))
+                .addOperationCustomizer((operation, handlerMethod) -> operation.addParametersItem(buildSecurityHeaderParameter()))
                 .build();
-    }
-
-    /**
-     * 构建 Tenant 租户编号请求头参数
-     *
-     * @return 多租户参数
-     */
-    private static Parameter buildTenantHeaderParameter() {
-        return new Parameter()
-                // header 名
-                .name(HEADER_TENANT_ID)
-                // 描述
-                .description("租户编号")
-                // 请求 header
-                .in(String.valueOf(SecurityScheme.In.HEADER))
-                // 默认：使用租户编号为 1
-                .schema(new IntegerSchema()._default(1L).name(HEADER_TENANT_ID).description("租户编号"));
     }
 
     /**
@@ -95,7 +73,7 @@ public class FrankSwaggerAutoConfiguration {
                 // 请求 header
                 .in(String.valueOf(SecurityScheme.In.HEADER))
                 // 默认：使用用户编号为 1
-                .schema(new StringSchema()._default("Bearer test1").name(HEADER_TENANT_ID).description("认证 Token"));
+                .schema(new StringSchema()._default("Bearer test1").description("认证 Token"));
     }
 
     // ========== 分组 OpenAPI 配置 ==========
@@ -147,12 +125,11 @@ public class FrankSwaggerAutoConfiguration {
     @Bean
     @Primary // 目的：以我们创建的 OpenAPIService Bean 为主，避免一键改包后，启动报错！
     public OpenAPIService openApiBuilder(Optional<OpenAPI> openAPI, SecurityService securityParser,
-                                         SpringDocConfigProperties springDocConfigProperties, PropertyResolverUtils propertyResolverUtils,
-                                         Optional<List<OpenApiBuilderCustomizer>> openApiBuilderCustomizers,
-                                         Optional<List<ServerBaseUrlCustomizer>> serverBaseUrlCustomizers,
-                                         Optional<JavadocProvider> javadocProvider) {
-        return new OpenAPIService(openAPI, securityParser, springDocConfigProperties, propertyResolverUtils,
-                openApiBuilderCustomizers, serverBaseUrlCustomizers, javadocProvider);
+            SpringDocConfigProperties springDocConfigProperties, PropertyResolverUtils propertyResolverUtils,
+            Optional<List<OpenApiBuilderCustomizer>> openApiBuilderCustomizers,
+            Optional<List<ServerBaseUrlCustomizer>> serverBaseUrlCustomizers,
+            Optional<JavadocProvider> javadocProvider) {
+        return new OpenAPIService(openAPI, securityParser, springDocConfigProperties, propertyResolverUtils, openApiBuilderCustomizers, serverBaseUrlCustomizers, javadocProvider);
     }
 
     /**

@@ -95,13 +95,6 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
             if (CollUtil.isEmpty(sessions)) {
                 continue;
             }
-            // // 特殊：如果租户不匹配，则直接排除
-            // if (contextTenantId != null) {
-            //     Long userTenantId = WebSocketFrameworkUtils.getTenantId(sessions.get(0));
-            //     if (!contextTenantId.equals(userTenantId)) {
-            //         continue;
-            //     }
-            // }
             result.addAll(sessions);
         }
         return result;

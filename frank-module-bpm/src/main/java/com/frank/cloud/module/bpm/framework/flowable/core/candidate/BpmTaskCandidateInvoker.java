@@ -112,8 +112,8 @@ public class BpmTaskCandidateInvoker {
 
             // 2. 候选人为空时，根据“审批人为空”的配置补充
             if (CollUtil.isEmpty(userIds)) {
-                userIds = getCandidateStrategy(BpmTaskCandidateStrategyEnum.ASSIGN_EMPTY.getStrategy()).calculateUsersByTask(execution, param);
                 // ASSIGN_EMPTY 策略，不需要移除被禁用的用户。原因是，再移除，可能会出现更没审批人了！
+                userIds = getCandidateStrategy(BpmTaskCandidateStrategyEnum.ASSIGN_EMPTY.getStrategy()).calculateUsersByTask(execution, param);
             }
 
             // 3. 移除发起人的用户
