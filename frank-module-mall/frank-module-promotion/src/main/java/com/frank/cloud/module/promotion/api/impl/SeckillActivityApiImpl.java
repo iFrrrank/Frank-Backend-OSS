@@ -1,4 +1,4 @@
-package com.frank.cloud.module.promotion.api;
+package com.frank.cloud.module.promotion.api.impl;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.module.api.SeckillActivityApi;

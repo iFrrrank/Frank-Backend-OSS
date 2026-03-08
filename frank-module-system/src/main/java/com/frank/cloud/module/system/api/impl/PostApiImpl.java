@@ -1,4 +1,4 @@
-package com.frank.cloud.module.system.api;
+package com.frank.cloud.module.system.api.impl;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;

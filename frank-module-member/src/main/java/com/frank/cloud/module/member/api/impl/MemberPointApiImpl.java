@@ -1,4 +1,4 @@
-package com.frank.cloud.module.member.api;
+package com.frank.cloud.module.member.api.impl;
 
 import cn.hutool.core.lang.Assert;
 import com.frank.cloud.framework.common.pojo.CommonResult;

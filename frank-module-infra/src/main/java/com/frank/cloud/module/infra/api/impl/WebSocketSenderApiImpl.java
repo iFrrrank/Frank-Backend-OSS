@@ -1,4 +1,4 @@
-package com.frank.cloud.module.infra.api;
+package com.frank.cloud.module.infra.api.impl;
 
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;

@@ -1,4 +1,4 @@
-package com.frank.cloud.module.system.api;
+package com.frank.cloud.module.system.api.impl;
 
 import cn.binarywang.wx.miniapp.bean.WxMaPhoneNumberInfo;
 import cn.hutool.core.collection.CollUtil;
