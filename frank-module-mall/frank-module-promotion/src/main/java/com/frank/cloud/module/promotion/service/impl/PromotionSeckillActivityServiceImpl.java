@@ -5,10 +5,6 @@ import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
-import com.frank.cloud.module.api.ProductSkuApi;
-import com.frank.cloud.module.api.ProductSpuApi;
-import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
-import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
 import com.frank.cloud.module.api.dto.SeckillValidateJoinRespDTO;
 import com.frank.cloud.module.promotion.entity.PromotionSeckillActivityDO;
 import com.frank.cloud.module.promotion.entity.PromotionSeckillConfigDO;
@@ -20,6 +16,7 @@ import com.frank.cloud.module.promotion.entity.vo.PromotionSeckillActivityUpdate
 import com.frank.cloud.module.promotion.entity.vo.PromotionSeckillProductBaseVO;
 import com.frank.cloud.module.promotion.mapper.PromotionSeckillActivityMapper;
 import com.frank.cloud.module.promotion.mapper.PromotionSeckillProductMapper;
+import com.frank.cloud.module.promotion.service.AbstractPromotionActivityService;
 import com.frank.cloud.module.promotion.service.PromotionSeckillActivityService;
 import com.frank.cloud.module.promotion.service.PromotionSeckillConfigService;
 import org.springframework.stereotype.Service;
@@ -28,13 +25,11 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 import static com.fhs.common.utils.CheckUtils.isNotEmpty;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.containsAny;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
@@ -49,12 +44,9 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_A
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_SINGLE_LIMIT_COUNT_EXCEED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_STATUS_CLOSED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_TIME_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
-import static java.util.Collections.singletonList;
 
 @Service
-public class PromotionSeckillActivityServiceImpl implements PromotionSeckillActivityService {
+public class PromotionSeckillActivityServiceImpl extends AbstractPromotionActivityService implements PromotionSeckillActivityService {
 
     @Resource
     private PromotionSeckillActivityMapper seckillActivityMapper;
@@ -64,12 +56,6 @@ public class PromotionSeckillActivityServiceImpl implements PromotionSeckillActi
 
     @Resource
     private PromotionSeckillConfigService seckillConfigService;
-
-    @Resource
-    private ProductSpuApi productSpuApi;
-
-    @Resource
-    private ProductSkuApi productSkuApi;
 
     /**
      * 创建秒杀活动
@@ -345,20 +331,7 @@ public class PromotionSeckillActivityServiceImpl implements PromotionSeckillActi
      * @param products 秒杀商品列表
      */
     private void validateProductExists(Long spuId, List<PromotionSeckillProductBaseVO> products) {
-        // 1. 校验商品 SPU 是否存在
-        ProductSpuRespDTO spu = productSpuApi.getSpu(spuId).getCheckedData();
-        if (spu == null) {
-            throw exception(SPU_NOT_EXISTS);
-        }
-
-        // 2. 校验商品 sku 都存在
-        List<ProductSkuRespDTO> skus = productSkuApi.getSkuListBySpuId(singletonList(spuId)).getCheckedData();
-        Map<Long, ProductSkuRespDTO> skuMap = convertMap(skus, ProductSkuRespDTO::getId);
-        products.forEach(product -> {
-            if (!skuMap.containsKey(product.getSkuId())) {
-                throw exception(SKU_NOT_EXISTS);
-            }
-        });
+        super.validateProductExistsBase(spuId, products, PromotionSeckillProductBaseVO::getSkuId);
     }
 
     /**

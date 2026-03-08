@@ -5,10 +5,6 @@ import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
-import com.frank.cloud.module.api.ProductSkuApi;
-import com.frank.cloud.module.api.ProductSpuApi;
-import com.frank.cloud.module.api.dto.ProductSkuRespDTO;
-import com.frank.cloud.module.api.dto.ProductSpuRespDTO;
 import com.frank.cloud.module.promotion.entity.PromotionCombinationActivityDO;
 import com.frank.cloud.module.promotion.entity.PromotionCombinationProductDO;
 import com.frank.cloud.module.promotion.entity.convert.PromotionCombinationActivityConvert;
@@ -18,6 +14,7 @@ import com.frank.cloud.module.promotion.entity.vo.PromotionCombinationActivityUp
 import com.frank.cloud.module.promotion.entity.vo.PromotionCombinationProductBaseVO;
 import com.frank.cloud.module.promotion.mapper.PromotionCombinationActivityMapper;
 import com.frank.cloud.module.promotion.mapper.PromotionCombinationProductMapper;
+import com.frank.cloud.module.promotion.service.AbstractPromotionActivityService;
 import com.frank.cloud.module.promotion.service.PromotionCombinationActivityService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,33 +22,22 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_SPU_CONFLICTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_STATUS_DISABLE_NOT_UPDATE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_NOT_EXISTS;
-import static java.util.Collections.singletonList;
 
 @Service
-public class PromotionCombinationActivityServiceImpl implements PromotionCombinationActivityService {
+public class PromotionCombinationActivityServiceImpl extends AbstractPromotionActivityService implements PromotionCombinationActivityService {
 
     @Resource
     private PromotionCombinationActivityMapper combinationActivityMapper;
 
     @Resource
     private PromotionCombinationProductMapper combinationProductMapper;
-
-    @Resource
-    private ProductSpuApi productSpuApi;
-
-    @Resource
-    private ProductSkuApi productSkuApi;
 
     /**
      * 创建拼团活动
@@ -236,21 +222,7 @@ public class PromotionCombinationActivityServiceImpl implements PromotionCombina
      * @param products 拼团商品
      */
     private void validateProductExists(Long spuId, List<PromotionCombinationProductBaseVO> products) {
-        // 1. 校验商品 SPU 是否存在
-        // TODO：Duplicated code
-        ProductSpuRespDTO spu = productSpuApi.getSpu(spuId).getCheckedData();
-        if (spu == null) {
-            throw exception(SPU_NOT_EXISTS);
-        }
-
-        // 2. 校验商品 SKU 都存在
-        List<ProductSkuRespDTO> skus = productSkuApi.getSkuListBySpuId(singletonList(spuId)).getCheckedData();
-        Map<Long, ProductSkuRespDTO> skuMap = convertMap(skus, ProductSkuRespDTO::getId);
-        products.forEach(product -> {
-            if (!skuMap.containsKey(product.getSkuId())) {
-                throw exception(SKU_NOT_EXISTS);
-            }
-        });
+        super.validateProductExistsBase(spuId, products, PromotionCombinationProductBaseVO::getSkuId);
     }
 
     /**
