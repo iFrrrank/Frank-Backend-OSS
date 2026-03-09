@@ -81,6 +81,8 @@ spring:
       client:
         instance:
           service-host-type: IP # 注册实例时，优先使用 IP [IP, HOST_NAME, CANONICAL_HOST_NAME]
+        username: your_username
+        password: your_password
       # Spring Boot Admin Server 服务端的相关配置
       context-path: /admin # 配置 Spring
 
@@ -118,14 +120,6 @@ management:
       exposure:
         include: '*' # 需要开放的端点。默认值只打开 health 和 info 两个端点。通过设置 * ，可以开放所有端点。
 
-# ================== 日志文件配置 ==================
-logging:
-  level:
-    # 配置自己写的 MyBatis Mapper 打印日志
-    com.frank.cloud.module.system.dal.mysql: debug
-    com.frank.cloud.module.system.dal.mysql.sensitiveword.SensitiveWordMapper: INFO # 配置 SensitiveWordMapper 的日志级别为 info
-    com.frank.cloud.module.system.dal.mysql.sms.SmsChannelMapper: INFO # 配置 SmsChannelMapper 的日志级别为 info
-
 # ================== 微信公众号、小程序相关配置 ==================
 wx:
   mp: # 公众号配置（必填），参见 https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-mp-spring-boot-starter/README.md 文档
@@ -158,8 +152,6 @@ frank:
     description: 提供管理员管理的所有功能
     version: ${frank.info.version}
     base-package: ${frank.info.base-package}
-  env: # 多环境的配置项
-    tag: ${HOSTNAME}
   captcha:
     enable: false # 验证码开关，默认为 false，暂时关闭图片验证码，方便登录等接口的测试
   xss:

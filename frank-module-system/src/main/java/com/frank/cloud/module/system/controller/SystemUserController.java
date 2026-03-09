@@ -95,7 +95,7 @@ public class SystemUserController {
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除用户")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "用户 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:user:delete')")
     public CommonResult<Boolean> deleteUser(@RequestParam("id") Long id) {
         userService.deleteUser(id);
@@ -239,7 +239,7 @@ public class SystemUserController {
     })
     @PreAuthorize("@ss.hasPermission('system:user:import')")
     public CommonResult<SystemUserImportRespVO> importExcel(@RequestParam("file") MultipartFile file,
-                                                            @RequestParam(value = "updateSupport", required = false, defaultValue = "false") Boolean updateSupport) throws Exception {
+            @RequestParam(value = "updateSupport", required = false, defaultValue = "false") Boolean updateSupport) throws Exception {
         List<SystemUserImportExcelVO> list = ExcelUtils.read(file, SystemUserImportExcelVO.class);
         return success(userService.importUserList(list, updateSupport));
     }
