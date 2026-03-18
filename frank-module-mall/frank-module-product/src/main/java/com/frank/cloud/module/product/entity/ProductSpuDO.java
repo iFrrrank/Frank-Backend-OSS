@@ -4,11 +4,15 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.IntegerListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Data
 @ToString
@@ -70,8 +74,8 @@ public class ProductSpuDO extends BaseDO {
      * 数组，以逗号分隔
      * 最多上传 15 张
      */
-    @TableField("slider_pic_urls")
-    private String sliderPicUrls;
+    @TableField(value = "slider_pic_urls", typeHandler = JacksonTypeHandler.class)
+    private List<String> sliderPicUrls;
 
     /**
      * 排序字段
@@ -118,8 +122,8 @@ public class ProductSpuDO extends BaseDO {
     /**
      * 配送方式数组
      */
-    @TableField("delivery_types")
-    private String deliveryTypes;
+    @TableField(value = "delivery_types", typeHandler = IntegerListTypeHandler.class)
+    private List<Integer> deliveryTypes;
 
     /**
      * 物流配置模板 Id

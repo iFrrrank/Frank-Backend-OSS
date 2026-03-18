@@ -4,11 +4,15 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.io.Serializable;
+import java.util.List;
 
 @Data
 @ToString
@@ -62,8 +66,8 @@ public class OrderItemDO extends BaseDO {
     /**
      * 商品属性数组，JSON 格式
      */
-    @TableField("properties")
-    private String properties;
+    @TableField(value = "properties", typeHandler = JacksonTypeHandler.class)
+    private List<Property> properties;
 
     /**
      * 商品图片
@@ -154,4 +158,35 @@ public class OrderItemDO extends BaseDO {
      */
     @TableField("after_sale_status")
     private Integer afterSaleStatus;
+
+    /**
+     * 商品属性
+     */
+    @Data
+    public static class Property implements Serializable {
+
+        /**
+         * 属性 Id
+         * 关联 ProductPropertyDO 的 Id 编号
+         */
+        private Long propertyId;
+
+        /**
+         * 属性名字
+         * 关联 ProductPropertyDO 的 name 字段
+         */
+        private String propertyName;
+
+        /**
+         * 属性值 Id
+         * 关联 ProductPropertyValueDO 的 Id 编号
+         */
+        private Long valueId;
+
+        /**
+         * 属性值名字
+         * 关联 ProductPropertyValueDO 的 name 字段
+         */
+        private String valueName;
+    }
 }

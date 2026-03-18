@@ -22,9 +22,6 @@ public class PromotionCombinationActivityRespVO extends PromotionCombinationActi
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;
 
-    @Schema(description = "开团人数", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
-    private Integer userSize;
-
     @Schema(description = "拼团商品", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<PromotionCombinationProductRespVO> products;
 

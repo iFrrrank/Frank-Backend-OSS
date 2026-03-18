@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -11,6 +12,7 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -70,8 +72,8 @@ public class AfterSaleDO extends BaseDO {
     /**
      * 补充凭证图片
      */
-    @TableField("apply_pic_urls")
-    private String applyPicUrls;
+    @TableField(value = "apply_pic_urls", typeHandler = JacksonTypeHandler.class)
+    private List<String> applyPicUrls;
 
     /**
      * 订单 Id
@@ -112,8 +114,8 @@ public class AfterSaleDO extends BaseDO {
     /**
      * 商品属性数组，JSON 格式
      */
-    @TableField("properties")
-    private String properties;
+    @TableField(value = "properties", typeHandler = JacksonTypeHandler.class)
+    private List<TradeOrderItemDO.Property> properties;
 
     /**
      * 商品图片

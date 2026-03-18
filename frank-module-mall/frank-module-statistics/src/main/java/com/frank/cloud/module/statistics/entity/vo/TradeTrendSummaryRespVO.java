@@ -3,6 +3,7 @@ package com.frank.cloud.module.statistics.entity.vo;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDate;
 
@@ -10,6 +11,7 @@ import static com.frank.cloud.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 
 @Schema(description = "管理后台 - 交易状况统计 Response VO")
 @Data
+@Accessors(chain = true)
 public class TradeTrendSummaryRespVO {
 
     @Schema(description = "日期", requiredMode = Schema.RequiredMode.REQUIRED, example = "2023-12-16")

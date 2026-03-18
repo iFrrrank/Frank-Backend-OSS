@@ -71,7 +71,7 @@ public class PromotionCombinationActivityDO extends BaseDO {
      * 虚拟成团
      */
     @TableField("virtual_group")
-    private Integer virtualGroup;
+    private Boolean virtualGroup;
 
     /**
      * 活动状态，0：开启；1：关闭

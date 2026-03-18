@@ -5,12 +5,14 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.StringListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -52,8 +54,8 @@ public class PromotionDiyTemplateDO extends BaseDO {
     /**
      * 预览图
      */
-    @TableField("preview_pic_urls")
-    private String previewPicUrls;
+    @TableField(value = "preview_pic_urls", typeHandler = StringListTypeHandler.class)
+    private List<String> previewPicUrls;
 
     /**
      * 模板属性，JSON 格式

@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_HTTP_CALL_ERROR;
 
 /**
@@ -38,7 +37,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTAN
 public class BpmHttpRequestUtils {
 
     public static void executeBpmHttpRequest(ProcessInstance processInstance, String url, List<BpmSimpleModelNodeVO.HttpRequestParam> headerParams,
-                                             List<BpmSimpleModelNodeVO.HttpRequestParam> bodyParams, Boolean handleResponse, List<KeyValue<String, String>> response) {
+            List<BpmSimpleModelNodeVO.HttpRequestParam> bodyParams, Boolean handleResponse, List<KeyValue<String, String>> response) {
         BpmProcessInstanceService processInstanceService = SpringUtils.getBean(BpmProcessInstanceService.class);
 
         // 1.1 设置请求头
@@ -97,7 +96,6 @@ public class BpmHttpRequestUtils {
 
     public static MultiValueMap<String, String> buildHttpHeaders(ProcessInstance processInstance, List<BpmSimpleModelNodeVO.HttpRequestParam> headerSettings) {
         MultiValueMap<String, String> headers = new LinkedMultiValueMap<>();
-        headers.add(HEADER_TENANT_ID, processInstance.getTenantId());
         Map<String, Object> processVariables = processInstance.getProcessVariables();
         addHttpRequestParam(headers, headerSettings, processVariables);
         return headers;

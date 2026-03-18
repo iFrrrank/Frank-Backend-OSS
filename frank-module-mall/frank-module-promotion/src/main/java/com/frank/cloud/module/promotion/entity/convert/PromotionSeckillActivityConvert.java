@@ -14,6 +14,7 @@ import com.frank.cloud.module.promotion.entity.vo.PromotionSeckillActivityUpdate
 import com.frank.cloud.module.promotion.entity.vo.PromotionSeckillProductBaseVO;
 import com.frank.cloud.module.promotion.entity.vo.PromotionSeckillProductRespVO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -33,6 +34,9 @@ public interface PromotionSeckillActivityConvert {
 
     PromotionSeckillActivityDO convert(PromotionSeckillActivityUpdateReqVO bean);
 
+    @Mapping(target = "stock", source = "product.stock")
+    @Mapping(target = "activityId", source = "activity.id")
+    @Mapping(target = "id", ignore = true)
     PromotionSeckillProductDO convert(PromotionSeckillActivityDO activity, PromotionSeckillProductBaseVO product);
 
     default PromotionSeckillActivityDetailRespVO convert(PromotionSeckillActivityDO activity, List<PromotionSeckillProductDO> products) {

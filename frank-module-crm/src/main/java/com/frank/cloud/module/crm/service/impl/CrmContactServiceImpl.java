@@ -69,6 +69,7 @@ public class CrmContactServiceImpl implements CrmContactService {
 
     @Resource
     private CrmPermissionService permissionService;
+
     @Resource
     @Lazy
     private CrmContractService contractService;

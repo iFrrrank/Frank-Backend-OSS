@@ -9,6 +9,7 @@ import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryExcelVO;
 import com.frank.cloud.module.statistics.entity.vo.TradeTrendSummaryRespVO;
 import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -18,8 +19,20 @@ public interface TradeStatisticsConvert {
 
     TradeStatisticsConvert INSTANCE = Mappers.getMapper(TradeStatisticsConvert.class);
 
+    TradeTrendSummaryRespVO convertA(TradeStatisticsDO tradeStatistics);
+
+    @Named("convert")
+    default TradeTrendSummaryRespVO convert(TradeStatisticsDO tradeStatistics) {
+        TradeTrendSummaryRespVO vo = convertA(tradeStatistics);
+        return vo.setDate(tradeStatistics.getTime().toLocalDate())
+                // 营业额 = 商品支付金额 + 充值金额
+                .setTurnoverPrice(tradeStatistics.getOrderPayPrice() + tradeStatistics.getRechargePayPrice())
+                // 支出金额 = 余额支付金额 + 支付佣金金额 + 商品退款金额
+                .setExpensePrice(tradeStatistics.getWalletPayPrice() + tradeStatistics.getBrokerageSettlementPrice() + tradeStatistics.getAfterSaleRefundPrice());
+    }
+
     default DataComparisonRespVO<TradeSummaryRespVO> convert(TradeSummaryRespBO yesterdayData, TradeSummaryRespBO beforeYesterdayData,
-                                                             TradeSummaryRespBO monthData, TradeSummaryRespBO lastMonthData) {
+            TradeSummaryRespBO monthData, TradeSummaryRespBO lastMonthData) {
         return convert(convert(yesterdayData, monthData), convert(beforeYesterdayData, lastMonthData));
     }
 

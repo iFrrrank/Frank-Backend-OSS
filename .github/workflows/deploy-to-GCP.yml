@@ -1,0 +1,63 @@
+name: deploy-to-GCP.yml
+
+on:
+  push:
+    branches: [ "master" ]
+
+env:
+  DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+  DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-and-publish: # 自定义 Job ID
+    name: Build Java & Push Docker Images # Job 名称
+    runs-on: ubuntu-latest # 指定 Job 运行在 GitHub 提供的最新版 Ubuntu 虚拟机环境
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v3 # 使用 action 将仓库代码 clone 到虚拟机
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v3
+        with:
+          java-version: '8'
+          distribution: 'temurin' # 指定 JDK 的发行版为 Eclipse Temurin（目前官方推荐的免费开源版本）
+          cache: 'maven' # 开启 Maven 依赖缓存
+
+      - name: Build Project with Maven
+        run: mvn clean package -DskipTests
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ env.DOCKER_HUB_USERNAME }}
+          password: ${{ env.DOCKER_HUB_PASSWORD }}
+
+      - name: Build and Push Gateway Service
+        run: |
+          docker build -t ${{ env.DOCKER_HUB_USERNAME }}/gateway-service:latest -t ${{ env.DOCKER_HUB_USERNAME }}/gateway-service:${{ env.IMAGE_TAG }} ./gateway-module
+          docker push --all-tags ${{ env.DOCKER_HUB_USERNAME }}/gateway-service
+
+      - name: Build and Push Business Service
+        run: | 
+          docker build -t ${{ env.DOCKER_HUB_USERNAME }}/business-service:latest -t ${{ env.DOCKER_HUB_USERNAME }}/business-service:${{ env.IMAGE_TAG }} ./business-module
+          docker push --all-tags ${{ env.DOCKER_HUB_USERNAME }}/business-service
+
+  deploy-to-gcp:
+    name: Deploy to GCP Server
+    needs: build-and-publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: SSH into GCP and Deploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.GCP_HOST }}
+          username: ${{ secrets.GCP_USERNAME }}
+          key: ${{ secrets.GCP_SSH_KEY }}
+          script: |
+            cd /opt/deploy
+            docker-compose pull gateway-service business-service
+            docker-compose up -d --no-deps --build gateway-service business-service
+            docker image prune -af --filter "until=72h"

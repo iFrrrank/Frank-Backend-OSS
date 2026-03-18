@@ -22,6 +22,7 @@ import com.frank.cloud.module.promotion.entity.vo.PromotionCombinationProductBas
 import com.frank.cloud.module.promotion.entity.vo.PromotionCombinationProductRespVO;
 import com.frank.cloud.module.promotion.entity.vo.PromotionCombinationRecordPageItemRespVO;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
@@ -41,6 +42,9 @@ public interface PromotionCombinationActivityConvert {
 
     PromotionCombinationActivityDO convert(PromotionCombinationActivityUpdateReqVO bean);
 
+    @Mapping(target = "spuId", source = "product.spuId")
+    @Mapping(target = "activityId", source = "activity.id")
+    @Mapping(target = "id", ignore = true)
     PromotionCombinationProductDO convert(PromotionCombinationActivityDO activity, PromotionCombinationProductBaseVO product);
 
     PromotionCombinationActivityRespVO convert(PromotionCombinationActivityDO bean);

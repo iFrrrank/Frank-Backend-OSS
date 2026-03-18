@@ -11,6 +11,7 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -81,7 +82,7 @@ public class PromotionCouponTemplateDO extends BaseDO {
      * 商品范围 Id的数组
      */
     @TableField("product_scope_values")
-    private String productScopeValues;
+    private List<Long> productScopeValues;
 
     /**
      * 生效日期类型
