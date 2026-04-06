@@ -9,6 +9,7 @@ import com.frank.cloud.module.trade.entity.AfterSaleDO;
 import com.frank.cloud.module.trade.entity.TradeOrderDO;
 import com.frank.cloud.module.trade.entity.TradeOrderItemDO;
 import com.frank.cloud.module.trade.service.AfterSaleService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -29,6 +30,7 @@ public class TradeMemberPointOrderHandler implements TradeOrderHandler {
     private MemberLevelApi memberLevelApi;
 
     @Resource
+    @Lazy
     private AfterSaleService afterSaleService;
 
     @Override

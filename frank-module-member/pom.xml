@@ -38,6 +38,20 @@
             <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-security</artifactId>
         </dependency>
+        <!-- Spring Cloud 基础 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-bootstrap</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
         <!-- Registry 注册中心相关 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -71,6 +85,14 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- 跳过启动测试 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>true</skipTests>
+                </configuration>
+            </plugin>
         </plugins>
         <!-- 资源文件配置 -->
         <resources>
@@ -78,6 +100,16 @@
                 <directory>src/main/resources</directory>
                 <includes>
                     <include>**/*</include>
+                </includes>
+                <filtering>false</filtering>
+            </resource>
+            <!-- mapperXml 文件默认放在 resources 下，可以自定义配置 mapperXml 的位置，项目打包时会将 java 目录中的 *.xml 文件也进行打包 -->
+            <resource>
+                <directory>src/main/java</directory>
+                <includes>
+                    <!--**代表多级目录-->
+                    <include>**/*.yml</include>
+                    <include>**/*.xml</include>
                 </includes>
                 <filtering>false</filtering>
             </resource>

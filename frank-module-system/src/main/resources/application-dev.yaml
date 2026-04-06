@@ -159,10 +159,6 @@ frank:
     exclude-urls: # 如下两个 url，仅仅是为了演示，去掉配置也没关系
       - ${spring.boot.admin.context-path}/** # 不处理 Spring Boot Admin 的请求
       - ${management.endpoints.web.base-path}/** # 不处理 Actuator 的请求
-  pay:
-    pay-notify-url: http://frank.tech.cn/api/pay/order/notify
-    pay-return-url: http://frank.tech.cn/api/pay/order/return
-    refund-notify-url: http://frank.tech.cn/api/pay/refund/notify
   access-log: # 访问日志的配置项
     enable: true
   demo: false # 关闭演示模式

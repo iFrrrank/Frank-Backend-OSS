@@ -19,6 +19,7 @@ import com.frank.cloud.module.pay.framework.pay.core.client.impl.weixin.WxNative
 import com.frank.cloud.module.pay.framework.pay.core.client.impl.weixin.WxPubPayClient;
 import com.frank.cloud.module.pay.framework.pay.core.client.impl.weixin.WxWapPayClient;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -41,6 +42,7 @@ import static com.frank.cloud.module.enums.PayChannelEnum.WX_WAP;
  * 支付客户端的工厂实现类
  */
 @Slf4j
+@Component
 public class PayClientFactoryImpl implements PayClientFactory {
 
     /**

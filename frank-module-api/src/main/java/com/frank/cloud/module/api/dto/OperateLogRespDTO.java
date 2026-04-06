@@ -18,9 +18,8 @@ public class OperateLogRespDTO implements VO {
     @Schema(description = "链路追踪编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "89aca178-a370-411c-ae02-3f0d672be4ab")
     private String traceId;
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
-    @Trans(type = TransType.RPC, targetClassName = "com.frank.module.system.dal.dataobject.user.AdminUserDO",
-            fields = "nickname", ref = "userName")
+    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Trans(type = TransType.RPC, targetClassName = "com.frank.cloud.module.system.entity.SystemUserDO", fields = "nickname", ref = "userName")
     private Long userId;
 
     @Schema(description = "用户名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank")
@@ -38,8 +37,7 @@ public class OperateLogRespDTO implements VO {
     @Schema(description = "操作模块业务编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "188")
     private Long bizId;
 
-    @Schema(description = "操作内容", requiredMode = Schema.RequiredMode.REQUIRED,
-            example = "修改编号为 1 的用户信息，将性别从男改成女，将姓名从Frank改成Steven")
+    @Schema(description = "操作内容", requiredMode = Schema.RequiredMode.REQUIRED, example = "修改编号为 1 的用户信息，将性别从男改成女，将姓名从Frank改成Steven")
     private String action;
 
     @Schema(description = "拓展字段", example = "{\"orderId\": \"1\"}")

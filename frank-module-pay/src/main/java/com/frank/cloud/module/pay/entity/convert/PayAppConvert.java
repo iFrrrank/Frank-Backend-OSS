@@ -8,7 +8,7 @@ import com.frank.cloud.module.pay.entity.vo.PayAppCreateReqVO;
 import com.frank.cloud.module.pay.entity.vo.PayAppPageItemRespVO;
 import com.frank.cloud.module.pay.entity.vo.PayAppRespVO;
 import com.frank.cloud.module.pay.entity.vo.PayAppUpdateReqVO;
-import org.apache.ibatis.annotations.Mapper;
+import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
 import java.util.List;
