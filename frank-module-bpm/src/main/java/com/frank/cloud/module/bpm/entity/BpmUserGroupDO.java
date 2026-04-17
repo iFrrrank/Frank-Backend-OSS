@@ -36,10 +36,10 @@ public class BpmUserGroupDO extends BaseDO {
     private String description;
 
     /**
-     * 成员编号数组
+     * 成员 Id 数组
      */
-    @TableField("member_user_ids")
-    private String memberUserIds;
+    @TableField("user_ids")
+    private String userIds;
 
     /**
      * 状态，0：正常；1：停用

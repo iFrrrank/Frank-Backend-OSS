@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 public class ErpFinancePaymentDO extends BaseDO {
 
     /**
-     * 编号
+     * Id
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;

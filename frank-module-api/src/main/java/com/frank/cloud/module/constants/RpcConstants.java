@@ -80,4 +80,44 @@ public class RpcConstants {
      * product 服务的前缀
      */
     public static final String PRODUCT_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/product";
+
+    /**
+     * crm 服务名
+     */
+    public static final String CRM_SERVER_NAME = "crm-server";
+
+    /**
+     * crm 服务的前缀
+     */
+    public static final String CRM_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/crm";
+
+    /**
+     * erp 服务名
+     */
+    public static final String ERP_SERVER_NAME = "erp-server";
+
+    /**
+     * erp 服务的前缀
+     */
+    public static final String ERP_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/erp";
+
+    /**
+     * statistics 服务名
+     */
+    public static final String STATISTICS_SERVER_NAME = "statistics-server";
+
+    /**
+     * statistics 服务的前缀
+     */
+    public static final String STATISTICS_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/statistics";
+
+    /**
+     * trade 服务名
+     */
+    public static final String TRADE_SERVER_NAME = "trade-server";
+
+    /**
+     * trade 服务的前缀
+     */
+    public static final String TRADE_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/trade";
 }

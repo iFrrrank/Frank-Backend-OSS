@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
 
-@Configuration(proxyBeanMethods = false, value = "systemSystemSecurityConfiguration")
+@Configuration(proxyBeanMethods = false, value = "SystemSecurityConfiguration")
 public class SystemSecurityConfiguration {
 
     @Bean("systemAuthorizeRequestsCustomizer")

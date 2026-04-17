@@ -123,4 +123,10 @@ public class SystemOperateLogDO extends BaseDO {
      */
     @TableField("result_msg")
     private String resultMsg;
+
+    /**
+     * 操作类型
+     */
+    @TableField("operate_type")
+    private Integer operateType;
 }
