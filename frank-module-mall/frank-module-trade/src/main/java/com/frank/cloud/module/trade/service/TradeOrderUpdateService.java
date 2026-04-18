@@ -1,5 +1,11 @@
 package com.frank.cloud.module.trade.service;
 
+import com.frank.cloud.module.trade.entity.TradeOrderDO;
+import com.frank.cloud.module.trade.entity.vo.TradeOrderDeliveryReqVO;
+import com.frank.cloud.module.trade.entity.vo.TradeOrderRemarkReqVO;
+import com.frank.cloud.module.trade.entity.vo.TradeOrderUpdateAddressReqVO;
+import com.frank.cloud.module.trade.entity.vo.TradeOrderUpdatePriceReqVO;
+
 import javax.validation.constraints.NotNull;
 import java.util.List;
 
@@ -67,4 +73,56 @@ public interface TradeOrderUpdateService {
      * @param giveCouponIds 赠送的优惠券 Ids
      */
     void updateOrderGiveCouponIds(Long userId, Long orderId, List<Long> giveCouponIds);
+
+    /**
+     * 订单发货
+     *
+     * @param deliveryReqVO 订单发货请求
+     */
+    void deliveryOrder(TradeOrderDeliveryReqVO deliveryReqVO);
+
+    /**
+     * 交易订单备注
+     *
+     * @param reqVO 交易订单备注请求
+     */
+    void updateOrderRemark(TradeOrderRemarkReqVO reqVO);
+
+    /**
+     * 订单调价
+     *
+     * @param reqVO 订单调价请求
+     */
+    void updateOrderPrice(TradeOrderUpdatePriceReqVO reqVO);
+
+    /**
+     * 修改订单收货地址
+     *
+     * @param reqVO 修改订单收货地址请求
+     */
+    void updateOrderAddress(TradeOrderUpdateAddressReqVO reqVO);
+
+    /**
+     * 核销订单
+     *
+     * @param id     交易订单编号
+     * @param userId 用户 Id
+     */
+    void pickUpOrderByAdmin(Long userId, Long id);
+
+    /**
+     * 核销订单
+     *
+     * @param userId           用户 Id
+     * @param pickUpVerifyCode 自提核销码
+     */
+    void pickUpOrderByAdmin(Long userId, String pickUpVerifyCode);
+
+    /**
+     * 查询核销码对应的订单
+     *
+     * @param pickUpVerifyCode 自提核销码
+     * @return 交易订单详情
+     */
+    TradeOrderDO getByPickUpVerifyCode(String pickUpVerifyCode);
 }

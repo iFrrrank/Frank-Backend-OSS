@@ -1,10 +1,18 @@
 package com.frank.cloud.module.trade.mapper;
 
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.trade.entity.BrokerageUserDO;
+import com.frank.cloud.module.trade.entity.vo.BrokerageUserPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 @Mapper
 public interface BrokerageUserMapper extends BaseMapperX<BrokerageUserDO> {
@@ -83,5 +91,38 @@ public interface BrokerageUserMapper extends BaseMapperX<BrokerageUserDO> {
                 .setSql(" brokerage_price = brokerage_price + " + incrCount) // 负数，所以使用 + 号
                 .eq(BrokerageUserDO::getId, id);
         return update(null, lambdaUpdateWrapper);
+    }
+
+    default void updateBindUserIdAndBindUserTimeToNull(Long id) {
+        update(null, new LambdaUpdateWrapper<BrokerageUserDO>()
+                .eq(BrokerageUserDO::getId, id)
+                .set(BrokerageUserDO::getBindUserId, null).set(BrokerageUserDO::getBindUserTime, null));
+    }
+
+    default void updateEnabledFalseAndBrokerageTimeToNull(Long id) {
+        update(null, new LambdaUpdateWrapper<BrokerageUserDO>()
+                .eq(BrokerageUserDO::getId, id)
+                .set(BrokerageUserDO::getBrokerageEnabled, false).set(BrokerageUserDO::getBrokerageTime, null));
+    }
+
+    /**
+     * 获取被 bindUserIds 推广的用户 Ids
+     *
+     * @param bindUserIds 推广员 Ids
+     * @return 用户 Ids
+     */
+    default List<Long> selectIdListByBindUserIdIn(Collection<Long> bindUserIds) {
+        return Convert.toList(Long.class, selectObjs(new LambdaQueryWrapperX<BrokerageUserDO>()
+                .select(Collections.singletonList(BrokerageUserDO::getId)) // 只查询 id 字段，加速返回速度
+                .in(BrokerageUserDO::getBindUserId, bindUserIds)));
+    }
+
+    default PageResult<BrokerageUserDO> selectPage(BrokerageUserPageReqVO reqVO, List<Long> ids) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<BrokerageUserDO>()
+                .inIfPresent(BrokerageUserDO::getId, ids)
+                .eqIfPresent(BrokerageUserDO::getBrokerageEnabled, reqVO.getBrokerageEnabled())
+                .betweenIfPresent(BrokerageUserDO::getCreateTime, reqVO.getCreateTime())
+                .betweenIfPresent(BrokerageUserDO::getBindUserTime, reqVO.getBindUserTime())
+                .orderByDesc(BrokerageUserDO::getId));
     }
 }

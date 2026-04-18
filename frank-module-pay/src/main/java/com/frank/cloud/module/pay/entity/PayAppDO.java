@@ -56,4 +56,10 @@ public class PayAppDO extends BaseDO {
      */
     @TableField("refund_notify_url")
     private String refundNotifyUrl;
+
+    /**
+     * 转账结果的回调地址
+     */
+    @TableField("transfer_notify_url")
+    private String transferNotifyUrl;
 }

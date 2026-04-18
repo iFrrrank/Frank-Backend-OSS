@@ -156,4 +156,5 @@ frank:
       - ${management.endpoints.web.base-path}/** # 不处理 Actuator 的请求
   access-log: # 访问日志的配置项
     enable: true
+  tencent-lbs-key: your_key # QQ 地图的密钥 https://lbs.qq.com/service/staticV2/staticGuide/staticDoc
   demo: false # 关闭演示模式

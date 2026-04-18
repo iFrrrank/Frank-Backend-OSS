@@ -5,6 +5,7 @@ import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.number.MoneyUtils;
 import com.frank.cloud.module.enums.BrokerageRecordBizTypeEnum;
 import com.frank.cloud.module.enums.BrokerageRecordStatusEnum;
@@ -12,7 +13,9 @@ import com.frank.cloud.module.trade.entity.BrokerageRecordDO;
 import com.frank.cloud.module.trade.entity.BrokerageUserDO;
 import com.frank.cloud.module.trade.entity.TradeConfigDO;
 import com.frank.cloud.module.trade.entity.bo.BrokerageAddReqBO;
+import com.frank.cloud.module.trade.entity.bo.UserBrokerageSummaryRespBO;
 import com.frank.cloud.module.trade.entity.convert.BrokerageRecordConvert;
+import com.frank.cloud.module.trade.entity.vo.BrokerageRecordPageReqVO;
 import com.frank.cloud.module.trade.mapper.BrokerageRecordMapper;
 import com.frank.cloud.module.trade.service.BrokerageRecordService;
 import com.frank.cloud.module.trade.service.BrokerageUserService;
@@ -25,8 +28,14 @@ import org.springframework.validation.annotation.Validated;
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BROKERAGE_WITHDRAW_USER_BALANCE_NOT_ENOUGH;
 
 @Slf4j
 @Service
@@ -41,6 +50,28 @@ public class BrokerageRecordServiceImpl implements BrokerageRecordService {
 
     @Resource
     private TradeConfigService tradeConfigService;
+
+    /**
+     * 获取佣金记录
+     *
+     * @param id 佣金记录 Id
+     * @return 佣金记录
+     */
+    @Override
+    public BrokerageRecordDO getBrokerageRecord(Long id) {
+        return brokerageRecordMapper.selectById(id);
+    }
+
+    /**
+     * 获取佣金记录分页列表
+     *
+     * @param pageReqVO 佣金记录分页请求
+     * @return 佣金记录分页列表
+     */
+    @Override
+    public PageResult<BrokerageRecordDO> getBrokerageRecordPage(BrokerageRecordPageReqVO pageReqVO) {
+        return brokerageRecordMapper.selectPage(pageReqVO);
+    }
 
     /**
      * 解冻佣金：将待结算的佣金记录，状态修改为已结算
@@ -165,6 +196,37 @@ public class BrokerageRecordServiceImpl implements BrokerageRecordService {
     }
 
     /**
+     * 增加佣金【只针对自己】
+     *
+     * @param userId         会员 Id
+     * @param bizType        业务类型
+     * @param bizId          业务 Id
+     * @param brokeragePrice 佣金
+     * @param title          标题
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void addBrokerage(Long userId, BrokerageRecordBizTypeEnum bizType, String bizId, Integer brokeragePrice, String title) {
+        // 1. 校验佣金余额
+        BrokerageUserDO user = brokerageUserService.getBrokerageUser(userId);
+        int balance = Optional.of(user).map(BrokerageUserDO::getBrokeragePrice).orElse(0);
+        if (balance + brokeragePrice < 0) {
+            throw exception(BROKERAGE_WITHDRAW_USER_BALANCE_NOT_ENOUGH, MoneyUtils.fenToYuanStr(balance));
+        }
+
+        // 2. 更新佣金余额
+        boolean success = brokerageUserService.updateUserPrice(userId, brokeragePrice);
+        if (!success) {
+            // 失败时，则抛出异常。只会出现扣减佣金时，余额不足的情况
+            throw exception(BROKERAGE_WITHDRAW_USER_BALANCE_NOT_ENOUGH, MoneyUtils.fenToYuanStr(balance));
+        }
+
+        // 3. 新增记录
+        BrokerageRecordDO record = BrokerageRecordConvert.INSTANCE.convert(user, bizType, bizId, 0, brokeragePrice, null, title, null, null);
+        brokerageRecordMapper.insert(record);
+    }
+
+    /**
      * 增加用户佣金
      *
      * @param user                用户
@@ -175,7 +237,7 @@ public class BrokerageRecordServiceImpl implements BrokerageRecordService {
      * @param sourceUserLevel     来源用户等级
      */
     private void addBrokerage(BrokerageUserDO user, List<BrokerageAddReqBO> list, Integer brokerageFrozenDays,
-                              Integer brokeragePercent, BrokerageRecordBizTypeEnum bizType, Integer sourceUserLevel) {
+            Integer brokeragePercent, BrokerageRecordBizTypeEnum bizType, Integer sourceUserLevel) {
         // 1.1 处理冻结时间
         LocalDateTime unfreezeTime = null;
         if (brokerageFrozenDays != null && brokerageFrozenDays > 0) {
@@ -216,6 +278,22 @@ public class BrokerageRecordServiceImpl implements BrokerageRecordService {
         } else { // 更新用户可用佣金
             brokerageUserService.updateUserPrice(user.getId(), totalBrokerage);
         }
+    }
+
+    /**
+     * 按照 userId 汇总每个用户的佣金
+     *
+     * @param userIds 用户 Id
+     * @param bizType 业务类型
+     * @param status  佣金状态
+     * @return 用户佣金汇总 List
+     */
+    @Override
+    public List<UserBrokerageSummaryRespBO> getUserBrokerageSummaryListByUserId(Collection<Long> userIds, Integer bizType, Integer status) {
+        if (CollUtil.isEmpty(userIds)) {
+            return Collections.emptyList();
+        }
+        return brokerageRecordMapper.selectCountAndSumPriceByUserIdInAndBizTypeAndStatus(userIds, bizType, status);
     }
 
     /**

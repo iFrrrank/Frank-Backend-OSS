@@ -9,4 +9,11 @@ public interface MessageTemplateConstants {
      * 小程序订阅消息模版
      */
     String COMBINATION_SUCCESS = "拼团结果通知";
+
+    String WXA_ORDER_DELIVERY = "订单发货通知";
+
+    /**
+     * 短信模版编号
+     */
+    String SMS_ORDER_DELIVERY = "order_delivery"; //
 }

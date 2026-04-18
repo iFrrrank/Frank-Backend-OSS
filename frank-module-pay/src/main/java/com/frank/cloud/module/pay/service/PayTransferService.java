@@ -1,9 +1,21 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.module.api.dto.PayTransferCreateReqDTO;
+import com.frank.cloud.module.api.dto.PayTransferCreateRespDTO;
 import com.frank.cloud.module.pay.entity.PayTransferDO;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.transfer.PayTransferRespDTO;
 
+import javax.validation.Valid;
+
 public interface PayTransferService {
+
+    /**
+     * 创建转账单，并发起转账
+     *
+     * @param reqDTO 创建转账单请求
+     * @return 转账单编号
+     */
+    PayTransferCreateRespDTO createTransfer(@Valid PayTransferCreateReqDTO reqDTO);
 
     /**
      * 支付渠道的转账通知

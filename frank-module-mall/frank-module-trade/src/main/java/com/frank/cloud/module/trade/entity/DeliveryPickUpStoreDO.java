@@ -4,13 +4,17 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.time.LocalTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -87,7 +91,16 @@ public class DeliveryPickUpStoreDO extends BaseDO {
 
     /**
      * 门店状态
+     * 枚举 {@link CommonStatusEnum}
      */
     @TableField("status")
-    private Byte status;
+    private Integer status;
+
+    /**
+     * 核销员工用户 Ids
+     * 订单自提核销时，只有对应门店的店员才能核销
+     * 关联 {@link AdminUserRespDTO#getId()} 管理员编号
+     */
+    @TableField(value = "verify_user_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> verifyUserIds;
 }

@@ -24,6 +24,11 @@ import java.util.Map;
 public class TradeOrderDO extends BaseDO {
 
     /**
+     * 发货物流公司 Id - 空（无需发货）
+     */
+    public static final Long LOGISTICS_ID_NULL = 0L;
+
+    /**
      * 订单 Id
      */
     @TableId(value = "id", type = IdType.AUTO)

@@ -1,6 +1,7 @@
 package com.frank.cloud.module.pay.framework.pay.core.client.dto.transfer;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.URL;
 
@@ -13,6 +14,7 @@ import java.util.Map;
  * 统一转账 Request DTO
  */
 @Data
+@Accessors(chain = true)
 public class PayTransferUnifiedReqDTO {
 
     /**
@@ -48,6 +50,7 @@ public class PayTransferUnifiedReqDTO {
      */
     @NotEmpty(message = "收款人账号不能为空")
     private String userAccount;
+
     /**
      * 收款人姓名
      */

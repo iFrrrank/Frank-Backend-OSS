@@ -39,7 +39,7 @@ public class DeliveryExpressTemplateChargeDO extends BaseDO {
      * 配送计费方式
      */
     @TableField("charge_mode")
-    private Byte chargeMode;
+    private Integer chargeMode;
 
     /**
      * 首件数量

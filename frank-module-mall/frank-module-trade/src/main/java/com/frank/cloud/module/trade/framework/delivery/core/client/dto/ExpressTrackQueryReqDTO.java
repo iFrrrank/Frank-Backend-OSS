@@ -2,11 +2,13 @@ package com.frank.cloud.module.trade.framework.delivery.core.client.dto;
 
 import com.frank.cloud.module.trade.entity.DeliveryExpressDO;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /**
  * 快递轨迹的查询 Req DTO
  */
 @Data
+@Accessors(chain = true)
 public class ExpressTrackQueryReqDTO {
 
     /**
