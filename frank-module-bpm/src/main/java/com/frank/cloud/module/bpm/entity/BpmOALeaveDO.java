@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ToString
@@ -48,13 +48,13 @@ public class BpmOALeaveDO extends BaseDO {
      * 开始时间
      */
     @TableField("start_time")
-    private Date startTime;
+    private LocalDateTime startTime;
 
     /**
      * 结束时间
      */
     @TableField("end_time")
-    private Date endTime;
+    private LocalDateTime endTime;
 
     /**
      * 请假天数

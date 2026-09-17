@@ -1,8 +1,11 @@
 package com.frank.cloud.module.pay.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.pay.entity.PayWalletDO;
+import com.frank.cloud.module.pay.entity.vo.PayWalletPageReqVO;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
@@ -76,5 +79,41 @@ public interface PayWalletMapper extends BaseMapperX<PayWalletDO> {
                 .setSql(" balance = balance + " + price)
                 .eq(PayWalletDO::getId, id);
         update(null, lambdaUpdateWrapper);
+    }
+
+    default PageResult<PayWalletDO> selectPage(PayWalletPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<PayWalletDO>()
+                .eqIfPresent(PayWalletDO::getUserId, reqVO.getUserId())
+                .eqIfPresent(PayWalletDO::getUserType, reqVO.getUserType())
+                .betweenIfPresent(PayWalletDO::getCreateTime, reqVO.getCreateTime())
+                .orderByDesc(PayWalletDO::getId));
+    }
+
+    /**
+     * 冻结钱包部分余额
+     *
+     * @param id    钱包 Id
+     * @param price 冻结金额
+     */
+    default int freezePrice(Long id, Integer price) {
+        LambdaUpdateWrapper<PayWalletDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<PayWalletDO>()
+                .setSql(" balance = balance - " + price + ", freeze_price = freeze_price + " + price)
+                .eq(PayWalletDO::getId, id)
+                .ge(PayWalletDO::getBalance, price); // cas 逻辑
+        return update(null, lambdaUpdateWrapper);
+    }
+
+    /**
+     * 解冻钱包余额
+     *
+     * @param id    钱包 Id
+     * @param price 解冻金额
+     */
+    default int unFreezePrice(Long id, Integer price) {
+        LambdaUpdateWrapper<PayWalletDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<PayWalletDO>()
+                .setSql(" balance = balance + " + price + ", freeze_price = freeze_price - " + price)
+                .eq(PayWalletDO::getId, id)
+                .ge(PayWalletDO::getFreezePrice, price); // cas 逻辑
+        return update(null, lambdaUpdateWrapper);
     }
 }

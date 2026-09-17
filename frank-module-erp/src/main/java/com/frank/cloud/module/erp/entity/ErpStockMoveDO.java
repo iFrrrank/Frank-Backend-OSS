@@ -11,7 +11,7 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ToString
@@ -36,7 +36,7 @@ public class ErpStockMoveDO extends BaseDO {
      * 调拨时间
      */
     @TableField("move_time")
-    private Date moveTime;
+    private LocalDateTime moveTime;
 
     /**
      * 合计数量

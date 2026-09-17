@@ -1,6 +1,7 @@
 package com.frank.cloud.module.pay.service.impl;
 
 import cn.hutool.extra.spring.SpringUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.dto.PayRefundCreateReqDTO;
 import com.frank.cloud.module.enums.PayNotifyTypeEnum;
 import com.frank.cloud.module.enums.PayOrderStatusEnum;
@@ -10,6 +11,8 @@ import com.frank.cloud.module.pay.entity.PayChannelDO;
 import com.frank.cloud.module.pay.entity.PayOrderDO;
 import com.frank.cloud.module.pay.entity.PayRefundDO;
 import com.frank.cloud.module.pay.entity.convert.PayRefundConvert;
+import com.frank.cloud.module.pay.entity.vo.PayRefundExportReqVO;
+import com.frank.cloud.module.pay.entity.vo.PayRefundPageReqVO;
 import com.frank.cloud.module.pay.framework.pay.config.PayProperties;
 import com.frank.cloud.module.pay.framework.pay.core.client.PayClient;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.refund.PayRefundRespDTO;
@@ -27,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
@@ -191,6 +195,28 @@ public class PayRefundServiceImpl implements PayRefundService {
     @Override
     public PayRefundDO getRefundByNo(String no) {
         return refundMapper.selectByNo(no);
+    }
+
+    /**
+     * 获取退款订单分页列表
+     *
+     * @param pageVO 退款订单分页请求
+     * @return 退款订单分页列表
+     */
+    @Override
+    public PageResult<PayRefundDO> getRefundPage(PayRefundPageReqVO pageVO) {
+        return refundMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 获取退款订单列表
+     *
+     * @param exportReqVO 导出退款订单
+     * @return 退款订单列表
+     */
+    @Override
+    public List<PayRefundDO> getRefundList(PayRefundExportReqVO exportReqVO) {
+        return refundMapper.selectList(exportReqVO);
     }
 
     /**

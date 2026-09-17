@@ -33,7 +33,16 @@ public interface ErpPurchaseInItemsMapper extends BaseMapperX<ErpPurchaseInItems
                 .groupBy("order_item_id")
                 .in("in_id", inIds));
         // 获取数量
-        return convertMap(result, obj -> (Long) obj.get("order_item_id"), obj -> (BigDecimal) obj.get("sumCount"));
+        return convertMap(result,
+                obj -> {
+                    Object idObj = obj.get("order_item_id");
+                    return idObj == null ? null : ((Number) idObj).longValue();
+                },
+                obj -> {
+                    Object countObj = obj.get("sumCount");
+                    return countObj == null ? BigDecimal.ZERO : new BigDecimal(countObj.toString());
+                }
+        );
     }
 
     default List<ErpPurchaseInItemsDO> selectListByInId(Long inId) {

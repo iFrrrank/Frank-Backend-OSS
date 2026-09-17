@@ -11,7 +11,7 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ToString
@@ -42,7 +42,7 @@ public class ErpSaleOrderDO extends BaseDO {
      * 下单时间
      */
     @TableField("order_time")
-    private Date orderTime;
+    private LocalDateTime orderTime;
 
     /**
      * 客户 Id

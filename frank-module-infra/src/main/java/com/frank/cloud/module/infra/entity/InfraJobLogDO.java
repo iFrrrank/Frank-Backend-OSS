@@ -9,7 +9,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @Accessors(chain = true)
@@ -51,13 +51,13 @@ public class InfraJobLogDO extends BaseDO {
      * 开始执行时间
      */
     @TableField("begin_time")
-    private Date beginTime;
+    private LocalDateTime beginTime;
 
     /**
      * 结束执行时间
      */
     @TableField("end_time")
-    private Date endTime;
+    private LocalDateTime endTime;
 
     /**
      * 执行时长

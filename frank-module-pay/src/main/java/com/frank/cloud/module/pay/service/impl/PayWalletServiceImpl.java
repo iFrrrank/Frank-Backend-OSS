@@ -1,6 +1,7 @@
 package com.frank.cloud.module.pay.service.impl;
 
 import cn.hutool.core.lang.Assert;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.DateUtils;
 import com.frank.cloud.module.enums.PayWalletBizTypeEnum;
 import com.frank.cloud.module.pay.entity.PayOrderExtensionDO;
@@ -8,6 +9,7 @@ import com.frank.cloud.module.pay.entity.PayRefundDO;
 import com.frank.cloud.module.pay.entity.PayWalletDO;
 import com.frank.cloud.module.pay.entity.PayWalletTransactionDO;
 import com.frank.cloud.module.pay.entity.bo.WalletTransactionCreateReqBO;
+import com.frank.cloud.module.pay.entity.vo.PayWalletPageReqVO;
 import com.frank.cloud.module.pay.framework.redis.PayWalletLockRedisDAO;
 import com.frank.cloud.module.pay.mapper.PayWalletMapper;
 import com.frank.cloud.module.pay.service.PayOrderService;
@@ -27,6 +29,7 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_EXTENSION_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.REFUND_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.WALLET_BALANCE_NOT_ENOUGH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.WALLET_FREEZE_PRICE_NOT_ENOUGH;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.WALLET_NOT_FOUND;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.WALLET_REFUND_EXIST;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.WALLET_TRANSACTION_NOT_FOUND;
@@ -44,14 +47,18 @@ public class PayWalletServiceImpl implements PayWalletService {
      * 通知超时时间，单位：毫秒
      */
     public static final long UPDATE_TIMEOUT_MILLIS = 120 * DateUtils.SECOND_MILLIS;
+
     @Resource
     @Lazy
     private PayOrderService orderService;
+
     @Resource
     private PayWalletLockRedisDAO lockRedisDAO;
+
     @Resource
     @Lazy
     private PayWalletTransactionService walletTransactionService;
+
     @Resource
     @Lazy
     private PayRefundService refundService;
@@ -248,5 +255,44 @@ public class PayWalletServiceImpl implements PayWalletService {
                     .setBizId(bizId).setBizType(bizType.getType()).setTitle(bizType.getDescription());
             return walletTransactionService.createWalletTransaction(transactionCreateReqBO);
         });
+    }
+
+    /**
+     * 获取会员钱包分页列表
+     *
+     * @param pageVO 会员钱包分页请求
+     * @return 会员钱包分页列表
+     */
+    @Override
+    public PageResult<PayWalletDO> getWalletPage(PayWalletPageReqVO pageVO) {
+        return walletMapper.selectPage(pageVO);
+    }
+
+    /**
+     * 冻结钱包部分余额
+     *
+     * @param id          钱包 Id
+     * @param freezePrice 冻结金额
+     */
+    @Override
+    public void freezePrice(Long id, Integer freezePrice) {
+        int updateCounts = walletMapper.freezePrice(id, freezePrice);
+        if (updateCounts == 0) {
+            throw exception(WALLET_BALANCE_NOT_ENOUGH);
+        }
+    }
+
+    /**
+     * 解冻钱包部分余额
+     *
+     * @param id            钱包 Id
+     * @param unfreezePrice 解冻金额
+     */
+    @Override
+    public void unfreezePrice(Long id, Integer unfreezePrice) {
+        int updateCounts = walletMapper.unFreezePrice(id, unfreezePrice);
+        if (updateCounts == 0) {
+            throw exception(WALLET_FREEZE_PRICE_NOT_ENOUGH);
+        }
     }
 }

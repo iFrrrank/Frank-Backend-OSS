@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -67,7 +67,7 @@ public class MemberUserDO extends BaseDO {
      * 最后登录时间
      */
     @TableField("login_date")
-    private Date loginDate;
+    private LocalDateTime loginDate;
 
     /**
      * 用户昵称
@@ -103,7 +103,7 @@ public class MemberUserDO extends BaseDO {
      * 出生日期
      */
     @TableField("birthday")
-    private Date birthday;
+    private LocalDateTime birthday;
 
     /**
      * 会员备注

@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ToString
@@ -59,7 +59,7 @@ public class BpmTaskExtDO extends BaseDO {
      * 任务的结束时间
      */
     @TableField("end_time")
-    private Date endTime;
+    private LocalDateTime endTime;
 
     /**
      * 流程实例 Id

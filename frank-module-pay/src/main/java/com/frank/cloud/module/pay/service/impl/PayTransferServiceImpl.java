@@ -3,6 +3,7 @@ package com.frank.cloud.module.pay.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.json.JsonUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.dto.PayTransferCreateReqDTO;
@@ -12,6 +13,7 @@ import com.frank.cloud.module.enums.PayTransferStatusEnum;
 import com.frank.cloud.module.pay.entity.PayAppDO;
 import com.frank.cloud.module.pay.entity.PayChannelDO;
 import com.frank.cloud.module.pay.entity.PayTransferDO;
+import com.frank.cloud.module.pay.entity.vo.PayTransferPageReqVO;
 import com.frank.cloud.module.pay.framework.pay.config.PayProperties;
 import com.frank.cloud.module.pay.framework.pay.core.client.PayClient;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.transfer.PayTransferRespDTO;
@@ -163,6 +165,17 @@ public class PayTransferServiceImpl implements PayTransferService {
     @Override
     public PayTransferDO getTransferByNo(String no) {
         return transferMapper.selectByNo(no);
+    }
+
+    /**
+     * 获取转账订单分页列表
+     *
+     * @param pageVO 转账订单分页请求
+     * @return 转账订单分页列表
+     */
+    @Override
+    public PageResult<PayTransferDO> getTransferPage(PayTransferPageReqVO pageVO) {
+        return transferMapper.selectPage(pageVO);
     }
 
     /**

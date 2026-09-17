@@ -1,8 +1,10 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.enums.PayWalletBizTypeEnum;
 import com.frank.cloud.module.pay.entity.PayWalletTransactionDO;
 import com.frank.cloud.module.pay.entity.bo.WalletTransactionCreateReqBO;
+import com.frank.cloud.module.pay.entity.vo.PayWalletTransactionPageReqVO;
 
 import javax.validation.Valid;
 
@@ -32,4 +34,12 @@ public interface PayWalletTransactionService {
      * @return 钱包流水
      */
     PayWalletTransactionDO getWalletTransactionByNo(String no);
+
+    /**
+     * 获取钱包流水分页列表
+     *
+     * @param pageReqVO 钱包流水分页请求
+     * @return 钱包流水分页列表
+     */
+    PageResult<PayWalletTransactionDO> getWalletTransactionPage(PayWalletTransactionPageReqVO pageReqVO);
 }

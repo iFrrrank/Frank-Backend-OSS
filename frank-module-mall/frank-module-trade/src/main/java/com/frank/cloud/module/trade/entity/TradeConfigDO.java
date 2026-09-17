@@ -4,11 +4,15 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.IntegerListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Data
 @ToString
@@ -26,14 +30,14 @@ public class TradeConfigDO extends BaseDO {
     /**
      * 售后退款理由
      */
-    @TableField("after_sale_refund_reasons")
-    private String afterSaleRefundReasons;
+    @TableField(value = "after_sale_refund_reasons", typeHandler = JacksonTypeHandler.class)
+    private List<String> afterSaleRefundReasons;
 
     /**
      * 售后退货理由
      */
-    @TableField("after_sale_return_reasons")
-    private String afterSaleReturnReasons;
+    @TableField(value = "after_sale_return_reasons", typeHandler = JacksonTypeHandler.class)
+    private List<String> afterSaleReturnReasons;
 
     /**
      * 是否启用全场包邮
@@ -74,8 +78,8 @@ public class TradeConfigDO extends BaseDO {
     /**
      * 分销海报图地址数组
      */
-    @TableField("brokerage_poster_urls")
-    private String brokeragePosterUrls;
+    @TableField(value = "brokerage_poster_urls", typeHandler = JacksonTypeHandler.class)
+    private List<String> brokeragePosterUrls;
 
     /**
      * 一级返佣比例
@@ -110,6 +114,6 @@ public class TradeConfigDO extends BaseDO {
     /**
      * 提现方式，1：钱包；2：银行卡；3：微信；4：支付宝
      */
-    @TableField("brokerage_withdraw_types")
-    private String brokerageWithdrawTypes;
+    @TableField(value = "brokerage_withdraw_types", typeHandler = IntegerListTypeHandler.class)
+    private List<Integer> brokerageWithdrawTypes;
 }

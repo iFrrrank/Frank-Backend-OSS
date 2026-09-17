@@ -12,6 +12,8 @@ public interface MessageTemplateConstants {
 
     String WXA_ORDER_DELIVERY = "订单发货通知";
 
+    String WXA_WALLET_RECHARGER_PAID = "充值成功通知";
+
     /**
      * 短信模版编号
      */

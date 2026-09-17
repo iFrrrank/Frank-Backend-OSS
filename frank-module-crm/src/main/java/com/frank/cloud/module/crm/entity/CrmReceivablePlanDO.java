@@ -12,7 +12,6 @@ import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Data
 @ToString
@@ -61,7 +60,7 @@ public class CrmReceivablePlanDO extends BaseDO {
      * 计划回款日期
      */
     @TableField("return_time")
-    private Date returnTime;
+    private LocalDateTime returnTime;
 
     /**
      * 计划还款方式

@@ -11,7 +11,7 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Data
 @ToString
@@ -42,7 +42,7 @@ public class ErpFinanceReceiptDO extends BaseDO {
      * 收款时间
      */
     @TableField("receipt_time")
-    private Date receiptTime;
+    private LocalDateTime receiptTime;
 
     /**
      * 客户 Id

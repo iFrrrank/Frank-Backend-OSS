@@ -12,7 +12,6 @@ import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Data
 @ToString
@@ -85,7 +84,7 @@ public class CrmBusinessDO extends BaseDO {
      * 预计成交日期
      */
     @TableField("deal_time")
-    private Date dealTime;
+    private LocalDateTime dealTime;
 
     /**
      * 产品总金额，单位：元

@@ -1,8 +1,10 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.api.dto.PayTransferCreateReqDTO;
 import com.frank.cloud.module.api.dto.PayTransferCreateRespDTO;
 import com.frank.cloud.module.pay.entity.PayTransferDO;
+import com.frank.cloud.module.pay.entity.vo.PayTransferPageReqVO;
 import com.frank.cloud.module.pay.framework.pay.core.client.dto.transfer.PayTransferRespDTO;
 
 import javax.validation.Valid;
@@ -40,4 +42,12 @@ public interface PayTransferService {
      * @return 转账单
      */
     PayTransferDO getTransferByNo(String no);
+
+    /**
+     * 获取转账订单分页列表
+     *
+     * @param pageVO 转账订单分页请求
+     * @return 转账订单分页列表
+     */
+    PageResult<PayTransferDO> getTransferPage(PayTransferPageReqVO pageVO);
 }

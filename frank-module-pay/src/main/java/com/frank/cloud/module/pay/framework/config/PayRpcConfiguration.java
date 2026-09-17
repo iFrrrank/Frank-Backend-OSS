@@ -9,6 +9,8 @@ import com.frank.cloud.module.api.MemberPointApi;
 import com.frank.cloud.module.api.MemberUserApi;
 import com.frank.cloud.module.api.PayOrderApi;
 import com.frank.cloud.module.api.PayRefundApi;
+import com.frank.cloud.module.api.PayTransferApi;
+import com.frank.cloud.module.api.PayWalletApi;
 import com.frank.cloud.module.api.PointActivityApi;
 import com.frank.cloud.module.api.ProductCategoryApi;
 import com.frank.cloud.module.api.ProductCommentApi;
@@ -24,7 +26,7 @@ import org.springframework.context.annotation.Configuration;
 @EnableFeignClients(clients = {PayRefundApi.class, PayOrderApi.class, PointActivityApi.class, BargainActivityApi.class, BargainRecordApi.class,
         CombinationRecordApi.class, CouponApi.class, SeckillActivityApi.class, ProductSpuApi.class, ProductSkuApi.class, ProductCommentApi.class,
         ProductCategoryApi.class, SocialClientApi.class, MemberUserApi.class, MemberLevelApi.class, MemberPointApi.class, PointActivityApi.class,
-        SocialClientApi.class, SmsCodeApi.class})
+        SocialClientApi.class, SmsCodeApi.class, PayTransferApi.class, PayWalletApi.class, SeckillActivityApi.class})
 public class PayRpcConfiguration {
 
 }

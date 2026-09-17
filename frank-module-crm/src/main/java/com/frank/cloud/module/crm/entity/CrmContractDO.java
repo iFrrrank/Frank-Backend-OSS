@@ -15,7 +15,6 @@ import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Data
 @Builder
@@ -85,19 +84,19 @@ public class CrmContractDO extends BaseDO {
      * 下单日期
      */
     @TableField("order_date")
-    private Date orderDate;
+    private LocalDateTime orderDate;
 
     /**
      * 开始时间
      */
     @TableField("start_time")
-    private Date startTime;
+    private LocalDateTime startTime;
 
     /**
      * 结束时间
      */
     @TableField("end_time")
-    private Date endTime;
+    private LocalDateTime endTime;
 
     /**
      * 产品总金额

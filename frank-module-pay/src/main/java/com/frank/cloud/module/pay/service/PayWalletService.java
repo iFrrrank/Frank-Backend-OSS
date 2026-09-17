@@ -1,8 +1,12 @@
 package com.frank.cloud.module.pay.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.enums.PayWalletBizTypeEnum;
 import com.frank.cloud.module.pay.entity.PayWalletDO;
 import com.frank.cloud.module.pay.entity.PayWalletTransactionDO;
+import com.frank.cloud.module.pay.entity.vo.PayWalletPageReqVO;
+
+import javax.validation.Valid;
 
 public interface PayWalletService {
 
@@ -61,4 +65,28 @@ public interface PayWalletService {
      * @return 钱包流水
      */
     PayWalletTransactionDO addWalletBalance(Long walletId, String bizId, PayWalletBizTypeEnum bizType, Integer price);
+
+    /**
+     * 获取会员钱包分页列表
+     *
+     * @param pageVO 会员钱包分页请求
+     * @return 会员钱包分页列表
+     */
+    PageResult<PayWalletDO> getWalletPage(@Valid PayWalletPageReqVO pageVO);
+
+    /**
+     * 冻结钱包部分余额
+     *
+     * @param id          钱包 Id
+     * @param freezePrice 冻结金额
+     */
+    void freezePrice(Long id, Integer freezePrice);
+
+    /**
+     * 解冻钱包部分余额
+     *
+     * @param id            钱包 Id
+     * @param unfreezePrice 解冻金额
+     */
+    void unfreezePrice(Long id, Integer unfreezePrice);
 }
