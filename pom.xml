@@ -22,6 +22,7 @@
         <module>frank-module-erp</module>
         <module>frank-module-member</module>
         <module>frank-gateway</module>
+        <module>frank-module-hrm</module>
     </modules>
 
     <properties>
