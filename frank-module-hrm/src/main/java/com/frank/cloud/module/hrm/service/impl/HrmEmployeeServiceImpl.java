@@ -280,6 +280,24 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 删除员工档案
+     *
+     * @param id 员工档案 Id
+     */
+    @Override
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_DELETE_SUB_TYPE, bizNo = "{{#employee.id}}", success = HRM_EMPLOYEE_DELETE_SUCCESS)
+    public void deleteEmployee(Long id) {
+        // 1. 校验员工档案是否存在
+        HrmEmployeeDO employee = validateEmployeeExists(id);
+
+        // 2. 删除员工档案
+        employeeMapper.deleteById(id);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+    }
+
+    /**
      * 创建或更新员工时校验
      *
      * @param id    员工 Id

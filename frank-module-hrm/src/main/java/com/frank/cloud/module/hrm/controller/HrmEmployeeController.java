@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -104,6 +105,21 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> updateEmployee(@Valid @RequestBody HrmEmployeeSaveReqVO updateReqVO) {
         employeeService.updateEmployee(updateReqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除员工档案
+     *
+     * @param id 员工档案 Id
+     * @return 删除员工档案是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除员工档案")
+    @Parameter(name = "id", description = "员工档案 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
+    public CommonResult<Boolean> deleteEmployee(@RequestParam("id") Long id) {
+        employeeService.deleteEmployee(id);
         return success(true);
     }
 }

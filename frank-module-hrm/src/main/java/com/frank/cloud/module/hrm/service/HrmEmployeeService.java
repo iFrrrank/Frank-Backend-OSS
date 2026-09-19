@@ -55,4 +55,11 @@ public interface HrmEmployeeService {
      * @param updateReqVO 更新员工档案请求
      */
     void updateEmployee(@Valid HrmEmployeeSaveReqVO updateReqVO);
+
+    /**
+     * 删除员工档案
+     *
+     * @param id 员工档案 Id
+     */
+    void deleteEmployee(Long id);
 }
