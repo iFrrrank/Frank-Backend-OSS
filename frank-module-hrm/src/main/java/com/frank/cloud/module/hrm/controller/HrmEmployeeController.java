@@ -1,6 +1,7 @@
 package com.frank.cloud.module.hrm.controller;
 
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 import com.frank.cloud.module.hrm.service.HrmEmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,6 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.Size;
+
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -37,5 +42,21 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:create')")
     public CommonResult<Long> createEmployee(@Valid @RequestBody HrmEmployeeSaveReqVO createReqVO) {
         return success(employeeService.createEmployee(createReqVO));
+    }
+
+    /**
+     * 从未建档后台用户批量创建员工档案
+     *
+     * @param createReqVOList 创建员工档案请求列表
+     * @return 员工档案 Ids
+     */
+    @PostMapping("/create-list")
+    @Operation(summary = "从未建档后台用户批量创建员工档案")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:create')")
+    public CommonResult<List<Long>> createEmployeeList(
+            @RequestBody @NotEmpty(message = "待创建员工列表不能为空")
+            @Size(max = 100, message = "单次最多创建 100 名员工")
+            List<@Valid HrmEmployeeCreateFromUserReqVO> createReqVOList) {
+        return success(employeeService.createEmployeeList(createReqVOList));
     }
 }

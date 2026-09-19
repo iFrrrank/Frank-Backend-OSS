@@ -13,6 +13,7 @@ import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.Email;
@@ -28,6 +29,7 @@ import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.isBe
 
 @Schema(description = "管理后台 - HRM 员工档案新增/修改 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmEmployeeSaveReqVO {
 
     @Schema(description = "员工档案 Id", example = "1024")

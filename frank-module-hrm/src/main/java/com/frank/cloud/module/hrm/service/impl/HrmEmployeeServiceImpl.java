@@ -4,15 +4,19 @@ import cn.hutool.core.util.IdcardUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.NotifyMessageSendApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.NotifySendSingleToUserReqDTO;
 import com.frank.cloud.module.constants.MessageTemplateConstants;
+import com.frank.cloud.module.enums.HrmEmployeeEntryStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeIdTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 import com.frank.cloud.module.hrm.mapper.HrmEmployeeMapper;
 import com.frank.cloud.module.hrm.service.HrmEmployeeChangeRecordService;
@@ -40,12 +44,16 @@ import javax.annotation.Resource;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.getYearsBetween;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 import static com.frank.cloud.module.constants.LogRecordConstants.*;
@@ -141,6 +149,60 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
             throw exception(EMPLOYEE_NOT_EXISTS);
         }
         return employee;
+    }
+
+    /**
+     * 从未建档后台用户批量创建员工档案
+     *
+     * @param createReqVOList 创建员工档案请求列表
+     * @return 员工档案 Ids
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public List<Long> createEmployeeList(List<HrmEmployeeCreateFromUserReqVO> createReqVOList) {
+        // 1.1 校验后台用户，并一次性加载用户资料
+        Set<Long> userIds = new HashSet<>();
+        for (HrmEmployeeCreateFromUserReqVO employeeReqVO : createReqVOList) {
+            if (!userIds.add(employeeReqVO.getUserId())) {
+                throw exception(EMPLOYEE_CREATE_USER_LIST_DUPLICATE);
+            }
+        }
+        adminUserApi.validateUserList(userIds).checkError();
+        Map<Long, AdminUserRespDTO> userMap = convertMap(adminUserApi.getUserList(userIds).getCheckedData(), AdminUserRespDTO::getId);
+
+        // 1.2 构建并校验全部员工档案，避免部分数据校验失败时已经执行写库
+        Set<String> jobNumbers = new HashSet<>();
+        Set<String> mobiles = new HashSet<>();
+        List<HrmEmployeeSaveReqVO> saveReqVOList = new ArrayList<>();
+        for (HrmEmployeeCreateFromUserReqVO employeeReqVO : createReqVOList) {
+            AdminUserRespDTO user = userMap.get(employeeReqVO.getUserId());
+            if (user == null) {
+                throw exception(EMPLOYEE_CREATE_USER_NOT_EXISTS);
+            }
+            HrmEmployeeSaveReqVO saveReqVO = BeanUtils.toBean(employeeReqVO, HrmEmployeeSaveReqVO.class);
+            employeeFieldConfigService.validateEmployeeCreateFields(saveReqVO, HrmEmployeeEntryStatusEnum.ACTIVE.getStatus());
+            saveReqVO.setName(user.getNickname()).setEmail(user.getEmail()).setSex(user.getSex())
+                    .setEntryStatus(HrmEmployeeEntryStatusEnum.ACTIVE.getStatus())
+                    .setCompanyAgeStartTime(employeeReqVO.getEntryTime());
+            if (!jobNumbers.add(saveReqVO.getJobNumber())) {
+                throw exception(EMPLOYEE_JOB_NUMBER_DUPLICATE);
+            }
+            if (!mobiles.add(saveReqVO.getMobile())) {
+                throw exception(EMPLOYEE_MOBILE_DUPLICATE);
+            }
+            ValidationUtils.validate(saveReqVO);
+            validateEmployeeForCreateOrUpdate(null, saveReqVO);
+            saveReqVOList.add(saveReqVO);
+        }
+
+        // 2. 批量插入员工档案
+        List<HrmEmployeeDO> employees = convertList(saveReqVOList, this::buildEmployee);
+        employeeMapper.insertBatch(employees);
+
+        // 3. 事务提交后发送员工端开通通知，并按员工档案分别记录操作日志
+        sendEmployeeOpenedMessage(employees);
+        recordEmployeeCreatedLogs(employees);
+        return convertList(employees, HrmEmployeeDO::getId);
     }
 
     /**
@@ -363,5 +425,19 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
             log.warn("[sendEmployeeMessage][employeeId({}) userId({}) templateCode({}) 发送失败]", employee.getId(), employee.getUserId(), templateCode, ex);
             return false;
         }
+    }
+
+    /**
+     * 在批量建档事务提交后，按员工档案分别记录操作日志
+     *
+     * @param employees 已创建员工列表
+     */
+    private void recordEmployeeCreatedLogs(List<HrmEmployeeDO> employees) {
+        executeAfterCommit(() -> employees.forEach(employee -> logRecordService.record(
+                com.mzt.logapi.beans.LogRecord.builder()
+                        .type(HRM_EMPLOYEE_TYPE).subType(HRM_EMPLOYEE_CREATE_FROM_USER_LIST_SUB_TYPE)
+                        .bizNo(String.valueOf(employee.getId()))
+                        .action("从后台用户创建了员工档案【" + employee.getName() + "】")
+                        .build())));
     }
 }

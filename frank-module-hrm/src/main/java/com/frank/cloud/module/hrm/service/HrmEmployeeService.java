@@ -1,9 +1,11 @@
 package com.frank.cloud.module.hrm.service;
 
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 
 public interface HrmEmployeeService {
 
@@ -22,4 +24,12 @@ public interface HrmEmployeeService {
      * @return 员工档案
      */
     HrmEmployeeDO validateEmployeeExists(Long id);
+
+    /**
+     * 从未建档后台用户批量创建员工档案
+     *
+     * @param createReqVOList 创建员工档案请求列表
+     * @return 员工档案 Ids
+     */
+    List<Long> createEmployeeList(@Valid List<HrmEmployeeCreateFromUserReqVO> createReqVOList);
 }
