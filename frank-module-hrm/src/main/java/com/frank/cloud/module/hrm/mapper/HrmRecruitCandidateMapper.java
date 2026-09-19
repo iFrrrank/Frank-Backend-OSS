@@ -7,4 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface HrmRecruitCandidateMapper extends BaseMapperX<HrmRecruitCandidateDO> {
 
+    default HrmRecruitCandidateDO selectByIdForUpdate(Long id) {
+        return selectOneForUpdate(HrmRecruitCandidateDO::getId, id);
+    }
 }

@@ -18,6 +18,7 @@ import com.frank.cloud.module.enums.HrmEmployeeIdTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
@@ -346,6 +347,39 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
             return null;
         }
         return employeeMapper.selectById(id);
+    }
+
+    /**
+     * 确认员工入职
+     *
+     * @param reqVO 确认员工入职请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_CONFIRM_ENTRY_SUB_TYPE, bizNo = "{{#reqVO.id}}", success = HRM_EMPLOYEE_CONFIRM_ENTRY_SUCCESS)
+    public void confirmEmployeeEntry(HrmEmployeeConfirmEntryReqVO reqVO) {
+        // 1. 校验员工状态和完整固定字段
+        HrmEmployeeDO employee = validateEmployeeExists(reqVO.getId());
+        if (ObjUtil.notEqual(HrmEmployeeEntryStatusEnum.PENDING_ENTRY.getStatus(), employee.getEntryStatus())) {
+            throw exception(EMPLOYEE_CONFIRM_ENTRY_STATUS_INVALID);
+        }
+        reqVO.setEntryStatus(HrmEmployeeEntryStatusEnum.ACTIVE.getStatus());
+        ValidationUtils.validate(reqVO);
+        employeeFieldConfigService.validateEmployeeCreateFields(reqVO, HrmEmployeeEntryStatusEnum.ACTIVE.getStatus());
+        validateEmployeeForCreateOrUpdate(employee.getId(), reqVO);
+
+        // 2. 保存完整员工固定字段并确认入职
+        HrmEmployeeDO updateObj = buildEmployee(reqVO).setId(employee.getId())
+                .setEntryStatus(HrmEmployeeEntryStatusEnum.ACTIVE.getStatus()).setLeaveTime(null);
+        employeeMapper.updateForEntryById(updateObj);
+
+        // 3. 同步招聘候选人状态
+        if (employee.getCandidateId() != null) {
+            recruitCandidateService.confirmRecruitCandidateEntry(employee.getCandidateId(), updateObj.getEntryTime());
+        }
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
     }
 
     /**

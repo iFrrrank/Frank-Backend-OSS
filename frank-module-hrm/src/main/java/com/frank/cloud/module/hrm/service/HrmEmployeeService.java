@@ -1,6 +1,7 @@
 package com.frank.cloud.module.hrm.service;
 
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
@@ -101,4 +102,11 @@ public interface HrmEmployeeService {
      * @return 员工档案
      */
     HrmEmployeeDO getEmployee(Long id);
+
+    /**
+     * 确认员工入职
+     *
+     * @param reqVO 确认员工入职请求
+     */
+    void confirmEmployeeEntry(@Valid HrmEmployeeConfirmEntryReqVO reqVO);
 }

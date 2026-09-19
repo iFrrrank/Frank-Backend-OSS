@@ -13,6 +13,7 @@ import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeSalaryCardDO;
 import com.frank.cloud.module.hrm.entity.HrmInsuranceEmployeeInfoDO;
 import com.frank.cloud.module.hrm.entity.HrmRecruitChannelDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRespVO;
@@ -188,6 +189,20 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
     public CommonResult<HrmEmployeeRespVO> getEmployee(@RequestParam("id") Long id) {
         return success(buildEmployeeRespVO(employeeService.getEmployee(id)));
+    }
+
+    /**
+     * 确认员工入职
+     *
+     * @param reqVO 确认员工入职请求
+     * @return 员工是否入职
+     */
+    @PutMapping("/confirm-entry")
+    @Operation(summary = "确认员工入职")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> confirmEmployeeEntry(@Valid @RequestBody HrmEmployeeConfirmEntryReqVO reqVO) {
+        employeeService.confirmEmployeeEntry(reqVO);
+        return success(true);
     }
 
     /**

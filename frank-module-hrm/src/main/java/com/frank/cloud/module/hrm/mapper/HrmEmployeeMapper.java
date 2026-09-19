@@ -1,5 +1,6 @@
 package com.frank.cloud.module.hrm.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
@@ -32,5 +33,18 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
         return selectList(new LambdaQueryWrapperX<HrmEmployeeDO>()
                 .select(HrmEmployeeDO::getUserId)
                 .isNotNull(HrmEmployeeDO::getUserId));
+    }
+
+    @SuppressWarnings("UnusedReturnValue")
+    default int updateForEntryById(HrmEmployeeDO updateObj) {
+        return update(updateObj, new LambdaUpdateWrapper<HrmEmployeeDO>()
+                .eq(HrmEmployeeDO::getId, updateObj.getId())
+                .set(updateObj.getDeptId() == null, HrmEmployeeDO::getDeptId, null)
+                .set(updateObj.getPostName() == null, HrmEmployeeDO::getPostName, null)
+                .set(updateObj.getPostLevel() == null, HrmEmployeeDO::getPostLevel, null)
+                .set(updateObj.getWorkAddress() == null, HrmEmployeeDO::getWorkAddress, null)
+                .set(updateObj.getLeaderEmployeeId() == null, HrmEmployeeDO::getLeaderEmployeeId, null)
+                .set(updateObj.getRegularTime() == null, HrmEmployeeDO::getRegularTime, null)
+                .set(HrmEmployeeDO::getLeaveTime, null));
     }
 }

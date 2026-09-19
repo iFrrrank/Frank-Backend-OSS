@@ -344,4 +344,9 @@ public class LocalDateTimeUtils {
         }
         return Period.between(beginDate, endDate).getYears();
     }
+
+    public static boolean beforeOrEqualNow(LocalDateTime time) {
+        LocalDateTime now = LocalDateTime.now();
+        return time.isBefore(now) || time.isEqual(now);
+    }
 }
