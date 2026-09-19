@@ -1,10 +1,26 @@
 package com.frank.cloud.module.hrm.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.collection.MapUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.ip.utils.AreaUtils;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.dto.AdminUserRespDTO;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.HrmEmployeeSalaryCardDO;
+import com.frank.cloud.module.hrm.entity.HrmInsuranceEmployeeInfoDO;
+import com.frank.cloud.module.hrm.entity.HrmRecruitChannelDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
+import com.frank.cloud.module.hrm.service.HrmEmployeeSalaryCardService;
 import com.frank.cloud.module.hrm.service.HrmEmployeeService;
+import com.frank.cloud.module.hrm.service.HrmInsuranceEmployeeInfoService;
+import com.frank.cloud.module.hrm.service.HrmRecruitChannelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,9 +40,16 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Size;
 
+import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.getYearsBetween;
 
 @Tag(name = "管理后台 - HRM 员工档案")
 @RestController
@@ -36,6 +59,21 @@ public class HrmEmployeeController {
 
     @Resource
     private HrmEmployeeService employeeService;
+
+    @Resource
+    private HrmRecruitChannelService recruitChannelService;
+
+    @Resource
+    private HrmInsuranceEmployeeInfoService insuranceEmployeeInfoService;
+
+    @Resource
+    private HrmEmployeeSalaryCardService employeeSalaryCardService;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private DeptApi deptApi;
 
     /**
      * 创建员工档案
@@ -136,5 +174,68 @@ public class HrmEmployeeController {
     public CommonResult<Boolean> deleteEmployeeList(@RequestParam("ids") @NotEmpty List<Long> ids) {
         employeeService.deleteEmployeeList(ids);
         return success(true);
+    }
+
+    /**
+     * 获取员工档案
+     *
+     * @param id 员工档案 Id
+     * @return 员工档案
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取员工档案")
+    @Parameter(name = "id", description = "员工档案 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
+    public CommonResult<HrmEmployeeRespVO> getEmployee(@RequestParam("id") Long id) {
+        return success(buildEmployeeRespVO(employeeService.getEmployee(id)));
+    }
+
+    private HrmEmployeeRespVO buildEmployeeRespVO(HrmEmployeeDO employee) {
+        if (employee == null) {
+            return null;
+        }
+        return getFirst(buildEmployeeRespVOList(Collections.singletonList(employee)));
+    }
+
+    private List<HrmEmployeeRespVO> buildEmployeeRespVOList(List<HrmEmployeeDO> list) {
+        if (CollUtil.isEmpty(list)) {
+            return Collections.emptyList();
+        }
+        // 1.1 后台用户信息
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSet(list, HrmEmployeeDO::getUserId));
+        // 1.2 部门信息
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(convertSet(list, HrmEmployeeDO::getDeptId));
+        // 1.3 直属上级员工信息
+        Map<Long, HrmEmployeeDO> leaderEmployeeMap = employeeService.getEmployeeMap(convertSet(list, HrmEmployeeDO::getLeaderEmployeeId));
+        // 1.4 招聘渠道信息
+        Map<Long, HrmRecruitChannelDO> channelMap = recruitChannelService.getRecruitChannelMap(convertSet(list, HrmEmployeeDO::getChannelId));
+        // 1.5 工资卡和社保资料
+        Set<Long> employeeIds = convertSet(list, HrmEmployeeDO::getId);
+        Map<Long, HrmEmployeeSalaryCardDO> salaryCardMap = employeeSalaryCardService.getSalaryCardMap(employeeIds);
+        Map<Long, HrmInsuranceEmployeeInfoDO> insuranceEmployeeInfoMap = insuranceEmployeeInfoService.getInsuranceEmployeeInfoMap(employeeIds);
+
+        // 2. 拼接响应
+        LocalDate today = LocalDate.now();
+        return BeanUtils.toBean(list, HrmEmployeeRespVO.class, vo -> {
+            MapUtils.findAndThen(userMap, vo.getUserId(), user -> vo.setUserNickname(user.getNickname()));
+            MapUtils.findAndThen(deptMap, vo.getDeptId(), dept -> vo.setDeptName(dept.getName()));
+            MapUtils.findAndThen(leaderEmployeeMap, vo.getLeaderEmployeeId(), leader -> vo.setLeaderEmployeeName(leader.getName()));
+            MapUtils.findAndThen(channelMap, vo.getChannelId(), channel -> vo.setChannelName(channel.getName()));
+            MapUtils.findAndThen(salaryCardMap, vo.getId(), salaryCard -> vo
+                    .setSalaryCardNumber(salaryCard.getBankCardNumber())
+                    .setSalaryCardAreaId(salaryCard.getBankAreaId())
+                    .setSalaryCardAreaName(AreaUtils.format(salaryCard.getBankAreaId()))
+                    .setSalaryCardBankName(salaryCard.getBankName())
+                    .setSalaryCardBankBranchName(salaryCard.getBankBranchName()));
+            MapUtils.findAndThen(insuranceEmployeeInfoMap, vo.getId(), socialSecurity -> vo
+                    .setSocialSecurityNumber(socialSecurity.getSocialSecurityNumber())
+                    .setAccumulationFundNumber(socialSecurity.getAccumulationFundNumber()));
+            if (vo.getBirthday() != null) {
+                vo.setAge(getYearsBetween(vo.getBirthday().toLocalDate(), today));
+            }
+            if (vo.getCompanyAgeStartTime() != null) {
+                vo.setCompanyAge(getYearsBetween(vo.getCompanyAgeStartTime().toLocalDate(), today));
+            }
+        });
     }
 }

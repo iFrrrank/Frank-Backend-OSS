@@ -16,6 +16,10 @@
         <!-- 业务依赖组件 -->
         <dependency>
             <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-excel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
             <artifactId>frank-spring-boot-starter-job</artifactId>
         </dependency>
         <dependency>

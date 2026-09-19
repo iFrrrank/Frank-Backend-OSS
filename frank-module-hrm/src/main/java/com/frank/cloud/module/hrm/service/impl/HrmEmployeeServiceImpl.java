@@ -49,6 +49,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -317,6 +318,34 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
         for (HrmEmployeeDO employee : employees) {
             getSelf().deleteEmployee(employee.getId());
         }
+    }
+
+    /**
+     * 获取员工档案列表
+     *
+     * @param ids 员工档案 Ids
+     * @return 员工档案列表
+     */
+    @Override
+    public List<HrmEmployeeDO> getEmployeeListByIds(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return employeeMapper.selectByIds(ids);
+    }
+
+    /**
+     * 获取员工档案
+     *
+     * @param id 员工档案 Id
+     * @return 员工档案
+     */
+    @Override
+    public HrmEmployeeDO getEmployee(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return employeeMapper.selectById(id);
     }
 
     /**

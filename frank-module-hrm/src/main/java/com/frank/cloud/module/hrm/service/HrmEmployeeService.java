@@ -7,7 +7,12 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+
 
 public interface HrmEmployeeService {
 
@@ -70,4 +75,30 @@ public interface HrmEmployeeService {
      * @param ids 员工档案 Ids
      */
     void deleteEmployeeList(@NotEmpty List<Long> ids);
+
+    /**
+     * 获得员工档案 Map
+     *
+     * @param ids 员工档案编号集合
+     * @return 员工档案 Map
+     */
+    default Map<Long, HrmEmployeeDO> getEmployeeMap(Collection<Long> ids) {
+        return convertMap(getEmployeeListByIds(ids), HrmEmployeeDO::getId);
+    }
+
+    /**
+     * 获取员工档案列表
+     *
+     * @param ids 员工档案 Ids
+     * @return 员工档案列表
+     */
+    List<HrmEmployeeDO> getEmployeeListByIds(Collection<Long> ids);
+
+    /**
+     * 获取员工档案
+     *
+     * @param id 员工档案 Id
+     * @return 员工档案
+     */
+    HrmEmployeeDO getEmployee(Long id);
 }
