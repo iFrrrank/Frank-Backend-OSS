@@ -3,18 +3,98 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <parent>
-        <groupId>com.frank.cloud</groupId>
-        <artifactId>Frank-Backend</artifactId>
-        <version>1.0.0-jdk8-snapshot</version>
-    </parent>
 
     <artifactId>frank-module-hrm</artifactId>
 
-    <properties>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>8</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+    <parent>
+        <groupId>com.frank.cloud</groupId>
+        <artifactId>Frank-Backend</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <dependencies>
+        <!-- 业务依赖组件 -->
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-job</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-monitor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-mybatis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.frank.cloud</groupId>
+            <artifactId>frank-spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- Spring Cloud 基础 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-bootstrap</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- 设置构建的 jar 包名 -->
+        <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <!-- 打包 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal> <!-- 将引入的 jar 打入其中 -->
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- 跳过启动测试 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>true</skipTests>
+                </configuration>
+            </plugin>
+        </plugins>
+        <!-- 资源文件配置 -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <includes>
+                    <include>**/*</include>
+                </includes>
+                <filtering>false</filtering>
+            </resource>
+            <!-- mapperXml 文件默认放在 resources 下，可以自定义配置 mapperXml 的位置，项目打包时会将 java 目录中的 *.xml 文件也进行打包 -->
+            <resource>
+                <directory>src/main/java</directory>
+                <includes>
+                    <!--**代表多级目录-->
+                    <include>**/*.yml</include>
+                    <include>**/*.xml</include>
+                </includes>
+                <filtering>false</filtering>
+            </resource>
+        </resources>
+    </build>
 
 </project>

@@ -1,0 +1,73 @@
+package com.frank.cloud.module.hrm.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import lombok.experimental.Accessors;
+
+@Data
+@ToString
+@Accessors(chain = true)
+@TableName("hrm_performance_assessment_action_record")
+@EqualsAndHashCode(callSuper = true)
+public class HrmPerformanceAssessmentActionRecordDO extends BaseDO {
+
+    /**
+     * 员工绩效考核动作 Id
+     */
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    /**
+     * 员工绩效考核 Id
+     */
+    @TableField("assessment_id")
+    private Long assessmentId;
+
+    /**
+     * 员工绩效考核阶段 Id
+     */
+    @TableField("stage_id")
+    private Long stageId;
+
+    /**
+     * 操作员工 Id
+     */
+    @TableField("employee_id")
+    private Long employeeId;
+
+    /**
+     * 动作类型
+     */
+    @TableField("type")
+    private Integer type;
+
+    /**
+     * 动作标题
+     */
+    @TableField("title")
+    private String title;
+
+    /**
+     * 动作内容
+     */
+    @TableField("content")
+    private String content;
+
+    /**
+     * 附件地址列表
+     */
+    @TableField("file_urls")
+    private String fileUrls;
+
+    /**
+     * 动作完成后的阶段状态
+     */
+    @TableField("status")
+    private Integer status;
+}
