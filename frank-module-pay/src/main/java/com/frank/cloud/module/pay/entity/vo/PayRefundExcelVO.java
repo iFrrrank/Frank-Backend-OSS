@@ -1,6 +1,6 @@
 package com.frank.cloud.module.pay.entity.vo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import cn.idev.excel.annotation.ExcelProperty;
 import com.frank.cloud.framework.excel.core.annotations.DictFormat;
 import com.frank.cloud.framework.excel.core.convert.DictConvert;
 import com.frank.cloud.framework.excel.core.convert.MoneyConvert;

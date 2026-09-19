@@ -1,6 +1,6 @@
 package com.frank.cloud.module.crm.entity.vo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import cn.idev.excel.annotation.ExcelProperty;
 import com.frank.cloud.framework.excel.core.annotations.DictFormat;
 import com.frank.cloud.framework.excel.core.annotations.ExcelColumnSelect;
 import com.frank.cloud.framework.excel.core.convert.AreaConvert;
@@ -11,9 +11,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_INDUSTRY;
-import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_LEVEL;
-import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_SOURCE;
+import static com.frank.cloud.module.constants.DictTypeConstants.*;
 
 /**
  * 客户 Excel 导入 VO

@@ -1,6 +1,6 @@
 package com.frank.cloud.module.statistics.entity.vo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import cn.idev.excel.annotation.ExcelProperty;
 import com.frank.cloud.framework.excel.core.convert.MoneyConvert;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
