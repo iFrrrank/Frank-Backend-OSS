@@ -2,6 +2,7 @@ package com.frank.cloud.module.hrm.service;
 
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 
 import javax.validation.Valid;
@@ -39,4 +40,12 @@ public interface HrmEmployeeService {
      * @return 已经建立员工档案的后台用户 Ids
      */
     List<Long> getBoundUserIdList();
+
+    /**
+     * 发送填写员工档案通知
+     *
+     * @param employeeIds 员工 Ids
+     * @return 发送结果
+     */
+    HrmEmployeeNotifyRespVO sendEmployeeProfileFillMessage(List<Long> employeeIds);
 }

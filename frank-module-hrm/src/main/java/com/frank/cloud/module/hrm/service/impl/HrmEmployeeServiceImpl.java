@@ -17,6 +17,7 @@ import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 import com.frank.cloud.module.hrm.mapper.HrmEmployeeMapper;
 import com.frank.cloud.module.hrm.service.HrmEmployeeChangeRecordService;
@@ -213,6 +214,48 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     @Override
     public List<Long> getBoundUserIdList() {
         return convertList(employeeMapper.selectListWithUserId(), HrmEmployeeDO::getUserId);
+    }
+
+    /**
+     * 发送填写员工档案通知
+     *
+     * @param employeeIds 员工 Ids
+     * @return 发送结果
+     */
+    @Override
+    public HrmEmployeeNotifyRespVO sendEmployeeProfileFillMessage(List<Long> employeeIds) {
+        // 1. 校验并加载员工
+        Set<Long> distinctEmployeeIds = new HashSet<>(employeeIds);
+        List<HrmEmployeeDO> employees = employeeMapper.selectByIds(distinctEmployeeIds);
+        if (employees.size() != distinctEmployeeIds.size()) {
+            throw exception(EMPLOYEE_NOT_EXISTS);
+        }
+
+        // 2. 向已经绑定后台账号的员工发送填写档案通知
+        int successCount = 0;
+        int skippedCount = 0;
+        int failureCount = 0;
+        List<HrmEmployeeDO> notifiedEmployees = new ArrayList<>();
+        for (HrmEmployeeDO employee : employees) {
+            if (employee.getUserId() == null) {
+                skippedCount++;
+                continue;
+            }
+            if (sendEmployeeMessage(employee, MessageTemplateConstants.EMPLOYEE_ARCHIVE_FILL)) {
+                successCount++;
+                notifiedEmployees.add(employee);
+            } else {
+                failureCount++;
+            }
+        }
+        HrmEmployeeNotifyRespVO notifyResult = new HrmEmployeeNotifyRespVO()
+                .setSuccessCount(successCount).setSkippedCount(skippedCount).setFailureCount(failureCount);
+
+        // 3. 按员工档案分别记录操作日志，确保可在员工详情中查询
+        recordEmployeeProfileFillMessageLogs(notifiedEmployees);
+
+        // 4. 返回通知结果
+        return notifyResult;
     }
 
     /**
@@ -449,5 +492,19 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
                         .bizNo(String.valueOf(employee.getId()))
                         .action("从后台用户创建了员工档案【" + employee.getName() + "】")
                         .build())));
+    }
+
+    /**
+     * 按员工档案分别记录发送填写档案通知的操作日志
+     *
+     * @param employees 通知发送成功的员工列表
+     */
+    private void recordEmployeeProfileFillMessageLogs(List<HrmEmployeeDO> employees) {
+        employees.forEach(employee -> logRecordService.record(
+                com.mzt.logapi.beans.LogRecord.builder()
+                        .type(HRM_EMPLOYEE_TYPE).subType(HRM_EMPLOYEE_ARCHIVE_FILL_MESSAGE_SUB_TYPE)
+                        .bizNo(String.valueOf(employee.getId()))
+                        .action("向员工【" + employee.getName() + "】发送了填写档案通知")
+                        .build()));
     }
 }

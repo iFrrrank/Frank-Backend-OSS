@@ -46,7 +46,7 @@
         <!-- DB 相关 -->
         <mysql-connector-java.version>8.0.26</mysql-connector-java.version>
         <druid.version>1.2.21</druid.version>
-        <mybatis-plus.version>3.5.14</mybatis-plus.version>
+        <mybatis-plus.version>3.5.17</mybatis-plus.version>
         <mybatis-plus-join.version>1.5.4</mybatis-plus-join.version>
         <mybatis-plus-generator.version>3.5.5</mybatis-plus-generator.version>
         <dynamic-datasource.version>4.3.0</dynamic-datasource.version>
