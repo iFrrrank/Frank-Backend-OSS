@@ -12,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -90,5 +91,19 @@ public class HrmEmployeeController {
             @RequestParam("ids") @NotEmpty(message = "员工不能为空")
             @Size(max = 100, message = "单次最多通知 100 名员工") List<Long> ids) {
         return success(employeeService.sendEmployeeProfileFillMessage(ids));
+    }
+
+    /**
+     * 更新员工档案
+     *
+     * @param updateReqVO 更新员工档案请求
+     * @return 更新员工档案是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新员工档案")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> updateEmployee(@Valid @RequestBody HrmEmployeeSaveReqVO updateReqVO) {
+        employeeService.updateEmployee(updateReqVO);
+        return success(true);
     }
 }

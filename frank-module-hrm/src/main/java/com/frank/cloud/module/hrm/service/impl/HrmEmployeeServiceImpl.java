@@ -31,6 +31,7 @@ import com.frank.cloud.module.hrm.service.HrmRecruitCandidateService;
 import com.frank.cloud.module.hrm.service.HrmRecruitChannelService;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.service.ILogRecordService;
+import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
@@ -256,6 +257,26 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
 
         // 4. 返回通知结果
         return notifyResult;
+    }
+
+    /**
+     * 更新员工档案
+     *
+     * @param updateReqVO 更新员工档案请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = HRM_EMPLOYEE_UPDATE_SUCCESS)
+    public void updateEmployee(HrmEmployeeSaveReqVO updateReqVO) {
+        // 1. 校验员工档案及其关联数据
+        HrmEmployeeDO employee = validateEmployeeForCreateOrUpdate(updateReqVO.getId(), updateReqVO);
+
+        // 2. 更新员工档案
+        HrmEmployeeDO updateObj = buildEmployeeForUpdate(updateReqVO, employee);
+        employeeMapper.updateById(updateObj);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(employee, HrmEmployeeSaveReqVO.class));
     }
 
     /**
@@ -506,5 +527,22 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
                         .bizNo(String.valueOf(employee.getId()))
                         .action("向员工【" + employee.getName() + "】发送了填写档案通知")
                         .build()));
+    }
+
+    /**
+     * 构建员工档案更新对象，并保留只能通过专用流程修改的生命周期字段
+     *
+     * @param reqVO    员工档案保存请求对象
+     * @param employee 原员工档案
+     * @return 构建后的员工档案更新对象
+     */
+    private HrmEmployeeDO buildEmployeeForUpdate(HrmEmployeeSaveReqVO reqVO, HrmEmployeeDO employee) {
+        HrmEmployeeSaveReqVO normalizedReqVO = BeanUtils.toBean(reqVO, HrmEmployeeSaveReqVO.class)
+                .setEntryStatus(employee.getEntryStatus()).setType(employee.getType())
+                .setStatus(employee.getStatus()).setProbation(employee.getProbation());
+        return buildEmployee(normalizedReqVO).setId(employee.getId())
+                .setEntryStatus(employee.getEntryStatus()).setType(employee.getType())
+                .setStatus(employee.getStatus()).setProbation(employee.getProbation())
+                .setRegularTime(employee.getRegularTime()).setLeaveTime(employee.getLeaveTime());
     }
 }

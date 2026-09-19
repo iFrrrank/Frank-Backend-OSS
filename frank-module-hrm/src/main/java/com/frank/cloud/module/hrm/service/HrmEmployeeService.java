@@ -48,4 +48,11 @@ public interface HrmEmployeeService {
      * @return 发送结果
      */
     HrmEmployeeNotifyRespVO sendEmployeeProfileFillMessage(List<Long> employeeIds);
+
+    /**
+     * 更新员工档案
+     *
+     * @param updateReqVO 更新员工档案请求
+     */
+    void updateEmployee(@Valid HrmEmployeeSaveReqVO updateReqVO);
 }
