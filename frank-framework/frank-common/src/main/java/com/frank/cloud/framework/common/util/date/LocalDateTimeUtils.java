@@ -349,4 +349,24 @@ public class LocalDateTimeUtils {
         LocalDateTime now = LocalDateTime.now();
         return time.isBefore(now) || time.isEqual(now);
     }
+
+    /**
+     * 获取指定时间所在日期的开始时间
+     *
+     * @param time 时间
+     * @return 当日开始时间；时间为空时返回 {@code null}
+     */
+    public static LocalDateTime getDayBeginTime(LocalDateTime time) {
+        return time == null ? null : getDayBeginTime(time.toLocalDate());
+    }
+
+    /**
+     * 获取指定日期的开始时间
+     *
+     * @param date 日期
+     * @return 当日开始时间；日期为空时返回 {@code null}
+     */
+    public static LocalDateTime getDayBeginTime(LocalDate date) {
+        return date == null ? null : date.atStartOfDay();
+    }
 }

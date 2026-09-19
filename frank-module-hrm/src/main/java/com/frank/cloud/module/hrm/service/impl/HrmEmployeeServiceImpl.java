@@ -13,14 +13,18 @@ import com.frank.cloud.module.api.NotifyMessageSendApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.NotifySendSingleToUserReqDTO;
 import com.frank.cloud.module.constants.MessageTemplateConstants;
+import com.frank.cloud.module.enums.HrmEmployeeChangeTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeEntryStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeIdTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
+import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 import com.frank.cloud.module.hrm.mapper.HrmEmployeeMapper;
 import com.frank.cloud.module.hrm.service.HrmEmployeeChangeRecordService;
@@ -57,6 +61,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static cn.hutool.core.util.ObjectUtil.defaultIfNull;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
@@ -383,6 +388,64 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 办理离职员工再入职
+     *
+     * @param reqVO 员工再入职请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_REHIRE_SUB_TYPE, bizNo = "{{#reqVO.employeeId}}", success = HRM_EMPLOYEE_REHIRE_SUCCESS)
+    public void rehireEmployee(HrmEmployeeRehireReqVO reqVO) {
+        // 1. 校验员工和再入职信息
+        HrmEmployeeDO employee = validateEmployeeExists(reqVO.getEmployeeId());
+        if (ObjUtil.notEqual(HrmEmployeeEntryStatusEnum.LEFT.getStatus(), employee.getEntryStatus())) {
+            throw exception(EMPLOYEE_REHIRE_STATUS_INVALID);
+        }
+        reqVO.setEntryStatus(HrmEmployeeEntryStatusEnum.ACTIVE.getStatus());
+        ValidationUtils.validate(reqVO);
+        employeeFieldConfigService.validateEmployeeCreateFields(reqVO, HrmEmployeeEntryStatusEnum.ACTIVE.getStatus());
+        validateEmployeeForCreateOrUpdate(employee.getId(), reqVO);
+
+        // 2.1 计算试用期和转正日期
+        int probation = defaultIfNull(reqVO.getProbation(), 0);
+        Integer status = reqVO.getStatus();
+        LocalDateTime regularTime = null;
+        if (HrmEmployeeTypeEnum.FORMAL.getType().equals(reqVO.getType())) {
+            regularTime = reqVO.getEntryTime().plusMonths(probation);
+            status = probation > 0 && regularTime.isAfter(LocalDateTime.now()) ? HrmEmployeeStatusEnum.PROBATION.getStatus() : HrmEmployeeStatusEnum.REGULAR.getStatus();
+        } else {
+            probation = 0;
+        }
+        LocalDateTime companyAgeStartTime = defaultIfNull(reqVO.getCompanyAgeStartTime(), reqVO.getEntryTime());
+        // 2.2 保存再入职异动记录
+        createEmployeeChangeRecord(BeanUtils.toBean(reqVO, HrmEmployeeChangeRecordCreateReqVO.class)
+                        .setNewDeptId(reqVO.getDeptId()).setNewPostName(reqVO.getPostName())
+                        .setNewPostLevel(reqVO.getPostLevel()).setNewWorkAddress(reqVO.getWorkAddress())
+                        .setNewLeaderEmployeeId(reqVO.getLeaderEmployeeId())
+                        .setProbation(probation).setEffectTime(reqVO.getEntryTime()),
+                employee, HrmEmployeeChangeTypeEnum.REHIRE.getType());
+        // 2.3 清理原离职信息
+        employeeQuitInfoService.deleteEmployeeQuitInfo(employee.getId());
+
+        // 3. 更新员工档案
+        HrmEmployeeDO updateObj = BeanUtils.toBean(reqVO, HrmEmployeeDO.class);
+        normalizeEmployeePersonalInfo(updateObj);
+        updateObj.setId(employee.getId())
+                .setEntryStatus(HrmEmployeeEntryStatusEnum.ACTIVE.getStatus()).setEntryTime(reqVO.getEntryTime())
+                .setCompanyAgeStartTime(companyAgeStartTime)
+                .setCompanyAge(getYearsBetween(companyAgeStartTime.toLocalDate(), LocalDate.now()))
+                .setType(reqVO.getType()).setStatus(status).setProbation(probation).setRegularTime(regularTime)
+                .setDeptId(reqVO.getDeptId()).setLeaderEmployeeId(reqVO.getLeaderEmployeeId())
+                .setPostName(reqVO.getPostName()).setPostLevel(reqVO.getPostLevel())
+                .setWorkCity(reqVO.getWorkCity()).setWorkAddress(reqVO.getWorkAddress())
+                .setWorkDetailAddress(reqVO.getWorkDetailAddress()).setLeaveTime(null);
+        employeeMapper.updateForEntryById(updateObj);
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+    }
+
+    /**
      * 创建或更新员工时校验
      *
      * @param id    员工 Id
@@ -647,6 +710,23 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
                 .setEntryStatus(employee.getEntryStatus()).setType(employee.getType())
                 .setStatus(employee.getStatus()).setProbation(employee.getProbation())
                 .setRegularTime(employee.getRegularTime()).setLeaveTime(employee.getLeaveTime());
+    }
+
+    /**
+     * 创建员工异动记录
+     *
+     * @param record   异动记录
+     * @param employee 员工
+     * @param type     异动类型
+     * @return 已保存的异动记录
+     */
+    private HrmEmployeeChangeRecordDO createEmployeeChangeRecord(
+            HrmEmployeeChangeRecordCreateReqVO record, HrmEmployeeDO employee, Integer type) {
+        record.setEmployeeId(employee.getId()).setType(type)
+                .setOldDeptId(employee.getDeptId()).setOldPostName(employee.getPostName())
+                .setOldPostLevel(employee.getPostLevel()).setOldWorkAddress(employee.getWorkAddress())
+                .setOldLeaderEmployeeId(employee.getLeaderEmployeeId());
+        return employeeChangeRecordService.createEmployeeChangeRecord(record);
     }
 
     /**

@@ -7,4 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface HrmEmployeeQuitInfoMapper extends BaseMapperX<HrmEmployeeQuitInfoDO> {
 
+    default void deleteByEmployeeId(Long employeeId) {
+        delete(HrmEmployeeQuitInfoDO::getEmployeeId, employeeId);
+    }
 }
