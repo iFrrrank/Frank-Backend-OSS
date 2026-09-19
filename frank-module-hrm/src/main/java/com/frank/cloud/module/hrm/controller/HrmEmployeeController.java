@@ -16,6 +16,7 @@ import com.frank.cloud.module.hrm.entity.HrmRecruitChannelDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
@@ -41,7 +42,6 @@ import javax.annotation.Resource;
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Size;
-
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -217,6 +217,20 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> rehireEmployee(@Valid @RequestBody HrmEmployeeRehireReqVO reqVO) {
         employeeService.rehireEmployee(reqVO);
+        return success(true);
+    }
+
+    /**
+     * 办理员工转正
+     *
+     * @param reqVO 员工转正请求
+     * @return 员工转正是否成功
+     */
+    @PostMapping("/regular")
+    @Operation(summary = "办理员工转正")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> regularEmployee(@Valid @RequestBody HrmEmployeeRegularReqVO reqVO) {
+        employeeService.regularEmployee(reqVO);
         return success(true);
     }
 

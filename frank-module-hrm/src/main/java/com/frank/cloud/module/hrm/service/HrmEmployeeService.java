@@ -1,9 +1,11 @@
 package com.frank.cloud.module.hrm.service;
 
+import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 
@@ -117,4 +119,19 @@ public interface HrmEmployeeService {
      * @param reqVO 员工再入职请求
      */
     void rehireEmployee(@Valid HrmEmployeeRehireReqVO reqVO);
+
+    /**
+     * 办理员工转正
+     *
+     * @param reqVO 员工转正请求
+     */
+    void regularEmployee(@Valid HrmEmployeeRegularReqVO reqVO);
+
+    /**
+     * 应用一条员工异动记录
+     *
+     * @param changeRecord 异动记录
+     * @return 应用员工异动记录是否成功
+     */
+    boolean applyEmployeeChange(HrmEmployeeChangeRecordDO changeRecord);
 }

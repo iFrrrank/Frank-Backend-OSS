@@ -40,4 +40,15 @@ public class HrmEmployeeChangeRecordServiceImpl implements HrmEmployeeChangeReco
         changeRecordMapper.insert(changeRecord);
         return changeRecord;
     }
+
+    /**
+     * 更新员工异动记录的实际生效时间
+     *
+     * @param id          异动记录 Id
+     * @param appliedTime 实际生效时间
+     */
+    @Override
+    public void updateEmployeeChangeRecordAppliedTime(Long id, LocalDateTime appliedTime) {
+        changeRecordMapper.updateById(new HrmEmployeeChangeRecordDO().setId(id).setAppliedTime(appliedTime));
+    }
 }

@@ -47,4 +47,15 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
                 .set(updateObj.getRegularTime() == null, HrmEmployeeDO::getRegularTime, null)
                 .set(HrmEmployeeDO::getLeaveTime, null));
     }
+
+    @SuppressWarnings("UnusedReturnValue")
+    default int updatePositionById(Long id, Long deptId, String postName, String postLevel, String workAddress, Long leaderEmployeeId) {
+        return update(new LambdaUpdateWrapper<HrmEmployeeDO>()
+                .eq(HrmEmployeeDO::getId, id)
+                .set(HrmEmployeeDO::getDeptId, deptId)
+                .set(HrmEmployeeDO::getPostName, postName)
+                .set(HrmEmployeeDO::getPostLevel, postLevel)
+                .set(HrmEmployeeDO::getWorkAddress, workAddress)
+                .set(HrmEmployeeDO::getLeaderEmployeeId, leaderEmployeeId));
+    }
 }
