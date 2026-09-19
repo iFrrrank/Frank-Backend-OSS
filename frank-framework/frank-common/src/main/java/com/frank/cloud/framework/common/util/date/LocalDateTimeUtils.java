@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
@@ -80,7 +81,7 @@ public class LocalDateTimeUtils {
     }
 
     public static LocalDateTime[] buildBetweenTime(int year1, int mouth1, int day1, int year2, int mouth2, int day2) {
-        return new LocalDateTime[] {buildTime(year1, mouth1, day1), buildTime(year2, mouth2, day2)};
+        return new LocalDateTime[]{buildTime(year1, mouth1, day1), buildTime(year2, mouth2, day2)};
     }
 
     /**
@@ -232,21 +233,21 @@ public class LocalDateTimeUtils {
         switch (intervalEnum) {
             case DAY:
                 while (startTime.isBefore(endTime)) {
-                    timeRanges.add(new LocalDateTime[] {startTime, startTime.plusDays(1).minusNanos(1)});
+                    timeRanges.add(new LocalDateTime[]{startTime, startTime.plusDays(1).minusNanos(1)});
                     startTime = startTime.plusDays(1);
                 }
                 break;
             case WEEK:
                 while (startTime.isBefore(endTime)) {
                     LocalDateTime endOfWeek = startTime.with(DayOfWeek.SUNDAY).plusDays(1).minusNanos(1);
-                    timeRanges.add(new LocalDateTime[] {startTime, endOfWeek});
+                    timeRanges.add(new LocalDateTime[]{startTime, endOfWeek});
                     startTime = endOfWeek.plusNanos(1);
                 }
                 break;
             case MONTH:
                 while (startTime.isBefore(endTime)) {
                     LocalDateTime endOfMonth = startTime.with(TemporalAdjusters.lastDayOfMonth()).plusDays(1).minusNanos(1);
-                    timeRanges.add(new LocalDateTime[] {startTime, endOfMonth});
+                    timeRanges.add(new LocalDateTime[]{startTime, endOfMonth});
                     startTime = endOfMonth.plusNanos(1);
                 }
                 break;
@@ -255,14 +256,14 @@ public class LocalDateTimeUtils {
                     int quarterOfYear = getQuarterOfYear(startTime);
                     LocalDateTime quarterEnd = quarterOfYear == 4 ? startTime.with(TemporalAdjusters.lastDayOfYear()).plusDays(1).minusNanos(1)
                             : startTime.withMonth(quarterOfYear * 3 + 1).withDayOfMonth(1).minusNanos(1);
-                    timeRanges.add(new LocalDateTime[] {startTime, quarterEnd});
+                    timeRanges.add(new LocalDateTime[]{startTime, quarterEnd});
                     startTime = quarterEnd.plusNanos(1);
                 }
                 break;
             case YEAR:
                 while (startTime.isBefore(endTime)) {
                     LocalDateTime endOfYear = startTime.with(TemporalAdjusters.lastDayOfYear()).plusDays(1).minusNanos(1);
-                    timeRanges.add(new LocalDateTime[] {startTime, endOfYear});
+                    timeRanges.add(new LocalDateTime[]{startTime, endOfYear});
                     startTime = endOfYear.plusNanos(1);
                 }
                 break;
@@ -317,5 +318,30 @@ public class LocalDateTimeUtils {
      */
     public static Long toEpochSecond(LocalDateTime sourceDateTime) {
         return TemporalAccessorUtil.toInstant(sourceDateTime).getEpochSecond();
+    }
+
+    /**
+     * 判断第一个时间是否早于或等于第二个时间
+     *
+     * @param firstTime  第一个时间
+     * @param secondTime 第二个时间
+     * @return 是否早于或等于
+     */
+    public static boolean isBeforeOrEqual(LocalDateTime firstTime, LocalDateTime secondTime) {
+        return firstTime.isBefore(secondTime) || firstTime.isEqual(secondTime);
+    }
+
+    /**
+     * 计算两个日期之间经过的完整年数
+     *
+     * @param beginDate 开始日期
+     * @param endDate   结束日期
+     * @return 完整年数；日期为空或开始日期晚于结束日期时，返回 0
+     */
+    public static int getYearsBetween(LocalDate beginDate, LocalDate endDate) {
+        if (beginDate == null || endDate == null || beginDate.isAfter(endDate)) {
+            return 0;
+        }
+        return Period.between(beginDate, endDate).getYears();
     }
 }

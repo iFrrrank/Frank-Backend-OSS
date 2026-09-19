@@ -1,9 +1,367 @@
 package com.frank.cloud.module.hrm.service.impl;
 
+import cn.hutool.core.util.IdcardUtil;
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.api.AdminUserApi;
+import com.frank.cloud.module.api.DeptApi;
+import com.frank.cloud.module.api.NotifyMessageSendApi;
+import com.frank.cloud.module.api.dto.NotifySendSingleToUserReqDTO;
+import com.frank.cloud.module.constants.MessageTemplateConstants;
+import com.frank.cloud.module.enums.HrmEmployeeIdTypeEnum;
+import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
+import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
+import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
+import com.frank.cloud.module.hrm.mapper.HrmEmployeeMapper;
+import com.frank.cloud.module.hrm.service.HrmEmployeeChangeRecordService;
+import com.frank.cloud.module.hrm.service.HrmEmployeeFieldConfigService;
+import com.frank.cloud.module.hrm.service.HrmEmployeeQuitInfoService;
+import com.frank.cloud.module.hrm.service.HrmEmployeeSalaryCardService;
 import com.frank.cloud.module.hrm.service.HrmEmployeeService;
+import com.frank.cloud.module.hrm.service.HrmInsuranceEmployeeInfoService;
+import com.frank.cloud.module.hrm.service.HrmInsuranceSchemeService;
+import com.frank.cloud.module.hrm.service.HrmRecruitCandidateService;
+import com.frank.cloud.module.hrm.service.HrmRecruitChannelService;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.ILogRecordService;
+import com.mzt.logapi.starter.annotation.LogRecord;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.validation.annotation.Validated;
+
+import javax.annotation.Resource;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.getYearsBetween;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.*;
 
 @Service
+@Validated
+@Slf4j
 public class HrmEmployeeServiceImpl implements HrmEmployeeService {
 
+    @Resource
+    private HrmEmployeeMapper employeeMapper;
+
+    @Resource
+    private AdminUserApi adminUserApi;
+
+    @Resource
+    private DeptApi deptApi;
+
+    @Resource
+    private NotifyMessageSendApi notifyMessageSendApi;
+
+    @Resource
+    private ILogRecordService logRecordService;
+
+    @Resource
+    @Lazy
+    private HrmRecruitChannelService recruitChannelService;
+
+    @Resource
+    private HrmEmployeeFieldConfigService employeeFieldConfigService;
+
+    @Resource
+    private HrmEmployeeChangeRecordService employeeChangeRecordService;
+
+    @Resource
+    private HrmEmployeeQuitInfoService employeeQuitInfoService;
+
+    @Resource
+    @Lazy
+    private HrmEmployeeSalaryCardService employeeSalaryCardService;
+
+    @Resource
+    @Lazy
+    private HrmInsuranceEmployeeInfoService insuranceEmployeeInfoService;
+
+    @Resource
+    @Lazy
+    private HrmInsuranceSchemeService insuranceSchemeService;
+
+    @Resource
+    @Lazy
+    private HrmRecruitCandidateService recruitCandidateService;
+
+    @Resource
+    private TransactionTemplate transactionTemplate;
+
+    /**
+     * 创建员工档案
+     *
+     * @param createReqVO 创建员工档案请求
+     * @return 员工档案 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_CREATE_SUB_TYPE, bizNo = "{{#employee.id}}", success = HRM_EMPLOYEE_CREATE_SUCCESS)
+    public Long createEmployee(HrmEmployeeSaveReqVO createReqVO) {
+        // 1. 校验员工档案及其关联数据
+        employeeFieldConfigService.validateEmployeeCreateFields(createReqVO, createReqVO.getEntryStatus());
+        validateEmployeeForCreateOrUpdate(null, createReqVO);
+
+        // 2. 插入员工档案
+        HrmEmployeeDO employee = buildEmployee(createReqVO);
+        employeeMapper.insert(employee);
+
+        // 3. 事务提交后发送员工端开通通知
+        sendEmployeeOpenedMessage(Collections.singletonList(employee));
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+        return employee.getId();
+    }
+
+    /**
+     * 校验员工档案是否存在
+     *
+     * @param id 员工档案 Id
+     * @return 员工档案
+     */
+    @Override
+    public HrmEmployeeDO validateEmployeeExists(Long id) {
+        HrmEmployeeDO employee = employeeMapper.selectById(id);
+        if (employee == null) {
+            throw exception(EMPLOYEE_NOT_EXISTS);
+        }
+        return employee;
+    }
+
+    /**
+     * 创建或更新员工时校验
+     *
+     * @param id    员工 Id
+     * @param reqVO 创建员工档案请求
+     * @return 员工档案
+     */
+    private HrmEmployeeDO validateEmployeeForCreateOrUpdate(Long id, HrmEmployeeSaveReqVO reqVO) {
+        // 1. 校验员工档案是否存在
+        HrmEmployeeDO employee = id != null ? validateEmployeeExists(id) : null;
+        // 2. 校验工号、后台用户和手机号的唯一性
+        validateEmployeeUnique(id, reqVO);
+        // 3. 校验关联的后台用户和部门
+        if (reqVO.getUserId() != null) {
+            adminUserApi.validateUser(reqVO.getUserId());
+        }
+        // 4. 校验部门和直属上级
+        validateDeptAndLeader(id, reqVO.getDeptId(), reqVO.getLeaderEmployeeId());
+        // 5. 校验招聘渠道和候选人
+        if (reqVO.getChannelId() != null) {
+            recruitChannelService.validateRecruitChannelExists(reqVO.getChannelId());
+        }
+        if (reqVO.getCandidateId() != null) {
+            recruitCandidateService.validateRecruitCandidateExists(reqVO.getCandidateId());
+        }
+        return employee;
+    }
+
+    /**
+     * 构建员工档案，并补充由业务规则计算的状态、日期和司龄
+     *
+     * @param reqVO 员工档案保存请求对象
+     * @return 构建后的员工档案对象
+     */
+    private HrmEmployeeDO buildEmployee(HrmEmployeeSaveReqVO reqVO) {
+        HrmEmployeeDO employee = BeanUtils.toBean(reqVO, HrmEmployeeDO.class);
+        normalizeEmployeePersonalInfo(employee);
+        LocalDate today = LocalDate.now();
+        // 正式员工根据入职日期和试用期计算员工状态、转正日期
+        if (HrmEmployeeTypeEnum.FORMAL.getType().equals(employee.getType())) {
+            int probation = employee.getProbation() != null ? employee.getProbation() : 0;
+            LocalDateTime regularTime = employee.getEntryTime().plusMonths(probation);
+            employee.setProbation(probation).setRegularTime(regularTime).setStatus(probation > 0 && regularTime.isAfter(LocalDateTime.now())
+                    ? HrmEmployeeStatusEnum.PROBATION.getStatus() : HrmEmployeeStatusEnum.REGULAR.getStatus());
+        } else {
+            employee.setProbation(0).setRegularTime(null);
+        }
+        // 根据司龄开始日期计算司龄
+        if (employee.getCompanyAgeStartTime() == null) {
+            employee.setCompanyAgeStartTime(employee.getEntryTime());
+        }
+        employee.setCompanyAge(getYearsBetween(employee.getCompanyAgeStartTime().toLocalDate(), today));
+        return employee;
+    }
+
+    /**
+     * 在员工档案事务提交后发送员工端开通通知，避免回滚的数据产生误通知
+     *
+     * @param employees 已创建员工列表
+     */
+    private void sendEmployeeOpenedMessage(List<HrmEmployeeDO> employees) {
+        executeAfterCommit(() -> employees.forEach(employee -> {
+            if (employee.getUserId() != null) {
+                sendEmployeeMessage(employee, MessageTemplateConstants.EMPLOYEE_OPENED);
+            }
+        }));
+    }
+
+    /**
+     * 校验部门和直属上级
+     *
+     * @param employeeId       员工 Id
+     * @param deptId           部门 Id
+     * @param leaderEmployeeId 直属上级 Id
+     */
+    private void validateDeptAndLeader(Long employeeId, Long deptId, Long leaderEmployeeId) {
+        // 1. 校验部门是否存在
+        if (deptId != null) {
+            deptApi.validateDeptList(Collections.singleton(deptId)).checkError();
+        }
+        // 2. 校验直属上级链路不存在自引用或环路
+        if (leaderEmployeeId == null) {
+            return;
+        }
+        Set<Long> visitedEmployeeIds = new HashSet<>();
+        Long currentLeaderEmployeeId = leaderEmployeeId;
+        while (currentLeaderEmployeeId != null) {
+            if (currentLeaderEmployeeId.equals(employeeId)
+                    || !visitedEmployeeIds.add(currentLeaderEmployeeId)) {
+                throw exception(EMPLOYEE_LEADER_INVALID);
+            }
+            currentLeaderEmployeeId = validateEmployeeExists(currentLeaderEmployeeId).getLeaderEmployeeId();
+        }
+    }
+
+    /**
+     * 校验工号、后台用户和手机号的唯一性
+     *
+     * @param id    员工档案 Id
+     * @param reqVO 创建员工档案请求
+     */
+    private void validateEmployeeUnique(Long id, HrmEmployeeSaveReqVO reqVO) {
+        // 1. 校验工号唯一
+        validateJobNumberUnique(id, reqVO.getJobNumber());
+        // 2. 校验后台用户唯一
+        validateUserUnique(id, reqVO.getUserId());
+        // 3. 校验手机号唯一
+        validateMobileUnique(id, reqVO.getMobile());
+    }
+
+    /**
+     * 校验工号是否唯一
+     *
+     * @param id        员工档案 Id
+     * @param jobNumber 工号
+     */
+    private void validateJobNumberUnique(Long id, String jobNumber) {
+        if (StrUtil.isBlank(jobNumber)) {
+            return;
+        }
+        HrmEmployeeDO employee = employeeMapper.selectByJobNumber(jobNumber);
+        if (employee == null) {
+            return;
+        }
+        if (id == null || ObjUtil.notEqual(id, employee.getId())) {
+            throw exception(EMPLOYEE_JOB_NUMBER_DUPLICATE);
+        }
+    }
+
+    /**
+     * 校验后台用户是否唯一
+     *
+     * @param id     员工档案 Id
+     * @param userId 用户 Id
+     */
+    private void validateUserUnique(Long id, Long userId) {
+        if (userId == null) {
+            return;
+        }
+        HrmEmployeeDO employee = employeeMapper.selectByUserId(userId);
+        if (employee == null) {
+            return;
+        }
+        if (id == null || ObjUtil.notEqual(id, employee.getId())) {
+            throw exception(EMPLOYEE_USER_DUPLICATE);
+        }
+    }
+
+    /**
+     * 校验手机号是否唯一
+     *
+     * @param id     员工档案 Id
+     * @param mobile 手机号码
+     */
+    private void validateMobileUnique(Long id, String mobile) {
+        if (StrUtil.isBlank(mobile)) {
+            return;
+        }
+        HrmEmployeeDO employee = employeeMapper.selectByMobile(mobile);
+        if (employee == null) {
+            return;
+        }
+        if (id == null || ObjUtil.notEqual(id, employee.getId())) {
+            throw exception(EMPLOYEE_MOBILE_DUPLICATE);
+        }
+    }
+
+    /**
+     * 在当前事务提交后执行任务；无事务时立即执行
+     *
+     * @param task 待执行任务
+     */
+    private void executeAfterCommit(Runnable task) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            task.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                task.run();
+            }
+        });
+    }
+
+    /**
+     * 规范化员工个人信息，并根据身份证信息补充出生日期、计算年龄
+     */
+    private void normalizeEmployeePersonalInfo(HrmEmployeeDO employee) {
+        LocalDate today = LocalDate.now();
+        // 根据身份证补充出生日期
+        if (HrmEmployeeIdTypeEnum.ID_CARD.getType().equals(employee.getIdType()) && StrUtil.isNotBlank(employee.getIdNumber())) {
+            LocalDate birthdayDate = LocalDate.parse(IdcardUtil.getBirthByIdCard(employee.getIdNumber()), DateTimeFormatter.BASIC_ISO_DATE);
+            employee.setBirthday(birthdayDate.atStartOfDay());
+        }
+        // 根据出生日期计算年龄
+        if (employee.getBirthday() == null) {
+            employee.setAge(null);
+            return;
+        }
+        employee.setAge(getYearsBetween(employee.getBirthday().toLocalDate(), today));
+    }
+
+    /**
+     * 向员工绑定的后台账号发送站内信。消息失败不回滚员工业务。
+     *
+     * @param employee     员工
+     * @param templateCode 消息模板编码
+     * @return 是否发送成功
+     */
+    private boolean sendEmployeeMessage(HrmEmployeeDO employee, String templateCode) {
+        try {
+            notifyMessageSendApi.sendSingleMessageToAdmin(new NotifySendSingleToUserReqDTO()
+                    .setUserId(employee.getUserId()).setTemplateCode(templateCode)
+                    .setTemplateParams(Collections.singletonMap("employeeName", employee.getName()))).checkError();
+            return true;
+        } catch (RuntimeException ex) {
+            log.warn("[sendEmployeeMessage][employeeId({}) userId({}) templateCode({}) 发送失败]", employee.getId(), employee.getUserId(), templateCode, ex);
+            return false;
+        }
+    }
 }
