@@ -28,6 +28,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeTransferReqVO;
 import com.frank.cloud.module.hrm.mapper.HrmEmployeeMapper;
 import com.frank.cloud.module.hrm.service.HrmEmployeeChangeRecordService;
 import com.frank.cloud.module.hrm.service.HrmEmployeeFieldConfigService;
@@ -542,6 +543,36 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
         // 4. 标记异动记录已实际生效
         employeeChangeRecordService.updateEmployeeChangeRecordAppliedTime(changeRecord.getId(), LocalDateTime.now());
         return true;
+    }
+
+    /**
+     * 办理员工调岗
+     *
+     * @param reqVO 员工调岗请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_TRANSFER_SUB_TYPE, bizNo = "{{#reqVO.employeeId}}", success = HRM_EMPLOYEE_TRANSFER_SUCCESS)
+    public void transferEmployee(HrmEmployeeTransferReqVO reqVO) {
+        // 1. 校验员工
+        HrmEmployeeDO employee = validateEmployeeExists(reqVO.getEmployeeId());
+        validatePositionChange(employee, HrmEmployeeChangeTypeEnum.TRANSFER, reqVO.getNewDeptId(), reqVO.getNewLeaderEmployeeId());
+
+        // 2. 创建调岗记录
+        HrmEmployeeChangeRecordDO changeRecord = createEmployeeChangeRecord(
+                BeanUtils.toBean(reqVO, HrmEmployeeChangeRecordCreateReqVO.class),
+                employee, HrmEmployeeChangeTypeEnum.TRANSFER.getType()
+        );
+
+        // 3. 立即应用已生效的调岗
+        if (beforeOrEqualNow(changeRecord.getEffectTime())) {
+            employeeMapper.updatePositionById(changeRecord.getEmployeeId(), changeRecord.getNewDeptId(),
+                    changeRecord.getNewPostName(), changeRecord.getNewPostLevel(),
+                    changeRecord.getNewWorkAddress(), changeRecord.getNewLeaderEmployeeId());
+        }
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
     }
 
     /**

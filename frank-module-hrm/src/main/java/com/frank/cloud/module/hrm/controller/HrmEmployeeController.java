@@ -20,6 +20,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeTransferReqVO;
 import com.frank.cloud.module.hrm.service.HrmEmployeeSalaryCardService;
 import com.frank.cloud.module.hrm.service.HrmEmployeeService;
 import com.frank.cloud.module.hrm.service.HrmInsuranceEmployeeInfoService;
@@ -231,6 +232,20 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> regularEmployee(@Valid @RequestBody HrmEmployeeRegularReqVO reqVO) {
         employeeService.regularEmployee(reqVO);
+        return success(true);
+    }
+
+    /**
+     * 办理员工调岗
+     *
+     * @param reqVO 员工调岗请求
+     * @return 员工调岗是否成功
+     */
+    @PostMapping("/transfer")
+    @Operation(summary = "办理员工调岗")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> transferEmployee(@Valid @RequestBody HrmEmployeeTransferReqVO reqVO) {
+        employeeService.transferEmployee(reqVO);
         return success(true);
     }
 

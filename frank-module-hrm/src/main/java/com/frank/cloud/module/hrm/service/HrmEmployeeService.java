@@ -8,6 +8,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeTransferReqVO;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
@@ -134,4 +135,11 @@ public interface HrmEmployeeService {
      * @return 应用员工异动记录是否成功
      */
     boolean applyEmployeeChange(HrmEmployeeChangeRecordDO changeRecord);
+
+    /**
+     * 办理员工调岗
+     *
+     * @param reqVO 员工调岗请求
+     */
+    void transferEmployee(@Valid HrmEmployeeTransferReqVO reqVO);
 }
