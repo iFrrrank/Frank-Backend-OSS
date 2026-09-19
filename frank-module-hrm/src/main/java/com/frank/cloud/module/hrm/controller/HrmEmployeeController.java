@@ -190,6 +190,12 @@ public class HrmEmployeeController {
         return success(buildEmployeeRespVO(employeeService.getEmployee(id)));
     }
 
+    /**
+     * 构建员工档案
+     *
+     * @param employee 员工
+     * @return 员工档案
+     */
     private HrmEmployeeRespVO buildEmployeeRespVO(HrmEmployeeDO employee) {
         if (employee == null) {
             return null;
@@ -197,6 +203,12 @@ public class HrmEmployeeController {
         return getFirst(buildEmployeeRespVOList(Collections.singletonList(employee)));
     }
 
+    /**
+     * 构建员工档案列表
+     *
+     * @param list 员工列表
+     * @return 员工档案列表
+     */
     private List<HrmEmployeeRespVO> buildEmployeeRespVOList(List<HrmEmployeeDO> list) {
         if (CollUtil.isEmpty(list)) {
             return Collections.emptyList();
