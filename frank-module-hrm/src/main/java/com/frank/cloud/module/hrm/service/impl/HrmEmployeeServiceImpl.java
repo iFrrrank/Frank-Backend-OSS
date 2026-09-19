@@ -1,8 +1,10 @@
 package com.frank.cloud.module.hrm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdcardUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 import com.frank.cloud.module.api.AdminUserApi;
@@ -298,6 +300,26 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 批量删除员工档案
+     *
+     * @param ids 员工档案 Ids
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteEmployeeList(List<Long> ids) {
+        // 1. 查询员工
+        List<HrmEmployeeDO> employees = employeeMapper.selectByIds(ids);
+        if (CollUtil.isEmpty(employees)) {
+            return;
+        }
+
+        // 2. 删除员工
+        for (HrmEmployeeDO employee : employees) {
+            getSelf().deleteEmployee(employee.getId());
+        }
+    }
+
+    /**
      * 创建或更新员工时校验
      *
      * @param id    员工 Id
@@ -562,5 +584,14 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
                 .setEntryStatus(employee.getEntryStatus()).setType(employee.getType())
                 .setStatus(employee.getStatus()).setProbation(employee.getProbation())
                 .setRegularTime(employee.getRegularTime()).setLeaveTime(employee.getLeaveTime());
+    }
+
+    /**
+     * 获取自身的代理对象，解决 AOP 生效问题
+     *
+     * @return 自己
+     */
+    private HrmEmployeeServiceImpl getSelf() {
+        return SpringUtil.getBean(getClass());
     }
 }

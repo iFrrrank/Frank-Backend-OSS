@@ -6,6 +6,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 public interface HrmEmployeeService {
@@ -62,4 +63,11 @@ public interface HrmEmployeeService {
      * @param id 员工档案 Id
      */
     void deleteEmployee(Long id);
+
+    /**
+     * 批量删除员工档案
+     *
+     * @param ids 员工档案 Ids
+     */
+    void deleteEmployeeList(@NotEmpty List<Long> ids);
 }

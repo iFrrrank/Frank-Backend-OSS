@@ -122,4 +122,19 @@ public class HrmEmployeeController {
         employeeService.deleteEmployee(id);
         return success(true);
     }
+
+    /**
+     * 批量删除员工档案
+     *
+     * @param ids 员工档案 Ids
+     * @return 批量删除员工档案是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除员工档案")
+    @Parameter(name = "ids", description = "员工档案 Ids", required = true, example = "1024, 1025")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:delete')")
+    public CommonResult<Boolean> deleteEmployeeList(@RequestParam("ids") @NotEmpty List<Long> ids) {
+        employeeService.deleteEmployeeList(ids);
+        return success(true);
+    }
 }
