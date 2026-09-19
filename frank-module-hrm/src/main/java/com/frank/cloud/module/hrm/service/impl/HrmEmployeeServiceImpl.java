@@ -206,6 +206,16 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 获取已经建立员工档案的后台用户 Ids
+     *
+     * @return 已经建立员工档案的后台用户 Ids
+     */
+    @Override
+    public List<Long> getBoundUserIdList() {
+        return convertList(employeeMapper.selectListWithUserId(), HrmEmployeeDO::getUserId);
+    }
+
+    /**
      * 创建或更新员工时校验
      *
      * @param id    员工 Id

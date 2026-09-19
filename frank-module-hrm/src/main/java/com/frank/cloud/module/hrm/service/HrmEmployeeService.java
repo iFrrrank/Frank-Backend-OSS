@@ -32,4 +32,11 @@ public interface HrmEmployeeService {
      * @return 员工档案 Ids
      */
     List<Long> createEmployeeList(@Valid List<HrmEmployeeCreateFromUserReqVO> createReqVOList);
+
+    /**
+     * 获取已经建立员工档案的后台用户 Ids
+     *
+     * @return 已经建立员工档案的后台用户 Ids
+     */
+    List<Long> getBoundUserIdList();
 }

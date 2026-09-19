@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -58,5 +59,17 @@ public class HrmEmployeeController {
             @Size(max = 100, message = "单次最多创建 100 名员工")
             List<@Valid HrmEmployeeCreateFromUserReqVO> createReqVOList) {
         return success(employeeService.createEmployeeList(createReqVOList));
+    }
+
+    /**
+     * 获取已经建立员工档案的后台用户 Ids
+     *
+     * @return 已经建立员工档案的后台用户 Ids
+     */
+    @GetMapping("/bound-user-id-list")
+    @Operation(summary = "获取已经建立员工档案的后台用户 Ids")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:create')")
+    public CommonResult<List<Long>> getBoundUserIdList() {
+        return success(employeeService.getBoundUserIdList());
     }
 }

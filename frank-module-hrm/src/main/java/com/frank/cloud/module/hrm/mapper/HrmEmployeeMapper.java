@@ -5,6 +5,8 @@ import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 @Mapper
 public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
 
@@ -24,5 +26,11 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
         return selectLastOne(new LambdaQueryWrapperX<HrmEmployeeDO>()
                 .eq(HrmEmployeeDO::getMobile, mobile)
                 .orderByAsc(HrmEmployeeDO::getId));
+    }
+
+    default List<HrmEmployeeDO> selectListWithUserId() {
+        return selectList(new LambdaQueryWrapperX<HrmEmployeeDO>()
+                .select(HrmEmployeeDO::getUserId)
+                .isNotNull(HrmEmployeeDO::getUserId));
     }
 }
