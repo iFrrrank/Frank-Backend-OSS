@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.getDayBeginTime;
 
@@ -50,5 +51,16 @@ public class HrmEmployeeChangeRecordServiceImpl implements HrmEmployeeChangeReco
     @Override
     public void updateEmployeeChangeRecordAppliedTime(Long id, LocalDateTime appliedTime) {
         changeRecordMapper.updateById(new HrmEmployeeChangeRecordDO().setId(id).setAppliedTime(appliedTime));
+    }
+
+    /**
+     * 获取员工异动记录列表
+     *
+     * @param employeeId 员工 Id
+     * @return 员工异动记录列表
+     */
+    @Override
+    public List<HrmEmployeeChangeRecordDO> getEmployeeChangeRecordListByEmployeeId(Long employeeId) {
+        return changeRecordMapper.selectListByEmployeeId(employeeId);
     }
 }

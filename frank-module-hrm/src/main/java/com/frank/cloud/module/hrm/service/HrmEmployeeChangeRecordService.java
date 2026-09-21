@@ -5,6 +5,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
 
 import javax.validation.Valid;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public interface HrmEmployeeChangeRecordService {
 
@@ -23,4 +24,12 @@ public interface HrmEmployeeChangeRecordService {
      * @param appliedTime 实际生效时间
      */
     void updateEmployeeChangeRecordAppliedTime(Long id, LocalDateTime appliedTime);
+
+    /**
+     * 获取员工异动记录列表
+     *
+     * @param employeeId 员工 Id
+     * @return 员工异动记录列表
+     */
+    List<HrmEmployeeChangeRecordDO> getEmployeeChangeRecordListByEmployeeId(Long employeeId);
 }
