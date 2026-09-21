@@ -2,6 +2,7 @@ package com.frank.cloud.module.hrm.service;
 
 import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCancelQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
@@ -174,4 +175,11 @@ public interface HrmEmployeeService {
      * @param reqVO 员工离职请求
      */
     void quitEmployee(@Valid HrmEmployeeQuitReqVO reqVO);
+
+    /**
+     * 取消员工离职
+     *
+     * @param reqVO 员工离职请求
+     */
+    void cancelEmployeeQuit(@Valid HrmEmployeeCancelQuitReqVO reqVO);
 }

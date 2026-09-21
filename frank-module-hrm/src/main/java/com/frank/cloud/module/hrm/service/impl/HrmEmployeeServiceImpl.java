@@ -22,6 +22,7 @@ import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCancelQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
@@ -710,6 +711,33 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
         }
         employeeMapper.updateById(new HrmEmployeeDO().setId(reqVO.getEmployeeId())
                 .setEntryStatus(entryStatus).setLeaveTime(reqVO.getPlanQuitTime()).setCompanyAge(companyAge));
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+    }
+
+    /**
+     * 取消员工离职
+     *
+     * @param reqVO 员工离职请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_CANCEL_QUIT_SUB_TYPE, bizNo = "{{#reqVO.employeeId}}", success = HRM_EMPLOYEE_CANCEL_QUIT_SUCCESS)
+    public void cancelEmployeeQuit(HrmEmployeeCancelQuitReqVO reqVO) {
+        // 1. 校验员工和离职信息
+        HrmEmployeeDO employee = validateEmployeeExists(reqVO.getEmployeeId());
+        if (ObjUtil.notEqual(HrmEmployeeEntryStatusEnum.PENDING_LEAVE.getStatus(), employee.getEntryStatus())) {
+            throw exception(EMPLOYEE_QUIT_CANCEL_STATUS_INVALID);
+        }
+        employeeQuitInfoService.validateQuitInfoByEmployeeId(reqVO.getEmployeeId());
+
+        // 2. 删除离职信息
+        employeeQuitInfoService.deleteEmployeeQuitInfo(reqVO.getEmployeeId());
+
+        // 3. 恢复员工在职状态
+        employeeMapper.updateById(new HrmEmployeeDO().setId(reqVO.getEmployeeId()).setEntryStatus(HrmEmployeeEntryStatusEnum.ACTIVE.getStatus()));
+        employeeMapper.updateLeaveTimeById(reqVO.getEmployeeId(), null);
 
         // 4. 记录操作日志上下文
         LogRecordContext.putVariable("employee", employee);

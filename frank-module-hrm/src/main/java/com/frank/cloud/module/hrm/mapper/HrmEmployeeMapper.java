@@ -6,6 +6,7 @@ import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
@@ -57,5 +58,12 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
                 .set(HrmEmployeeDO::getPostLevel, postLevel)
                 .set(HrmEmployeeDO::getWorkAddress, workAddress)
                 .set(HrmEmployeeDO::getLeaderEmployeeId, leaderEmployeeId));
+    }
+
+    @SuppressWarnings("UnusedReturnValue")
+    default int updateLeaveTimeById(Long id, LocalDateTime leaveTime) {
+        return update(new LambdaUpdateWrapper<HrmEmployeeDO>()
+                .eq(HrmEmployeeDO::getId, id)
+                .set(HrmEmployeeDO::getLeaveTime, leaveTime));
     }
 }

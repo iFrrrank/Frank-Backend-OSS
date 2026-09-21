@@ -10,6 +10,9 @@ import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_QUIT_INFO_NOT_EXISTS;
+
 @Service
 @Validated
 public class HrmEmployeeQuitInfoServiceImpl implements HrmEmployeeQuitInfoService {
@@ -41,5 +44,31 @@ public class HrmEmployeeQuitInfoServiceImpl implements HrmEmployeeQuitInfoServic
         quitInfo.setId(dbQuitInfo == null ? null : dbQuitInfo.getId());
         quitInfoMapper.insertOrUpdate(quitInfo);
         return quitInfo.getId();
+    }
+
+    /**
+     * 校验员工离职信息是否存在
+     *
+     * @param employeeId 员工 Id
+     * @return 离职信息
+     */
+    @Override
+    public HrmEmployeeQuitInfoDO validateQuitInfoByEmployeeId(Long employeeId) {
+        HrmEmployeeQuitInfoDO quitInfo = getQuitInfoByEmployeeId(employeeId);
+        if (quitInfo == null) {
+            throw exception(EMPLOYEE_QUIT_INFO_NOT_EXISTS);
+        }
+        return quitInfo;
+    }
+
+    /**
+     * 获取员工离职信息
+     *
+     * @param employeeId 员工 Id
+     * @return 离职信息
+     */
+    @Override
+    public HrmEmployeeQuitInfoDO getQuitInfoByEmployeeId(Long employeeId) {
+        return quitInfoMapper.selectByEmployeeId(employeeId);
     }
 }
