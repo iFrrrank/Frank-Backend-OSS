@@ -1,10 +1,64 @@
 package com.frank.cloud.module.hrm.controller;
 
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.hrm.entity.HrmEmployeeFileDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeFileRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeFileSaveReqVO;
+import com.frank.cloud.module.hrm.service.HrmEmployeeFileService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.util.List;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+
+@Tag(name = "管理后台 - HRM 员工材料附件")
 @RestController
-@RequestMapping("/module.hrm/hrm-employee-file")
+@RequestMapping("/hrm/employee/file")
+@Validated
 public class HrmEmployeeFileController {
 
+    @Resource
+    private HrmEmployeeFileService employeeFileService;
+
+    /**
+     * 获取员工材料附件列表
+     *
+     * @param employeeId 员工 Id
+     * @return 员工材料附件列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取员工材料附件列表")
+    @Parameter(name = "employeeId", description = "员工 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
+    public CommonResult<List<HrmEmployeeFileRespVO>> getEmployeeFileList(@RequestParam("employeeId") Long employeeId) {
+        List<HrmEmployeeFileDO> employeeFiles = employeeFileService.getEmployeeFileList(employeeId);
+        return success(BeanUtils.toBean(employeeFiles, HrmEmployeeFileRespVO.class));
+    }
+
+    /**
+     * 保存员工材料附件
+     *
+     * @param reqVO 保存员工材料附件请求
+     * @return 保存是否成功
+     */
+    @PutMapping("/save")
+    @Operation(summary = "保存员工材料附件")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> saveEmployeeFiles(@Valid @RequestBody HrmEmployeeFileSaveReqVO reqVO) {
+        employeeFileService.saveEmployeeFiles(reqVO);
+        return success(true);
+    }
 }
