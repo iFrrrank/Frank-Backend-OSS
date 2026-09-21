@@ -1,7 +1,7 @@
 package com.frank.cloud.module.crm.entity.vo;
 
-import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
-import com.alibaba.excel.annotation.ExcelProperty;
+import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
+import cn.idev.excel.annotation.ExcelProperty;
 import com.frank.cloud.framework.excel.core.annotations.DictFormat;
 import com.frank.cloud.framework.excel.core.convert.DictConvert;
 import com.frank.cloud.module.constants.DictTypeConstants;
@@ -11,9 +11,7 @@ import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
-import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_INDUSTRY;
-import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_LEVEL;
-import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_SOURCE;
+import static com.frank.cloud.module.constants.DictTypeConstants.*;
 
 @Schema(description = "管理后台 - CRM 客户 Response VO")
 @Data

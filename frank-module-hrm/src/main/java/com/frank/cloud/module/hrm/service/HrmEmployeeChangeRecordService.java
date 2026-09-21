@@ -1,0 +1,26 @@
+package com.frank.cloud.module.hrm.service;
+
+import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
+
+import javax.validation.Valid;
+import java.time.LocalDateTime;
+
+public interface HrmEmployeeChangeRecordService {
+
+    /**
+     * 创建员工异动记录
+     *
+     * @param createReqVO 创建异动记录请求
+     * @return 异动记录
+     */
+    HrmEmployeeChangeRecordDO createEmployeeChangeRecord(@Valid HrmEmployeeChangeRecordCreateReqVO createReqVO);
+
+    /**
+     * 更新员工异动记录的实际生效时间
+     *
+     * @param id          异动记录 Id
+     * @param appliedTime 实际生效时间
+     */
+    void updateEmployeeChangeRecordAppliedTime(Long id, LocalDateTime appliedTime);
+}
