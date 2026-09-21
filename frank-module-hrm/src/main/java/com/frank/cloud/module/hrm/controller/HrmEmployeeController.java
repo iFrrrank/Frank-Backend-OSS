@@ -341,6 +341,20 @@ public class HrmEmployeeController {
     }
 
     /**
+     * 获取员工列表
+     *
+     * @param ids 员工 Ids
+     * @return 员工列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取员工列表", description = "用于表单回显已选员工")
+    @Parameter(name = "ids", description = "员工 Ids", required = true, example = "[1024]")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
+    public CommonResult<List<HrmEmployeeRespVO>> getEmployeeList(@RequestParam("ids") @NotEmpty List<Long> ids) {
+        return success(buildEmployeeRespVOList(employeeService.getEmployeeListByIds(ids)));
+    }
+
+    /**
      * 构建员工档案
      *
      * @param employee 员工
