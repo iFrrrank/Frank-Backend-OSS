@@ -8,6 +8,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
@@ -166,4 +167,11 @@ public interface HrmEmployeeService {
      * @param reqVO 员工转全职请求
      */
     void convertEmployeeToFullTime(@Valid HrmEmployeeConvertToFullTimeReqVO reqVO);
+
+    /**
+     * 办理员工离职
+     *
+     * @param reqVO 员工离职请求
+     */
+    void quitEmployee(@Valid HrmEmployeeQuitReqVO reqVO);
 }

@@ -19,6 +19,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRespVO;
@@ -291,6 +292,20 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> convertEmployeeToFullTime(@Valid @RequestBody HrmEmployeeConvertToFullTimeReqVO reqVO) {
         employeeService.convertEmployeeToFullTime(reqVO);
+        return success(true);
+    }
+
+    /**
+     * 办理员工离职
+     *
+     * @param reqVO 员工离职请求
+     * @return 员工离职是否成功
+     */
+    @PostMapping("/quit")
+    @Operation(summary = "办理员工离职")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> quitEmployee(@Valid @RequestBody HrmEmployeeQuitReqVO reqVO) {
+        employeeService.quitEmployee(reqVO);
         return success(true);
     }
 

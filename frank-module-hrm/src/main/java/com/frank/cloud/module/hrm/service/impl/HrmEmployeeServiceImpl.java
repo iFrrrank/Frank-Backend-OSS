@@ -17,6 +17,7 @@ import com.frank.cloud.module.constants.MessageTemplateConstants;
 import com.frank.cloud.module.enums.HrmEmployeeChangeTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeEntryStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeIdTypeEnum;
+import com.frank.cloud.module.enums.HrmEmployeeQuitTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
@@ -28,6 +29,8 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitInfoSaveReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
@@ -661,6 +664,52 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
         if (beforeOrEqualNow(savedChangeRecord.getEffectTime())) {
             applyEmployeeChange(savedChangeRecord);
         }
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+    }
+
+    /**
+     * 办理员工离职
+     *
+     * @param reqVO 员工离职请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_QUIT_SUB_TYPE, bizNo = "{{#reqVO.employeeId}}", success = HRM_EMPLOYEE_QUIT_SUCCESS)
+    public void quitEmployee(HrmEmployeeQuitReqVO reqVO) {
+        // 1. 校验员工状态和离职信息
+        HrmEmployeeDO employee = validateEmployeeExists(reqVO.getEmployeeId());
+        if (ObjectUtils.notEqualsAny(employee.getEntryStatus(), HrmEmployeeEntryStatusEnum.ACTIVE.getStatus(),
+                HrmEmployeeEntryStatusEnum.PENDING_LEAVE.getStatus(), HrmEmployeeEntryStatusEnum.LEFT.getStatus())) {
+            throw exception(EMPLOYEE_QUIT_STATUS_INVALID);
+        }
+        boolean alreadyLeft = HrmEmployeeEntryStatusEnum.LEFT.getStatus().equals(employee.getEntryStatus());
+        if (alreadyLeft && afterNow(reqVO.getPlanQuitTime())) {
+            throw exception(EMPLOYEE_QUIT_TIME_INVALID);
+        }
+
+        // 2. 保存离职信息
+        if (HrmEmployeeQuitTypeEnum.RETIREMENT.getType().equals(reqVO.getType())) {
+            reqVO.setReason(null);
+        }
+        HrmEmployeeQuitInfoSaveReqVO quitInfo = BeanUtils.toBean(reqVO, HrmEmployeeQuitInfoSaveReqVO.class)
+                .setApplyQuitTime(getDayBeginTime(reqVO.getApplyQuitTime()))
+                .setSalarySettlementTime(getDayBeginTime(reqVO.getSalarySettlementTime()))
+                .setOldEmployeeStatus(employee.getStatus());
+        employeeQuitInfoService.saveEmployeeQuitInfo(quitInfo);
+
+        // 3. 更新员工离职状态
+        boolean effectiveImmediately = beforeOrEqualNow(reqVO.getPlanQuitTime());
+        Integer entryStatus = alreadyLeft ? HrmEmployeeEntryStatusEnum.LEFT.getStatus() : HrmEmployeeEntryStatusEnum.PENDING_LEAVE.getStatus();
+        Integer companyAge = null;
+        if (alreadyLeft || effectiveImmediately) {
+            entryStatus = HrmEmployeeEntryStatusEnum.LEFT.getStatus();
+            companyAge = getYearsBetween(employee.getCompanyAgeStartTime() != null
+                    ? employee.getCompanyAgeStartTime().toLocalDate() : null, reqVO.getPlanQuitTime().toLocalDate());
+        }
+        employeeMapper.updateById(new HrmEmployeeDO().setId(reqVO.getEmployeeId())
+                .setEntryStatus(entryStatus).setLeaveTime(reqVO.getPlanQuitTime()).setCompanyAge(companyAge));
 
         // 4. 记录操作日志上下文
         LogRecordContext.putVariable("employee", employee);

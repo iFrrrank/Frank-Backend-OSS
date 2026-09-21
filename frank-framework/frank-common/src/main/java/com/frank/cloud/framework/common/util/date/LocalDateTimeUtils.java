@@ -332,6 +332,28 @@ public class LocalDateTimeUtils {
     }
 
     /**
+     * 判断第一个日期是否早于或等于第二个日期
+     *
+     * @param firstDate  第一个日期
+     * @param secondDate 第二个日期
+     * @return 是否早于或等于
+     */
+    public static boolean isBeforeOrEqual(LocalDate firstDate, LocalDate secondDate) {
+        return firstDate.isBefore(secondDate) || firstDate.isEqual(secondDate);
+    }
+
+    /**
+     * 判断第一个日期是否晚于或等于第二个日期
+     *
+     * @param firstDate  第一个日期
+     * @param secondDate 第二个日期
+     * @return 是否晚于或等于
+     */
+    public static boolean isAfterOrEqual(LocalDate firstDate, LocalDate secondDate) {
+        return firstDate.isAfter(secondDate) || firstDate.isEqual(secondDate);
+    }
+
+    /**
      * 计算两个日期之间经过的完整年数
      *
      * @param beginDate 开始日期
