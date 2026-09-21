@@ -14,6 +14,9 @@ import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.enums.HrmEmployeeEntryStatusEnum;
+import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
+import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeSalaryCardDO;
 import com.frank.cloud.module.hrm.entity.HrmInsuranceEmployeeInfoDO;
@@ -23,6 +26,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportExcelVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeListReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
@@ -58,6 +62,7 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Size;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -388,6 +393,45 @@ public class HrmEmployeeController {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<HrmEmployeeRespVO> list = buildEmployeeExportRespVOList(employeeService.getEmployeeList(BeanUtils.toBean(exportReqVO, HrmEmployeeListReqVO.class)));
         ExcelUtils.write(response, "员工档案.xlsx", "数据", HrmEmployeeRespVO.class, list);
+    }
+
+    /**
+     * 获取员工档案导入模板
+     *
+     * @param response HttpServletResponse
+     * @throws IOException IOException
+     */
+    @GetMapping("/get-import-template")
+    @Operation(summary = "获取员工档案导入模板")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:import')")
+    @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
+    public void importTemplate(HttpServletResponse response) throws IOException {
+        List<HrmEmployeeImportExcelVO> list = Collections.singletonList(
+                HrmEmployeeImportExcelVO.builder()
+                        .name("张三").jobNumber("HRM001").mobile("15601691300")
+                        .country("中国").nation("汉族").idType(5).idNumber("OTHER-19900101")
+                        .sex(1).email("hrm@example.com").nativePlace("浙江杭州")
+                        .birthday(LocalDateTime.of(1990, 1, 1, 0, 0))
+                        .address("杭州市西湖区").highestEducation(8)
+                        .deptId(1L).leaderJobNumber("HRM000")
+                        .postName("Java 工程师").postLevel("P6")
+                        .entryStatus(HrmEmployeeEntryStatusEnum.ACTIVE.getStatus())
+                        .status(HrmEmployeeStatusEnum.REGULAR.getStatus())
+                        .type(HrmEmployeeTypeEnum.FORMAL.getType()).probation(3)
+                        .entryTime(LocalDateTime.of(2026, 7, 9, 9, 0))
+                        .regularTime(LocalDateTime.of(2026, 10, 9, 9, 0))
+                        .workCity("杭州").workAddress("西湖区").workDetailAddress("文三路")
+                        .companyAgeStartTime(LocalDateTime.of(2026, 7, 9, 9, 0))
+                        .userMobile("15601691301")
+                        .bankCardNumber("622202600001").bankAreaId(330100).bankName("招商银行")
+                        .bankBranchName("杭州高新支行").firstSocialSecurity(false)
+                        .firstAccumulationFund(false).socialSecurityNumber("SB20260001")
+                        .accumulationFundNumber("GJJ20260001")
+                        .socialSecurityStartMonth(LocalDateTime.of(2026, 7, 1, 0, 0))
+                        .schemeName("杭州标准参保方案")
+                        .remark("示例员工").build()
+        );
+        ExcelUtils.write(response, "员工档案导入模板.xlsx", "员工列表", HrmEmployeeImportExcelVO.class, list);
     }
 
     /**

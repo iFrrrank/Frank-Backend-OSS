@@ -35,4 +35,11 @@ public interface HrmRecruitChannelService {
      * @return 招聘渠道列表
      */
     List<HrmRecruitChannelDO> getRecruitChannelList(Collection<Long> ids);
+
+    /**
+     * 获取招聘渠道精简列表
+     *
+     * @return 招聘渠道精简列表
+     */
+    List<HrmRecruitChannelDO> getRecruitChannelSimpleList();
 }

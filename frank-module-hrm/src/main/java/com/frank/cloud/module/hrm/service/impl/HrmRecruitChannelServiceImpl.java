@@ -1,6 +1,7 @@
 package com.frank.cloud.module.hrm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.module.hrm.entity.HrmRecruitChannelDO;
 import com.frank.cloud.module.hrm.mapper.HrmRecruitChannelMapper;
 import com.frank.cloud.module.hrm.service.HrmRecruitChannelService;
@@ -50,5 +51,15 @@ public class HrmRecruitChannelServiceImpl implements HrmRecruitChannelService {
             return Collections.emptyList();
         }
         return recruitChannelMapper.selectByIds(ids);
+    }
+
+    /**
+     * 获取招聘渠道精简列表
+     *
+     * @return 招聘渠道精简列表
+     */
+    @Override
+    public List<HrmRecruitChannelDO> getRecruitChannelSimpleList() {
+        return recruitChannelMapper.selectListByStatus(CommonStatusEnum.ENABLE.getStatus());
     }
 }
