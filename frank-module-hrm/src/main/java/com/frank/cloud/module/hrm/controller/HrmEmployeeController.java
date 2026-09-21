@@ -57,8 +57,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.getYearsBetween;
 
 @Tag(name = "管理后台 - HRM 员工档案")
@@ -355,6 +354,19 @@ public class HrmEmployeeController {
     }
 
     /**
+     * 获取员工精简分页列表
+     *
+     * @param pageReqVO 员工精简分页请求
+     * @return 员工精简分页列表
+     */
+    @GetMapping("/simple-page")
+    @Operation(summary = "获取员工精简分页列表", description = "只返回员工选择器需要的非敏感字段")
+    public CommonResult<PageResult<HrmEmployeeRespVO>> getEmployeeSimplePage(@Validated HrmEmployeePageReqVO pageReqVO) {
+        PageResult<HrmEmployeeDO> pageResult = employeeService.getEmployeePage(pageReqVO);
+        return success(new PageResult<>(buildEmployeeSimpleRespVOList(pageResult.getList()), pageResult.getTotal()));
+    }
+
+    /**
      * 构建员工档案
      *
      * @param employee 员工
@@ -412,6 +424,34 @@ public class HrmEmployeeController {
             if (vo.getCompanyAgeStartTime() != null) {
                 vo.setCompanyAge(getYearsBetween(vo.getCompanyAgeStartTime().toLocalDate(), today));
             }
+        });
+    }
+
+    /**
+     * 构建员工精简分页列表
+     *
+     * @param list 员工列表
+     * @return 员工精简档案列表
+     */
+    private List<HrmEmployeeRespVO> buildEmployeeSimpleRespVOList(List<HrmEmployeeDO> list) {
+        if (CollUtil.isEmpty(list)) {
+            return Collections.emptyList();
+        }
+        // 1. 查询部门和直属上级信息
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(convertSet(list, HrmEmployeeDO::getDeptId));
+        Map<Long, HrmEmployeeDO> leaderEmployeeMap = employeeService.getEmployeeMap(convertSet(list, HrmEmployeeDO::getLeaderEmployeeId));
+
+        // 2. 拼接精简响应
+        return convertList(list, employee -> {
+            HrmEmployeeRespVO vo = new HrmEmployeeRespVO()
+                    .setId(employee.getId()).setName(employee.getName())
+                    .setJobNumber(employee.getJobNumber()).setMobile(employee.getMobile())
+                    .setDeptId(employee.getDeptId()).setLeaderEmployeeId(employee.getLeaderEmployeeId())
+                    .setPostName(employee.getPostName()).setPostLevel(employee.getPostLevel())
+                    .setEntryStatus(employee.getEntryStatus()).setStatus(employee.getStatus());
+            MapUtils.findAndThen(deptMap, employee.getDeptId(), dept -> vo.setDeptName(dept.getName()));
+            MapUtils.findAndThen(leaderEmployeeMap, employee.getLeaderEmployeeId(), leader -> vo.setLeaderEmployeeName(leader.getName()));
+            return vo;
         });
     }
 }
