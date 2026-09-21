@@ -27,6 +27,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDeptStatisticsRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportExcelVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeListReqVO;
@@ -477,6 +478,25 @@ public class HrmEmployeeController {
         return success(convertList(Arrays.asList(HrmEmployeeStatusTabEnum.values()),
                 status -> new HrmEmployeeStatusCountRespVO(status.getStatus(),
                         countMap.getOrDefault(status.getStatus(), 0L))));
+    }
+
+    /**
+     * 获取员工部门统计
+     *
+     * @return 员工部门统计列表
+     */
+    @GetMapping("/dept-statistics")
+    @Operation(summary = "获取员工部门统计")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
+    public CommonResult<List<HrmEmployeeDeptStatisticsRespVO>> getEmployeeDeptStatistics() {
+        Map<Long, Map<Integer, Long>> countMap = employeeService.getEmployeeCountMapByDeptAndType();
+        return success(convertList(countMap.entrySet(), entry -> {
+            Map<Integer, Long> typeCountMap = entry.getValue();
+            long activeCount = sum(typeCountMap.values(), Long::longValue);
+            return new HrmEmployeeDeptStatisticsRespVO(entry.getKey(), activeCount,
+                    typeCountMap.getOrDefault(HrmEmployeeTypeEnum.FORMAL.getType(), 0L),
+                    typeCountMap.getOrDefault(HrmEmployeeTypeEnum.INFORMAL.getType(), 0L));
+        }));
     }
 
     /**

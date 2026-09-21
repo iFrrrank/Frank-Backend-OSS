@@ -929,6 +929,30 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 获取各部门在职员工的聘用形式数量
+     *
+     * @return 部门 Id、聘用形式与数量的映射
+     */
+    @Override
+    public Map<Long, Map<Integer, Long>> getEmployeeCountMapByDeptAndType() {
+        // 1. 查询各部门在职员工的聘用形式数量
+        List<Map<String, Object>> countList = employeeMapper.selectCountListByDeptIdAndType(HrmEmployeeEntryStatusEnum.ACTIVE_STATUSES);
+
+        // 2. 转换为部门 Id、聘用形式与数量的映射
+        Map<Long, Map<Integer, Long>> countMap = new LinkedHashMap<>();
+        for (Map<String, Object> record : countList) {
+            Long deptId = MapUtil.getLong(record, "deptId");
+            Integer type = MapUtil.getInt(record, "type");
+            Long count = MapUtil.getLong(record, "count");
+            if (deptId == null || count == null) {
+                continue;
+            }
+            countMap.computeIfAbsent(deptId, key -> new LinkedHashMap<>()).put(type, count);
+        }
+        return countMap;
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id

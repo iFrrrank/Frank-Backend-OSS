@@ -228,4 +228,11 @@ public interface HrmEmployeeService {
      * @return 员工状态与数量的映射
      */
     Map<Integer, Long> getEmployeeStatusCount(HrmEmployeePageReqVO pageReqVO);
+
+    /**
+     * 获取各部门在职员工的聘用形式数量
+     *
+     * @return 部门 Id、聘用形式与数量的映射
+     */
+    Map<Long, Map<Integer, Long>> getEmployeeCountMapByDeptAndType();
 }

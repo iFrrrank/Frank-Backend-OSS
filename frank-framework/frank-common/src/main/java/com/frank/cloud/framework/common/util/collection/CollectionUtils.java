@@ -24,6 +24,7 @@ import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -48,6 +49,13 @@ public class CollectionUtils {
 
     public static <T> boolean anyMatch(Collection<T> from, Predicate<T> predicate) {
         return from.stream().anyMatch(predicate);
+    }
+
+    public static <T> long sum(Collection<T> from, ToLongFunction<T> valueFunc) {
+        if (CollUtil.isEmpty(from)) {
+            return 0L;
+        }
+        return from.stream().mapToLong(valueFunc).sum();
     }
 
     public static <T> List<T> filterList(Collection<T> from, Predicate<T> predicate) {
@@ -118,7 +126,7 @@ public class CollectionUtils {
     }
 
     public static <T, U, R> List<R> convertListByFlatMap(Collection<T> from, Function<? super T, ? extends U> mapper,
-            Function<U, ? extends Stream<? extends R>> func) {
+                                                         Function<U, ? extends Stream<? extends R>> func) {
         if (CollUtil.isEmpty(from)) {
             return new ArrayList<>();
         }
@@ -316,12 +324,12 @@ public class CollectionUtils {
     }
 
     public static <T, V extends Comparable<? super V>> V getSumValue(List<T> from, Function<T, V> valueFunc,
-            BinaryOperator<V> accumulator) {
+                                                                     BinaryOperator<V> accumulator) {
         return getSumValue(from, valueFunc, accumulator, null);
     }
 
     public static <T, V extends Comparable<? super V>> V getSumValue(Collection<T> from, Function<T, V> valueFunc,
-            BinaryOperator<V> accumulator, V defaultValue) {
+                                                                     BinaryOperator<V> accumulator, V defaultValue) {
         if (CollUtil.isEmpty(from)) {
             return defaultValue;
         }

@@ -24,6 +24,7 @@ import org.apache.ibatis.annotations.Mapper;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -114,6 +115,15 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
                 .selectAs(HrmEmployeeDO::getEntryStatus, "entryStatus")
                 .selectFunc("COUNT(DISTINCT %s)", arg -> arg.accept(HrmEmployeeDO::getId), "count")
                 .groupBy(HrmEmployeeDO::getStatus, HrmEmployeeDO::getEntryStatus));
+    }
+
+    default List<Map<String, Object>> selectCountListByDeptIdAndType(Collection<Integer> entryStatuses) {
+        return selectMaps(new MPJLambdaWrapperX<HrmEmployeeDO>()
+                .selectAs(HrmEmployeeDO::getDeptId, "deptId")
+                .selectAs(HrmEmployeeDO::getType, "type")
+                .selectCount(HrmEmployeeDO::getId, "count")
+                .in(HrmEmployeeDO::getEntryStatus, entryStatuses)
+                .groupBy(HrmEmployeeDO::getDeptId, HrmEmployeeDO::getType));
     }
 
     /**
