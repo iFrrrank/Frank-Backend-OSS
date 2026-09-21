@@ -29,6 +29,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeListReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
@@ -754,6 +755,17 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     @Override
     public PageResult<HrmEmployeeDO> getEmployeePage(HrmEmployeePageReqVO pageReqVO) {
         return employeeMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取员工档案列表
+     *
+     * @param listReqVO 获取员工档案请求
+     * @return 员工档案列表
+     */
+    @Override
+    public List<HrmEmployeeDO> getEmployeeList(HrmEmployeeListReqVO listReqVO) {
+        return employeeMapper.selectList(BeanUtils.toBean(listReqVO, HrmEmployeePageReqVO.class));
     }
 
     /**

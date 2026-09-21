@@ -1,10 +1,14 @@
 package com.frank.cloud.module.hrm.controller;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.apilog.core.annotation.ApiAccessLog;
+import com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageParam;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.excel.core.util.ExcelUtils;
 import com.frank.cloud.framework.ip.utils.AreaUtils;
 import com.frank.cloud.module.api.AdminUserApi;
 import com.frank.cloud.module.api.DeptApi;
@@ -19,6 +23,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeListReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
@@ -47,9 +52,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Size;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -367,6 +374,23 @@ public class HrmEmployeeController {
     }
 
     /**
+     * 导出员工档案
+     *
+     * @param exportReqVO 导出员工档案请求
+     * @param response    HttpServletResponse
+     * @throws IOException IOException
+     */
+    @GetMapping("/export-excel")
+    @Operation(summary = "导出员工档案")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:export')")
+    @ApiAccessLog(operateType = OperateTypeEnum.EXPORT)
+    public void exportEmployee(@Validated HrmEmployeePageReqVO exportReqVO, HttpServletResponse response) throws IOException {
+        exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
+        List<HrmEmployeeRespVO> list = buildEmployeeExportRespVOList(employeeService.getEmployeeList(BeanUtils.toBean(exportReqVO, HrmEmployeeListReqVO.class)));
+        ExcelUtils.write(response, "员工档案.xlsx", "数据", HrmEmployeeRespVO.class, list);
+    }
+
+    /**
      * 构建员工档案
      *
      * @param employee 员工
@@ -451,6 +475,40 @@ public class HrmEmployeeController {
                     .setEntryStatus(employee.getEntryStatus()).setStatus(employee.getStatus());
             MapUtils.findAndThen(deptMap, employee.getDeptId(), dept -> vo.setDeptName(dept.getName()));
             MapUtils.findAndThen(leaderEmployeeMap, employee.getLeaderEmployeeId(), leader -> vo.setLeaderEmployeeName(leader.getName()));
+            return vo;
+        });
+    }
+
+    /**
+     * 构建导出员工档案列表
+     *
+     * @param list 员工档案列表
+     * @return 导出员工档案列表
+     */
+    private List<HrmEmployeeRespVO> buildEmployeeExportRespVOList(List<HrmEmployeeDO> list) {
+        if (CollUtil.isEmpty(list)) {
+            return Collections.emptyList();
+        }
+        // 1. 查询导出展示信息，不加载工资卡和社保等敏感聚合
+        Map<Long, AdminUserRespDTO> userMap = adminUserApi.getUserMap(convertSet(list, HrmEmployeeDO::getUserId));
+        Map<Long, DeptRespDTO> deptMap = deptApi.getDeptMap(convertSet(list, HrmEmployeeDO::getDeptId));
+        Map<Long, HrmEmployeeDO> leaderEmployeeMap = employeeService.getEmployeeMap(convertSet(list, HrmEmployeeDO::getLeaderEmployeeId));
+        Map<Long, HrmRecruitChannelDO> channelMap = recruitChannelService.getRecruitChannelMap(convertSet(list, HrmEmployeeDO::getChannelId));
+
+        // 2. 拼接安全导出字段
+        return convertList(list, employee -> {
+            HrmEmployeeRespVO vo = new HrmEmployeeRespVO()
+                    .setId(employee.getId()).setName(employee.getName())
+                    .setJobNumber(employee.getJobNumber()).setMobile(employee.getMobile())
+                    .setPostName(employee.getPostName()).setPostLevel(employee.getPostLevel())
+                    .setEntryStatus(employee.getEntryStatus()).setStatus(employee.getStatus()).setType(employee.getType())
+                    .setEntryTime(employee.getEntryTime()).setRegularTime(employee.getRegularTime())
+                    .setLeaveTime(employee.getLeaveTime())
+                    .setWorkCity(employee.getWorkCity()).setWorkAddress(employee.getWorkAddress());
+            MapUtils.findAndThen(userMap, employee.getUserId(), user -> vo.setUserNickname(user.getNickname()));
+            MapUtils.findAndThen(deptMap, employee.getDeptId(), dept -> vo.setDeptName(dept.getName()));
+            MapUtils.findAndThen(leaderEmployeeMap, employee.getLeaderEmployeeId(), leader -> vo.setLeaderEmployeeName(leader.getName()));
+            MapUtils.findAndThen(channelMap, employee.getChannelId(), channel -> vo.setChannelName(channel.getName()));
             return vo;
         });
     }

@@ -8,6 +8,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeListReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
@@ -192,4 +193,12 @@ public interface HrmEmployeeService {
      * @return 员工档案分页列表
      */
     PageResult<HrmEmployeeDO> getEmployeePage(HrmEmployeePageReqVO pageReqVO);
+
+    /**
+     * 获取员工档案列表
+     *
+     * @param listReqVO 获取员工档案请求
+     * @return 员工档案列表
+     */
+    List<HrmEmployeeDO> getEmployeeList(HrmEmployeeListReqVO listReqVO);
 }

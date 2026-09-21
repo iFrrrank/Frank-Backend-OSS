@@ -93,6 +93,14 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
                 .set(HrmEmployeeDO::getLeaveTime, leaveTime));
     }
 
+    default List<HrmEmployeeDO> selectList(HrmEmployeePageReqVO reqVO) {
+        MPJLambdaWrapperX<HrmEmployeeDO> query = buildQueryWrapper(reqVO);
+        appendStatusCategory(query, reqVO);
+        appendSurveyType(query, reqVO);
+        appendTodoType(query, reqVO);
+        return selectList(query.orderByDesc(HrmEmployeeDO::getId));
+    }
+
     /**
      * 追加员工状态筛选条件。状态页签包含入职状态与员工状态的组合语义；
      * 未选择页签时，使用请求中的原始入职状态和员工状态条件。
