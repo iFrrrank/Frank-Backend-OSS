@@ -16,4 +16,8 @@ public interface HrmConfigMapper extends BaseMapperX<HrmConfigDO> {
                 .orderByAsc(HrmConfigDO::getSort)
                 .orderByAsc(HrmConfigDO::getId));
     }
+
+    default void deleteByType(Integer type) {
+        delete(new LambdaQueryWrapperX<HrmConfigDO>().eq(HrmConfigDO::getType, type));
+    }
 }
