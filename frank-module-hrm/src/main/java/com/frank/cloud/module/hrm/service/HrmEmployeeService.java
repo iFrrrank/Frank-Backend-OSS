@@ -4,6 +4,7 @@ import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
@@ -150,4 +151,11 @@ public interface HrmEmployeeService {
      * @param reqVO 员工晋升请求
      */
     void promoteEmployee(@Valid HrmEmployeePromoteReqVO reqVO);
+
+    /**
+     * 办理员工降级
+     *
+     * @param reqVO 员工降级请求
+     */
+    void demoteEmployee(@Valid HrmEmployeeDemoteReqVO reqVO);
 }

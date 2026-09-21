@@ -24,6 +24,7 @@ import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
@@ -595,6 +596,35 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
                 employee, HrmEmployeeChangeTypeEnum.PROMOTION.getType());
 
         // 3. 立即应用已生效的晋升
+        if (beforeOrEqualNow(changeRecord.getEffectTime())) {
+            employeeMapper.updatePositionById(changeRecord.getEmployeeId(), changeRecord.getNewDeptId(),
+                    changeRecord.getNewPostName(), changeRecord.getNewPostLevel(),
+                    changeRecord.getNewWorkAddress(), changeRecord.getNewLeaderEmployeeId());
+        }
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+    }
+
+    /**
+     * 办理员工降级
+     *
+     * @param reqVO 员工降级请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_DEMOTE_SUB_TYPE, bizNo = "{{#reqVO.employeeId}}", success = HRM_EMPLOYEE_DEMOTE_SUCCESS)
+    public void demoteEmployee(HrmEmployeeDemoteReqVO reqVO) {
+        // 1. 校验员工
+        HrmEmployeeDO employee = validateEmployeeExists(reqVO.getEmployeeId());
+        validatePositionChange(employee, HrmEmployeeChangeTypeEnum.DEMOTION, reqVO.getNewDeptId(), reqVO.getNewLeaderEmployeeId());
+
+        // 2. 创建降级记录
+        HrmEmployeeChangeRecordDO changeRecord = createEmployeeChangeRecord(
+                BeanUtils.toBean(reqVO, HrmEmployeeChangeRecordCreateReqVO.class),
+                employee, HrmEmployeeChangeTypeEnum.DEMOTION.getType());
+
+        // 3. 立即应用已生效的降级
         if (beforeOrEqualNow(changeRecord.getEffectTime())) {
             employeeMapper.updatePositionById(changeRecord.getEmployeeId(), changeRecord.getNewDeptId(),
                     changeRecord.getNewPostName(), changeRecord.getNewPostLevel(),

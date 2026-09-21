@@ -15,6 +15,7 @@ import com.frank.cloud.module.hrm.entity.HrmInsuranceEmployeeInfoDO;
 import com.frank.cloud.module.hrm.entity.HrmRecruitChannelDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
@@ -261,6 +262,20 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> promoteEmployee(@Valid @RequestBody HrmEmployeePromoteReqVO reqVO) {
         employeeService.promoteEmployee(reqVO);
+        return success(true);
+    }
+
+    /**
+     * 办理员工降级
+     *
+     * @param reqVO 员工降级请求
+     * @return 员工降级是否成功
+     */
+    @PostMapping("/demote")
+    @Operation(summary = "办理员工降级")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> demoteEmployee(@Valid @RequestBody HrmEmployeeDemoteReqVO reqVO) {
+        employeeService.demoteEmployee(reqVO);
         return success(true);
     }
 
