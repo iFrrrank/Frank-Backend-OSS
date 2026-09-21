@@ -3,6 +3,7 @@ package com.frank.cloud.module.hrm.service;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
@@ -158,4 +159,11 @@ public interface HrmEmployeeService {
      * @param reqVO 员工降级请求
      */
     void demoteEmployee(@Valid HrmEmployeeDemoteReqVO reqVO);
+
+    /**
+     * 办理员工转为全职
+     *
+     * @param reqVO 员工转全职请求
+     */
+    void convertEmployeeToFullTime(@Valid HrmEmployeeConvertToFullTimeReqVO reqVO);
 }

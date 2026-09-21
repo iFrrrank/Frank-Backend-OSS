@@ -23,6 +23,7 @@ import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
@@ -629,6 +630,36 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
             employeeMapper.updatePositionById(changeRecord.getEmployeeId(), changeRecord.getNewDeptId(),
                     changeRecord.getNewPostName(), changeRecord.getNewPostLevel(),
                     changeRecord.getNewWorkAddress(), changeRecord.getNewLeaderEmployeeId());
+        }
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+    }
+
+    /**
+     * 办理员工转为全职
+     *
+     * @param reqVO 员工转全职请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_FULL_TIME_SUB_TYPE, bizNo = "{{#reqVO.employeeId}}", success = HRM_EMPLOYEE_FULL_TIME_SUCCESS)
+    public void convertEmployeeToFullTime(HrmEmployeeConvertToFullTimeReqVO reqVO) {
+        // 1. 校验员工
+        HrmEmployeeDO employee = validateEmployeeExists(reqVO.getEmployeeId());
+        validateEmployeeInService(employee, HrmEmployeeChangeTypeEnum.FULL_TIME);
+        if (!HrmEmployeeStatusEnum.CONVERTIBLE_TO_FULL_TIME_STATUSES.contains(employee.getStatus())) {
+            throw exception(EMPLOYEE_CHANGE_STATUS_INVALID, HrmEmployeeChangeTypeEnum.FULL_TIME.getName());
+        }
+        HrmEmployeeChangeRecordCreateReqVO changeRecord = fillUnchangedPositionFields(BeanUtils.toBean(reqVO, HrmEmployeeChangeRecordCreateReqVO.class), employee);
+        validatePositionChange(employee, HrmEmployeeChangeTypeEnum.FULL_TIME, changeRecord.getNewDeptId(), changeRecord.getNewLeaderEmployeeId());
+
+        // 2. 创建转为全职记录
+        HrmEmployeeChangeRecordDO savedChangeRecord = createEmployeeChangeRecord(changeRecord, employee, HrmEmployeeChangeTypeEnum.FULL_TIME.getType());
+
+        // 3. 立即应用已生效的转为全职
+        if (beforeOrEqualNow(savedChangeRecord.getEffectTime())) {
+            applyEmployeeChange(savedChangeRecord);
         }
 
         // 4. 记录操作日志上下文

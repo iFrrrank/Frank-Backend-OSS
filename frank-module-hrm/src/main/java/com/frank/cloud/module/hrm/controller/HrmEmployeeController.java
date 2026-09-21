@@ -14,6 +14,7 @@ import com.frank.cloud.module.hrm.entity.HrmEmployeeSalaryCardDO;
 import com.frank.cloud.module.hrm.entity.HrmInsuranceEmployeeInfoDO;
 import com.frank.cloud.module.hrm.entity.HrmRecruitChannelDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
@@ -276,6 +277,20 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> demoteEmployee(@Valid @RequestBody HrmEmployeeDemoteReqVO reqVO) {
         employeeService.demoteEmployee(reqVO);
+        return success(true);
+    }
+
+    /**
+     * 办理员工转为全职
+     *
+     * @param reqVO 员工转全职请求
+     * @return 员工转为全职是否成功
+     */
+    @PostMapping("/convert-to-full-time")
+    @Operation(summary = "办理员工转为全职")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> convertEmployeeToFullTime(@Valid @RequestBody HrmEmployeeConvertToFullTimeReqVO reqVO) {
+        employeeService.convertEmployeeToFullTime(reqVO);
         return success(true);
     }
 
