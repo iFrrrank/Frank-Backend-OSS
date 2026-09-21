@@ -16,4 +16,11 @@ public interface HrmInsuranceEmployeeInfoMapper extends BaseMapperX<HrmInsurance
                 .in(HrmInsuranceEmployeeInfoDO::getEmployeeId, employeeIds)
                 .orderByDesc(HrmInsuranceEmployeeInfoDO::getId));
     }
+
+
+    default HrmInsuranceEmployeeInfoDO selectByEmployeeId(Long employeeId) {
+        return selectLastOne(new LambdaQueryWrapperX<HrmInsuranceEmployeeInfoDO>()
+                .eq(HrmInsuranceEmployeeInfoDO::getEmployeeId, employeeId)
+                .orderByAsc(HrmInsuranceEmployeeInfoDO::getId));
+    }
 }

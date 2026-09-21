@@ -27,6 +27,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportExcelVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeListReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
@@ -43,6 +44,7 @@ import com.frank.cloud.module.hrm.service.HrmInsuranceEmployeeInfoService;
 import com.frank.cloud.module.hrm.service.HrmRecruitChannelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -54,6 +56,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
@@ -432,6 +435,29 @@ public class HrmEmployeeController {
                         .remark("示例员工").build()
         );
         ExcelUtils.write(response, "员工档案导入模板.xlsx", "员工列表", HrmEmployeeImportExcelVO.class, list);
+    }
+
+    /**
+     * 导入员工档案
+     *
+     * @param file              员工档案（Excel 文件）
+     * @param duplicateStrategy 重复员工处理策略
+     * @return 员工档案导入响应
+     * @throws Exception 导入员工档案异常
+     */
+    @PostMapping("/import")
+    @Operation(summary = "导入员工档案")
+    @Parameters({
+            @Parameter(name = "file", description = "Excel 文件", required = true),
+            @Parameter(name = "duplicateStrategy", description = "重复员工处理策略：1 跳过，2 覆盖，3 判失败", example = "3")
+    })
+    @PreAuthorize("@ss.hasPermission('hrm:employee:import')")
+    @ApiAccessLog(operateType = OperateTypeEnum.IMPORT)
+    public CommonResult<HrmEmployeeImportRespVO> importExcel(@RequestParam("file") MultipartFile file,
+                                                             @RequestParam(value = "duplicateStrategy", required = false, defaultValue = "3") Integer duplicateStrategy)
+            throws Exception {
+        List<HrmEmployeeImportExcelVO> list = ExcelUtils.read(file, HrmEmployeeImportExcelVO.class);
+        return success(employeeService.importEmployeeList(list, duplicateStrategy));
     }
 
     /**

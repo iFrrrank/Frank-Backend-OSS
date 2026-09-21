@@ -17,4 +17,10 @@ public interface HrmEmployeeSalaryCardMapper extends BaseMapperX<HrmEmployeeSala
                 .orderByAsc(HrmEmployeeSalaryCardDO::getEmployeeId)
                 .orderByDesc(HrmEmployeeSalaryCardDO::getId));
     }
+
+    default HrmEmployeeSalaryCardDO selectByEmployeeId(Long employeeId) {
+        return selectLastOne(new LambdaQueryWrapperX<HrmEmployeeSalaryCardDO>()
+                .eq(HrmEmployeeSalaryCardDO::getEmployeeId, employeeId)
+                .orderByAsc(HrmEmployeeSalaryCardDO::getId));
+    }
 }

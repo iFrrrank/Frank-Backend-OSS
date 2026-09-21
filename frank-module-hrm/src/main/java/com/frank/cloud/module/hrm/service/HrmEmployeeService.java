@@ -8,6 +8,8 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportExcelVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeListReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
@@ -201,4 +203,21 @@ public interface HrmEmployeeService {
      * @return 员工档案列表
      */
     List<HrmEmployeeDO> getEmployeeList(HrmEmployeeListReqVO listReqVO);
+
+    /**
+     * 导入员工档案
+     *
+     * @param importEmployees   导入员工列表
+     * @param duplicateStrategy 重复员工处理策略
+     * @return 导入结果
+     */
+    HrmEmployeeImportRespVO importEmployeeList(List<HrmEmployeeImportExcelVO> importEmployees, Integer duplicateStrategy);
+
+    /**
+     * 校验员工档案是否存在，并锁定员工记录
+     *
+     * @param id 员工档案 Id
+     * @return 员工档案
+     */
+    HrmEmployeeDO validateEmployeeExistsForUpdate(Long id);
 }

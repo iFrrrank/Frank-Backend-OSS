@@ -1,7 +1,9 @@
 package com.frank.cloud.module.hrm.service;
 
 import com.frank.cloud.module.hrm.entity.HrmEmployeeSalaryCardDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSalaryCardSaveReqVO;
 
+import javax.validation.Valid;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -27,4 +29,20 @@ public interface HrmEmployeeSalaryCardService {
      * @return 员工工资卡列表
      */
     List<HrmEmployeeSalaryCardDO> getSalaryCardList(Collection<Long> employeeIds);
+
+    /**
+     * 保存员工工资卡
+     *
+     * @param reqVO 工资卡信息
+     * @return 工资卡 Id
+     */
+    Long saveSalaryCard(@Valid HrmEmployeeSalaryCardSaveReqVO reqVO);
+
+    /**
+     * 校验员工工资卡是否存在
+     *
+     * @param id 工资卡 Id
+     * @return 工资卡
+     */
+    HrmEmployeeSalaryCardDO validateSalaryCardExists(Long id);
 }

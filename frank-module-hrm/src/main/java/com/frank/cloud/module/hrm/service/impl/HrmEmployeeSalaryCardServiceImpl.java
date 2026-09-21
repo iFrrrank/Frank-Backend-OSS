@@ -1,9 +1,16 @@
 package com.frank.cloud.module.hrm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeSalaryCardDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSalaryCardSaveReqVO;
 import com.frank.cloud.module.hrm.mapper.HrmEmployeeSalaryCardMapper;
 import com.frank.cloud.module.hrm.service.HrmEmployeeSalaryCardService;
+import com.frank.cloud.module.hrm.service.HrmEmployeeService;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
+import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
@@ -14,12 +21,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static cn.hutool.core.util.ObjectUtil.notEqual;
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_RESOURCE_BELONG_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_SALARY_CARD_NOT_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.*;
+
 @Service
 @Validated
 public class HrmEmployeeSalaryCardServiceImpl implements HrmEmployeeSalaryCardService {
 
     @Resource
     private HrmEmployeeSalaryCardMapper salaryCardMapper;
+
+    @Resource
+    private HrmEmployeeService employeeService;
 
     /**
      * 获取员工工资卡列表
@@ -38,5 +54,51 @@ public class HrmEmployeeSalaryCardServiceImpl implements HrmEmployeeSalaryCardSe
             salaryCardMap.putIfAbsent(salaryCard.getEmployeeId(), salaryCard);
         }
         return CollUtil.newArrayList(salaryCardMap.values());
+    }
+
+    /**
+     * 保存员工工资卡
+     *
+     * @param reqVO 工资卡信息
+     * @return 工资卡 Id
+     */
+    @Override
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_SALARY_CARD_SAVE_SUB_TYPE, bizNo = "{{#reqVO.employeeId}}", success = HRM_EMPLOYEE_SALARY_CARD_SAVE_SUCCESS)
+    public Long saveSalaryCard(HrmEmployeeSalaryCardSaveReqVO reqVO) {
+        // 1. 校验员工和工资卡
+        HrmEmployeeDO employee = employeeService.validateEmployeeExists(reqVO.getEmployeeId());
+        HrmEmployeeSalaryCardDO oldSalaryCard = reqVO.getId() == null ? salaryCardMapper.selectByEmployeeId(reqVO.getEmployeeId())
+                : validateSalaryCardExists(reqVO.getId());
+        if (oldSalaryCard != null && notEqual(oldSalaryCard.getEmployeeId(), reqVO.getEmployeeId())) {
+            throw exception(EMPLOYEE_RESOURCE_BELONG_INVALID, "工资卡");
+        }
+
+        // 2. 保存员工工资卡
+        HrmEmployeeSalaryCardDO salaryCard = BeanUtils.toBean(reqVO, HrmEmployeeSalaryCardDO.class);
+        if (salaryCard.getId() == null && oldSalaryCard != null) {
+            salaryCard.setId(oldSalaryCard.getId());
+        }
+        salaryCardMapper.insertOrUpdate(salaryCard);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, oldSalaryCard == null ? new HrmEmployeeSalaryCardSaveReqVO()
+                : BeanUtils.toBean(oldSalaryCard, HrmEmployeeSalaryCardSaveReqVO.class));
+        return salaryCard.getId();
+    }
+
+    /**
+     * 校验员工工资卡是否存在
+     *
+     * @param id 工资卡 Id
+     * @return 工资卡
+     */
+    @Override
+    public HrmEmployeeSalaryCardDO validateSalaryCardExists(Long id) {
+        HrmEmployeeSalaryCardDO salaryCard = salaryCardMapper.selectById(id);
+        if (salaryCard == null) {
+            throw exception(EMPLOYEE_SALARY_CARD_NOT_EXISTS);
+        }
+        return salaryCard;
     }
 }

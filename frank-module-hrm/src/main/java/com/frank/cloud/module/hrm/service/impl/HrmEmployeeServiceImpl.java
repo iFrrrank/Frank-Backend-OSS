@@ -5,6 +5,7 @@ import cn.hutool.core.util.IdcardUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.object.ObjectUtils;
@@ -18,17 +19,22 @@ import com.frank.cloud.module.constants.MessageTemplateConstants;
 import com.frank.cloud.module.enums.HrmEmployeeChangeTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeEntryStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeIdTypeEnum;
+import com.frank.cloud.module.enums.HrmEmployeeImportDuplicateStrategyEnum;
 import com.frank.cloud.module.enums.HrmEmployeeQuitTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.HrmInsuranceSchemeDO;
+import com.frank.cloud.module.hrm.entity.HrmRecruitChannelDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCancelQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportExcelVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeImportRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeListReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
@@ -37,8 +43,10 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitInfoSaveReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSalaryCardSaveReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeTransferReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmInsuranceEmployeeInfoSaveReqVO;
 import com.frank.cloud.module.hrm.mapper.HrmEmployeeMapper;
 import com.frank.cloud.module.hrm.service.HrmEmployeeChangeRecordService;
 import com.frank.cloud.module.hrm.service.HrmEmployeeFieldConfigService;
@@ -63,6 +71,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
+import javax.validation.ConstraintViolationException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -70,9 +79,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static cn.hutool.core.util.ObjectUtil.defaultIfNull;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -81,6 +92,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.*;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.hrm.framework.excel.core.HrmRecruitChannelExcelColumnSelectFunction.parseOption;
 
 @Service
 @Validated
@@ -769,6 +781,130 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 导入员工档案
+     *
+     * @param importEmployees   导入员工列表
+     * @param duplicateStrategy 重复员工处理策略
+     * @return 导入结果
+     */
+    @Override
+    public HrmEmployeeImportRespVO importEmployeeList(List<HrmEmployeeImportExcelVO> importEmployees, Integer duplicateStrategy) {
+        // 1. 参数校验
+        if (CollUtil.isEmpty(importEmployees)) {
+            throw exception(EMPLOYEE_IMPORT_LIST_IS_EMPTY);
+        }
+        HrmEmployeeImportDuplicateStrategyEnum strategy = HrmEmployeeImportDuplicateStrategyEnum.valueOf(duplicateStrategy);
+        if (strategy == null) {
+            throw exception(EMPLOYEE_IMPORT_DUPLICATE_STRATEGY_INVALID);
+        }
+
+        // 2. 遍历，逐个创建 or 更新
+        HrmEmployeeImportRespVO respVO = HrmEmployeeImportRespVO.builder()
+                .createJobNumbers(new ArrayList<>()).updateJobNumbers(new ArrayList<>())
+                .skipJobNumbers(new ArrayList<>())
+                .failureJobNumbers(new LinkedHashMap<>()).build();
+        // 下拉选项的格式化与反向解析统一收敛到 HrmRecruitChannelExcelColumnSelectFunction。
+        List<HrmRecruitChannelDO> recruitChannels = recruitChannelService.getRecruitChannelSimpleList();
+        AtomicInteger index = new AtomicInteger(1);
+        importEmployees.forEach(importEmployee -> {
+            int currentIndex = index.getAndIncrement();
+            String employeeLabel = getImportEmployeeLabel(importEmployee, currentIndex);
+            String failureKey = getImportFailureKey(employeeLabel, currentIndex);
+            HrmEmployeeSaveReqVO saveReqVO = BeanUtils.toBean(importEmployee, HrmEmployeeSaveReqVO.class);
+            Long schemeId;
+            // 2.1 将 Excel 业务键解析为内部关联编号，并校验员工、工资卡和社保字段
+            try {
+                schemeId = resolveImportedEmployeeRelations(importEmployee, saveReqVO);
+                if (StrUtil.isNotBlank(importEmployee.getChannelName())) {
+                    HrmRecruitChannelDO recruitChannel = parseOption(recruitChannels, importEmployee.getChannelName());
+                    if (recruitChannel == null) {
+                        throw exception(RECRUIT_CHANNEL_NOT_EXISTS);
+                    }
+                    saveReqVO.setChannelId(recruitChannel.getId());
+                }
+                ValidationUtils.validate(saveReqVO);
+                validateImportedEmployeeResources(importEmployee, schemeId);
+            } catch (ConstraintViolationException | ServiceException ex) {
+                respVO.getFailureJobNumbers().put(failureKey, ex.getMessage());
+                return;
+            }
+
+            HrmEmployeeDO existEmployee = getImportExistEmployee(saveReqVO);
+            // 2.2 根据重复策略处理已经存在的员工
+            if (existEmployee != null) {
+                if (strategy == HrmEmployeeImportDuplicateStrategyEnum.SKIP) {
+                    respVO.getSkipJobNumbers().add(employeeLabel);
+                    return;
+                }
+                if (strategy == HrmEmployeeImportDuplicateStrategyEnum.FAIL) {
+                    respVO.getFailureJobNumbers().put(failureKey, "员工档案已存在");
+                    return;
+                }
+            }
+
+            // 2.3 在独立事务内保存员工及其工资卡、社保信息
+            try {
+                transactionTemplate.executeWithoutResult(status -> {
+                    validateEmployeeForCreateOrUpdate(existEmployee == null ? null : existEmployee.getId(), saveReqVO);
+                    HrmEmployeeDO importedEmployee = existEmployee == null ? buildImportedEmployee(saveReqVO) : buildEmployeeForUpdate(saveReqVO, existEmployee);
+                    if (existEmployee == null) {
+                        employeeMapper.insert(importedEmployee);
+                    } else {
+                        employeeMapper.updateById(importedEmployee);
+                    }
+                    saveImportedEmployeeResources(importedEmployee.getId(), importEmployee, schemeId);
+                });
+                if (existEmployee == null) {
+                    respVO.getCreateJobNumbers().add(employeeLabel);
+                } else {
+                    respVO.getUpdateJobNumbers().add(employeeLabel);
+                }
+            } catch (Exception ex) {
+                if (ex instanceof ConstraintViolationException || ex instanceof ServiceException) {
+                    respVO.getFailureJobNumbers().put(failureKey, ex.getMessage());
+                } else {
+                    log.error("[importEmployeeList][员工({}) 导入异常]", employeeLabel, ex);
+                    respVO.getFailureJobNumbers().put(failureKey, "导入异常");
+                }
+            }
+        });
+        return respVO;
+    }
+
+    /**
+     * 校验员工档案是否存在，并锁定员工记录
+     *
+     * @param id 员工档案 Id
+     * @return 员工档案
+     */
+    @Override
+    public HrmEmployeeDO validateEmployeeExistsForUpdate(Long id) {
+        HrmEmployeeDO employee = employeeMapper.selectByIdForUpdate(id);
+        if (employee == null) {
+            throw exception(EMPLOYEE_NOT_EXISTS);
+        }
+        return employee;
+    }
+
+    /**
+     * 保存导入员工的工资卡和社保字段组
+     *
+     * @param employeeId     员工 Id
+     * @param importEmployee 导入员工
+     * @param schemeId       社保方案 Id
+     */
+    private void saveImportedEmployeeResources(Long employeeId, HrmEmployeeImportExcelVO importEmployee, Long schemeId) {
+        HrmEmployeeSalaryCardSaveReqVO salaryCard = buildImportedSalaryCard(employeeId, importEmployee);
+        if (salaryCard != null) {
+            employeeSalaryCardService.saveSalaryCard(salaryCard);
+        }
+        HrmInsuranceEmployeeInfoSaveReqVO insuranceEmployeeInfo = buildImportedInsuranceEmployeeInfo(employeeId, importEmployee, schemeId);
+        if (insuranceEmployeeInfo != null) {
+            insuranceEmployeeInfoService.saveInsuranceEmployeeInfo(insuranceEmployeeInfo);
+        }
+    }
+
+    /**
      * 创建或更新员工时校验
      *
      * @param id    员工 Id
@@ -1108,6 +1244,166 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
                 .setNewPostLevel(StrUtil.blankToDefault(record.getNewPostLevel(), employee.getPostLevel()))
                 .setNewWorkAddress(StrUtil.blankToDefault(record.getNewWorkAddress(), employee.getWorkAddress()))
                 .setNewLeaderEmployeeId(defaultIfNull(record.getNewLeaderEmployeeId(), employee.getLeaderEmployeeId()));
+    }
+
+    /**
+     * 获取导入员工的行数
+     *
+     * @param importEmployee 导入员工
+     * @param index          员工索引
+     * @return 导入员工的行数
+     */
+    private String getImportEmployeeLabel(HrmEmployeeImportExcelVO importEmployee, int index) {
+        if (StrUtil.isNotBlank(importEmployee.getJobNumber())) {
+            return importEmployee.getJobNumber();
+        }
+        if (StrUtil.isNotBlank(importEmployee.getUserMobile())) {
+            return "用户 " + importEmployee.getUserMobile();
+        }
+        return "第 " + (index + 1) + " 行";
+    }
+
+    /**
+     * 获取导入失败员工的行数
+     *
+     * @param employeeLabel 导入员工的行数
+     * @param index         员工索引
+     * @return 导入失败员工的行数
+     */
+    private String getImportFailureKey(String employeeLabel, int index) {
+        String rowLabel = "第 " + (index + 1) + " 行";
+        return rowLabel.equals(employeeLabel) ? rowLabel : rowLabel + "（" + employeeLabel + "）";
+    }
+
+    /**
+     * 将导入模板中的业务键解析为员工档案关联 Id
+     *
+     * @param importEmployee 导入员工
+     * @param saveReqVO      员工保存参数
+     * @return 社保方案 Id
+     */
+    private Long resolveImportedEmployeeRelations(HrmEmployeeImportExcelVO importEmployee, HrmEmployeeSaveReqVO saveReqVO) {
+        // 1. 根据直属上级工号解析员工 Id
+        if (StrUtil.isNotBlank(importEmployee.getLeaderJobNumber())) {
+            String leaderJobNumber = StrUtil.trim(importEmployee.getLeaderJobNumber());
+            HrmEmployeeDO leaderEmployee = employeeMapper.selectByJobNumber(leaderJobNumber);
+            if (leaderEmployee == null) {
+                throw exception(EMPLOYEE_IMPORT_REFERENCE_NOT_EXISTS, "直属上级工号", leaderJobNumber);
+            }
+            saveReqVO.setLeaderEmployeeId(leaderEmployee.getId());
+        }
+
+        // 2. 根据后台用户手机号解析绑定用户 Id
+        if (StrUtil.isNotBlank(importEmployee.getUserMobile())) {
+            String userMobile = StrUtil.trim(importEmployee.getUserMobile());
+            AdminUserRespDTO user = adminUserApi.getUserByMobile(userMobile).getCheckedData();
+            if (user == null) {
+                throw exception(EMPLOYEE_IMPORT_REFERENCE_NOT_EXISTS, "绑定用户手机号", userMobile);
+            }
+            saveReqVO.setUserId(user.getId());
+        }
+
+        // 3. 根据社保方案名称解析方案编号
+        if (StrUtil.isBlank(importEmployee.getSchemeName())) {
+            return null;
+        }
+        String schemeName = StrUtil.trim(importEmployee.getSchemeName());
+        HrmInsuranceSchemeDO scheme = insuranceSchemeService.getSchemeByName(schemeName);
+        if (scheme == null) {
+            throw exception(EMPLOYEE_IMPORT_REFERENCE_NOT_EXISTS, "参保方案名称", schemeName);
+        }
+        return scheme.getId();
+    }
+
+    /**
+     * 校验导入的工资卡和社保字段组
+     *
+     * @param importEmployee 导入员工
+     * @param schemeId       社保方案编号
+     */
+    private void validateImportedEmployeeResources(HrmEmployeeImportExcelVO importEmployee, Long schemeId) {
+        HrmEmployeeSalaryCardSaveReqVO salaryCard = buildImportedSalaryCard(0L, importEmployee);
+        if (salaryCard != null) {
+            ValidationUtils.validate(salaryCard);
+        }
+        HrmInsuranceEmployeeInfoSaveReqVO insuranceEmployeeInfo = buildImportedInsuranceEmployeeInfo(0L, importEmployee, schemeId);
+        if (insuranceEmployeeInfo != null) {
+            ValidationUtils.validate(insuranceEmployeeInfo);
+        }
+    }
+
+    /**
+     * 构建员工工资卡信息
+     *
+     * @param employeeId     员工 Id
+     * @param importEmployee 导入员工
+     * @return 员工工资卡信息
+     */
+    private HrmEmployeeSalaryCardSaveReqVO buildImportedSalaryCard(Long employeeId, HrmEmployeeImportExcelVO importEmployee) {
+        if (StrUtil.isAllBlank(importEmployee.getBankCardNumber(), importEmployee.getBankName(),
+                importEmployee.getBankBranchName()) && importEmployee.getBankAreaId() == null) {
+            return null;
+        }
+        return new HrmEmployeeSalaryCardSaveReqVO().setEmployeeId(employeeId)
+                .setBankCardNumber(importEmployee.getBankCardNumber()).setBankAreaId(importEmployee.getBankAreaId())
+                .setBankName(importEmployee.getBankName()).setBankBranchName(importEmployee.getBankBranchName());
+    }
+
+    /**
+     * 构建员工参保信息
+     *
+     * @param employeeId     员工 Id
+     * @param importEmployee 导入员工
+     * @param schemeId       社保方案 Id
+     * @return 员工参保信息
+     */
+    private HrmInsuranceEmployeeInfoSaveReqVO buildImportedInsuranceEmployeeInfo(Long employeeId, HrmEmployeeImportExcelVO importEmployee, Long schemeId) {
+        if (importEmployee.getFirstSocialSecurity() == null && importEmployee.getFirstAccumulationFund() == null
+                && StrUtil.isAllBlank(importEmployee.getSocialSecurityNumber(),
+                importEmployee.getAccumulationFundNumber())
+                && importEmployee.getSocialSecurityStartMonth() == null && schemeId == null) {
+            return null;
+        }
+        return new HrmInsuranceEmployeeInfoSaveReqVO().setEmployeeId(employeeId)
+                .setFirstSocialSecurity(importEmployee.getFirstSocialSecurity())
+                .setFirstAccumulationFund(importEmployee.getFirstAccumulationFund())
+                .setSocialSecurityNumber(importEmployee.getSocialSecurityNumber())
+                .setAccumulationFundNumber(importEmployee.getAccumulationFundNumber())
+                .setSocialSecurityStartMonth(importEmployee.getSocialSecurityStartMonth())
+                .setSchemeId(schemeId);
+    }
+
+    /**
+     * 校验导入的员工是否已经存在
+     *
+     * @param saveReqVO 导入的员工信息
+     * @return 如果存在，返回 null，否则返回该员工信息
+     */
+    private HrmEmployeeDO getImportExistEmployee(HrmEmployeeSaveReqVO saveReqVO) {
+        if (StrUtil.isNotBlank(saveReqVO.getJobNumber())) {
+            return employeeMapper.selectByJobNumber(saveReqVO.getJobNumber());
+        }
+        if (saveReqVO.getUserId() != null) {
+            return employeeMapper.selectByUserId(saveReqVO.getUserId());
+        }
+        return null;
+    }
+
+    /**
+     * 构建导入员工档案。导入允许覆盖完整固定字段，正式员工填写转正时间时以导入值为准。
+     *
+     * @param reqVO 导入员工请求
+     * @return 员工档案
+     */
+    private HrmEmployeeDO buildImportedEmployee(HrmEmployeeSaveReqVO reqVO) {
+        HrmEmployeeDO employee = buildEmployee(reqVO);
+        if (HrmEmployeeTypeEnum.FORMAL.getType().equals(employee.getType()) && reqVO.getRegularTime() != null) {
+            employee.setRegularTime(reqVO.getRegularTime())
+                    .setStatus(employee.getProbation() > 0 && reqVO.getRegularTime().isAfter(LocalDateTime.now())
+                            ? HrmEmployeeStatusEnum.PROBATION.getStatus()
+                            : HrmEmployeeStatusEnum.REGULAR.getStatus());
+        }
+        return employee;
     }
 
     /**
