@@ -2,6 +2,7 @@ package com.frank.cloud.module.hrm.controller;
 
 import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.MapUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.ip.utils.AreaUtils;
@@ -19,6 +20,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
@@ -322,6 +324,20 @@ public class HrmEmployeeController {
     public CommonResult<Boolean> cancelEmployeeQuit(@Valid @RequestBody HrmEmployeeCancelQuitReqVO reqVO) {
         employeeService.cancelEmployeeQuit(reqVO);
         return success(true);
+    }
+
+    /**
+     * 获取员工档案分页列表
+     *
+     * @param pageReqVO 员工档案分页请求
+     * @return 员工档案分页列表
+     */
+    @GetMapping("/page")
+    @Operation(summary = "获取员工档案分页列表")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
+    public CommonResult<PageResult<HrmEmployeeRespVO>> getEmployeePage(@Validated HrmEmployeePageReqVO pageReqVO) {
+        PageResult<HrmEmployeeDO> pageResult = employeeService.getEmployeePage(pageReqVO);
+        return success(new PageResult<>(buildEmployeeRespVOList(pageResult.getList()), pageResult.getTotal()));
     }
 
     /**

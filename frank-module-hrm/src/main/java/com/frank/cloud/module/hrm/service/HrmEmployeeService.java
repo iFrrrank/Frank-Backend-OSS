@@ -1,5 +1,6 @@
 package com.frank.cloud.module.hrm.service;
 
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCancelQuitReqVO;
@@ -8,6 +9,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
@@ -182,4 +184,12 @@ public interface HrmEmployeeService {
      * @param reqVO 员工离职请求
      */
     void cancelEmployeeQuit(@Valid HrmEmployeeCancelQuitReqVO reqVO);
+
+    /**
+     * 获取员工档案分页列表
+     *
+     * @param pageReqVO 员工档案分页请求
+     * @return 员工档案分页列表
+     */
+    PageResult<HrmEmployeeDO> getEmployeePage(HrmEmployeePageReqVO pageReqVO);
 }

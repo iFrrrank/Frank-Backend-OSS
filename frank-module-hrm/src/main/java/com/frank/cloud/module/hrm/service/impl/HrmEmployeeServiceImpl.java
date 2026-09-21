@@ -5,6 +5,7 @@ import cn.hutool.core.util.IdcardUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.object.ObjectUtils;
 import com.frank.cloud.framework.common.util.validation.ValidationUtils;
@@ -29,6 +30,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConvertToFullTimeReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeDemoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePageReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitInfoSaveReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeQuitReqVO;
@@ -741,6 +743,17 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
 
         // 4. 记录操作日志上下文
         LogRecordContext.putVariable("employee", employee);
+    }
+
+    /**
+     * 获取员工档案分页列表
+     *
+     * @param pageReqVO 员工档案分页请求
+     * @return 员工档案分页列表
+     */
+    @Override
+    public PageResult<HrmEmployeeDO> getEmployeePage(HrmEmployeePageReqVO pageReqVO) {
+        return employeeMapper.selectPage(pageReqVO);
     }
 
     /**
