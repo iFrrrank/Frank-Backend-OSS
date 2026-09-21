@@ -16,6 +16,7 @@ import com.frank.cloud.module.hrm.entity.HrmRecruitChannelDO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRespVO;
@@ -246,6 +247,20 @@ public class HrmEmployeeController {
     @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
     public CommonResult<Boolean> transferEmployee(@Valid @RequestBody HrmEmployeeTransferReqVO reqVO) {
         employeeService.transferEmployee(reqVO);
+        return success(true);
+    }
+
+    /**
+     * 办理员工晋升
+     *
+     * @param reqVO 员工晋升请求
+     * @return 员工晋升是否成功
+     */
+    @PostMapping("/promote")
+    @Operation(summary = "办理员工晋升")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:update')")
+    public CommonResult<Boolean> promoteEmployee(@Valid @RequestBody HrmEmployeePromoteReqVO reqVO) {
+        employeeService.promoteEmployee(reqVO);
         return success(true);
     }
 

@@ -25,6 +25,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeConfirmEntryReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeCreateFromUserReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeNotifyRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeePromoteReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
@@ -565,6 +566,35 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
         );
 
         // 3. 立即应用已生效的调岗
+        if (beforeOrEqualNow(changeRecord.getEffectTime())) {
+            employeeMapper.updatePositionById(changeRecord.getEmployeeId(), changeRecord.getNewDeptId(),
+                    changeRecord.getNewPostName(), changeRecord.getNewPostLevel(),
+                    changeRecord.getNewWorkAddress(), changeRecord.getNewLeaderEmployeeId());
+        }
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+    }
+
+    /**
+     * 办理员工晋升
+     *
+     * @param reqVO 员工晋升请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_PROMOTE_SUB_TYPE, bizNo = "{{#reqVO.employeeId}}", success = HRM_EMPLOYEE_PROMOTE_SUCCESS)
+    public void promoteEmployee(HrmEmployeePromoteReqVO reqVO) {
+        // 1. 校验员工
+        HrmEmployeeDO employee = validateEmployeeExists(reqVO.getEmployeeId());
+        validatePositionChange(employee, HrmEmployeeChangeTypeEnum.PROMOTION, reqVO.getNewDeptId(), reqVO.getNewLeaderEmployeeId());
+
+        // 2. 创建晋升记录
+        HrmEmployeeChangeRecordDO changeRecord = createEmployeeChangeRecord(
+                BeanUtils.toBean(reqVO, HrmEmployeeChangeRecordCreateReqVO.class),
+                employee, HrmEmployeeChangeTypeEnum.PROMOTION.getType());
+
+        // 3. 立即应用已生效的晋升
         if (beforeOrEqualNow(changeRecord.getEffectTime())) {
             employeeMapper.updatePositionById(changeRecord.getEmployeeId(), changeRecord.getNewDeptId(),
                     changeRecord.getNewPostName(), changeRecord.getNewPostLevel(),
