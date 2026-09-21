@@ -1,6 +1,7 @@
 package com.frank.cloud.module.hrm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdcardUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
@@ -22,6 +23,7 @@ import com.frank.cloud.module.enums.HrmEmployeeIdTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeImportDuplicateStrategyEnum;
 import com.frank.cloud.module.enums.HrmEmployeeQuitTypeEnum;
 import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
+import com.frank.cloud.module.enums.HrmEmployeeStatusTabEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
@@ -887,6 +889,46 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 获取员工状态数量
+     *
+     * @param pageReqVO 员工状态数量分页请求
+     * @return 员工状态与数量的映射
+     */
+    @Override
+    public Map<Integer, Long> getEmployeeStatusCount(HrmEmployeePageReqVO pageReqVO) {
+        Map<Integer, Long> countMap = new LinkedHashMap<>();
+        for (HrmEmployeeStatusTabEnum statusTab : HrmEmployeeStatusTabEnum.values()) {
+            countMap.put(statusTab.getStatus(), 0L);
+        }
+        for (Map<String, Object> record : employeeMapper.selectCountListByStatus(pageReqVO)) {
+            Integer status = MapUtil.getInt(record, "status");
+            Integer entryStatus = MapUtil.getInt(record, "entryStatus");
+            Long count = MapUtil.getLong(record, "count");
+            if (count == null) {
+                continue;
+            }
+            // 在职人数包含“在职”和“待离职”，并继续按员工状态统计
+            if (HrmEmployeeEntryStatusEnum.ACTIVE_STATUSES.contains(entryStatus)) {
+                addStatusCount(countMap, HrmEmployeeStatusTabEnum.ACTIVE.getStatus(), count);
+                if (HrmEmployeeStatusEnum.valueOf(status) != null) {
+                    addStatusCount(countMap, status, count);
+                }
+                if (HrmEmployeeStatusEnum.FULL_TIME_STATUSES.contains(status)) {
+                    addStatusCount(countMap, HrmEmployeeStatusTabEnum.FULL_TIME.getStatus(), count);
+                }
+            }
+            if (HrmEmployeeEntryStatusEnum.PENDING_ENTRY.getStatus().equals(entryStatus)) {
+                addStatusCount(countMap, HrmEmployeeStatusTabEnum.PENDING_ENTRY.getStatus(), count);
+            } else if (HrmEmployeeEntryStatusEnum.PENDING_LEAVE.getStatus().equals(entryStatus)) {
+                addStatusCount(countMap, HrmEmployeeStatusTabEnum.PENDING_LEAVE.getStatus(), count);
+            } else if (HrmEmployeeEntryStatusEnum.LEFT.getStatus().equals(entryStatus)) {
+                addStatusCount(countMap, HrmEmployeeStatusTabEnum.LEFT.getStatus(), count);
+            }
+        }
+        return countMap;
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id
@@ -1404,6 +1446,17 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
                             : HrmEmployeeStatusEnum.REGULAR.getStatus());
         }
         return employee;
+    }
+
+    /**
+     * 添加员工状态数量
+     *
+     * @param countMap 迭代的员工状态与数量映射
+     * @param status   员工状态
+     * @param count    状态数量
+     */
+    private void addStatusCount(Map<Integer, Long> countMap, Integer status, Long count) {
+        countMap.put(status, countMap.getOrDefault(status, 0L) + count);
     }
 
     /**

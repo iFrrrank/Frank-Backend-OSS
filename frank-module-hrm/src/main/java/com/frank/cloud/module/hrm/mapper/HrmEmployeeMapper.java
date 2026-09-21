@@ -25,6 +25,7 @@ import org.apache.ibatis.annotations.Mapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
@@ -103,6 +104,16 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
         appendSurveyType(query, reqVO);
         appendTodoType(query, reqVO);
         return selectList(query.orderByDesc(HrmEmployeeDO::getId));
+    }
+
+    default List<Map<String, Object>> selectCountListByStatus(HrmEmployeePageReqVO reqVO) {
+        MPJLambdaWrapperX<HrmEmployeeDO> query = buildQueryWrapper(reqVO);
+        appendSurveyType(query, reqVO);
+        appendTodoType(query, reqVO);
+        return selectMaps(query.selectAs(HrmEmployeeDO::getStatus, "status")
+                .selectAs(HrmEmployeeDO::getEntryStatus, "entryStatus")
+                .selectFunc("COUNT(DISTINCT %s)", arg -> arg.accept(HrmEmployeeDO::getId), "count")
+                .groupBy(HrmEmployeeDO::getStatus, HrmEmployeeDO::getEntryStatus));
     }
 
     /**

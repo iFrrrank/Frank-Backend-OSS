@@ -220,4 +220,12 @@ public interface HrmEmployeeService {
      * @return 员工档案
      */
     HrmEmployeeDO validateEmployeeExistsForUpdate(Long id);
+
+    /**
+     * 获取员工状态数量
+     *
+     * @param pageReqVO 员工状态数量分页请求
+     * @return 员工状态与数量的映射
+     */
+    Map<Integer, Long> getEmployeeStatusCount(HrmEmployeePageReqVO pageReqVO);
 }

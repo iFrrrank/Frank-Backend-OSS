@@ -16,6 +16,7 @@ import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.enums.HrmEmployeeEntryStatusEnum;
 import com.frank.cloud.module.enums.HrmEmployeeStatusEnum;
+import com.frank.cloud.module.enums.HrmEmployeeStatusTabEnum;
 import com.frank.cloud.module.enums.HrmEmployeeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeSalaryCardDO;
@@ -37,6 +38,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRegularReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRehireReqVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeSaveReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeStatusCountRespVO;
 import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeTransferReqVO;
 import com.frank.cloud.module.hrm.service.HrmEmployeeSalaryCardService;
 import com.frank.cloud.module.hrm.service.HrmEmployeeService;
@@ -66,6 +68,7 @@ import javax.validation.constraints.Size;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -458,6 +461,22 @@ public class HrmEmployeeController {
             throws Exception {
         List<HrmEmployeeImportExcelVO> list = ExcelUtils.read(file, HrmEmployeeImportExcelVO.class);
         return success(employeeService.importEmployeeList(list, duplicateStrategy));
+    }
+
+    /**
+     * 获取员工状态统计列表
+     *
+     * @param pageReqVO 员工状态统计请求
+     * @return 员工状态统计列表
+     */
+    @GetMapping("/status-count")
+    @Operation(summary = "获取员工状态统计")
+    @PreAuthorize("@ss.hasPermission('hrm:employee:query')")
+    public CommonResult<List<HrmEmployeeStatusCountRespVO>> getEmployeeStatusCount(@Validated HrmEmployeePageReqVO pageReqVO) {
+        Map<Integer, Long> countMap = employeeService.getEmployeeStatusCount(pageReqVO);
+        return success(convertList(Arrays.asList(HrmEmployeeStatusTabEnum.values()),
+                status -> new HrmEmployeeStatusCountRespVO(status.getStatus(),
+                        countMap.getOrDefault(status.getStatus(), 0L))));
     }
 
     /**
