@@ -92,7 +92,7 @@ public interface HrmEmployeeService {
     void deleteEmployeeList(@NotEmpty List<Long> ids);
 
     /**
-     * 获得员工档案 Map
+     * 获取员工档案 Map
      *
      * @param ids 员工档案编号集合
      * @return 员工档案 Map
