@@ -235,4 +235,20 @@ public interface HrmEmployeeService {
      * @return 部门 Id、聘用形式与数量的映射
      */
     Map<Long, Map<Integer, Long>> getEmployeeCountMapByDeptAndType();
+
+    /**
+     * 获取后台用户对应的员工档案
+     *
+     * @param userId 后台用户 Id
+     * @return 员工档案
+     */
+    HrmEmployeeDO getEmployeeByUserId(Long userId);
+
+    /**
+     * 校验当前用户对应的员工档案是否存在
+     *
+     * @param userId 系统用户 Id
+     * @return 员工档案
+     */
+    HrmEmployeeDO validateEmployeeBySelf(Long userId);
 }
