@@ -101,4 +101,37 @@ public class HrmEmployeeSalaryCardServiceImpl implements HrmEmployeeSalaryCardSe
         }
         return salaryCard;
     }
+
+    /**
+     * 获取员工工资卡
+     *
+     * @param employeeId 员工 Id
+     * @return 员工工资卡
+     */
+    @Override
+    @LogRecord(type = HRM_EMPLOYEE_TYPE, subType = HRM_EMPLOYEE_SALARY_CARD_DELETE_SUB_TYPE, bizNo = "{{#employee.id}}", success = HRM_EMPLOYEE_SALARY_CARD_DELETE_SUCCESS)
+    public HrmEmployeeSalaryCardDO getSalaryCardByEmployeeId(Long employeeId) {
+        return salaryCardMapper.selectByEmployeeId(employeeId);
+    }
+
+    /**
+     * 删除员工工资卡
+     *
+     * @param employeeId 员工 Id
+     */
+    @Override
+    public void deleteSalaryCardByEmployeeId(Long employeeId) {
+        // 1. 校验员工和工资卡存在
+        HrmEmployeeDO employee = employeeService.validateEmployeeExists(employeeId);
+        HrmEmployeeSalaryCardDO salaryCard = salaryCardMapper.selectByEmployeeId(employeeId);
+        if (salaryCard == null) {
+            throw exception(EMPLOYEE_SALARY_CARD_NOT_EXISTS);
+        }
+
+        // 2. 删除工资卡
+        salaryCardMapper.deleteById(salaryCard.getId());
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("employee", employee);
+    }
 }
