@@ -953,6 +953,35 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 获取后台用户对应的员工档案
+     *
+     * @param userId 后台用户 Id
+     * @return 员工档案
+     */
+    @Override
+    public HrmEmployeeDO getEmployeeByUserId(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        return employeeMapper.selectByUserId(userId);
+    }
+
+    /**
+     * 校验当前用户对应的员工档案是否存在
+     *
+     * @param userId 系统用户 Id
+     * @return 员工档案
+     */
+    @Override
+    public HrmEmployeeDO validateEmployeeBySelf(Long userId) {
+        HrmEmployeeDO employee = getEmployeeByUserId(userId);
+        if (employee == null) {
+            throw exception(EMPLOYEE_NOT_EXISTS);
+        }
+        return employee;
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id
