@@ -45,4 +45,19 @@ public interface HrmEmployeeSalaryCardService {
      * @return 工资卡
      */
     HrmEmployeeSalaryCardDO validateSalaryCardExists(Long id);
+
+    /**
+     * 获取员工工资卡
+     *
+     * @param employeeId 员工 Id
+     * @return 员工工资卡
+     */
+    HrmEmployeeSalaryCardDO getSalaryCardByEmployeeId(Long employeeId);
+
+    /**
+     * 删除员工工资卡
+     *
+     * @param employeeId 员工 Id
+     */
+    void deleteSalaryCardByEmployeeId(Long employeeId);
 }
