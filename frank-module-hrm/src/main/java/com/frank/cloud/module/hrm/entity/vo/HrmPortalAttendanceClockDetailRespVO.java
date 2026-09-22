@@ -5,6 +5,7 @@ import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.TimeRange;
 import com.frank.cloud.module.hrm.entity.HrmAttendanceGroupDO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - HRM 员工端打卡详情 Response VO")
 @Data
+@Accessors(chain = true)
 public class HrmPortalAttendanceClockDetailRespVO {
 
     @Schema(description = "考勤组名称")

@@ -17,9 +17,11 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -28,13 +30,7 @@ import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_EXITS_CHILDREN;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NAME_DUPLICATE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NOT_ENABLE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NOT_FOUND;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_IS_CHILD;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_NOT_EXITS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class SystemDeptServiceImpl implements SystemDeptService {
@@ -210,6 +206,36 @@ public class SystemDeptServiceImpl implements SystemDeptService {
     public Set<Long> getChildDeptIdListFromCache(Long id) {
         List<SystemDeptDO> children = getChildDeptList(id);
         return convertSet(children, SystemDeptDO::getId);
+    }
+
+    /**
+     * 获取指定部门的所有父部门
+     * 按直属父部门到根部门的顺序返回，不包含指定部门自身。
+     *
+     * @param id 部门 Id
+     * @return 父部门列表
+     */
+    @Override
+    public List<SystemDeptDO> getParentDeptList(Long id) {
+        List<SystemDeptDO> parents = new ArrayList<>();
+        Set<Long> visitedDeptIds = new HashSet<>();
+        visitedDeptIds.add(id);
+        SystemDeptDO dept = getDept(id);
+        // TODO DONE @AI：使用 Short.MAX_VALUE 限制父链遍历次数，并通过已访问集合提前结束脏数据环路。
+        for (int i = 0; i < Short.MAX_VALUE; i++) {
+            if (dept == null || dept.getParentId() == null
+                    || ObjectUtil.equal(dept.getParentId(), SystemDeptDO.PARENT_ID_ROOT)
+                    || visitedDeptIds.contains(dept.getParentId())) {
+                break;
+            }
+            visitedDeptIds.add(dept.getParentId());
+            dept = getDept(dept.getParentId());
+            if (dept == null) {
+                break;
+            }
+            parents.add(dept);
+        }
+        return parents;
     }
 
     /**

@@ -93,4 +93,13 @@ public interface SystemDeptService {
      * @return 子部门列表
      */
     Set<Long> getChildDeptIdListFromCache(Long id);
+
+    /**
+     * 获取指定部门的所有父部门
+     * 按直属父部门到根部门的顺序返回，不包含指定部门自身。
+     *
+     * @param id 部门 Id
+     * @return 父部门列表
+     */
+    List<SystemDeptDO> getParentDeptList(Long id);
 }

@@ -4,9 +4,13 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.enums.HrmAttendanceAbsenteeismDeductMethodEnum;
+import com.frank.cloud.module.enums.HrmAttendanceHolidayTypeEnum;
 import com.frank.cloud.module.enums.HrmAttendanceLateEarlyDeductMethodEnum;
 import com.frank.cloud.module.enums.HrmAttendanceMissCardDeductMethodEnum;
 import lombok.AllArgsConstructor;
@@ -18,6 +22,7 @@ import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -48,21 +53,23 @@ public class HrmAttendanceGroupDO extends BaseDO {
 
     /**
      * 适用部门 Id 列表
+     * 关联 {@link DeptRespDTO#getId()}
      */
-    @TableField("dept_ids")
-    private String deptIds;
+    @TableField(value = "dept_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> deptIds;
 
     /**
      * 适用员工 Id 列表
+     * 关联 {@link HrmEmployeeDO#getId()}
      */
-    @TableField("employee_ids")
-    private String employeeIds;
+    @TableField(value = "employee_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> employeeIds;
 
     /**
      * 班次配置 JSON
      */
-    @TableField("shifts")
-    private String shifts;
+    @TableField(value = "shifts", typeHandler = JacksonTypeHandler.class)
+    private List<Shift> shifts;
 
     /**
      * 法定节假日是否休息
@@ -73,8 +80,8 @@ public class HrmAttendanceGroupDO extends BaseDO {
     /**
      * 特殊日期 JSON
      */
-    @TableField("special_dates")
-    private String specialDates;
+    @TableField(value = "special_dates", typeHandler = JacksonTypeHandler.class)
+    private List<SpecialDate> specialDates;
 
     /**
      * 是否启用定位打卡
@@ -91,20 +98,41 @@ public class HrmAttendanceGroupDO extends BaseDO {
     /**
      * 打卡地点 JSON
      */
-    @TableField("points")
-    private String points;
+    @TableField(value = "points", typeHandler = JacksonTypeHandler.class)
+    private List<Point> points;
 
     /**
      * 打卡 WiFi JSON
      */
-    @TableField("wifis")
-    private String wifis;
+    @TableField(value = "wifis", typeHandler = JacksonTypeHandler.class)
+    private List<Wifi> wifis;
 
     /**
      * 扣款规则 JSON
      */
-    @TableField("deduct_rule")
-    private String deductRule;
+    @TableField(value = "deduct_rule", typeHandler = JacksonTypeHandler.class)
+    private DeductRule deductRule;
+
+    /**
+     * 特殊日期设置
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SpecialDate {
+
+        /**
+         * 日期类型
+         * 枚举 {@link HrmAttendanceHolidayTypeEnum}
+         */
+        private Integer type;
+
+        /**
+         * 特殊日期
+         */
+        private LocalDateTime date;
+    }
 
     /**
      * 考勤班次配置

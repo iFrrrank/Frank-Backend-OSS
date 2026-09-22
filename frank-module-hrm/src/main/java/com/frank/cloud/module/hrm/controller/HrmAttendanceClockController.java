@@ -69,6 +69,12 @@ public class HrmAttendanceClockController {
     @Resource
     private DeptApi deptApi;
 
+    /**
+     * 创建打卡记录
+     *
+     * @param createReqVO 创建打卡记录请求
+     * @return 打卡记录 Id
+     */
     @PostMapping("/create")
     @Operation(summary = "创建打卡记录")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:create')")
@@ -76,6 +82,12 @@ public class HrmAttendanceClockController {
         return success(attendanceClockService.createAttendanceClock(createReqVO));
     }
 
+    /**
+     * 修改打卡记录
+     *
+     * @param updateReqVO 修改打卡记录请求
+     * @return 修改是否成功
+     */
     @PutMapping("/update")
     @Operation(summary = "修改打卡记录")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:update')")
@@ -84,6 +96,12 @@ public class HrmAttendanceClockController {
         return success(true);
     }
 
+    /**
+     * 删除打卡记录
+     *
+     * @param id 打卡记录 Id
+     * @return 删除是否成功
+     */
     @DeleteMapping("/delete")
     @Operation(summary = "删除打卡记录")
     @Parameter(name = "id", description = "打卡记录 Id", required = true, example = "1024")
@@ -93,24 +111,42 @@ public class HrmAttendanceClockController {
         return success(true);
     }
 
+    /**
+     * 批量删除打卡记录
+     *
+     * @param ids 打卡记录 Ids
+     * @return 批量删除是否成功
+     */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除打卡记录")
-    @Parameter(name = "ids", description = "打卡记录 Id 列表", required = true, example = "1024, 1025")
+    @Parameter(name = "ids", description = "打卡记录 Ids", required = true, example = "1024, 1025")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:delete')")
     public CommonResult<Boolean> deleteAttendanceClockList(@RequestParam("ids") @NotEmpty(message = "打卡记录不能为空") List<Long> ids) {
         attendanceClockService.deleteAttendanceClockList(ids);
         return success(true);
     }
 
+    /**
+     * 获取打卡记录
+     *
+     * @param id 打卡记录 Id
+     * @return 打卡记录
+     */
     @GetMapping("/get")
     @Operation(summary = "获取打卡记录")
-    @Parameter(name = "id", description = "打卡记录编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "打卡记录 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:query')")
     public CommonResult<HrmAttendanceClockRespVO> getAttendanceClock(@RequestParam("id") Long id) {
         HrmAttendanceClockDO attendanceClock = attendanceClockService.getAttendanceClock(id);
         return success(attendanceClock == null ? null : CollUtil.getFirst(buildAttendanceClockRespVOList(Collections.singletonList(attendanceClock))));
     }
 
+    /**
+     * 获取员工实际班次和允许打卡时间
+     *
+     * @param reqVO 员工实际班次
+     * @return 员工实际班次信息
+     */
     @GetMapping("/get-shift")
     @Operation(summary = "获取员工实际班次和允许打卡时间")
     @PreAuthorize("@ss.hasAnyPermissions('hrm:attendance:clock:create', 'hrm:attendance:clock:update')")
@@ -119,14 +155,27 @@ public class HrmAttendanceClockController {
         return success(shift == null ? null : buildAttendanceClockShiftRespVO(reqVO, shift));
     }
 
+    /**
+     * 获取打卡记录分页列表
+     *
+     * @param pageReqVO 打卡记录分页请求
+     * @return 打卡记录分页列表
+     */
     @GetMapping("/page")
-    @Operation(summary = "获取打卡记录分页")
+    @Operation(summary = "获取打卡记录分页列表")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:query')")
     public CommonResult<PageResult<HrmAttendanceClockRespVO>> getAttendanceClockPage(@Validated HrmAttendanceClockPageReqVO pageReqVO) {
         PageResult<HrmAttendanceClockDO> pageResult = attendanceClockService.getAttendanceClockPage(pageReqVO);
         return success(new PageResult<>(buildAttendanceClockRespVOList(pageResult.getList()), pageResult.getTotal()));
     }
 
+    /**
+     * 导出打卡记录
+     *
+     * @param exportReqVO 导出打卡记录请求
+     * @param response    导出打卡记录 response
+     * @throws IOException 导出异常
+     */
     @GetMapping("/export-excel")
     @Operation(summary = "导出打卡记录")
     @PreAuthorize("@ss.hasPermission('hrm:attendance:clock:export')")
@@ -137,6 +186,13 @@ public class HrmAttendanceClockController {
         ExcelUtils.write(response, "打卡记录.xls", "数据", HrmAttendanceClockRespVO.class, list);
     }
 
+    /**
+     * 构建打卡班次 Resp VO
+     *
+     * @param reqVO 员工实际班次信息
+     * @param shift 考勤班次配置
+     * @return 员工实际班次
+     */
     private HrmAttendanceClockShiftRespVO buildAttendanceClockShiftRespVO(HrmAttendanceClockShiftReqVO reqVO, HrmAttendanceGroupDO.Shift shift) {
         if (shift.getStartTime() == null || shift.getEndTime() == null
                 || shift.getClockInStartTime() == null || shift.getClockInEndTime() == null
@@ -156,6 +212,12 @@ public class HrmAttendanceClockController {
                 .setClockOutStartTime(clockOutTimeRange.getStartTime()).setClockOutEndTime(clockOutTimeRange.getEndTime());
     }
 
+    /**
+     * 构建打卡记录列表
+     *
+     * @param clocks 考勤打卡记录列表
+     * @return 打卡记录列表
+     */
     private List<HrmAttendanceClockRespVO> buildAttendanceClockRespVOList(List<HrmAttendanceClockDO> clocks) {
         if (CollUtil.isEmpty(clocks)) {
             return Collections.emptyList();

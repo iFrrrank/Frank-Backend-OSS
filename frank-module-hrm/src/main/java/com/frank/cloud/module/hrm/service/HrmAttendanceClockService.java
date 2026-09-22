@@ -14,10 +14,10 @@ import java.util.List;
 public interface HrmAttendanceClockService {
 
     /**
-     * 创建手工打卡记录
+     * 创建打卡记录
      *
-     * @param createReqVO 打卡记录信息
-     * @return 打卡记录编号
+     * @param createReqVO 创建打卡记录请求
+     * @return 打卡记录 Id
      */
     Long createAttendanceClock(HrmAttendanceClockSaveReqVO createReqVO);
 
@@ -39,30 +39,30 @@ public interface HrmAttendanceClockService {
     Long createMyAttendanceClock(Long userId, HrmPortalAttendanceClockCreateReqVO createReqVO);
 
     /**
-     * 更新手工打卡记录
+     * 修改打卡记录
      *
-     * @param updateReqVO 打卡记录信息
+     * @param updateReqVO 修改打卡记录请求
      */
     void updateAttendanceClock(HrmAttendanceClockSaveReqVO updateReqVO);
 
     /**
-     * 删除手工打卡记录
+     * 删除打卡记录
      *
-     * @param id 打卡记录编号
+     * @param id 打卡记录 Id
      */
     void deleteAttendanceClock(Long id);
 
     /**
-     * 批量删除手工打卡记录
+     * 批量删除打卡记录
      *
-     * @param ids 打卡记录编号数组
+     * @param ids 打卡记录 Ids
      */
     void deleteAttendanceClockList(List<Long> ids);
 
     /**
-     * 获得打卡记录
+     * 获取打卡记录
      *
-     * @param id 打卡记录编号
+     * @param id 打卡记录 Id
      * @return 打卡记录
      */
     HrmAttendanceClockDO getAttendanceClock(Long id);
@@ -74,8 +74,7 @@ public interface HrmAttendanceClockService {
      * @param clockTimes 打卡时间闭区间
      * @return 打卡记录列表
      */
-    List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdAndClockTime(
-            Long employeeId, LocalDateTime[] clockTimes);
+    List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdAndClockTime(Long employeeId, LocalDateTime[] clockTimes);
 
     /**
      * 获得指定员工在打卡时间范围内的打卡记录
@@ -84,14 +83,13 @@ public interface HrmAttendanceClockService {
      * @param clockTimes  打卡时间闭区间
      * @return 打卡记录列表
      */
-    List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdsAndClockTime(
-            Collection<Long> employeeIds, LocalDateTime[] clockTimes);
+    List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdsAndClockTime(Collection<Long> employeeIds, LocalDateTime[] clockTimes);
 
     /**
-     * 获得打卡记录分页
+     * 获取打卡记录分页列表
      *
-     * @param pageReqVO 分页查询条件
-     * @return 打卡记录分页
+     * @param pageReqVO 打卡记录分页请求
+     * @return 打卡记录分页列表
      */
     PageResult<HrmAttendanceClockDO> getAttendanceClockPage(HrmAttendanceClockPageReqVO pageReqVO);
 

@@ -51,4 +51,9 @@ public interface DeptApi {
     @Operation(summary = "获取指定部门的所有子部门")
     @Parameter(name = "id", description = "部门 Id", example = "1024", required = true)
     CommonResult<List<DeptRespDTO>> getChildDeptList(@RequestParam("id") Long id);
+
+    @GetMapping(PREFIX + "/list-parent")
+    @Operation(summary = "获取指定部门的所有父部门")
+    @Parameter(name = "id", description = "部门 Id", example = "1024", required = true)
+    CommonResult<List<DeptRespDTO>> getParentDeptList(@RequestParam("id") Long id);
 }
