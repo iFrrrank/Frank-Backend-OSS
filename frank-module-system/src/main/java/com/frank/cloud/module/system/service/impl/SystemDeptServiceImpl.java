@@ -195,6 +195,32 @@ public class SystemDeptServiceImpl implements SystemDeptService {
     }
 
     /**
+     * 获取指定部门的所有子部门
+     *
+     * @param ids 部门 Ids
+     * @return 子部门列表
+     */
+    @Override
+    public List<SystemDeptDO> getChildDeptList(Collection<Long> ids) {
+        List<SystemDeptDO> children = new LinkedList<>();
+        // 遍历每一层
+        Collection<Long> parentIds = ids;
+        // TODO: 使用 Short.MAX_VALUE 避免 bug 场景下，存在死循环
+        for (int i = 0; i < Short.MAX_VALUE; i++) {
+            // 查询当前层，所有的子部门
+            List<SystemDeptDO> depts = deptMapper.selectListByParentId(parentIds);
+            // 1. 如果没有子部门，则结束遍历
+            if (CollUtil.isEmpty(depts)) {
+                break;
+            }
+            // 2. 如果有子部门，继续遍历
+            children.addAll(depts);
+            parentIds = convertSet(depts, SystemDeptDO::getId);
+        }
+        return children;
+    }
+
+    /**
      * 从缓存中获取所有子部门
      *
      * @param id 父部门 Id

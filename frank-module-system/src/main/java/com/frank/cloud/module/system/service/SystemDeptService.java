@@ -87,6 +87,14 @@ public interface SystemDeptService {
     List<SystemDeptDO> getChildDeptList(Long id);
 
     /**
+     * 获取指定部门的所有子部门
+     *
+     * @param ids 部门 Ids
+     * @return 子部门列表
+     */
+    List<SystemDeptDO> getChildDeptList(Collection<Long> ids);
+
+    /**
      * 从缓存中获取所有子部门
      *
      * @param id 父部门 Id

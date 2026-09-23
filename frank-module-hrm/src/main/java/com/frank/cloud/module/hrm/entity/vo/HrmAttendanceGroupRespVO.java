@@ -3,6 +3,7 @@ package com.frank.cloud.module.hrm.entity.vo;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -11,6 +12,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - HRM 考勤组 Response VO")
 @Data
+@Accessors(chain = true)
 public class HrmAttendanceGroupRespVO {
 
     @Schema(description = "考勤组 Id", example = "1024")
