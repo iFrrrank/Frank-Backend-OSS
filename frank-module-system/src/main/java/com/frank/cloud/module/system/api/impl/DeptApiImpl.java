@@ -47,6 +47,12 @@ public class DeptApiImpl implements DeptApi {
     }
 
     @Override
+    public CommonResult<List<DeptRespDTO>> getChildDeptList(Collection<Long> ids) {
+        List<SystemDeptDO> depts = deptService.getChildDeptList(ids);
+        return success(BeanUtils.toBean(depts, DeptRespDTO.class));
+    }
+
+    @Override
     public CommonResult<List<DeptRespDTO>> getParentDeptList(Long id) {
         List<SystemDeptDO> depts = deptService.getParentDeptList(id);
         return success(BeanUtils.toBean(depts, DeptRespDTO.class));

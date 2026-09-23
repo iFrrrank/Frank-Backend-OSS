@@ -982,6 +982,36 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 校验员工档案是否都存在
+     *
+     * @param ids 员工档案 Ids
+     */
+    @Override
+    public void validateEmployeeListExists(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        Set<Long> employeeIds = new HashSet<>(ids);
+        if (getEmployeeListByIds(employeeIds).size() != employeeIds.size()) {
+            throw exception(EMPLOYEE_NOT_EXISTS);
+        }
+    }
+
+    /**
+     * 获取指定部门的员工列表
+     *
+     * @param deptIds 部门 Ids
+     * @return 员工列表
+     */
+    @Override
+    public List<HrmEmployeeDO> getEmployeeListByDeptIds(Collection<Long> deptIds) {
+        if (CollUtil.isEmpty(deptIds)) {
+            return Collections.emptyList();
+        }
+        return employeeMapper.selectListByDeptIds(deptIds);
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id

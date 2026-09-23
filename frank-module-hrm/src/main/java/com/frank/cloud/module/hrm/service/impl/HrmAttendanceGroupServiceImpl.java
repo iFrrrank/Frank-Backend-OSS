@@ -1,18 +1,27 @@
 package com.frank.cloud.module.hrm.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjUtil;
+import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.date.LocalDateTimeUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.api.DeptApi;
 import com.frank.cloud.module.api.dto.DeptRespDTO;
 import com.frank.cloud.module.enums.HrmAttendanceHolidayTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmAttendanceGroupDO;
 import com.frank.cloud.module.hrm.entity.HrmAttendanceHolidayDO;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmAttendanceGroupPageReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmAttendanceGroupSaveReqVO;
 import com.frank.cloud.module.hrm.mapper.HrmAttendanceGroupMapper;
 import com.frank.cloud.module.hrm.service.HrmAttendanceGroupService;
 import com.frank.cloud.module.hrm.service.HrmAttendanceHolidayService;
 import com.frank.cloud.module.hrm.service.HrmEmployeeService;
+import com.mzt.logapi.context.LogRecordContext;
+import com.mzt.logapi.service.impl.DiffParseFunction;
+import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
@@ -22,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +39,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
+import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.*;
 
 @Service
 @Validated
@@ -48,19 +61,95 @@ public class HrmAttendanceGroupServiceImpl implements HrmAttendanceGroupService 
     private HrmAttendanceHolidayService attendanceHolidayService;
 
     /**
-     * 获取员工指定考勤时间的实际班次
+     * 创建考勤组
      *
-     * @param employeeId     员工 Id
-     * @param attendanceTime 考勤时间
-     * @return 实际班次；休息日返回 {@code null}
+     * @param createReqVO 创建考勤组请求
+     * @return 考勤组 Id
      */
     @Override
-    public HrmAttendanceGroupDO.Shift getEmployeeAttendanceShift(Long employeeId, LocalDateTime attendanceTime) {
-        LocalDate attendanceDate = attendanceTime.toLocalDate();
-        HrmAttendanceGroupDO attendanceGroup = getMyAttendanceGroup(employeeId);
-        Map<LocalDate, HrmAttendanceHolidayDO> holidayMap = attendanceHolidayService.getAttendanceHolidayMap(
-                LocalDateTimeUtils.getDateTimeRange(attendanceDate, attendanceDate));
-        return getAttendanceGroupShiftMap(attendanceGroup, Collections.singletonList(attendanceDate), holidayMap).get(attendanceDate);
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_ATTENDANCE_GROUP_TYPE, subType = HRM_ATTENDANCE_GROUP_CREATE_SUB_TYPE, bizNo = "{{#attendanceGroup.id}}", success = HRM_ATTENDANCE_GROUP_CREATE_SUCCESS)
+    public Long createAttendanceGroup(HrmAttendanceGroupSaveReqVO createReqVO) {
+        // 1.1 校验考勤组名称唯一
+        validateAttendanceGroupNameUnique(null, createReqVO.getName());
+        // 1.2 校验班次、特殊日期和适用范围
+        validateAttendanceGroup(createReqVO);
+
+        // 2. 创建考勤组
+        HrmAttendanceGroupDO group = BeanUtils.toBean(createReqVO, HrmAttendanceGroupDO.class)
+                .setSpecialDates(BeanUtils.toBean(createReqVO.getSpecialDates(), HrmAttendanceGroupDO.SpecialDate.class,
+                        specialDate -> specialDate.setDate(LocalDateTimeUtils.getDayBeginTime(specialDate.getDate()))))
+                .setDefaultStatus(false);
+        attendanceGroupMapper.insert(group);
+
+        // 3. 接管考勤组适用范围
+        transferAttendanceGroupScope(group.getId(), createReqVO);
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable("attendanceGroup", group);
+        return group.getId();
+    }
+
+    /**
+     * 修改考勤组
+     *
+     * @param updateReqVO 修改考勤组请求
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_ATTENDANCE_GROUP_TYPE, subType = HRM_ATTENDANCE_GROUP_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}", success = HRM_ATTENDANCE_GROUP_UPDATE_SUCCESS)
+    public void updateAttendanceGroup(HrmAttendanceGroupSaveReqVO updateReqVO) {
+        // 1.1 校验考勤组是否存在
+        HrmAttendanceGroupDO oldGroup = validateAttendanceGroupExists(updateReqVO.getId());
+        // 1.2 校验考勤组名称唯一
+        validateAttendanceGroupNameUnique(updateReqVO.getId(), updateReqVO.getName());
+        // 1.3 校验班次、特殊日期和适用范围
+        validateAttendanceGroup(updateReqVO);
+
+        // 2. 更新考勤组
+        HrmAttendanceGroupDO group = BeanUtils.toBean(updateReqVO, HrmAttendanceGroupDO.class)
+                .setSpecialDates(BeanUtils.toBean(updateReqVO.getSpecialDates(), HrmAttendanceGroupDO.SpecialDate.class,
+                        specialDate -> specialDate.setDate(LocalDateTimeUtils.getDayBeginTime(specialDate.getDate()))));
+        attendanceGroupMapper.updateById(group);
+
+        // 3. 接管考勤组适用范围
+        transferAttendanceGroupScope(group.getId(), updateReqVO);
+
+        // 4. 记录操作日志上下文
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(oldGroup, HrmAttendanceGroupSaveReqVO.class));
+    }
+
+    /**
+     * 删除考勤组
+     *
+     * @param id 考勤组 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @LogRecord(type = HRM_ATTENDANCE_GROUP_TYPE, subType = HRM_ATTENDANCE_GROUP_DELETE_SUB_TYPE, bizNo = "{{#attendanceGroup.id}}", success = HRM_ATTENDANCE_GROUP_DELETE_SUCCESS)
+    public void deleteAttendanceGroup(Long id) {
+        // 1. 校验考勤组是否存在且不是默认考勤组
+        HrmAttendanceGroupDO group = validateAttendanceGroupExists(id);
+        if (Boolean.TRUE.equals(group.getDefaultStatus())) {
+            throw exception(ATTENDANCE_DEFAULT_CANNOT_DELETE);
+        }
+
+        // 2. 删除考勤组
+        attendanceGroupMapper.deleteById(id);
+
+        // 3. 记录操作日志上下文
+        LogRecordContext.putVariable("attendanceGroup", group);
+    }
+
+    /**
+     * 获取考勤组
+     *
+     * @param id 考勤组 Id
+     * @return 考勤组详情
+     */
+    @Override
+    public HrmAttendanceGroupDO getAttendanceGroup(Long id) {
+        return attendanceGroupMapper.selectById(id);
     }
 
     /**
@@ -80,6 +169,43 @@ public class HrmAttendanceGroupServiceImpl implements HrmAttendanceGroupService 
         // 2. 匹配员工考勤组
         Map<Long, List<Long>> deptHierarchyMap = buildDeptHierarchyMap(Collections.singleton(employee.getDeptId()));
         return matchAttendanceGroup(employee, attendanceGroupMapper.selectListOrderByDefaultStatusAndId(), deptHierarchyMap);
+    }
+
+    /**
+     * 获取考勤组分页列表
+     *
+     * @param pageReqVO 考勤组分页请求
+     * @return 考勤组分页列表
+     */
+    @Override
+    public PageResult<HrmAttendanceGroupDO> getAttendanceGroupPage(HrmAttendanceGroupPageReqVO pageReqVO) {
+        return attendanceGroupMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取考勤组精简列表
+     *
+     * @return 考勤组精简列表
+     */
+    @Override
+    public List<HrmAttendanceGroupDO> getAttendanceGroupList() {
+        return attendanceGroupMapper.selectListOrderByDefaultStatusAndId();
+    }
+
+    /**
+     * 获取员工指定考勤时间的实际班次
+     *
+     * @param employeeId     员工 Id
+     * @param attendanceTime 考勤时间
+     * @return 实际班次；休息日返回 {@code null}
+     */
+    @Override
+    public HrmAttendanceGroupDO.Shift getEmployeeAttendanceShift(Long employeeId, LocalDateTime attendanceTime) {
+        LocalDate attendanceDate = attendanceTime.toLocalDate();
+        HrmAttendanceGroupDO attendanceGroup = getMyAttendanceGroup(employeeId);
+        Map<LocalDate, HrmAttendanceHolidayDO> holidayMap = attendanceHolidayService.getAttendanceHolidayMap(
+                LocalDateTimeUtils.getDateTimeRange(attendanceDate, attendanceDate));
+        return getAttendanceGroupShiftMap(attendanceGroup, Collections.singletonList(attendanceDate), holidayMap).get(attendanceDate);
     }
 
     /**
@@ -115,6 +241,42 @@ public class HrmAttendanceGroupServiceImpl implements HrmAttendanceGroupService 
             result.put(attendanceDate, shift);
         }
         return result;
+    }
+
+    /**
+     * 获取指定员工的考勤组 Map
+     *
+     * @param employeeIds 员工 Ids
+     * @return 考勤组 Map
+     */
+    @Override
+    public Map<Long, HrmAttendanceGroupDO> getAttendanceGroupMap(Collection<Long> employeeIds) {
+        // 1. 获得员工 Map
+        if (CollUtil.isEmpty(employeeIds)) {
+            return Collections.emptyMap();
+        }
+        Map<Long, HrmEmployeeDO> employeeMap = employeeService.getEmployeeMap(employeeIds);
+        if (CollUtil.isEmpty(employeeMap)) {
+            return Collections.emptyMap();
+        }
+        // 2. 匹配员工考勤组
+        Map<Long, List<Long>> deptHierarchyMap = buildDeptHierarchyMap(convertSet(employeeMap.values(), HrmEmployeeDO::getDeptId));
+        return matchAttendanceGroupMap(employeeMap, attendanceGroupMapper.selectListOrderByDefaultStatusAndId(), deptHierarchyMap);
+    }
+
+    /**
+     * 校验考勤组是否存在
+     *
+     * @param id 考勤组 Id
+     * @return 考勤组
+     */
+    @Override
+    public HrmAttendanceGroupDO validateAttendanceGroupExists(Long id) {
+        HrmAttendanceGroupDO group = attendanceGroupMapper.selectById(id);
+        if (group == null) {
+            throw exception(ATTENDANCE_GROUP_NOT_EXISTS);
+        }
+        return group;
     }
 
     /**
@@ -212,18 +374,94 @@ public class HrmAttendanceGroupServiceImpl implements HrmAttendanceGroupService 
     }
 
     /**
-     * 获得指定日期配置的每周班次
+     * 获取指定日期配置的每周班次
      *
      * @param group          考勤组
      * @param attendanceDate 考勤日期
      * @return 每周班次；未配置时返回 {@code null}
      */
-    private HrmAttendanceGroupDO.Shift getWeeklyShift(
-            HrmAttendanceGroupDO group, LocalDate attendanceDate) {
+    private HrmAttendanceGroupDO.Shift getWeeklyShift(HrmAttendanceGroupDO group, LocalDate attendanceDate) {
         if (CollUtil.isEmpty(group.getShifts())) {
             return null;
         }
         int week = attendanceDate.getDayOfWeek().getValue();
         return CollUtil.findOne(group.getShifts(), shift -> shift != null && CollUtil.contains(shift.getWeeks(), week));
+    }
+
+    /**
+     * 校验考勤组名称唯一
+     *
+     * @param id   考勤组 Id
+     * @param name 考勤组名称
+     */
+    private void validateAttendanceGroupNameUnique(Long id, String name) {
+        HrmAttendanceGroupDO group = attendanceGroupMapper.selectByName(name);
+        if (group != null && ObjUtil.notEqual(group.getId(), id)) {
+            throw exception(ATTENDANCE_NAME_DUPLICATE);
+        }
+    }
+
+    /**
+     * 校验班次、特殊日期和适用范围
+     *
+     * @param reqVO 考勤组信息
+     */
+    private void validateAttendanceGroup(HrmAttendanceGroupSaveReqVO reqVO) {
+        // 1. 校验适用部门存在
+        deptApi.validateDeptList(reqVO.getDeptIds()).checkError();
+        // 2. 校验适用员工存在
+        employeeService.validateEmployeeListExists(reqVO.getEmployeeIds());
+    }
+
+    /**
+     * 接管考勤组适用范围：同一部门或员工只能归属一个考勤组
+     *
+     * @param attendanceGroupId 当前考勤组编号
+     * @param reqVO             考勤组保存信息
+     */
+    private void transferAttendanceGroupScope(Long attendanceGroupId, HrmAttendanceGroupSaveReqVO reqVO) {
+        // 1. 计算当前组接管的部门及员工范围
+        Set<Long> deptIds = new HashSet<>(reqVO.getDeptIds());
+        Set<Long> deptScope = new HashSet<>(deptIds);
+        deptScope.addAll(convertSet(deptApi.getChildDeptList(deptIds).getCheckedData(), DeptRespDTO::getId));
+        Set<Long> employeeIds = new HashSet<>(reqVO.getEmployeeIds());
+        if (CollUtil.isNotEmpty(deptScope)) {
+            employeeIds.addAll(convertSet(employeeService.getEmployeeListByDeptIds(deptScope), HrmEmployeeDO::getId));
+        }
+
+        // 2. 从其它考勤组移除冲突范围
+        for (HrmAttendanceGroupDO group : attendanceGroupMapper.selectListOrderByDefaultStatusAndId()) {
+            if (Objects.equals(group.getId(), attendanceGroupId)) {
+                continue;
+            }
+            List<Long> remainDeptIds = CollUtil.subtractToList(CollUtil.emptyIfNull(group.getDeptIds()), deptScope);
+            List<Long> remainEmployeeIds = CollUtil.subtractToList(CollUtil.emptyIfNull(group.getEmployeeIds()), employeeIds);
+            if (Objects.equals(remainDeptIds, group.getDeptIds()) && Objects.equals(remainEmployeeIds, group.getEmployeeIds())) {
+                continue;
+            }
+            attendanceGroupMapper.updateById(new HrmAttendanceGroupDO().setId(group.getId())
+                    .setDeptIds(remainDeptIds).setEmployeeIds(remainEmployeeIds));
+        }
+    }
+
+    /**
+     * 匹配员工考勤组
+     *
+     * @param employeeMap      员工 Id 与信息的 Map
+     * @param groupList        考勤组列表
+     * @param deptHierarchyMap 部门层级映射
+     * @return 员工与考勤组之间的映射
+     */
+    private Map<Long, HrmAttendanceGroupDO> matchAttendanceGroupMap(
+            Map<Long, HrmEmployeeDO> employeeMap, List<HrmAttendanceGroupDO> groupList,
+            Map<Long, List<Long>> deptHierarchyMap) {
+        Map<Long, HrmAttendanceGroupDO> result = new HashMap<>();
+        for (HrmEmployeeDO employee : employeeMap.values()) {
+            HrmAttendanceGroupDO group = matchAttendanceGroup(employee, groupList, deptHierarchyMap);
+            if (group != null) {
+                result.put(employee.getId(), group);
+            }
+        }
+        return result;
     }
 }

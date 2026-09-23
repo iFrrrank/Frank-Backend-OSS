@@ -68,6 +68,12 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
                 .isNotNull(HrmEmployeeDO::getUserId));
     }
 
+    default List<HrmEmployeeDO> selectListByDeptIds(Collection<Long> deptIds) {
+        return selectList(new LambdaQueryWrapperX<HrmEmployeeDO>()
+                .in(HrmEmployeeDO::getDeptId, deptIds)
+                .orderByDesc(HrmEmployeeDO::getId));
+    }
+
     @SuppressWarnings("UnusedReturnValue")
     default int updateForEntryById(HrmEmployeeDO updateObj) {
         return update(updateObj, new LambdaUpdateWrapper<HrmEmployeeDO>()

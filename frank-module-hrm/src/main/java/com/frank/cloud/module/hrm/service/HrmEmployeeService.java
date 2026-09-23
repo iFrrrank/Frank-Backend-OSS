@@ -251,4 +251,19 @@ public interface HrmEmployeeService {
      * @return 员工档案
      */
     HrmEmployeeDO validateEmployeeBySelf(Long userId);
+
+    /**
+     * 校验员工档案是否都存在
+     *
+     * @param ids 员工档案 Ids
+     */
+    void validateEmployeeListExists(Collection<Long> ids);
+
+    /**
+     * 获取指定部门的员工列表
+     *
+     * @param deptIds 部门 Ids
+     * @return 员工列表
+     */
+    List<HrmEmployeeDO> getEmployeeListByDeptIds(Collection<Long> deptIds);
 }
