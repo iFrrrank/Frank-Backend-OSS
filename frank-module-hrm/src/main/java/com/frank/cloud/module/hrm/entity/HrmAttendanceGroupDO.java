@@ -4,11 +4,27 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
+import com.frank.cloud.module.api.dto.DeptRespDTO;
+import com.frank.cloud.module.enums.HrmAttendanceAbsenteeismDeductMethodEnum;
+import com.frank.cloud.module.enums.HrmAttendanceHolidayTypeEnum;
+import com.frank.cloud.module.enums.HrmAttendanceLateEarlyDeductMethodEnum;
+import com.frank.cloud.module.enums.HrmAttendanceMissCardDeductMethodEnum;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -37,21 +53,23 @@ public class HrmAttendanceGroupDO extends BaseDO {
 
     /**
      * 适用部门 Id 列表
+     * 关联 {@link DeptRespDTO#getId()}
      */
-    @TableField("dept_ids")
-    private String deptIds;
+    @TableField(value = "dept_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> deptIds;
 
     /**
      * 适用员工 Id 列表
+     * 关联 {@link HrmEmployeeDO#getId()}
      */
-    @TableField("employee_ids")
-    private String employeeIds;
+    @TableField(value = "employee_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> employeeIds;
 
     /**
      * 班次配置 JSON
      */
-    @TableField("shifts")
-    private String shifts;
+    @TableField(value = "shifts", typeHandler = JacksonTypeHandler.class)
+    private List<Shift> shifts;
 
     /**
      * 法定节假日是否休息
@@ -62,8 +80,8 @@ public class HrmAttendanceGroupDO extends BaseDO {
     /**
      * 特殊日期 JSON
      */
-    @TableField("special_dates")
-    private String specialDates;
+    @TableField(value = "special_dates", typeHandler = JacksonTypeHandler.class)
+    private List<SpecialDate> specialDates;
 
     /**
      * 是否启用定位打卡
@@ -80,18 +98,216 @@ public class HrmAttendanceGroupDO extends BaseDO {
     /**
      * 打卡地点 JSON
      */
-    @TableField("points")
-    private String points;
+    @TableField(value = "points", typeHandler = JacksonTypeHandler.class)
+    private List<Point> points;
 
     /**
      * 打卡 WiFi JSON
      */
-    @TableField("wifis")
-    private String wifis;
+    @TableField(value = "wifis", typeHandler = JacksonTypeHandler.class)
+    private List<Wifi> wifis;
 
     /**
      * 扣款规则 JSON
      */
-    @TableField("deduct_rule")
-    private String deductRule;
+    @TableField(value = "deduct_rule", typeHandler = JacksonTypeHandler.class)
+    private DeductRule deductRule;
+
+    /**
+     * 特殊日期设置
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SpecialDate {
+
+        /**
+         * 日期类型
+         * 枚举 {@link HrmAttendanceHolidayTypeEnum}
+         */
+        private Integer type;
+
+        /**
+         * 特殊日期
+         */
+        private LocalDateTime date;
+    }
+
+    /**
+     * 考勤班次配置
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Shift {
+
+        /**
+         * 工作日数组
+         */
+        private List<Integer> weeks;
+
+        /**
+         * 上班时间
+         */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime startTime;
+
+        /**
+         * 下班时间
+         */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime endTime;
+
+        /**
+         * 上班打卡开始时间
+         */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime clockInStartTime;
+
+        /**
+         * 上班打卡结束时间
+         */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime clockInEndTime;
+
+        /**
+         * 下班打卡开始时间
+         */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime clockOutStartTime;
+
+        /**
+         * 下班打卡结束时间
+         */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime clockOutEndTime;
+
+        /**
+         * 休息开始时间
+         */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime restStartTime;
+
+        /**
+         * 休息结束时间
+         */
+        @JsonFormat(pattern = "HH:mm")
+        private LocalTime restEndTime;
+
+        /**
+         * 休息时间是否不计入工作时长
+         */
+        private Boolean excludeRestTime;
+    }
+
+    /**
+     * 打卡地点配置
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Point {
+
+        /**
+         * 地点名称
+         */
+        private String name;
+
+        /**
+         * 定位地址
+         */
+        private String address;
+
+        /**
+         * 纬度
+         */
+        private BigDecimal latitude;
+
+        /**
+         * 经度
+         */
+        private BigDecimal longitude;
+
+        /**
+         * 有效打卡半径，单位：米
+         */
+        private Integer radius;
+    }
+
+    /**
+     * WiFi 打卡配置
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Wifi {
+
+        /**
+         * WiFi 名称
+         */
+        private String ssid;
+
+        /**
+         * MAC 地址
+         */
+        private String mac;
+    }
+
+    /**
+     * 考勤扣款规则
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class DeductRule {
+
+        /**
+         * 迟到扣款方式
+         * 枚举 {@link HrmAttendanceLateEarlyDeductMethodEnum}
+         */
+        private Integer lateMethod;
+
+        /**
+         * 迟到扣款金额
+         */
+        private BigDecimal lateDeductMoney;
+
+        /**
+         * 早退扣款方式
+         * 枚举 {@link HrmAttendanceLateEarlyDeductMethodEnum}
+         */
+        private Integer earlyMethod;
+
+        /**
+         * 早退扣款金额
+         */
+        private BigDecimal earlyDeductMoney;
+
+        /**
+         * 旷工扣款方式
+         * 枚举 {@link HrmAttendanceAbsenteeismDeductMethodEnum}
+         */
+        private Integer absenteeismMethod;
+
+        /**
+         * 旷工扣款金额
+         */
+        private BigDecimal absenteeismDeductMoney;
+
+        /**
+         * 缺卡扣款方式
+         * 枚举 {@link HrmAttendanceMissCardDeductMethodEnum}
+         */
+        private Integer missCardMethod;
+
+        /**
+         * 缺卡扣款金额
+         */
+        private BigDecimal missCardDeductMoney;
+    }
 }
