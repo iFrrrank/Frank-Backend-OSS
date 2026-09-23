@@ -7,12 +7,14 @@ import com.frank.cloud.framework.excel.core.convert.DictConvert;
 import com.frank.cloud.module.constants.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - HRM 请假记录 Response VO")
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class HrmAttendanceLeaveRespVO {
 
