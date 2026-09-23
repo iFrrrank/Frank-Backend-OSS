@@ -22,9 +22,9 @@ public interface HrmAttendanceClockService {
     Long createAttendanceClock(HrmAttendanceClockSaveReqVO createReqVO);
 
     /**
-     * 获得员工端当前打卡详情
+     * 获取员工端当前打卡详情
      *
-     * @param userId 登录用户编号
+     * @param userId 登录用户 Id
      * @return 打卡详情
      */
     HrmPortalAttendanceClockDetailRespVO getMyAttendanceClockDetail(Long userId);
@@ -32,9 +32,9 @@ public interface HrmAttendanceClockService {
     /**
      * 员工端手机打卡
      *
-     * @param userId      登录用户编号
+     * @param userId      登录用户 Id
      * @param createReqVO 打卡请求
-     * @return 打卡记录编号
+     * @return 打卡记录 Id
      */
     Long createMyAttendanceClock(Long userId, HrmPortalAttendanceClockCreateReqVO createReqVO);
 
@@ -68,18 +68,18 @@ public interface HrmAttendanceClockService {
     HrmAttendanceClockDO getAttendanceClock(Long id);
 
     /**
-     * 获得指定员工在打卡时间范围内的打卡记录
+     * 获取指定员工在打卡时间范围内的打卡记录
      *
-     * @param employeeId 员工编号
+     * @param employeeId 员工 Id
      * @param clockTimes 打卡时间闭区间
      * @return 打卡记录列表
      */
     List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdAndClockTime(Long employeeId, LocalDateTime[] clockTimes);
 
     /**
-     * 获得指定员工在打卡时间范围内的打卡记录
+     * 获取指定员工在打卡时间范围内的打卡记录
      *
-     * @param employeeIds 员工编号集合
+     * @param employeeIds 员工 Ids
      * @param clockTimes  打卡时间闭区间
      * @return 打卡记录列表
      */
@@ -94,9 +94,9 @@ public interface HrmAttendanceClockService {
     PageResult<HrmAttendanceClockDO> getAttendanceClockPage(HrmAttendanceClockPageReqVO pageReqVO);
 
     /**
-     * 获得打卡记录列表
+     * 获取打卡记录列表
      *
-     * @param reqVO 查询条件
+     * @param reqVO 打卡记录分页请求
      * @return 打卡记录列表
      */
     List<HrmAttendanceClockDO> getAttendanceClockList(HrmAttendanceClockPageReqVO reqVO);

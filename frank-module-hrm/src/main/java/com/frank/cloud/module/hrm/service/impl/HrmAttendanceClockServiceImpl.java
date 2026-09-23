@@ -77,6 +77,12 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         return clock.getId();
     }
 
+    /**
+     * 获取员工端当前打卡详情
+     *
+     * @param userId 登录用户 Id
+     * @return 打卡详情
+     */
     @Override
     public HrmPortalAttendanceClockDetailRespVO getMyAttendanceClockDetail(Long userId) {
         // 1. 解析本人与考勤组
@@ -95,6 +101,13 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         return detail.setNextClock(buildNextClock(detail, dayClocks, now)).setTimeline(buildTimeline(detail, dayClocks, now));
     }
 
+    /**
+     * 员工端手机打卡
+     *
+     * @param userId      登录用户 Id
+     * @param createReqVO 打卡请求
+     * @return 打卡记录 Id
+     */
     @Override
     public Long createMyAttendanceClock(Long userId, HrmPortalAttendanceClockCreateReqVO createReqVO) {
         // 1.1 解析本人、考勤组和下一步打卡动作
@@ -154,7 +167,6 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
      * 删除打卡记录
      *
      * @param id 打卡记录 Id
-     * @return 删除是否成功
      */
     @Override
     public void deleteAttendanceClock(Long id) {
@@ -200,15 +212,27 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         return attendanceClockMapper.selectById(id);
     }
 
+    /**
+     * 获取指定员工在打卡时间范围内的打卡记录
+     *
+     * @param employeeId 员工 Id
+     * @param clockTimes 打卡时间闭区间
+     * @return 打卡记录列表
+     */
     @Override
-    public List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdAndClockTime(
-            Long employeeId, LocalDateTime[] clockTimes) {
+    public List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdAndClockTime(Long employeeId, LocalDateTime[] clockTimes) {
         return attendanceClockMapper.selectListByEmployeeIdAndClockTime(employeeId, clockTimes);
     }
 
+    /**
+     * 获取指定员工在打卡时间范围内的打卡记录
+     *
+     * @param employeeIds 员工 Ids
+     * @param clockTimes  打卡时间闭区间
+     * @return 打卡记录列表
+     */
     @Override
-    public List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdsAndClockTime(
-            Collection<Long> employeeIds, LocalDateTime[] clockTimes) {
+    public List<HrmAttendanceClockDO> getAttendanceClockListByEmployeeIdsAndClockTime(Collection<Long> employeeIds, LocalDateTime[] clockTimes) {
         if (CollUtil.isEmpty(employeeIds)) {
             return Collections.emptyList();
         }
@@ -231,6 +255,12 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         return attendanceClockMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * 获取打卡记录列表
+     *
+     * @param reqVO 打卡记录分页请求
+     * @return 打卡记录列表
+     */
     @Override
     public List<HrmAttendanceClockDO> getAttendanceClockList(HrmAttendanceClockPageReqVO reqVO) {
         Collection<Long> employeeIds = getClockEmployeeIds(reqVO);
@@ -241,6 +271,12 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         return attendanceClockMapper.selectList(reqVO);
     }
 
+    /**
+     * 校验打卡记录是否存在
+     *
+     * @param id 打卡记录 Id
+     * @return 打卡记录
+     */
     private HrmAttendanceClockDO validateAttendanceClockExists(Long id) {
         HrmAttendanceClockDO clock = id == null ? null : attendanceClockMapper.selectById(id);
         if (clock == null) {
@@ -249,6 +285,11 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         return clock;
     }
 
+    /**
+     * 校验打卡记录为手工录入
+     *
+     * @param clock 打卡记录
+     */
     private void validateAttendanceClockManual(HrmAttendanceClockDO clock) {
         if (ObjUtil.notEqual(clock.getSourceType(), HrmAttendanceClockSourceEnum.MANUAL.getSource())) {
             throw exception(ATTENDANCE_CLOCK_NON_MANUAL_MODIFY_FORBIDDEN);
@@ -288,8 +329,7 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
      * @param attendanceDate 考勤日期
      * @return 是否有效
      */
-    private boolean isAttendanceClockTimeValid(
-            HrmAttendanceClockSaveReqVO reqVO, LocalDate attendanceDate) {
+    private boolean isAttendanceClockTimeValid(HrmAttendanceClockSaveReqVO reqVO, LocalDate attendanceDate) {
         // 1. 解析员工当天班次，休息日或班次时间不完整时不允许补录
         HrmAttendanceGroupDO.Shift shift = attendanceGroupService.getEmployeeAttendanceShift(
                 reqVO.getEmployeeId(), attendanceDate.atStartOfDay());
@@ -298,8 +338,7 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         }
 
         // 2. 校验应打卡时间与班次的上班或下班时间一致
-        TimeRange shiftTimeRange = CollUtil.getFirst(LocalDateTimeUtils.buildDailyTimeRanges(
-                attendanceDate, attendanceDate, shift.getStartTime(), shift.getEndTime()));
+        TimeRange shiftTimeRange = CollUtil.getFirst(LocalDateTimeUtils.buildDailyTimeRanges(attendanceDate, attendanceDate, shift.getStartTime(), shift.getEndTime()));
         boolean onDuty = ObjUtil.equals(reqVO.getType(), HrmAttendanceClockTypeEnum.ON_DUTY.getType());
         LocalDateTime scheduledTime = onDuty ? shiftTimeRange.getStartTime() : shiftTimeRange.getEndTime();
         if (ObjUtil.notEqual(reqVO.getAttendanceTime(), scheduledTime)) {
@@ -309,10 +348,8 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         // 3. 校验实际打卡时间位于对应的上班或下班打卡闭区间内
         LocalTime clockBeginTime = onDuty ? shift.getClockInStartTime() : shift.getClockOutStartTime();
         LocalTime clockEndTime = onDuty ? shift.getClockInEndTime() : shift.getClockOutEndTime();
-        TimeRange clockTimeRange = LocalDateTimeUtils.findDailyTimeRange(
-                attendanceDate, clockBeginTime, clockEndTime, scheduledTime);
-        return clockTimeRange != null && LocalDateTimeUtils.isBetween(
-                clockTimeRange.getStartTime(), clockTimeRange.getEndTime(), reqVO.getClockTime());
+        TimeRange clockTimeRange = LocalDateTimeUtils.findDailyTimeRange(attendanceDate, clockBeginTime, clockEndTime, scheduledTime);
+        return clockTimeRange != null && LocalDateTimeUtils.isBetween(clockTimeRange.getStartTime(), clockTimeRange.getEndTime(), reqVO.getClockTime());
     }
 
     /**
@@ -323,13 +360,11 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
      */
     private Integer calculateClockStatus(HrmAttendanceClockDO clock) {
         // 上班打卡晚于应打卡时间时，状态为迟到
-        if (ObjUtil.equals(clock.getType(), HrmAttendanceClockTypeEnum.ON_DUTY.getType())
-                && clock.getClockTime().isAfter(clock.getAttendanceTime())) {
+        if (ObjUtil.equals(clock.getType(), HrmAttendanceClockTypeEnum.ON_DUTY.getType()) && clock.getClockTime().isAfter(clock.getAttendanceTime())) {
             return HrmAttendanceClockStatusEnum.LATE.getStatus();
         }
         // 下班打卡早于应打卡时间时，状态为早退
-        if (ObjUtil.equals(clock.getType(), HrmAttendanceClockTypeEnum.OFF_DUTY.getType())
-                && clock.getClockTime().isBefore(clock.getAttendanceTime())) {
+        if (ObjUtil.equals(clock.getType(), HrmAttendanceClockTypeEnum.OFF_DUTY.getType()) && clock.getClockTime().isBefore(clock.getAttendanceTime())) {
             return HrmAttendanceClockStatusEnum.EARLY.getStatus();
         }
         return HrmAttendanceClockStatusEnum.NORMAL.getStatus();
@@ -464,6 +499,14 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         return nextClock.setButtonStatus(HrmAttendanceClockButtonStatusEnum.NORMAL.getStatus());
     }
 
+    /**
+     * 构建当日打卡时间线
+     *
+     * @param detail    打卡详情
+     * @param dayClocks 打卡记录列表
+     * @param now       当前时间
+     * @return 当日打卡时间线条目
+     */
     private List<HrmPortalAttendanceClockDetailRespVO.TimelineItem> buildTimeline(
             HrmPortalAttendanceClockDetailRespVO detail, List<HrmAttendanceClockDO> dayClocks, LocalDateTime now) {
         if (ObjUtil.hasEmpty(detail.getShift(), detail.getOnDutyAttendanceTime(), detail.getOffDutyAttendanceTime())) {
@@ -516,6 +559,13 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         throw exception(ATTENDANCE_CLOCK_WIFI_INVALID);
     }
 
+    /**
+     * 检验打卡地点是否匹配
+     *
+     * @param points      打卡地点列表
+     * @param createReqVO 打卡请求
+     * @return 打卡地点是否匹配
+     */
     private boolean isPointMatched(List<HrmAttendanceGroupDO.Point> points, HrmPortalAttendanceClockCreateReqVO createReqVO) {
         if (ObjUtil.hasEmpty(points, createReqVO.getLatitude(), createReqVO.getLongitude())) {
             return false;
@@ -524,12 +574,18 @@ public class HrmAttendanceClockServiceImpl implements HrmAttendanceClockService 
         double longitude = createReqVO.getLongitude().doubleValue();
         return CollUtil.anyMatch(points, point -> {
             // NumberUtils.getDistance 返回千米，考勤半径配置为米
-            double distanceMeter = NumberUtils.getDistance(latitude, longitude,
-                    point.getLatitude().doubleValue(), point.getLongitude().doubleValue()) * 1000;
+            double distanceMeter = NumberUtils.getDistance(latitude, longitude, point.getLatitude().doubleValue(), point.getLongitude().doubleValue()) * 1000;
             return distanceMeter <= point.getRadius();
         });
     }
 
+    /**
+     * 校验打卡 Wifi 是否匹配
+     *
+     * @param wifis       打卡 Wifi 列表
+     * @param createReqVO 打卡请求
+     * @return 打卡 Wifi 是否匹配
+     */
     private boolean isWifiMatched(List<HrmAttendanceGroupDO.Wifi> wifis, HrmPortalAttendanceClockCreateReqVO createReqVO) {
         String requestMac = createReqVO.getMac();
         String requestSsid = createReqVO.getSsid();
