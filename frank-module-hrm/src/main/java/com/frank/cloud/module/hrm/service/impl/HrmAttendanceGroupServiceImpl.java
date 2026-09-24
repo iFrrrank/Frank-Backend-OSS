@@ -251,7 +251,7 @@ public class HrmAttendanceGroupServiceImpl implements HrmAttendanceGroupService 
      */
     @Override
     public Map<Long, HrmAttendanceGroupDO> getAttendanceGroupMap(Collection<Long> employeeIds) {
-        // 1. 获得员工 Map
+        // 1. 获取员工 Map
         if (CollUtil.isEmpty(employeeIds)) {
             return Collections.emptyMap();
         }
@@ -359,7 +359,7 @@ public class HrmAttendanceGroupServiceImpl implements HrmAttendanceGroupService 
     }
 
     /**
-     * 获得指定工作日的班次：优先使用当天配置的每周班次；补班日期未命中时，回退到考勤组第一个班次
+     * 获取指定工作日的班次：优先使用当天配置的每周班次；补班日期未命中时，回退到考勤组第一个班次
      *
      * @param group          考勤组
      * @param attendanceDate 考勤日期

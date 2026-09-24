@@ -1,14 +1,18 @@
 package com.frank.cloud.framework.common.util.number;
 
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.ReUtil;
 import cn.hutool.core.util.StrUtil;
 
 import java.math.BigDecimal;
+import java.util.regex.Pattern;
 
 /**
  * 数字的工具类，补全 {@link NumberUtil} 的功能
  */
 public class NumberUtils {
+
+    private static final Pattern FIRST_BIG_DECIMAL_PATTERN = Pattern.compile("-?\\d+(?:\\.\\d+)?");
 
     public static Long parseLong(String str) {
         return StrUtil.isNotEmpty(str) ? Long.valueOf(str) : null;
@@ -55,5 +59,19 @@ public class NumberUtils {
             }
         }
         return NumberUtil.mul(values);
+    }
+
+    /**
+     * 从文本中解析首个数字
+     *
+     * @param text 文本
+     * @return 数字；不存在时返回 {@link BigDecimal#ZERO}
+     */
+    public static BigDecimal parseFirstBigDecimal(String text) {
+        if (StrUtil.isEmpty(text)) {
+            return BigDecimal.ZERO;
+        }
+        String number = ReUtil.getGroup0(FIRST_BIG_DECIMAL_PATTERN, text.replace(",", ""));
+        return NumberUtil.toBigDecimal(number);
     }
 }
