@@ -3,6 +3,7 @@ package com.frank.cloud.module.hrm.entity.vo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.DecimalMin;
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - HRM 员工请假申请创建 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmAttendanceLeaveCreateReqVO {
 
     @Schema(description = "请假类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "事假")

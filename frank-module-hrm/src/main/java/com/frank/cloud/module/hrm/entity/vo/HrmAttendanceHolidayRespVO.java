@@ -2,11 +2,13 @@ package com.frank.cloud.module.hrm.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - HRM 考勤节假日 Response VO")
 @Data
+@Accessors(chain = true)
 public class HrmAttendanceHolidayRespVO {
 
     @Schema(description = "节假日 Id")

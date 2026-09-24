@@ -2,12 +2,14 @@ package com.frank.cloud.module.hrm.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDate;
 import java.util.Map;
 
 @Schema(description = "管理后台 - HRM 员工月度打卡概况 Response VO")
 @Data
+@Accessors(chain = true)
 public class HrmAttendanceMonthDailyOverviewRespVO {
 
     @Schema(description = "员工 Id")

@@ -2,11 +2,13 @@ package com.frank.cloud.module.hrm.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.util.List;
 
 @Schema(description = "管理后台 - HRM 员工每日打卡概况 Response VO")
 @Data
+@Accessors(chain = true)
 public class HrmAttendanceDailyOverviewRespVO {
 
     @Schema(description = "打卡记录")
@@ -20,6 +22,7 @@ public class HrmAttendanceDailyOverviewRespVO {
 
     @Schema(description = "管理后台 - HRM 员工每日打卡概况展示项 Response VO")
     @Data
+    @Accessors(chain = true)
     public static class OverviewItem {
 
         @Schema(description = "打卡类型")
