@@ -43,4 +43,15 @@ public class HrmInsuranceSchemeServiceImpl implements HrmInsuranceSchemeService 
         }
         return scheme;
     }
+
+    /**
+     * 获取社保方案
+     *
+     * @param id 社保方案 Id
+     * @return 社保方案
+     */
+    @Override
+    public HrmInsuranceSchemeDO getScheme(Long id) {
+        return insuranceSchemeMapper.selectById(id);
+    }
 }

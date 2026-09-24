@@ -19,4 +19,12 @@ public interface HrmInsuranceSchemeService {
      * @return 社保方案
      */
     HrmInsuranceSchemeDO validateSchemeExists(Long id);
+
+    /**
+     * 获取社保方案
+     *
+     * @param id 社保方案 Id
+     * @return 社保方案
+     */
+    HrmInsuranceSchemeDO getScheme(Long id);
 }
