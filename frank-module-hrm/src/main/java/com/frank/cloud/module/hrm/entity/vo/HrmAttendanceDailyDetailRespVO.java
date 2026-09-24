@@ -4,6 +4,7 @@ import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -11,6 +12,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - HRM 员工每日考勤明细 Response VO")
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class HrmAttendanceDailyDetailRespVO {
 

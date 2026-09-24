@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.HrmAttendanceClockTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.DecimalMax;
 import javax.validation.constraints.DecimalMin;
@@ -14,6 +15,7 @@ import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - HRM 打卡记录保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmAttendanceClockSaveReqVO {
 
     @Schema(description = "打卡记录 Id", example = "1024")

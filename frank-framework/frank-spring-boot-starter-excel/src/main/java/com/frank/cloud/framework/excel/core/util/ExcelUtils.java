@@ -1,8 +1,11 @@
 package com.frank.cloud.framework.excel.core.util;
 
 import cn.idev.excel.EasyExcel;
+import cn.idev.excel.FastExcelFactory;
 import cn.idev.excel.converters.longconverter.LongStringConverter;
 import cn.idev.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
+import com.frank.cloud.framework.common.util.http.HttpUtils;
+import com.frank.cloud.framework.excel.core.handler.ColumnWidthMatchStyleStrategy;
 import com.frank.cloud.framework.excel.core.handler.SelectSheetWriteHandler;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,6 +46,29 @@ public class ExcelUtils {
                 .sheet(sheetName).doWrite(data);
         // 设置 header 和 contentType。写在最后的原因是，避免报错时，响应 contentType 已经被修改了
         response.addHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(filename, StandardCharsets.UTF_8.name()));
+        response.setContentType("application/vnd.ms-excel;charset=UTF-8");
+    }
+
+    /**
+     * 将动态表头和数据以 Excel 响应给前端
+     *
+     * @param response  响应
+     * @param filename  文件名
+     * @param sheetName Excel sheet 名
+     * @param head      Excel head 头
+     * @param data      数据列表
+     * @throws IOException 写入失败的情况
+     */
+    public static void write(HttpServletResponse response, String filename, String sheetName,
+                             List<List<String>> head, List<List<Object>> data) throws IOException {
+        // 输出 Excel
+        FastExcelFactory.write(response.getOutputStream())
+                .autoCloseStream(false) // 不要自动关闭，交给 Servlet 自己处理
+                .registerWriteHandler(new ColumnWidthMatchStyleStrategy()) // 基于 column 长度，自动适配，最大 255 宽度
+                .registerConverter(new LongStringConverter()) // 避免 Long 类型丢失精度
+                .head(head).sheet(sheetName).doWrite(data);
+        // 设置 header 和 contentType。写在最后的原因是，避免报错时，响应 contentType 已经被修改了
+        response.addHeader("Content-Disposition", "attachment;filename=" + HttpUtils.encodeUtf8(filename));
         response.setContentType("application/vnd.ms-excel;charset=UTF-8");
     }
 

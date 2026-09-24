@@ -13,6 +13,7 @@ import com.frank.cloud.module.enums.HrmAttendanceMissCardDeductMethodEnum;
 import com.mzt.logapi.starter.annotation.DiffLogField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.AssertTrue;
@@ -38,6 +39,7 @@ import java.util.Set;
 
 @Schema(description = "管理后台 - HRM 考勤组保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmAttendanceGroupSaveReqVO {
 
     private static final Set<Integer> POINT_RADIUS_VALUES = new HashSet<>(Arrays.asList(100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 2000, 3000));
