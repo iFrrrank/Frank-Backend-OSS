@@ -1,10 +1,189 @@
 package com.frank.cloud.module.hrm.controller;
 
+import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.ip.utils.AreaUtils;
+import com.frank.cloud.module.enums.HrmInsuranceProjectTypeEnum;
+import com.frank.cloud.module.hrm.entity.HrmInsuranceSchemeDO;
+import com.frank.cloud.module.hrm.entity.HrmInsuranceSchemeProjectDO;
+import com.frank.cloud.module.hrm.entity.vo.HrmInsuranceSchemeProjectRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmInsuranceSchemeRespVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmInsuranceSchemeSaveReqVO;
+import com.frank.cloud.module.hrm.service.HrmInsuranceEmployeeInfoService;
+import com.frank.cloud.module.hrm.service.HrmInsuranceMonthEmployeeRecordService;
+import com.frank.cloud.module.hrm.service.HrmInsuranceSchemeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+
+@Tag(name = "管理后台 - HRM 社保方案")
 @RestController
-@RequestMapping("/module.hrm/hrm-insurance-scheme")
+@RequestMapping("/hrm/insurance/scheme")
+@Validated
 public class HrmInsuranceSchemeController {
 
+    @Resource
+    private HrmInsuranceSchemeService insuranceSchemeService;
+
+    @Resource
+    private HrmInsuranceEmployeeInfoService insuranceEmployeeInfoService;
+
+    @Resource
+    private HrmInsuranceMonthEmployeeRecordService insuranceMonthEmployeeRecordService;
+
+    /**
+     * 创建社保方案
+     *
+     * @param reqVO 创建社保方案请求
+     * @return 社保方案 Id
+     */
+    @PostMapping("/create")
+    @Operation(summary = "创建社保方案")
+    @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:create')")
+    public CommonResult<Long> createScheme(@Valid @RequestBody HrmInsuranceSchemeSaveReqVO reqVO) {
+        return success(insuranceSchemeService.createScheme(reqVO));
+    }
+
+    /**
+     * 更新社保方案
+     *
+     * @param reqVO 更新社保方案请求
+     * @return 更新是否成功
+     */
+    @PutMapping("/update")
+    @Operation(summary = "更新社保方案")
+    @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:update')")
+    public CommonResult<Boolean> updateScheme(@Valid @RequestBody HrmInsuranceSchemeSaveReqVO reqVO) {
+        insuranceSchemeService.updateScheme(reqVO);
+        return success(true);
+    }
+
+    /**
+     * 删除社保方案
+     *
+     * @param id 社保方案 Id
+     * @return 删除是否成功
+     */
+    @DeleteMapping("/delete")
+    @Operation(summary = "删除社保方案")
+    @Parameter(name = "id", description = "社保方案 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:delete')")
+    public CommonResult<Boolean> deleteScheme(@RequestParam("id") Long id) {
+        insuranceSchemeService.deleteScheme(id);
+        return success(true);
+    }
+
+    /**
+     * 获取社保方案
+     *
+     * @param id 社保方案 Id
+     * @return 社保方案
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取社保方案")
+    @Parameter(name = "id", description = "社保方案 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:query')")
+    public CommonResult<HrmInsuranceSchemeRespVO> getScheme(@RequestParam("id") Long id) {
+        HrmInsuranceSchemeDO scheme = insuranceSchemeService.getScheme(id);
+        return success(buildSchemeRespVO(scheme));
+    }
+
+    /**
+     * 获取社保方案列表
+     *
+     * @return 社保方案列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取社保方案列表")
+    @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:query')")
+    public CommonResult<List<HrmInsuranceSchemeRespVO>> getSchemeList() {
+        List<HrmInsuranceSchemeDO> schemes = insuranceSchemeService.getSchemeList();
+        return success(buildSchemeRespVOList(schemes));
+    }
+
+    /**
+     * 获取社保方案精简列表
+     *
+     * @return 社保方案精简列表
+     */
+    @GetMapping("/simple-list")
+    @Operation(summary = "获取社保方案精简列表")
+    @PreAuthorize("@ss.hasPermission('hrm:insurance:scheme:query')")
+    public CommonResult<List<HrmInsuranceSchemeRespVO>> getSchemeSimpleList() {
+        List<HrmInsuranceSchemeDO> list = insuranceSchemeService.getSchemeList();
+        return success(BeanUtils.toBean(list, HrmInsuranceSchemeRespVO.class, scheme ->
+                scheme.setAreaName(AreaUtils.format(scheme.getAreaId()))));
+    }
+
+    /**
+     * 构建社保方案
+     *
+     * @param scheme 社保方案
+     * @return 社保方案
+     */
+    private HrmInsuranceSchemeRespVO buildSchemeRespVO(HrmInsuranceSchemeDO scheme) {
+        if (scheme == null) {
+            return null;
+        }
+        return CollUtil.getFirst(buildSchemeRespVOList(Collections.singletonList(scheme)));
+    }
+
+    /**
+     * 构建社保方案列表
+     *
+     * @param schemes 社保方案列表
+     * @return 社保方案列表
+     */
+    private List<HrmInsuranceSchemeRespVO> buildSchemeRespVOList(List<HrmInsuranceSchemeDO> schemes) {
+        if (CollUtil.isEmpty(schemes)) {
+            return Collections.emptyList();
+        }
+        // 1. 批量查询社保项目和使用人数
+        Set<Long> schemeIds = convertSet(schemes, HrmInsuranceSchemeDO::getId);
+        Map<Long, List<HrmInsuranceSchemeProjectDO>> projectMap = insuranceSchemeService.getSchemeProjectListMap(schemeIds);
+        Map<Long, Long> useCountMap = insuranceEmployeeInfoService.getInsuranceEmployeeInfoCountMapBySchemeIds(schemeIds);
+        Map<Long, Long> monthRecordCountMap = insuranceMonthEmployeeRecordService.getMonthEmployeeRecordCountMapBySchemeIds(schemeIds);
+
+        // 2. 拼接响应
+        return convertList(schemes, scheme -> {
+            HrmInsuranceSchemeRespVO respVO = BeanUtils.toBean(scheme, HrmInsuranceSchemeRespVO.class);
+            respVO.setAreaName(AreaUtils.format(respVO.getAreaId()));
+            List<HrmInsuranceSchemeProjectRespVO> projects = BeanUtils.toBean(projectMap.getOrDefault(scheme.getId(), Collections.emptyList()), HrmInsuranceSchemeProjectRespVO.class);
+            respVO.setProjectList(projects);
+            List<HrmInsuranceSchemeProjectRespVO> socialSecurityProjects = convertList(projects, project -> project,
+                    project -> HrmInsuranceProjectTypeEnum.isSocialSecurity(project.getType()));
+            List<HrmInsuranceSchemeProjectRespVO> providentFundProjects = convertList(projects, project -> project,
+                    project -> HrmInsuranceProjectTypeEnum.isProvidentFund(project.getType()));
+            respVO.setSocialSecurityProjectList(socialSecurityProjects).setProvidentFundProjectList(providentFundProjects);
+            respVO.setPersonalInsuranceAmount(getSumValue(socialSecurityProjects, HrmInsuranceSchemeProjectRespVO::getPersonalAmount, BigDecimal::add, BigDecimal.ZERO))
+                    .setCorporateInsuranceAmount(getSumValue(socialSecurityProjects, HrmInsuranceSchemeProjectRespVO::getCorporateAmount, BigDecimal::add, BigDecimal.ZERO))
+                    .setPersonalProvidentFundAmount(getSumValue(providentFundProjects, HrmInsuranceSchemeProjectRespVO::getPersonalAmount, BigDecimal::add, BigDecimal.ZERO))
+                    .setCorporateProvidentFundAmount(getSumValue(providentFundProjects, HrmInsuranceSchemeProjectRespVO::getCorporateAmount, BigDecimal::add, BigDecimal.ZERO))
+                    .setUseCount(useCountMap.getOrDefault(scheme.getId(), 0L))
+                    .setMonthRecordCount(monthRecordCountMap.getOrDefault(scheme.getId(), 0L));
+            return respVO;
+        });
+    }
 }
