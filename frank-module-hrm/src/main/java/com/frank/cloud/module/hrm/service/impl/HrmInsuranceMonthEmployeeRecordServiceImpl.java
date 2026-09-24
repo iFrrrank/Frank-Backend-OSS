@@ -235,7 +235,7 @@ public class HrmInsuranceMonthEmployeeRecordServiceImpl implements HrmInsuranceM
      */
     @Override
     public PageResult<HrmInsuranceMonthEmployeeRecordDO> getMonthEmployeeRecordPage(HrmInsuranceMonthEmployeeRecordPageReqVO reqVO) {
-        // 1.1 获得员工姓名关联的员工编号
+        // 1.1 获取员工姓名关联的员工编号
         Collection<Long> employeeIds = null;
         if (StrUtil.isNotBlank(reqVO.getEmployeeName())) {
             employeeIds = convertList(employeeService.getEmployeeList(
@@ -244,7 +244,7 @@ public class HrmInsuranceMonthEmployeeRecordServiceImpl implements HrmInsuranceM
                 return PageResult.empty();
             }
         }
-        // 1.2 获得参保地区关联的方案编号
+        // 1.2 获取参保地区关联的方案编号
         Collection<Long> schemeIds = null;
         if (reqVO.getAreaId() != null) {
             schemeIds = convertList(insuranceSchemeService.getSchemeListByAreaId(reqVO.getAreaId()), HrmInsuranceSchemeDO::getId);
@@ -336,7 +336,7 @@ public class HrmInsuranceMonthEmployeeRecordServiceImpl implements HrmInsuranceM
      */
     @Override
     public List<HrmEmployeeDO> getUninsuredEmployeeList(Long monthRecordId) {
-        // 1. 获得月表和当前正常参保员工
+        // 1. 获取月表和当前正常参保员工
         HrmInsuranceMonthRecordDO monthRecord = monthRecordService.getMonthRecord(monthRecordId);
         if (monthRecord == null) {
             return Collections.emptyList();

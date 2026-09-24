@@ -123,7 +123,7 @@ public class HrmAttendanceLeaveServiceImpl implements HrmAttendanceLeaveService 
     }
 
     /**
-     * 获得当前员工的请假列表
+     * 获取当前员工的请假列表
      *
      * @param userId 用户 Id
      * @return 请假列表

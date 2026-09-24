@@ -2,11 +2,13 @@ package com.frank.cloud.module.hrm.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 
 @Schema(description = "管理后台 - HRM 标准参保项目 Response VO")
 @Data
+@Accessors(chain = true)
 public class HrmInsuranceStandardProjectRespVO {
 
     @Schema(description = "项目类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
