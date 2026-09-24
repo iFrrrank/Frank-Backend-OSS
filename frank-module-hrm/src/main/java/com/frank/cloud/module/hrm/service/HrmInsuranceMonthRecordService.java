@@ -1,129 +1,33 @@
 package com.frank.cloud.module.hrm.service;
 
-import com.frank.cloud.framework.common.pojo.PageResult;
-import com.frank.cloud.module.hrm.entity.HrmEmployeeDO;
-import com.frank.cloud.module.hrm.entity.HrmInsuranceMonthEmployeeRecordDO;
 import com.frank.cloud.module.hrm.entity.HrmInsuranceMonthRecordDO;
-import com.frank.cloud.module.hrm.entity.vo.HrmInsuranceMonthEmployeeRecordCreateListReqVO;
-import com.frank.cloud.module.hrm.entity.vo.HrmInsuranceMonthEmployeeRecordPageReqVO;
-import com.frank.cloud.module.hrm.entity.vo.HrmInsuranceMonthEmployeeRecordUpdateReqVO;
+import com.frank.cloud.module.hrm.entity.vo.HrmInsuranceMonthRecordCreateReqVO;
 
-import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 public interface HrmInsuranceMonthRecordService {
 
     /**
-     * 创建月度员工社保记录
+     * 创建首月社保表
      *
-     * @param monthRecord 月度社保表
+     * @param reqVO 创建首月社保表请求
+     * @return 首月社保表 Id
      */
-    void createMonthEmployeeRecordList(HrmInsuranceMonthRecordDO monthRecord);
+    Long createFirstMonthRecord(HrmInsuranceMonthRecordCreateReqVO reqVO);
 
     /**
-     * 添加月度参保员工
+     * 创建下月社保表
      *
-     * @param reqVO 添加信息
+     * @return 社保表 Id
      */
-    void createMonthEmployeeRecordList(HrmInsuranceMonthEmployeeRecordCreateListReqVO reqVO);
+    Long createNextMonthRecord();
 
     /**
-     * 更新员工月度社保记录
+     * 删除月度社保表
      *
-     * @param reqVO 更新信息
+     * @param id 社保表 Id
      */
-    void updateMonthEmployeeRecord(HrmInsuranceMonthEmployeeRecordUpdateReqVO reqVO);
-
-    /**
-     * 停止员工参保
-     *
-     * @param ids 员工月度社保记录 Id 集合
-     */
-    void stopMonthEmployeeRecordList(Collection<Long> ids);
-
-    /**
-     * 删除指定月度社保表的员工记录
-     *
-     * @param monthRecordId 月度社保表 Id
-     */
-    void deleteMonthEmployeeRecordListByMonthRecordId(Long monthRecordId);
-
-    /**
-     * 获得员工月度社保分页
-     *
-     * @param reqVO 分页查询
-     * @return 员工月度社保分页
-     */
-    PageResult<HrmInsuranceMonthEmployeeRecordDO> getMonthEmployeeRecordPage(
-            HrmInsuranceMonthEmployeeRecordPageReqVO reqVO);
-
-    /**
-     * 获得员工月度社保记录
-     *
-     * @param id 员工月度社保记录 Id
-     * @return 员工月度社保记录
-     */
-    HrmInsuranceMonthEmployeeRecordDO getMonthEmployeeRecord(Long id);
-
-    /**
-     * 获得指定员工的月度社保记录
-     *
-     * @param employeeId 员工 Id
-     * @param year       年份
-     * @return 月度社保记录列表
-     */
-    List<HrmInsuranceMonthEmployeeRecordDO> getMonthEmployeeRecordListByEmployeeIdAndYear(
-            Long employeeId, Integer year);
-
-    /**
-     * 获得指定月度社保表的员工记录
-     *
-     * @param monthRecordId 月度社保表 Id
-     * @return 员工月度社保记录列表
-     */
-    List<HrmInsuranceMonthEmployeeRecordDO> getMonthEmployeeRecordListByMonthRecordId(Long monthRecordId);
-
-    /**
-     * 获得使用指定社保方案的月度记录数量
-     *
-     * @param schemeId 社保方案 Id
-     * @return 月度记录数量
-     */
-    long getMonthEmployeeRecordCountBySchemeId(Long schemeId);
-
-    /**
-     * 获得各社保方案的历史月记录数量
-     *
-     * @param schemeIds 社保方案 Id 集合
-     * @return 社保方案 Id 与历史月记录数量的映射
-     */
-    Map<Long, Long> getMonthEmployeeRecordCountMapBySchemeIds(Collection<Long> schemeIds);
-
-    /**
-     * 将指定社保方案下的月度员工记录迁移到新方案
-     *
-     * @param schemeId    旧社保方案 Id
-     * @param newSchemeId 新社保方案 Id
-     */
-    void updateInsuranceMonthEmployeeRecordSchemeIdBySchemeId(Long schemeId, Long newSchemeId);
-
-    /**
-     * 获得指定月度社保表的未参保员工列表
-     *
-     * @param monthRecordId 月度社保表 Id
-     * @return 未参保员工列表
-     */
-    List<HrmEmployeeDO> getUninsuredEmployeeList(Long monthRecordId);
-
-    /**
-     * 获得指定月份正常参保的员工记录 Map
-     *
-     * @param year  年份
-     * @param month 月份
-     * @return 员工 Id 与月度社保记录的映射
-     */
-    Map<Long, HrmInsuranceMonthEmployeeRecordDO> getNormalMonthEmployeeRecordMap(Integer year, Integer month);
+    void deleteMonthRecord(Long id);
 
     /**
      * 校验月度社保表是否可编辑，并锁定记录
@@ -149,10 +53,34 @@ public interface HrmInsuranceMonthRecordService {
     HrmInsuranceMonthRecordDO validateMonthRecordExists(Long id);
 
     /**
+     * 校验指定年月的月度社保表是否存在
+     *
+     * @param year  年份
+     * @param month 月份
+     * @return 月度社保表
+     */
+    HrmInsuranceMonthRecordDO validateMonthRecordExists(Integer year, Integer month);
+
+    /**
      * 获取月度社保表
      *
      * @param id 月度社保表 Id
      * @return 月度社保表
      */
     HrmInsuranceMonthRecordDO getMonthRecord(Long id);
+
+    /**
+     * 获取最近月度社保表
+     *
+     * @return 最近月度社保表
+     */
+    HrmInsuranceMonthRecordDO getLastMonthRecord();
+
+    /**
+     * 获取月度社保表列表
+     *
+     * @param year 年份
+     * @return 月度社保表列表
+     */
+    List<HrmInsuranceMonthRecordDO> getMonthRecordList(Integer year);
 }
