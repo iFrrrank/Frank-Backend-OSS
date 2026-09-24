@@ -5,6 +5,8 @@ import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.hrm.entity.HrmInsuranceSchemeDO;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 @Mapper
 public interface HrmInsuranceSchemeMapper extends BaseMapperX<HrmInsuranceSchemeDO> {
 
@@ -12,5 +14,19 @@ public interface HrmInsuranceSchemeMapper extends BaseMapperX<HrmInsuranceScheme
         return selectLastOne(new LambdaQueryWrapperX<HrmInsuranceSchemeDO>()
                 .eq(HrmInsuranceSchemeDO::getName, name)
                 .orderByAsc(HrmInsuranceSchemeDO::getId));
+    }
+
+    default HrmInsuranceSchemeDO selectByIdForUpdate(Long id) {
+        return selectOneForUpdate(HrmInsuranceSchemeDO::getId, id);
+    }
+
+    default List<HrmInsuranceSchemeDO> selectListByIdDesc() {
+        return selectList(new LambdaQueryWrapperX<HrmInsuranceSchemeDO>().orderByDesc(HrmInsuranceSchemeDO::getId));
+    }
+
+    default List<HrmInsuranceSchemeDO> selectListByAreaId(Integer areaId) {
+        return selectList(new LambdaQueryWrapperX<HrmInsuranceSchemeDO>()
+                .eq(HrmInsuranceSchemeDO::getAreaId, areaId)
+                .orderByDesc(HrmInsuranceSchemeDO::getId));
     }
 }
