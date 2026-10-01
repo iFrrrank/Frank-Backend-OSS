@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.AssertTrue;
@@ -24,6 +25,7 @@ import java.util.Set;
 
 @Schema(description = "管理后台 - HRM 绩效结果模板保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmPerformanceResultTemplateSaveReqVO {
 
     private static final BigDecimal MIN_SCORE = BigDecimal.ZERO;

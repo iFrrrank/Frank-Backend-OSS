@@ -23,6 +23,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmPerformanceAssessmentTemplateSave
 import com.frank.cloud.module.hrm.entity.vo.HrmPerformanceResultTemplateSaveReqVO.Level;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.AssertTrue;
@@ -50,6 +51,7 @@ import static com.frank.cloud.framework.common.util.number.MoneyUtils.PERCENT_10
 
 @Schema(description = "管理后台 - HRM 绩效计划保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmPerformancePlanSaveReqVO {
 
     @Schema(description = "Id", example = "1024")

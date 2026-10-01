@@ -8,11 +8,13 @@ import com.frank.cloud.module.enums.HrmPerformanceStageTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
 
 import java.util.List;
 
 @Schema(description = "管理后台 - HRM 绩效计划员工分页 Request VO")
 @Data
+@Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmPerformanceAssessmentPageReqVO extends PageParam {
 

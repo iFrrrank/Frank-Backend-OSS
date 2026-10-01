@@ -11,6 +11,7 @@ import com.frank.cloud.module.enums.HrmPerformanceScoreCalculationEnum;
 import com.frank.cloud.module.enums.HrmPerformanceUpperLimitTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.AssertTrue;
@@ -29,6 +30,7 @@ import static com.frank.cloud.framework.common.util.number.MoneyUtils.PERCENT_10
 
 @Schema(description = "管理后台 - HRM 绩效考核模板保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmPerformanceAssessmentTemplateSaveReqVO {
 
     @Schema(description = "模板 Id", example = "1024")

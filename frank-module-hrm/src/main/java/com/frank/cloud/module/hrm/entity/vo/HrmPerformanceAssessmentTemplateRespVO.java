@@ -2,6 +2,7 @@ package com.frank.cloud.module.hrm.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -9,6 +10,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - HRM 绩效考核模板 Response VO")
 @Data
+@Accessors(chain = true)
 public class HrmPerformanceAssessmentTemplateRespVO {
 
     @Schema(description = "模板 Id", example = "1024")
