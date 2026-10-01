@@ -2,6 +2,7 @@ package com.frank.cloud.module.hrm.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.DecimalMax;
 import javax.validation.constraints.DecimalMin;
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 
 @Schema(description = "管理后台 - HRM 员工端手机打卡 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmPortalAttendanceClockCreateReqVO {
 
     @Schema(description = "打卡地址", example = "上海市浦东新区")

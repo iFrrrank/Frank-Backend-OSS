@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.HrmPerformanceConfirmationResultEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -11,6 +12,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - HRM 员工端绩效运行阶段处理 Request VO")
 @Data
+@Accessors(chain = true)
 public class HrmPortalPerformanceHandleStageReqVO {
 
     @Schema(description = "员工绩效考核 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
