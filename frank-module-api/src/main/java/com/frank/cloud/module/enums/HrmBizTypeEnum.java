@@ -1,0 +1,57 @@
+package com.frank.cloud.module.enums;
+
+import com.frank.cloud.framework.common.core.ArrayValuable;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+import java.util.Arrays;
+
+/**
+ * HRM 业务类型枚举
+ */
+@Getter
+@RequiredArgsConstructor
+public enum HrmBizTypeEnum implements ArrayValuable<Integer> {
+
+    /**
+     * 招聘职位
+     */
+    RECRUIT_POST(1, "招聘职位"),
+
+    /**
+     * 招聘候选人
+     */
+    RECRUIT_CANDIDATE(2, "招聘候选人"),
+
+    /**
+     * 员工档案
+     */
+    EMPLOYEE(3, "员工档案"),
+
+    /**
+     * 绩效考核
+     */
+    PERFORMANCE_ASSESSMENT(4, "绩效考核"),
+
+    /**
+     * 绩效计划
+     */
+    PERFORMANCE_PLAN(5, "绩效计划");
+
+    public static final Integer[] ARRAYS = Arrays.stream(values()).map(HrmBizTypeEnum::getType).toArray(Integer[]::new);
+
+    /**
+     * 类型
+     */
+    private final Integer type;
+
+    /**
+     * 名称
+     */
+    private final String name;
+
+    @Override
+    public Integer[] array() {
+        return ARRAYS;
+    }
+}
