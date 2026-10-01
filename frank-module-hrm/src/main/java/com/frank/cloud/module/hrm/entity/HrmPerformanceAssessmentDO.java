@@ -12,7 +12,6 @@ import com.frank.cloud.module.enums.HrmPerformanceConfirmationResultEnum;
 import com.frank.cloud.module.enums.HrmPerformancePlanStatusEnum;
 import com.frank.cloud.module.enums.HrmPerformanceResultAuditStatusEnum;
 import com.frank.cloud.module.enums.HrmPerformanceStageTypeEnum;
-import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -23,7 +22,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Builder
 @Accessors(chain = true)
 @ToString(callSuper = true)
 @TableName(value = "hrm_performance_assessment", autoResultMap = true)
