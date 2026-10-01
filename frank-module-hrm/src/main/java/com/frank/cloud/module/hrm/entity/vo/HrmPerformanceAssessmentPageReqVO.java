@@ -2,6 +2,9 @@ package com.frank.cloud.module.hrm.entity.vo;
 
 import com.frank.cloud.framework.common.pojo.PageParam;
 import com.frank.cloud.framework.common.validation.InEnum;
+import com.frank.cloud.module.enums.HrmPerformanceAppealStatusEnum;
+import com.frank.cloud.module.enums.HrmPerformancePlanStatusEnum;
+import com.frank.cloud.module.enums.HrmPerformanceStageTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
