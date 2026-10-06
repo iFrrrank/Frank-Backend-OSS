@@ -13,50 +13,50 @@ public interface HrmPerformanceAssessmentTemplateService {
     /**
      * 创建绩效考核模板
      *
-     * @param createReqVO 创建信息
-     * @return 模板编号
+     * @param createReqVO 创建绩效考核模板请求
+     * @return 绩效考核模板 Id
      */
     Long createPerformanceAssessmentTemplate(@Valid HrmPerformanceAssessmentTemplateSaveReqVO createReqVO);
 
     /**
      * 更新绩效考核模板
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新绩效考核模板请求
      */
     void updatePerformanceAssessmentTemplate(@Valid HrmPerformanceAssessmentTemplateSaveReqVO updateReqVO);
 
     /**
      * 删除绩效考核模板
      *
-     * @param id 模板编号
+     * @param id 绩效考核模板 Id
      */
     void deletePerformanceAssessmentTemplate(Long id);
 
     /**
      * 批量删除绩效考核模板
      *
-     * @param ids 模板编号列表
+     * @param ids 绩效考核模板 Ids
      */
     void deletePerformanceAssessmentTemplateList(List<Long> ids);
 
     /**
-     * 获得绩效考核模板
+     * 获取绩效考核模板
      *
-     * @param id 模板编号
+     * @param id 绩效考核模板 Id
      * @return 绩效考核模板
      */
     HrmPerformanceAssessmentTemplateDO getPerformanceAssessmentTemplate(Long id);
 
     /**
-     * 获得绩效考核模板分页
+     * 获取绩效考核模板分页列表
      *
-     * @param pageReqVO 分页查询
-     * @return 绩效考核模板分页
+     * @param pageReqVO 绩效考核模板分页请求
+     * @return 绩效考核模板分页列表
      */
     PageResult<HrmPerformanceAssessmentTemplateDO> getPerformanceAssessmentTemplatePage(HrmPerformanceAssessmentTemplatePageReqVO pageReqVO);
 
     /**
-     * 获得指定状态的绩效考核模板列表
+     * 获取指定状态的绩效考核模板列表
      *
      * @param status 状态
      * @return 绩效考核模板列表
@@ -64,17 +64,17 @@ public interface HrmPerformanceAssessmentTemplateService {
     List<HrmPerformanceAssessmentTemplateDO> getPerformanceAssessmentTemplateListByStatus(Integer status);
 
     /**
-     * 校验绩效考核模板存在
+     * 校验绩效考核模板是否存在
      *
-     * @param id 模板编号
+     * @param id 绩效考核模板 Id
      * @return 绩效考核模板
      */
     HrmPerformanceAssessmentTemplateDO validatePerformanceAssessmentTemplateExists(Long id);
 
     /**
-     * 校验绩效考核模板有效
+     * 校验绩效考核模板是否有效
      *
-     * @param id 模板编号
+     * @param id 绩效考核模板 Id
      * @return 绩效考核模板
      */
     HrmPerformanceAssessmentTemplateDO validatePerformanceAssessmentTemplateEnabled(Long id);

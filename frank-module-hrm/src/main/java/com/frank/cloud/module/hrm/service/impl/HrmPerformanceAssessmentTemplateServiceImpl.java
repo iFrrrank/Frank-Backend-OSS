@@ -26,6 +26,7 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 @Service
 @Validated
 public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerformanceAssessmentTemplateService {
+
     @Resource
     private HrmPerformanceAssessmentTemplateMapper assessmentTemplateMapper;
 
@@ -33,6 +34,12 @@ public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerforman
     @Lazy
     private HrmPerformancePlanService performancePlanService;
 
+    /**
+     * 创建绩效考核模板
+     *
+     * @param createReqVO 创建绩效考核模板请求
+     * @return 绩效考核模板 Id
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createPerformanceAssessmentTemplate(HrmPerformanceAssessmentTemplateSaveReqVO createReqVO) {
@@ -46,22 +53,24 @@ public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerforman
         return template.getId();
     }
 
+    /**
+     * 更新绩效考核模板
+     *
+     * @param updateReqVO 更新绩效考核模板请求
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updatePerformanceAssessmentTemplate(HrmPerformanceAssessmentTemplateSaveReqVO updateReqVO) {
         // 1.1 校验模板存在
-        HrmPerformanceAssessmentTemplateDO oldTemplate =
-                validatePerformanceAssessmentTemplateEnabled(updateReqVO.getId());
+        HrmPerformanceAssessmentTemplateDO oldTemplate = validatePerformanceAssessmentTemplateEnabled(updateReqVO.getId());
         // 1.2 校验模板名称唯一
         validateAssessmentTemplateNameUnique(updateReqVO.getId(), updateReqVO.getName());
 
         // 2. 停用旧模板，避免修改已被绩效计划引用的模板版本
-        assessmentTemplateMapper.updateById(new HrmPerformanceAssessmentTemplateDO()
-                .setId(oldTemplate.getId()).setStatus(CommonStatusEnum.DISABLE.getStatus()));
+        assessmentTemplateMapper.updateById(new HrmPerformanceAssessmentTemplateDO().setId(oldTemplate.getId()).setStatus(CommonStatusEnum.DISABLE.getStatus()));
 
         // 3. 创建新版本，既有绩效计划继续引用旧模板编号
-        HrmPerformanceAssessmentTemplateDO template = BeanUtils.toBean(
-                        updateReqVO, HrmPerformanceAssessmentTemplateDO.class)
+        HrmPerformanceAssessmentTemplateDO template = BeanUtils.toBean(updateReqVO, HrmPerformanceAssessmentTemplateDO.class)
                 .setId(null).setStatus(CommonStatusEnum.ENABLE.getStatus());
         template.setCreator(oldTemplate.getCreator());
         template.setCreateTime(oldTemplate.getCreateTime());
@@ -69,6 +78,11 @@ public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerforman
         assessmentTemplateMapper.insert(template);
     }
 
+    /**
+     * 删除绩效考核模板
+     *
+     * @param id 绩效考核模板 Id
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deletePerformanceAssessmentTemplate(Long id) {
@@ -83,6 +97,11 @@ public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerforman
         assessmentTemplateMapper.deleteById(id);
     }
 
+    /**
+     * 批量删除绩效考核模板
+     *
+     * @param ids 绩效考核模板 Ids
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deletePerformanceAssessmentTemplateList(List<Long> ids) {
@@ -102,22 +121,45 @@ public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerforman
         assessmentTemplateMapper.deleteByIds(ids);
     }
 
+    /**
+     * 获取绩效考核模板
+     *
+     * @param id 绩效考核模板 Id
+     * @return 绩效考核模板
+     */
     @Override
     public HrmPerformanceAssessmentTemplateDO getPerformanceAssessmentTemplate(Long id) {
         return assessmentTemplateMapper.selectById(id);
     }
 
+    /**
+     * 获取绩效考核模板分页列表
+     *
+     * @param pageReqVO 绩效考核模板分页请求
+     * @return 绩效考核模板分页列表
+     */
     @Override
-    public PageResult<HrmPerformanceAssessmentTemplateDO> getPerformanceAssessmentTemplatePage(
-            HrmPerformanceAssessmentTemplatePageReqVO pageReqVO) {
+    public PageResult<HrmPerformanceAssessmentTemplateDO> getPerformanceAssessmentTemplatePage(HrmPerformanceAssessmentTemplatePageReqVO pageReqVO) {
         return assessmentTemplateMapper.selectPage(pageReqVO);
     }
 
+    /**
+     * 获取指定状态的绩效考核模板列表
+     *
+     * @param status 状态
+     * @return 绩效考核模板列表
+     */
     @Override
     public List<HrmPerformanceAssessmentTemplateDO> getPerformanceAssessmentTemplateListByStatus(Integer status) {
         return assessmentTemplateMapper.selectListByStatus(status);
     }
 
+    /**
+     * 校验绩效考核模板是否存在
+     *
+     * @param id 绩效考核模板 Id
+     * @return 绩效考核模板
+     */
     @Override
     public HrmPerformanceAssessmentTemplateDO validatePerformanceAssessmentTemplateExists(Long id) {
         HrmPerformanceAssessmentTemplateDO template = assessmentTemplateMapper.selectById(id);
@@ -127,6 +169,12 @@ public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerforman
         return template;
     }
 
+    /**
+     * 校验绩效考核模板是否有效
+     *
+     * @param id 绩效考核模板 Id
+     * @return 绩效考核模板
+     */
     @Override
     public HrmPerformanceAssessmentTemplateDO validatePerformanceAssessmentTemplateEnabled(Long id) {
         HrmPerformanceAssessmentTemplateDO template = validatePerformanceAssessmentTemplateExists(id);
@@ -136,6 +184,12 @@ public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerforman
         return template;
     }
 
+    /**
+     * 校验绩效模板名称是否唯一
+     *
+     * @param id   绩效模板 Id
+     * @param name 绩效模板名称
+     */
     private void validateAssessmentTemplateNameUnique(Long id, String name) {
         HrmPerformanceAssessmentTemplateDO template = assessmentTemplateMapper.selectByName(name);
         if (template != null && ObjectUtil.notEqual(template.getId(), id)) {
@@ -155,8 +209,7 @@ public class HrmPerformanceAssessmentTemplateServiceImpl implements HrmPerforman
             dimension.setName(dimension.getName().trim()).setRemark(StringUtils.trimToNull(dimension.getRemark()))
                     .setAllowEdit(Boolean.TRUE.equals(dimension.getAllowEdit()));
             for (HrmPerformanceAssessmentTemplateDO.Quota quota : dimension.getQuotas()) {
-                quota.setName(quota.getName().trim())
-                        .setIllustrate(StringUtils.trimToNull(quota.getIllustrate()))
+                quota.setName(quota.getName().trim()).setIllustrate(StringUtils.trimToNull(quota.getIllustrate()))
                         .setStandard(StringUtils.trimToNull(quota.getStandard()));
                 quotaCount++;
             }

@@ -19,10 +19,8 @@ public class HrmPerformanceAssessmentActionRecordServiceImpl implements HrmPerfo
     private HrmPerformanceAssessmentActionRecordMapper assessmentActionRecordMapper;
 
     @Override
-    public void createPerformanceAssessmentActionRecord(
-            Long employeeId, Long assessmentId, Long stageId,
-            HrmPerformanceAssessmentActionTypeEnum actionType,
-            List<String> fileUrls, Integer status, Object... contentArgs) {
+    public void createPerformanceAssessmentActionRecord(Long employeeId, Long assessmentId, Long stageId, HrmPerformanceAssessmentActionTypeEnum actionType,
+                                                        List<String> fileUrls, Integer status, Object... contentArgs) {
         assessmentActionRecordMapper.insert(new HrmPerformanceAssessmentActionRecordDO()
                 .setAssessmentId(assessmentId).setStageId(stageId)
                 .setEmployeeId(employeeId).setType(actionType.getType())
@@ -31,10 +29,8 @@ public class HrmPerformanceAssessmentActionRecordServiceImpl implements HrmPerfo
     }
 
     @Override
-    public List<HrmPerformanceAssessmentActionRecordDO> getPerformanceAssessmentActionRecordList(
-            Long assessmentId) {
-        return assessmentId == null ? Collections.emptyList()
-                : assessmentActionRecordMapper.selectListByAssessmentId(assessmentId);
+    public List<HrmPerformanceAssessmentActionRecordDO> getPerformanceAssessmentActionRecordList(Long assessmentId) {
+        return assessmentId == null ? Collections.emptyList() : assessmentActionRecordMapper.selectListByAssessmentId(assessmentId);
     }
 
     @Override
