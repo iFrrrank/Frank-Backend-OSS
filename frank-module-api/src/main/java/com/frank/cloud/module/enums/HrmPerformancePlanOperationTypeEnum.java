@@ -1,0 +1,52 @@
+package com.frank.cloud.module.enums;
+
+import cn.hutool.core.util.ArrayUtil;
+import com.frank.cloud.framework.common.core.ArrayValuable;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.util.Arrays;
+
+/**
+ * HRM 绩效计划操作类型枚举
+ */
+@Getter
+@AllArgsConstructor
+public enum HrmPerformancePlanOperationTypeEnum implements ArrayValuable<Integer> {
+
+    /**
+     * 开启评分
+     */
+    START_SCORING(1, "开启评分"),
+
+    /**
+     * 发起绩效面谈
+     */
+    START_INTERVIEW(2, "发起绩效面谈"),
+
+    /**
+     * 归档
+     */
+    ARCHIVE(3, "归档");
+
+    public static final Integer[] ARRAYS = Arrays.stream(values()).map(HrmPerformancePlanOperationTypeEnum::getType).toArray(Integer[]::new);
+
+    /**
+     * 类型
+     */
+    private final Integer type;
+
+    /**
+     * 名称
+     */
+    private final String name;
+
+    @Override
+    public Integer[] array() {
+        return ARRAYS;
+    }
+
+    public static HrmPerformancePlanOperationTypeEnum valueOf(Integer type) {
+        return ArrayUtil.firstMatch(item -> item.getType().equals(type), values());
+    }
+}

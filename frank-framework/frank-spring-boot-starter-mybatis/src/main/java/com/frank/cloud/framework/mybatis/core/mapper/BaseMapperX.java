@@ -119,6 +119,11 @@ public interface BaseMapperX<T> extends MPJBaseMapper<T> {
         return CollUtil.getFirst(list);
     }
 
+    default T selectFirstOne(SFunction<T, ?> field1, Object value1, SFunction<T, ?> field2, Object value2) {
+        List<T> list = selectList(new LambdaQueryWrapper<T>().eq(field1, value1).eq(field2, value2));
+        return CollUtil.getFirst(list);
+    }
+
     /**
      * 获得满足条件的一条记录，并使用 FOR UPDATE 锁定。
      * 注意：需要在事务中调用，否则锁会立即释放。

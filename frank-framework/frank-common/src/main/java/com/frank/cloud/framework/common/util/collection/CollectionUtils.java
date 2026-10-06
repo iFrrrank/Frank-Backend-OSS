@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -358,5 +359,12 @@ public class CollectionUtils {
 
     public static <T> List<T> newArrayList(List<List<T>> list) {
         return list.stream().flatMap(Collection::stream).collect(Collectors.toList());
+    }
+
+    public static <T, U> Set<U> convertLinkedSet(Collection<T> from, Function<T, U> func) {
+        if (CollUtil.isEmpty(from)) {
+            return new LinkedHashSet<>();
+        }
+        return from.stream().map(func).filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new));
     }
 }
