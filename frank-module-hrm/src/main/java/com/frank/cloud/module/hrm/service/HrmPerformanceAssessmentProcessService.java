@@ -43,45 +43,45 @@ public interface HrmPerformanceAssessmentProcessService {
     HrmPerformanceAssessmentStageDO activateAssessmentStage(HrmPerformanceAssessmentDO assessment, Integer type);
 
     /**
-     * 获得当前用户的绩效目标确认任务分页
+     * 获取当前用户的绩效目标确认任务分页列表
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  分页查询
-     * @return 绩效考核阶段分页
+     * @return 绩效考核阶段分页列表
      */
     PageResult<HrmPerformanceAssessmentStageDO> getMyTargetConfirmationTaskPage(Long userId, HrmPortalPerformanceTaskPageReqVO reqVO);
 
     /**
-     * 获得当前用户的绩效结果审核任务分页
+     * 获取当前用户的绩效结果审核任务分页列表
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  分页查询
-     * @return 绩效考核阶段分页
+     * @return 绩效考核阶段分页列表
      */
     PageResult<HrmPerformanceAssessmentStageDO> getMyResultAuditTaskPage(Long userId, HrmPortalPerformanceTaskPageReqVO reqVO);
 
     /**
-     * 获得当前用户的绩效结果确认任务分页
+     * 获取当前用户的绩效结果确认任务分页列表
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  分页查询
-     * @return 绩效考核阶段分页
+     * @return 绩效考核阶段分页列表
      */
     PageResult<HrmPerformanceAssessmentStageDO> getMyResultConfirmationTaskPage(Long userId, HrmPortalPerformanceTaskPageReqVO reqVO);
 
     /**
-     * 获得当前用户的绩效申诉处理任务分页
+     * 获取当前用户的绩效申诉处理任务分页列表
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  分页查询
-     * @return 绩效考核阶段分页
+     * @return 绩效考核阶段分页列表
      */
     PageResult<HrmPerformanceAssessmentStageDO> getMyAppealTaskPage(Long userId, HrmPortalPerformanceTaskPageReqVO reqVO);
 
     /**
-     * 获得当前用户各类绩效任务数量
+     * 获取当前用户各类绩效任务数量
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param search 绩效计划名称、员工姓名或工号
      * @return 阶段类型、处理状态与数量的映射
      */
@@ -90,9 +90,9 @@ public interface HrmPerformanceAssessmentProcessService {
     /**
      * 校验当前用户可查看指定绩效任务阶段
      *
-     * @param userId       用户编号
-     * @param assessmentId 员工绩效考核编号
-     * @param stageId      绩效考核阶段编号
+     * @param userId       用户 Id
+     * @param assessmentId 员工绩效考核 Id
+     * @param stageId      绩效考核阶段 Id
      * @return 绩效考核阶段
      */
     HrmPerformanceAssessmentStageDO validateTaskStage(Long userId, Long assessmentId, Long stageId);
@@ -113,13 +113,12 @@ public interface HrmPerformanceAssessmentProcessService {
      * @param actionName  处理动作名称
      * @param result      处理结果
      */
-    void notifyProcessResult(HrmPerformanceAssessmentDO assessment,
-                             Collection<Long> employeeIds, String actionName, String result);
+    void notifyProcessResult(HrmPerformanceAssessmentDO assessment, Collection<Long> employeeIds, String actionName, String result);
 
     /**
      * 确认绩效目标
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  确认信息
      */
     void confirmTarget(Long userId, HrmPortalPerformanceConfirmReqVO reqVO);
@@ -127,7 +126,7 @@ public interface HrmPerformanceAssessmentProcessService {
     /**
      * 确认绩效结果
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  确认信息
      */
     void confirmResult(Long userId, HrmPortalPerformanceConfirmReqVO reqVO);
@@ -135,7 +134,7 @@ public interface HrmPerformanceAssessmentProcessService {
     /**
      * 提交绩效申诉
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  申诉信息
      * @return 流程处理结果
      */
@@ -152,7 +151,7 @@ public interface HrmPerformanceAssessmentProcessService {
     /**
      * 处理绩效结果审核
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  阶段处理信息
      */
     void handleResultAudit(Long userId, HrmPortalPerformanceHandleStageReqVO reqVO);
@@ -160,7 +159,7 @@ public interface HrmPerformanceAssessmentProcessService {
     /**
      * 处理绩效申诉
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  阶段处理信息
      */
     void handleAppeal(Long userId, HrmPortalPerformanceHandleStageReqVO reqVO);
@@ -173,7 +172,7 @@ public interface HrmPerformanceAssessmentProcessService {
     void refreshPlanCompletionState(Long planId);
 
     /**
-     * 获得超时的绩效申诉阶段列表
+     * 获取超时的绩效申诉阶段列表
      *
      * @param deadlineTime 截止时间
      * @return 绩效申诉阶段列表
