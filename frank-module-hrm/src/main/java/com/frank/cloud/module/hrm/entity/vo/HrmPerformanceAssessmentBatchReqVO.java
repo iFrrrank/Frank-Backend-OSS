@@ -17,7 +17,7 @@ public class HrmPerformanceAssessmentBatchReqVO {
     @NotNull(message = "绩效计划不能为空")
     private Long planId;
 
-    @Schema(description = "员工编号列表", requiredMode = Schema.RequiredMode.REQUIRED, example = "[1024, 2048]")
+    @Schema(description = "员工 Ids", requiredMode = Schema.RequiredMode.REQUIRED, example = "[1024, 2048]")
     @NotEmpty(message = "员工不能为空")
     private List<Long> employeeIds;
 }

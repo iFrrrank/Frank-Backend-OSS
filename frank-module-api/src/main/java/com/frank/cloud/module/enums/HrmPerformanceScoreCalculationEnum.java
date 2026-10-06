@@ -7,9 +7,6 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
-/**
- * @author 芋道源码
- */
 @Getter
 @AllArgsConstructor
 public enum HrmPerformanceScoreCalculationEnum implements ArrayValuable<Integer> {

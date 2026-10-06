@@ -627,8 +627,7 @@ public class HrmPerformancePlanServiceImpl implements HrmPerformancePlanService 
         if (plan == null) {
             throw exception(PERFORMANCE_PLAN_NOT_EXISTS);
         }
-        if (notEqualsAny(plan.getStatus(),
-                HrmPerformancePlanStatusEnum.DRAFT.getStatus(), HrmPerformancePlanStatusEnum.NOT_STARTED.getStatus())) {
+        if (notEqualsAny(plan.getStatus(), HrmPerformancePlanStatusEnum.DRAFT.getStatus(), HrmPerformancePlanStatusEnum.NOT_STARTED.getStatus())) {
             throw exception(PERFORMANCE_PLAN_STARTED_CANNOT_MODIFY);
         }
     }

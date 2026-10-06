@@ -20,6 +20,6 @@ public class HrmPerformanceArchivePageReqVO extends PageParam {
     @Schema(description = "员工 Id", example = "2048")
     private Long employeeId;
 
-    @Schema(description = "员工编号列表", example = "[2048, 2049]")
+    @Schema(description = "员工 Ids", example = "[2048, 2049]")
     private List<Long> employeeIds;
 }
