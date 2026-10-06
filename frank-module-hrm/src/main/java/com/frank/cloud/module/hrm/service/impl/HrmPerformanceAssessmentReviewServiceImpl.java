@@ -95,11 +95,25 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
     @Resource
     private HrmPerformancePlanService planService;
 
+    /**
+     * 获取当前用户的绩效指标填写任务分页列表
+     *
+     * @param userId 用户 Id
+     * @param reqVO  分页查询
+     * @return 员工绩效考核阶段分页列表
+     */
     @Override
     public PageResult<HrmPerformanceAssessmentStageDO> getMyFillQuotaTaskPage(Long userId, HrmPortalPerformanceTaskPageReqVO reqVO) {
         return getMyTaskPage(userId, reqVO, Collections.singleton(HrmPerformanceStageTypeEnum.FILL_QUOTA.getType()));
     }
 
+    /**
+     * 获取当前用户的绩效评分任务分页列表
+     *
+     * @param userId 用户 Id
+     * @param reqVO  分页查询
+     * @return 员工绩效考核阶段分页列表
+     */
     @Override
     public PageResult<HrmPerformanceAssessmentStageDO> getMyReviewTaskPage(Long userId, HrmPortalPerformanceTaskPageReqVO reqVO) {
         return getMyTaskPage(userId, reqVO, HrmPerformanceStageTypeEnum.REVIEW_TYPES);
@@ -123,6 +137,12 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         return assessmentStageMapper.selectPortalTaskPage(reqVO, employee.getId(), types);
     }
 
+    /**
+     * 确保员工绩效考核已初始化指标
+     *
+     * @param plan       绩效计划
+     * @param assessment 员工绩效考核
+     */
     @Override
     public void ensureAssessmentQuotaList(HrmPerformancePlanDO plan, HrmPerformanceAssessmentDO assessment) {
         // 1.1 已初始化指标时，无需重复处理
@@ -153,8 +173,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         List<HrmPerformanceAssessmentQuotaDO> assessmentQuotas = new ArrayList<>();
         for (int i = 0; i < dimensions.size(); i++) {
             HrmPerformanceAssessmentTemplateDO.Dimension dimension = dimensions.get(i);
-            HrmPerformanceAssessmentDimensionDO assessmentDimension =
-                    assessmentDimensions.get(i);
+            HrmPerformanceAssessmentDimensionDO assessmentDimension = assessmentDimensions.get(i);
             for (HrmPerformanceAssessmentTemplateDO.Quota quota : dimension.getQuotas()) {
                 assessmentQuotas.add(new HrmPerformanceAssessmentQuotaDO()
                         .setAssessmentId(assessment.getId())
@@ -177,31 +196,23 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
      * @param assessment 员工绩效考核
      * @param quotaList  指标列表
      */
-    void replaceAssessmentQuotaList(
-            HrmPerformancePlanDO plan, HrmPerformanceAssessmentDO assessment,
-            List<HrmPortalPerformanceQuotaSaveReqVO> quotaList) {
+    void replaceAssessmentQuotaList(HrmPerformancePlanDO plan, HrmPerformanceAssessmentDO assessment, List<HrmPortalPerformanceQuotaSaveReqVO> quotaList) {
         // 1. 校验已有指标和请求指标
         if (quotaList == null) {
             throw exception(PERFORMANCE_DATA_ILLEGAL);
         }
         ensureAssessmentQuotaList(plan, assessment);
-        List<HrmPerformanceAssessmentDimensionDO> dimensions =
-                assessmentDimensionMapper.selectListByAssessmentId(assessment.getId());
-        Map<Long, HrmPerformanceAssessmentDimensionDO> dimensionMap =
-                convertMap(dimensions, HrmPerformanceAssessmentDimensionDO::getId);
-        List<HrmPerformanceAssessmentQuotaDO> existingQuotas =
-                assessmentQuotaMapper.selectListByAssessmentId(assessment.getId());
-        Map<Long, HrmPerformanceAssessmentQuotaDO> existingQuotaMap =
-                convertMap(existingQuotas, HrmPerformanceAssessmentQuotaDO::getId);
-        Set<Long> presetQuotaIds = convertSet(existingQuotas, HrmPerformanceAssessmentQuotaDO::getId,
-                quota -> Boolean.TRUE.equals(quota.getPreset()));
+        List<HrmPerformanceAssessmentDimensionDO> dimensions = assessmentDimensionMapper.selectListByAssessmentId(assessment.getId());
+        Map<Long, HrmPerformanceAssessmentDimensionDO> dimensionMap = convertMap(dimensions, HrmPerformanceAssessmentDimensionDO::getId);
+        List<HrmPerformanceAssessmentQuotaDO> existingQuotas = assessmentQuotaMapper.selectListByAssessmentId(assessment.getId());
+        Map<Long, HrmPerformanceAssessmentQuotaDO> existingQuotaMap = convertMap(existingQuotas, HrmPerformanceAssessmentQuotaDO::getId);
+        Set<Long> presetQuotaIds = convertSet(existingQuotas, HrmPerformanceAssessmentQuotaDO::getId, quota -> Boolean.TRUE.equals(quota.getPreset()));
         // 拆分请求中的预置指标和自定义指标，并校验请求编号不重复且属于当前考核。
         Set<Long> requestIds = new HashSet<>();
         List<HrmPortalPerformanceQuotaSaveReqVO> customRequests = new ArrayList<>();
         for (HrmPortalPerformanceQuotaSaveReqVO request : quotaList) {
             if (request.getId() != null) {
-                if (!requestIds.add(request.getId())
-                        || !existingQuotaMap.containsKey(request.getId())) {
+                if (!requestIds.add(request.getId()) || !existingQuotaMap.containsKey(request.getId())) {
                     throw exception(PERFORMANCE_DATA_ILLEGAL);
                 }
                 if (presetQuotaIds.contains(request.getId())) {
@@ -215,13 +226,10 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         }
 
         // 2. 构造自定义指标，并校验各维度的指标配置
-        List<HrmPerformanceAssessmentQuotaDO> presetQuotas = filterList(existingQuotas,
-                quota -> presetQuotaIds.contains(quota.getId()));
-        Map<Long, List<HrmPerformanceAssessmentQuotaDO>> finalQuotaMap =
-                convertMultiMap(presetQuotas, HrmPerformanceAssessmentQuotaDO::getDimensionId);
+        List<HrmPerformanceAssessmentQuotaDO> presetQuotas = filterList(existingQuotas, quota -> presetQuotaIds.contains(quota.getId()));
+        Map<Long, List<HrmPerformanceAssessmentQuotaDO>> finalQuotaMap = convertMultiMap(presetQuotas, HrmPerformanceAssessmentQuotaDO::getDimensionId);
         List<HrmPerformanceAssessmentQuotaDO> customQuotas = new ArrayList<>();
-        int nextSort = existingQuotas.stream().map(HrmPerformanceAssessmentQuotaDO::getSort)
-                .filter(Objects::nonNull).max(Integer::compareTo).orElse(0) + 1;
+        int nextSort = existingQuotas.stream().map(HrmPerformanceAssessmentQuotaDO::getSort).filter(Objects::nonNull).max(Integer::compareTo).orElse(0) + 1;
         for (HrmPortalPerformanceQuotaSaveReqVO request : customRequests) {
             HrmPerformanceAssessmentDimensionDO dimension = dimensionMap.get(request.getDimensionId());
             validateCustomQuota(request, dimension);
@@ -235,14 +243,12 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
                     .setSelfScore(BigDecimal.ZERO).setReviewerScore(BigDecimal.ZERO)
                     .setFinalScore(BigDecimal.ZERO).setSort(nextSort++);
             customQuotas.add(quota);
-            finalQuotaMap.computeIfAbsent(
-                    request.getDimensionId(), key -> new ArrayList<>()).add(quota);
+            finalQuotaMap.computeIfAbsent(request.getDimensionId(), key -> new ArrayList<>()).add(quota);
         }
 
         // 3. 批量替换自定义指标
         validateDimensionQuotaList(dimensions, finalQuotaMap);
-        List<Long> oldCustomQuotaIds = convertList(existingQuotas, HrmPerformanceAssessmentQuotaDO::getId,
-                quota -> Boolean.FALSE.equals(quota.getPreset()));
+        List<Long> oldCustomQuotaIds = convertList(existingQuotas, HrmPerformanceAssessmentQuotaDO::getId, quota -> Boolean.FALSE.equals(quota.getPreset()));
         if (CollUtil.isNotEmpty(oldCustomQuotaIds)) {
             assessmentQuotaMapper.deleteByIds(oldCustomQuotaIds);
         }
@@ -257,16 +263,13 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
      * @param assessmentId 员工绩效考核编号
      * @param quotaList    指标列表
      */
-    void updateAssessmentQuotaList(
-            Long assessmentId, List<HrmPortalPerformanceQuotaSaveReqVO> quotaList) {
+    void updateAssessmentQuotaList(Long assessmentId, List<HrmPortalPerformanceQuotaSaveReqVO> quotaList) {
         // 1. 校验指标编号完整且不重复
-        List<HrmPerformanceAssessmentQuotaDO> oldQuotas =
-                assessmentQuotaMapper.selectListByAssessmentId(assessmentId);
+        List<HrmPerformanceAssessmentQuotaDO> oldQuotas = assessmentQuotaMapper.selectListByAssessmentId(assessmentId);
         if (CollUtil.isEmpty(oldQuotas) || quotaList == null) {
             throw exception(PERFORMANCE_DATA_ILLEGAL);
         }
-        Map<Long, HrmPerformanceAssessmentQuotaDO> oldQuotaMap =
-                convertMap(oldQuotas, HrmPerformanceAssessmentQuotaDO::getId);
+        Map<Long, HrmPerformanceAssessmentQuotaDO> oldQuotaMap = convertMap(oldQuotas, HrmPerformanceAssessmentQuotaDO::getId);
         Map<Long, HrmPortalPerformanceQuotaSaveReqVO> requestQuotaMap = new HashMap<>();
         for (HrmPortalPerformanceQuotaSaveReqVO quota : quotaList) {
             if (quota.getId() == null || requestQuotaMap.put(quota.getId(), quota) != null) {
@@ -280,31 +283,32 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         // 2. 批量更新指标
         List<HrmPerformanceAssessmentQuotaDO> updateQuotas = new ArrayList<>(quotaList.size());
         for (int i = 0; i < quotaList.size(); i++) {
-            HrmPerformanceAssessmentQuotaDO quota = BeanUtils.toBean(quotaList.get(i), HrmPerformanceAssessmentQuotaDO.class)
-                    .setAssessmentId(assessmentId).setSort(ObjUtil.defaultIfNull(quotaList.get(i).getSort(), i + 1));
+            HrmPerformanceAssessmentQuotaDO quota = BeanUtils.toBean(quotaList.get(i), HrmPerformanceAssessmentQuotaDO.class).setAssessmentId(assessmentId).setSort(ObjUtil.defaultIfNull(quotaList.get(i).getSort(), i + 1));
             updateQuotas.add(quota);
         }
         assessmentQuotaMapper.updateBatch(updateQuotas);
     }
 
+    /**
+     * 填写绩效指标
+     *
+     * @param userId 用户 Id
+     * @param reqVO  指标信息
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @LogRecord(type = HRM_PERFORMANCE_TYPE, subType = HRM_PERFORMANCE_FILL_QUOTA_SUB_TYPE,
-            bizNo = "{{#reqVO.assessmentId}}", success = HRM_PERFORMANCE_FILL_QUOTA_SUCCESS)
+    @LogRecord(type = HRM_PERFORMANCE_TYPE, subType = HRM_PERFORMANCE_FILL_QUOTA_SUB_TYPE, bizNo = "{{#reqVO.assessmentId}}", success = HRM_PERFORMANCE_FILL_QUOTA_SUCCESS)
     public void fillQuota(Long userId, HrmPortalPerformanceFillQuotaReqVO reqVO) {
         // 1. 校验员工绩效考核
-        HrmPerformanceAssessmentDO assessment =
-                validatePerformanceAssessmentExistsForUpdate(reqVO.getAssessmentId());
+        HrmPerformanceAssessmentDO assessment = validatePerformanceAssessmentExistsForUpdate(reqVO.getAssessmentId());
         // 2. 校验当前用户是被考核员工
         validateOwnAssessment(userId, assessment);
         // 3. 填写指标并推进流程
         HrmPerformanceAssessmentStageDO fillStage = fillQuotaInternal(assessment, reqVO);
 
         // 4. 追加绩效动作记录
-        assessmentActionRecordService.createPerformanceAssessmentActionRecord(
-                assessment.getEmployeeId(), assessment.getId(), fillStage.getId(),
-                HrmPerformanceAssessmentActionTypeEnum.FILL_QUOTA,
-                null, HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus());
+        assessmentActionRecordService.createPerformanceAssessmentActionRecord(assessment.getEmployeeId(), assessment.getId(), fillStage.getId(),
+                HrmPerformanceAssessmentActionTypeEnum.FILL_QUOTA, null, HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus());
     }
 
     /**
@@ -314,13 +318,10 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
      * @param reqVO      指标信息
      * @return 已完成的指标填写阶段
      */
-    private HrmPerformanceAssessmentStageDO fillQuotaInternal(
-            HrmPerformanceAssessmentDO assessment,
-            HrmPortalPerformanceFillQuotaReqVO reqVO) {
+    private HrmPerformanceAssessmentStageDO fillQuotaInternal(HrmPerformanceAssessmentDO assessment, HrmPortalPerformanceFillQuotaReqVO reqVO) {
         // 1. 校验绩效计划和指标填写阶段
         HrmPerformancePlanDO plan = validatePerformancePlanExists(assessment.getPlanId());
-        if (ObjUtil.notEqual(plan.getStatus(), HrmPerformancePlanStatusEnum.RUNNING.getStatus())
-                || ObjUtil.notEqual(plan.getQuotaSettingType(),
+        if (ObjUtil.notEqual(plan.getStatus(), HrmPerformancePlanStatusEnum.RUNNING.getStatus()) || ObjUtil.notEqual(plan.getQuotaSettingType(),
                 HrmPerformanceQuotaSettingTypeEnum.EMPLOYEE.getType())) {
             throw exception(PERFORMANCE_QUOTA_SETTING_INVALID);
         }
@@ -329,12 +330,10 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         // 2.1 替换员工提交的自定义指标
         replaceAssessmentQuotaList(plan, assessment, reqVO.getQuotas());
         // 2.2 完成指标填写阶段，并清空历史目标确认结果
-        List<HrmPerformanceAssessmentStageDO> fillStages =
-                assessmentStageMapper.selectListByAssessmentIdAndType(
-                        assessment.getId(), HrmPerformanceStageTypeEnum.FILL_QUOTA.getType());
+        List<HrmPerformanceAssessmentStageDO> fillStages = assessmentStageMapper.selectListByAssessmentIdAndType(assessment.getId(),
+                HrmPerformanceStageTypeEnum.FILL_QUOTA.getType());
         HrmPerformanceAssessmentStageDO fillStage = CollUtil.findOne(fillStages,
-                stage -> Objects.equals(stage.getStatus(),
-                        HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()));
+                stage -> Objects.equals(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()));
         if (fillStage == null) {
             throw exception(PERFORMANCE_STAGE_ACTION_INVALID);
         }
@@ -352,8 +351,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
                 throw exception(PERFORMANCE_TARGET_CONFIRM_CONFIG_INVALID);
             }
             assessmentStageMapper.updateToResetByAssessmentIdAndType(
-                    assessment.getId(), HrmPerformanceStageTypeEnum.TARGET_CONFIRM.getType(),
-                    HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus());
+                    assessment.getId(), HrmPerformanceStageTypeEnum.TARGET_CONFIRM.getType(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus());
             targetStage.setStatus(HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus())
                     .setComment(null).setRejectReason(null).setSubmitTime(null).setDeadlineTime(null);
             assessment.setStageType(HrmPerformanceStageTypeEnum.TARGET_CONFIRM.getType())
@@ -371,17 +369,21 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         return fillStage;
     }
 
+    /**
+     * 预览绩效评分结果
+     *
+     * @param userId 用户 Id
+     * @param reqVO  评分信息
+     * @return 评分试算结果
+     */
     @Override
     public HrmPortalPerformanceScorePreviewRespVO previewScore(Long userId, HrmPortalPerformanceScoreReqVO reqVO) {
         // 1.1 校验评分阶段和评分人
         HrmPerformanceAssessmentDO assessment = validatePerformanceAssessmentExists(reqVO.getAssessmentId());
         validatePlanRunning(assessment);
-        List<HrmPerformanceAssessmentStageDO> reviewStages =
-                assessmentStageMapper.selectListByAssessmentIdAndTypes(
-                        assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
+        List<HrmPerformanceAssessmentStageDO> reviewStages = assessmentStageMapper.selectListByAssessmentIdAndTypes(assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
         HrmPerformanceAssessmentStageDO currentStage = CollUtil.findOne(reviewStages, stage ->
-                (reqVO.getReviewStageId() == null || Objects.equals(stage.getId(), reqVO.getReviewStageId()))
-                        && Objects.equals(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()));
+                (reqVO.getReviewStageId() == null || Objects.equals(stage.getId(), reqVO.getReviewStageId())) && Objects.equals(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()));
         if (currentStage == null) {
             throw exception(PERFORMANCE_REVIEW_STAGE_NOT_EXISTS);
         }
@@ -390,8 +392,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         }
         validateReviewStage(assessment);
         // 1.2 校验评分指标
-        List<HrmPerformanceAssessmentQuotaDO> quotas =
-                assessmentQuotaMapper.selectListByAssessmentId(assessment.getId());
+        List<HrmPerformanceAssessmentQuotaDO> quotas = assessmentQuotaMapper.selectListByAssessmentId(assessment.getId());
         if (CollUtil.isEmpty(quotas) || reqVO.getQuotas() == null) {
             throw exception(PERFORMANCE_DATA_ILLEGAL);
         }
@@ -419,21 +420,16 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
 
         // 按阶段权重合并当前输入和已完成阶段得分，不将尚未评分的阶段按零分推断为最终结果。
         List<HrmPerformanceAssessmentStageDO> completedStages = filterList(reviewStages,
-                stage -> Objects.equals(stage.getStatus(),
-                        HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()));
-        Map<Long, HrmPerformanceAssessmentStageDO> completedStageMap =
-                convertMap(completedStages, HrmPerformanceAssessmentStageDO::getId);
+                stage -> Objects.equals(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()));
+        Map<Long, HrmPerformanceAssessmentStageDO> completedStageMap = convertMap(completedStages, HrmPerformanceAssessmentStageDO::getId);
         Map<Long, BigDecimal> cumulativeQuotaScoreMap = new HashMap<>();
         for (HrmPerformanceAssessmentQuotaDO quota : quotas) {
-            cumulativeQuotaScoreMap.put(quota.getId(), currentScoreMap.get(quota.getId())
-                    .multiply(currentStage.getWeight()).divide(PERCENT_100, 4, RoundingMode.HALF_UP));
+            cumulativeQuotaScoreMap.put(quota.getId(), currentScoreMap.get(quota.getId()).multiply(currentStage.getWeight()).divide(PERCENT_100, 4, RoundingMode.HALF_UP));
         }
         List<HrmPerformanceAssessmentQuotaScoreDO> completedScores = CollUtil.isEmpty(completedStageMap)
-                ? Collections.emptyList()
-                : assessmentQuotaScoreMapper.selectListByAssessmentStageIds(completedStageMap.keySet());
+                ? Collections.emptyList() : assessmentQuotaScoreMapper.selectListByAssessmentStageIds(completedStageMap.keySet());
         for (HrmPerformanceAssessmentQuotaScoreDO reviewScore : completedScores) {
-            HrmPerformanceAssessmentStageDO completedStage =
-                    completedStageMap.get(reviewScore.getAssessmentStageId());
+            HrmPerformanceAssessmentStageDO completedStage = completedStageMap.get(reviewScore.getAssessmentStageId());
             cumulativeQuotaScoreMap.compute(reviewScore.getAssessmentQuotaId(), (quotaId, oldScore) ->
                     ObjUtil.defaultIfNull(oldScore, BigDecimal.ZERO).add(reviewScore.getScore()
                             .multiply(completedStage.getWeight()).divide(PERCENT_100, 4, RoundingMode.HALF_UP)));
@@ -441,27 +437,31 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         BigDecimal cumulativeScore = computeScore(plan, quotas, cumulativeQuotaScoreMap);
         Level stageLevel = matchResultLevel(plan.getResultConfig(), stageScore);
         boolean allReviewStagesIncluded = completedStages.size() + 1 == reviewStages.size();
-        Level cumulativeLevel = allReviewStagesIncluded
-                ? matchResultLevel(plan.getResultConfig(), cumulativeScore) : null;
+        Level cumulativeLevel = allReviewStagesIncluded ? matchResultLevel(plan.getResultConfig(), cumulativeScore) : null;
         return new HrmPortalPerformanceScorePreviewRespVO()
-                .setStageScore(stageScore).setStageResultLevel(stageLevel == null ? null : stageLevel.getName())
+                .setStageScore(stageScore)
+                .setStageResultLevel(stageLevel == null ? null : stageLevel.getName())
                 .setCumulativeScore(cumulativeScore)
                 .setCumulativeResultLevel(cumulativeLevel == null ? null : cumulativeLevel.getName());
     }
 
+    /**
+     * 提交绩效评分
+     *
+     * @param userId 用户 Id
+     * @param reqVO  评分信息
+     * @return 流程处理结果
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @LogRecord(type = HRM_PERFORMANCE_TYPE, subType = HRM_PERFORMANCE_SCORE_SUB_TYPE,
-            bizNo = "{{#reqVO.assessmentId}}", success = HRM_PERFORMANCE_SCORE_SUCCESS)
+    @LogRecord(type = HRM_PERFORMANCE_TYPE, subType = HRM_PERFORMANCE_SCORE_SUB_TYPE, bizNo = "{{#reqVO.assessmentId}}", success = HRM_PERFORMANCE_SCORE_SUCCESS)
     public HrmPortalPerformanceProcessRespVO scoreAssessment(Long userId, HrmPortalPerformanceScoreReqVO reqVO) {
         // 1. 校验员工绩效考核
-        HrmPerformanceAssessmentDO assessment =
-                validatePerformanceAssessmentExistsForUpdate(reqVO.getAssessmentId());
+        HrmPerformanceAssessmentDO assessment = validatePerformanceAssessmentExistsForUpdate(reqVO.getAssessmentId());
         validatePlanRunning(assessment);
 
         // 2. 提交当前阶段评分
-        List<HrmPerformanceAssessmentStageDO> reviewStages = assessmentStageMapper.selectListByAssessmentIdAndTypes(
-                assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
+        List<HrmPerformanceAssessmentStageDO> reviewStages = assessmentStageMapper.selectListByAssessmentIdAndTypes(assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
         // 评分阶段应在计划启动时完成初始化；缺失时无法继续评分。
         if (CollUtil.isEmpty(reviewStages)) {
             throw exception(PERFORMANCE_REVIEW_STAGE_NOT_EXISTS);
@@ -469,14 +469,18 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         return scoreReviewStage(userId, assessment, reviewStages, reqVO);
     }
 
+    /**
+     * 驳回绩效评分阶段
+     *
+     * @param userId 用户 Id
+     * @param reqVO  驳回信息
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    @LogRecord(type = HRM_PERFORMANCE_TYPE, subType = HRM_PERFORMANCE_REJECT_SCORE_SUB_TYPE,
-            bizNo = "{{#reqVO.assessmentId}}", success = HRM_PERFORMANCE_REJECT_SCORE_SUCCESS)
+    @LogRecord(type = HRM_PERFORMANCE_TYPE, subType = HRM_PERFORMANCE_REJECT_SCORE_SUB_TYPE, bizNo = "{{#reqVO.assessmentId}}", success = HRM_PERFORMANCE_REJECT_SCORE_SUCCESS)
     public void rejectReviewStage(Long userId, HrmPortalPerformanceReviewRejectReqVO reqVO) {
         // 1. 校验当前评分阶段
-        HrmPerformanceAssessmentDO assessment =
-                validatePerformanceAssessmentExistsForUpdate(reqVO.getAssessmentId());
+        HrmPerformanceAssessmentDO assessment = validatePerformanceAssessmentExistsForUpdate(reqVO.getAssessmentId());
         validatePlanRunning(assessment);
         List<HrmPerformanceAssessmentStageDO> reviewStages = assessmentStageMapper.selectListByAssessmentIdAndTypes(
                 assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
@@ -486,10 +490,8 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         if (currentStageCandidate == null) {
             throw exception(PERFORMANCE_REVIEW_STAGE_NOT_EXISTS);
         }
-        HrmPerformanceAssessmentStageDO currentStage = assessmentStageMapper.selectOneForUpdate(
-                HrmPerformanceAssessmentStageDO::getId, currentStageCandidate.getId());
-        if (currentStage == null || ObjUtil.notEqual(currentStage.getStatus(),
-                HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus())) {
+        HrmPerformanceAssessmentStageDO currentStage = assessmentStageMapper.selectOneForUpdate(HrmPerformanceAssessmentStageDO::getId, currentStageCandidate.getId());
+        if (currentStage == null || ObjUtil.notEqual(currentStage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus())) {
             throw exception(PERFORMANCE_REVIEW_STAGE_NOT_EXISTS);
         }
         reviewStages.set(reviewStages.indexOf(currentStageCandidate), currentStage);
@@ -502,8 +504,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         }
         HrmPerformanceAssessmentStageDO previousStage = CollUtil.getLast(filterList(reviewStages,
                 stage -> Objects.equals(stage.getStatus(),
-                        HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus())
-                        && stage.getSort() < currentStage.getSort()));
+                        HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()) && stage.getSort() < currentStage.getSort()));
         if (previousStage == null) {
             throw exception(PERFORMANCE_REVIEW_STAGE_REJECT_INVALID);
         }
@@ -512,8 +513,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         assessmentQuotaScoreMapper.deleteByAssessmentStageId(previousStage.getId());
         previousStage.setStatus(HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus())
                 .setScore(null).setComment(null).setRejectReason(reqVO.getReason()).setSubmitTime(null);
-        assessmentStageMapper.updateToResetForReject(previousStage.getId(),
-                HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus(), reqVO.getReason());
+        assessmentStageMapper.updateToResetForReject(previousStage.getId(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus(), reqVO.getReason());
         currentStage.setStatus(HrmPerformanceAssessmentStageStatusEnum.NOT_PROCESSED.getStatus());
         assessmentStageMapper.updateById(currentStage);
 
@@ -524,9 +524,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
                 .setReviewerComment(joinReviewComments(reviewStages, false));
         assessmentMapper.updateById(assessment);
         assessmentProcessService.notifyPendingStage(assessment, previousStage);
-        assessmentProcessService.notifyProcessResult(assessment,
-                Collections.singleton(previousStage.getHandlerEmployeeId()),
-                "考核评分", "已被驳回，请重新评分");
+        assessmentProcessService.notifyProcessResult(assessment, Collections.singleton(previousStage.getHandlerEmployeeId()), "考核评分", "已被驳回，请重新评分");
 
         // 4. 追加绩效动作记录
         assessmentActionRecordService.createPerformanceAssessmentActionRecord(
@@ -553,15 +551,12 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         HrmPerformanceAssessmentStageDO reviewStageCandidate = CollUtil.findOne(reviewStages,
                 stage -> (reqVO.getReviewStageId() == null
                         || Objects.equals(stage.getId(), reqVO.getReviewStageId()))
-                        && Objects.equals(stage.getStatus(),
-                        HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()));
+                        && Objects.equals(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()));
         if (reviewStageCandidate == null) {
             throw exception(PERFORMANCE_REVIEW_STAGE_NOT_EXISTS);
         }
-        HrmPerformanceAssessmentStageDO reviewStage = assessmentStageMapper.selectOneForUpdate(
-                HrmPerformanceAssessmentStageDO::getId, reviewStageCandidate.getId());
-        if (reviewStage == null || ObjUtil.notEqual(reviewStage.getStatus(),
-                HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus())) {
+        HrmPerformanceAssessmentStageDO reviewStage = assessmentStageMapper.selectOneForUpdate(HrmPerformanceAssessmentStageDO::getId, reviewStageCandidate.getId());
+        if (reviewStage == null || ObjUtil.notEqual(reviewStage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus())) {
             throw exception(PERFORMANCE_REVIEW_STAGE_NOT_EXISTS);
         }
         reviewStages.set(reviewStages.indexOf(reviewStageCandidate), reviewStage);
@@ -572,8 +567,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
 
         // 2. 校验评分指标和评语
         // 2.1 校验评分指标
-        List<HrmPerformanceAssessmentQuotaDO> quotas =
-                assessmentQuotaMapper.selectListByAssessmentId(assessment.getId());
+        List<HrmPerformanceAssessmentQuotaDO> quotas = assessmentQuotaMapper.selectListByAssessmentId(assessment.getId());
         if (CollUtil.isEmpty(quotas) || reqVO.getQuotas() == null) {
             throw exception(PERFORMANCE_DATA_ILLEGAL);
         }
@@ -590,12 +584,9 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
 
         // 2.2 获得并校验当前评分阶段的评语
         String roleComment = Objects.equals(
-                reviewStage.getRaterType(), HrmPerformanceRaterTypeEnum.SELF.getType())
-                ? reqVO.getSelfComment() : reqVO.getReviewerComment();
-        String stageComment = StringUtils.hasText(reqVO.getComment())
-                ? reqVO.getComment() : roleComment;
-        if (Boolean.TRUE.equals(reviewStage.getRequiredSetting())
-                && !StringUtils.hasText(stageComment)) {
+                reviewStage.getRaterType(), HrmPerformanceRaterTypeEnum.SELF.getType()) ? reqVO.getSelfComment() : reqVO.getReviewerComment();
+        String stageComment = StringUtils.hasText(reqVO.getComment()) ? reqVO.getComment() : roleComment;
+        if (Boolean.TRUE.equals(reviewStage.getRequiredSetting()) && !StringUtils.hasText(stageComment)) {
             throw exception(PERFORMANCE_DATA_ILLEGAL);
         }
 
@@ -633,17 +624,14 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         assessmentStageMapper.updateById(reviewStage);
         assessmentActionRecordService.createPerformanceAssessmentActionRecord(
                 reviewStage.getHandlerEmployeeId(), assessment.getId(), reviewStage.getId(),
-                HrmPerformanceAssessmentActionTypeEnum.SCORE,
-                null, HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus(),
+                HrmPerformanceAssessmentActionTypeEnum.SCORE, null, HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus(),
                 reviewStage.getScore(), StringUtils.hasText(stageComment) ? "，说明：" + stageComment : "");
         assessment.setSelfComment(joinReviewComments(reviewStages, true))
                 .setReviewerComment(joinReviewComments(reviewStages, false));
 
         // 5. 激活下一评分阶段；全部评分完成时汇总结果
-        HrmPerformanceAssessmentStageDO nextStage = CollUtil.findOne(reviewStages,
-                stage -> Objects.equals(stage.getStatus(),
-                        HrmPerformanceAssessmentStageStatusEnum.NOT_PROCESSED.getStatus())
-                        && stage.getSort() > reviewStage.getSort());
+        HrmPerformanceAssessmentStageDO nextStage = CollUtil.findOne(reviewStages, stage -> Objects.equals(stage.getStatus(),
+                HrmPerformanceAssessmentStageStatusEnum.NOT_PROCESSED.getStatus()) && stage.getSort() > reviewStage.getSort());
         if (nextStage != null) {
             nextStage.setStatus(HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus());
             assessmentStageMapper.updateById(nextStage);
@@ -653,13 +641,11 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
             assessmentProcessService.notifyPendingStage(assessment, nextStage);
             return new HrmPortalPerformanceProcessRespVO().setId(assessment.getId());
         }
-        HrmPerformanceAssessmentStageDO pendingStage = CollUtil.findOne(reviewStages,
-                stage -> Objects.equals(stage.getStatus(),
-                        HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()));
+        HrmPerformanceAssessmentStageDO pendingStage = CollUtil.findOne(reviewStages, stage -> Objects.equals(stage.getStatus(),
+                HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()));
         if (pendingStage != null) {
             refreshPartialReviewAggregates(assessment.getId(), reviewStages);
-            assessment.setStageSort(pendingStage.getSort())
-                    .setStageType(toPerformanceStageType(pendingStage));
+            assessment.setStageSort(pendingStage.getSort()).setStageType(toPerformanceStageType(pendingStage));
             assessmentMapper.updateById(assessment);
             return new HrmPortalPerformanceProcessRespVO().setId(assessment.getId());
         }
@@ -676,29 +662,22 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
     private HrmPortalPerformanceProcessRespVO finishReviewScoring(
             HrmPerformancePlanDO plan, HrmPerformanceAssessmentDO assessment) {
         // 1. 校验全部评分阶段已经完成
-        List<HrmPerformanceAssessmentStageDO> reviewStages =
-                assessmentStageMapper.selectListByAssessmentIdAndTypes(
-                        assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
+        List<HrmPerformanceAssessmentStageDO> reviewStages = assessmentStageMapper.selectListByAssessmentIdAndTypes(
+                assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
         if (CollUtil.isEmpty(reviewStages) || reviewStages.stream()
-                .anyMatch(stage -> ObjUtil.notEqual(stage.getStatus(),
-                        HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()))) {
+                .anyMatch(stage -> ObjUtil.notEqual(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()))) {
             throw exception(PERFORMANCE_REVIEW_STAGE_NOT_EXISTS);
         }
-        Map<Long, HrmPerformanceAssessmentStageDO> stageMap =
-                convertMap(reviewStages, HrmPerformanceAssessmentStageDO::getId);
-        List<HrmPerformanceAssessmentQuotaScoreDO> reviewScores = assessmentQuotaScoreMapper
-                .selectListByAssessmentStageIds(stageMap.keySet());
-        Map<Long, List<HrmPerformanceAssessmentQuotaScoreDO>> quotaScoreMap =
-                convertMultiMap(reviewScores, HrmPerformanceAssessmentQuotaScoreDO::getAssessmentQuotaId);
+        Map<Long, HrmPerformanceAssessmentStageDO> stageMap = convertMap(reviewStages, HrmPerformanceAssessmentStageDO::getId);
+        List<HrmPerformanceAssessmentQuotaScoreDO> reviewScores = assessmentQuotaScoreMapper.selectListByAssessmentStageIds(stageMap.keySet());
+        Map<Long, List<HrmPerformanceAssessmentQuotaScoreDO>> quotaScoreMap = convertMultiMap(reviewScores, HrmPerformanceAssessmentQuotaScoreDO::getAssessmentQuotaId);
 
         // 2. 汇总每个指标的自评、他评和最终得分
-        List<HrmPerformanceAssessmentQuotaDO> quotas =
-                assessmentQuotaMapper.selectListByAssessmentId(assessment.getId());
+        List<HrmPerformanceAssessmentQuotaDO> quotas = assessmentQuotaMapper.selectListByAssessmentId(assessment.getId());
         assessmentQuotaMapper.updateReviewScoreToNullByAssessmentId(assessment.getId());
         for (HrmPerformanceAssessmentQuotaDO quota : quotas) {
             quota.setSelfScore(null).setReviewerScore(null).setFinalScore(null);
-            List<HrmPerformanceAssessmentQuotaScoreDO> quotaScores =
-                    quotaScoreMap.getOrDefault(quota.getId(), Collections.emptyList());
+            List<HrmPerformanceAssessmentQuotaScoreDO> quotaScores = quotaScoreMap.getOrDefault(quota.getId(), Collections.emptyList());
             if (quotaScores.size() != reviewStages.size()) {
                 throw exception(PERFORMANCE_DATA_ILLEGAL);
             }
@@ -707,8 +686,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
             BigDecimal reviewerWeight = BigDecimal.ZERO;
             for (HrmPerformanceAssessmentQuotaScoreDO quotaScore : quotaScores) {
                 HrmPerformanceAssessmentStageDO stage = stageMap.get(quotaScore.getAssessmentStageId());
-                BigDecimal weightedScore = quotaScore.getScore().multiply(stage.getWeight())
-                        .divide(PERCENT_100, 4, RoundingMode.HALF_UP);
+                BigDecimal weightedScore = quotaScore.getScore().multiply(stage.getWeight()).divide(PERCENT_100, 4, RoundingMode.HALF_UP);
                 finalScore = finalScore.add(weightedScore);
                 if (Objects.equals(stage.getRaterType(), HrmPerformanceRaterTypeEnum.SELF.getType())) {
                     quota.setSelfScore(quotaScore.getScore());
@@ -718,16 +696,13 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
                 }
             }
             quota.setReviewerScore(reviewerWeight.signum() == 0 ? null
-                    : reviewerWeightedScore.multiply(PERCENT_100)
-                    .divide(reviewerWeight, 2, RoundingMode.HALF_UP));
+                    : reviewerWeightedScore.multiply(PERCENT_100).divide(reviewerWeight, 2, RoundingMode.HALF_UP));
             quota.setFinalScore(finalScore.setScale(2, RoundingMode.HALF_UP));
         }
         assessmentQuotaMapper.updateBatch(quotas);
 
         // 3. 汇总员工绩效考核结果，并启动结果审核
-        BigDecimal score = computeScore(plan, quotas,
-                convertMap(quotas, HrmPerformanceAssessmentQuotaDO::getId,
-                        HrmPerformanceAssessmentQuotaDO::getFinalScore));
+        BigDecimal score = computeScore(plan, quotas, convertMap(quotas, HrmPerformanceAssessmentQuotaDO::getId, HrmPerformanceAssessmentQuotaDO::getFinalScore));
         Level level = matchResultLevel(plan.getResultConfig(), score);
         if (level == null) {
             throw exception(PERFORMANCE_RESULT_LEVEL_NOT_MATCH);
@@ -746,27 +721,20 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
      * @param assessmentId 员工绩效考核编号
      * @param reviewStages 评分阶段列表
      */
-    private void refreshPartialReviewAggregates(Long assessmentId,
-                                                List<HrmPerformanceAssessmentStageDO> reviewStages) {
+    private void refreshPartialReviewAggregates(Long assessmentId, List<HrmPerformanceAssessmentStageDO> reviewStages) {
         List<HrmPerformanceAssessmentStageDO> completedStages = filterList(reviewStages,
-                stage -> Objects.equals(stage.getStatus(),
-                        HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()));
-        Map<Long, HrmPerformanceAssessmentStageDO> completedStageMap =
-                convertMap(completedStages, HrmPerformanceAssessmentStageDO::getId);
+                stage -> Objects.equals(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()));
+        Map<Long, HrmPerformanceAssessmentStageDO> completedStageMap = convertMap(completedStages, HrmPerformanceAssessmentStageDO::getId);
         List<HrmPerformanceAssessmentQuotaScoreDO> completedScores = CollUtil.isEmpty(completedStageMap)
-                ? Collections.emptyList()
-                : assessmentQuotaScoreMapper.selectListByAssessmentStageIds(completedStageMap.keySet());
-        Map<Long, List<HrmPerformanceAssessmentQuotaScoreDO>> quotaScoreMap =
-                convertMultiMap(completedScores, HrmPerformanceAssessmentQuotaScoreDO::getAssessmentQuotaId);
-        List<HrmPerformanceAssessmentQuotaDO> quotas =
-                assessmentQuotaMapper.selectListByAssessmentId(assessmentId);
+                ? Collections.emptyList() : assessmentQuotaScoreMapper.selectListByAssessmentStageIds(completedStageMap.keySet());
+        Map<Long, List<HrmPerformanceAssessmentQuotaScoreDO>> quotaScoreMap = convertMultiMap(completedScores, HrmPerformanceAssessmentQuotaScoreDO::getAssessmentQuotaId);
+        List<HrmPerformanceAssessmentQuotaDO> quotas = assessmentQuotaMapper.selectListByAssessmentId(assessmentId);
         assessmentQuotaMapper.updateReviewScoreToNullByAssessmentId(assessmentId);
         for (HrmPerformanceAssessmentQuotaDO quota : quotas) {
             BigDecimal selfScore = null;
             BigDecimal reviewerWeightedScore = BigDecimal.ZERO;
             BigDecimal reviewerWeight = BigDecimal.ZERO;
-            for (HrmPerformanceAssessmentQuotaScoreDO score
-                    : quotaScoreMap.getOrDefault(quota.getId(), Collections.emptyList())) {
+            for (HrmPerformanceAssessmentQuotaScoreDO score : quotaScoreMap.getOrDefault(quota.getId(), Collections.emptyList())) {
                 HrmPerformanceAssessmentStageDO stage = completedStageMap.get(score.getAssessmentStageId());
                 if (stage == null) {
                     continue;
@@ -779,31 +747,27 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
                 }
             }
             quota.setSelfScore(selfScore)
-                    .setReviewerScore(reviewerWeight.signum() == 0 ? null
-                            : reviewerWeightedScore.divide(reviewerWeight, 2, RoundingMode.HALF_UP))
+                    .setReviewerScore(reviewerWeight.signum() == 0 ? null : reviewerWeightedScore.divide(reviewerWeight, 2, RoundingMode.HALF_UP))
                     .setFinalScore(null);
         }
         assessmentQuotaMapper.updateBatch(quotas);
     }
 
-    private BigDecimal getRequestedReviewScore(HrmPerformanceAssessmentStageDO reviewStage,
-                                               HrmPortalPerformanceQuotaSaveReqVO quota) {
+    private BigDecimal getRequestedReviewScore(HrmPerformanceAssessmentStageDO reviewStage, HrmPortalPerformanceQuotaSaveReqVO quota) {
         return Objects.equals(reviewStage.getRaterType(), HrmPerformanceRaterTypeEnum.SELF.getType())
                 ? ObjUtil.defaultIfNull(quota.getFinalScore(), quota.getSelfScore())
                 : ObjUtil.defaultIfNull(quota.getFinalScore(), quota.getReviewerScore());
     }
 
     private void validateReviewScore(BigDecimal score, BigDecimal maximumScore) {
-        if (score == null || score.signum() < 0
-                || (maximumScore != null && score.compareTo(maximumScore) > 0)) {
+        if (score == null || score.signum() < 0 || (maximumScore != null && score.compareTo(maximumScore) > 0)) {
             throw exception(PERFORMANCE_DATA_ILLEGAL);
         }
     }
 
     private BigDecimal getMaximumScore(HrmPerformancePlanDO plan) {
         HrmPerformanceAssessmentTemplateDO.AssessmentConfig config = plan.getAssessmentConfig();
-        if (config != null && Objects.equals(config.getUpperLimitType(),
-                HrmPerformanceUpperLimitTypeEnum.UNIFIED.getType())) {
+        if (config != null && Objects.equals(config.getUpperLimitType(), HrmPerformanceUpperLimitTypeEnum.UNIFIED.getType())) {
             return config.getUpperLimitScore();
         }
         return null;
@@ -816,24 +780,19 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
         if (CollUtil.isEmpty(stages)) {
             return null;
         }
-        return CollUtil.join(convertList(stages,
-                stage -> stage.getName() + "：" + stage.getComment()), "；");
+        return CollUtil.join(convertList(stages, stage -> stage.getName() + "：" + stage.getComment()), "；");
     }
 
     private Integer toPerformanceStageType(HrmPerformanceAssessmentStageDO stage) {
         return Objects.equals(stage.getRaterType(), HrmPerformanceRaterTypeEnum.SELF.getType())
-                ? HrmPerformanceStageTypeEnum.SELF_SCORE.getType()
-                : HrmPerformanceStageTypeEnum.OTHER_SCORE.getType();
+                ? HrmPerformanceStageTypeEnum.SELF_SCORE.getType() : HrmPerformanceStageTypeEnum.OTHER_SCORE.getType();
     }
 
-    private BigDecimal computeScore(HrmPerformancePlanDO plan, List<HrmPerformanceAssessmentQuotaDO> quotaList,
-                                    Map<Long, BigDecimal> scoreMap) {
+    private BigDecimal computeScore(HrmPerformancePlanDO plan, List<HrmPerformanceAssessmentQuotaDO> quotaList, Map<Long, BigDecimal> scoreMap) {
         // 1. 查询指标所属维度，用于应用维度权重
         Map<Long, HrmPerformanceAssessmentDimensionDO> dimensionMap = Collections.emptyMap();
         if (CollUtil.isNotEmpty(quotaList)) {
-            List<HrmPerformanceAssessmentDimensionDO> dimensions =
-                    assessmentDimensionMapper.selectListByAssessmentId(
-                            CollUtil.getFirst(quotaList).getAssessmentId());
+            List<HrmPerformanceAssessmentDimensionDO> dimensions = assessmentDimensionMapper.selectListByAssessmentId(CollUtil.getFirst(quotaList).getAssessmentId());
             dimensionMap = convertMap(dimensions, HrmPerformanceAssessmentDimensionDO::getId);
         }
         // 2. 按“指标得分 × 维度权重 × 指标权重”汇总总分
@@ -842,8 +801,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
             BigDecimal score = ObjUtil.defaultIfNull(scoreMap.get(quota.getId()), BigDecimal.ZERO);
             HrmPerformanceAssessmentDimensionDO dimension = dimensionMap.get(quota.getDimensionId());
             BigDecimal weightedScore = score
-                    .multiply(dimension == null ? PERCENT_100
-                            : ObjUtil.defaultIfNull(dimension.getWeight(), PERCENT_100))
+                    .multiply(dimension == null ? PERCENT_100 : ObjUtil.defaultIfNull(dimension.getWeight(), PERCENT_100))
                     .divide(PERCENT_100, 4, RoundingMode.HALF_UP)
                     .multiply(ObjUtil.defaultIfNull(quota.getWeight(), PERCENT_100))
                     .divide(PERCENT_100, 4, RoundingMode.HALF_UP);
@@ -924,7 +882,8 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
                 || request.getDimensionId() == null
                 || !StringUtils.hasText(request.getName())
                 || !StringUtils.hasText(request.getStandard())
-                || request.getWeight() == null || request.getWeight().signum() <= 0
+                || request.getWeight() == null
+                || request.getWeight().signum() <= 0
                 || request.getWeight().compareTo(PERCENT_100) > 0
                 || request.getScoreType() == null) {
             throw exception(PERFORMANCE_DATA_ILLEGAL);
@@ -935,16 +894,10 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
             List<HrmPerformanceAssessmentDimensionDO> dimensions,
             Map<Long, List<HrmPerformanceAssessmentQuotaDO>> quotaMap) {
         for (HrmPerformanceAssessmentDimensionDO dimension : dimensions) {
-            List<HrmPerformanceAssessmentQuotaDO> dimensionQuotas =
-                    quotaMap.getOrDefault(dimension.getId(), Collections.emptyList());
-            BigDecimal totalWeight = getSumValue(dimensionQuotas,
-                    HrmPerformanceAssessmentQuotaDO::getWeight, BigDecimal::add, BigDecimal.ZERO);
-            Set<String> quotaNames = convertSet(dimensionQuotas,
-                    quota -> StringUtils.hasText(quota.getName())
-                            ? quota.getName().trim() : null);
-            if (CollUtil.isEmpty(dimensionQuotas)
-                    || totalWeight.compareTo(PERCENT_100) != 0
-                    || quotaNames.size() != dimensionQuotas.size()) {
+            List<HrmPerformanceAssessmentQuotaDO> dimensionQuotas = quotaMap.getOrDefault(dimension.getId(), Collections.emptyList());
+            BigDecimal totalWeight = getSumValue(dimensionQuotas, HrmPerformanceAssessmentQuotaDO::getWeight, BigDecimal::add, BigDecimal.ZERO);
+            Set<String> quotaNames = convertSet(dimensionQuotas, quota -> StringUtils.hasText(quota.getName()) ? quota.getName().trim() : null);
+            if (CollUtil.isEmpty(dimensionQuotas) || totalWeight.compareTo(PERCENT_100) != 0 || quotaNames.size() != dimensionQuotas.size()) {
                 throw exception(PERFORMANCE_DATA_ILLEGAL);
             }
         }
@@ -959,12 +912,10 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
     }
 
     private HrmPerformanceAssessmentDO validatePerformanceAssessmentExistsForUpdate(Long id) {
-        HrmPerformanceAssessmentDO assessment = assessmentMapper.selectOneForUpdate(
-                HrmPerformanceAssessmentDO::getId, id);
+        HrmPerformanceAssessmentDO assessment = assessmentMapper.selectOneForUpdate(HrmPerformanceAssessmentDO::getId, id);
         if (assessment == null) {
             throw exception(PERFORMANCE_ASSESSMENT_NOT_EXISTS);
         }
         return assessment;
     }
-
 }
