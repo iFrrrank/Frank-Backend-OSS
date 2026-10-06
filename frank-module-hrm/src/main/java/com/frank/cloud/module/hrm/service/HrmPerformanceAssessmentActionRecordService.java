@@ -25,9 +25,9 @@ public interface HrmPerformanceAssessmentActionRecordService {
             List<String> fileUrls, Integer status, Object... contentArgs);
 
     /**
-     * 获得员工绩效考核动作记录列表
+     * 获取员工绩效考核动作记录列表
      *
-     * @param assessmentId 员工绩效考核编号
+     * @param assessmentId 员工绩效考核 Id
      * @return 动作记录列表
      */
     List<HrmPerformanceAssessmentActionRecordDO> getPerformanceAssessmentActionRecordList(Long assessmentId);
@@ -35,7 +35,7 @@ public interface HrmPerformanceAssessmentActionRecordService {
     /**
      * 删除员工绩效考核动作记录
      *
-     * @param assessmentIds 员工绩效考核编号集合
+     * @param assessmentIds 员工绩效考核 Ids
      */
     void deletePerformanceAssessmentActionRecordList(Collection<Long> assessmentIds);
 }
