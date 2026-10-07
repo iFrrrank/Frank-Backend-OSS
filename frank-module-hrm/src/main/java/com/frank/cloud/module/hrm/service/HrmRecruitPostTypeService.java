@@ -34,4 +34,12 @@ public interface HrmRecruitPostTypeService {
      * @param id 招聘职位类型 Id
      */
     void validateRecruitPostTypeExists(Long id);
+
+    /**
+     * 获取招聘职位类型列表
+     *
+     * @param status 招聘职位状态
+     * @return 招聘职位类型列表
+     */
+    List<HrmRecruitPostTypeDO> getRecruitPostTypeList(Integer status);
 }
