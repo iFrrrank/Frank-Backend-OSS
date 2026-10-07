@@ -452,6 +452,20 @@ public class HrmRecruitCandidateServiceImpl implements HrmRecruitCandidateServic
     }
 
     /**
+     * 获取招聘职位的已入职候选人数
+     *
+     * @param postIds 招聘职位编号集合
+     * @return 招聘职位编号与已入职候选人数的映射
+     */
+    @Override
+    public Map<Long, Long> getJoinedCandidateCountMap(Collection<Long> postIds) {
+        if (CollUtil.isEmpty(postIds)) {
+            return Collections.emptyMap();
+        }
+        return recruitCandidateMapper.selectCountMapByPostIdsAndStatus(postIds, HrmRecruitCandidateStatusEnum.JOINED.getStatus());
+    }
+
+    /**
      * 判断候选人是否允许从来源状态直接流转到目标状态
      * 面试中、待入职和已入职等聚合动作必须走专用业务接口，不允许由通用状态接口跳转。
      *

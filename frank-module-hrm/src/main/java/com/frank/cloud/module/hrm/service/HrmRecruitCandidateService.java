@@ -164,4 +164,12 @@ public interface HrmRecruitCandidateService {
      * @param stageNumber 面试轮次
      */
     void updateRecruitCandidateInterviewState(Long id, Integer status, Integer stageNumber);
+
+    /**
+     * 获取招聘职位的已入职候选人数
+     *
+     * @param postIds 招聘职位编号集合
+     * @return 招聘职位编号与已入职候选人数的映射
+     */
+    Map<Long, Long> getJoinedCandidateCountMap(Collection<Long> postIds);
 }

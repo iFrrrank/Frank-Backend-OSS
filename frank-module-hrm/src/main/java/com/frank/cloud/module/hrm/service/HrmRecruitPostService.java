@@ -17,23 +17,23 @@ public interface HrmRecruitPostService {
     /**
      * 创建招聘职位
      *
-     * @param createReqVO 招聘职位信息
-     * @return 招聘职位编号
+     * @param createReqVO 创建招聘职位请求
+     * @return 招聘职位 Id
      */
     Long createRecruitPost(HrmRecruitPostSaveReqVO createReqVO);
 
     /**
      * 更新招聘职位
      *
-     * @param updateReqVO 招聘职位信息
+     * @param updateReqVO 更新招聘职位请求
      */
     void updateRecruitPost(HrmRecruitPostSaveReqVO updateReqVO);
 
     /**
      * 获取招聘职位
      *
-     * @param id 招聘职位编号
-     * @return 招聘职位
+     * @param id 招聘职位 Id
+     * @return 招聘职位详情
      */
     HrmRecruitPostDO getRecruitPost(Long id);
 
@@ -66,7 +66,7 @@ public interface HrmRecruitPostService {
     /**
      * 获取招聘职位分页列表
      *
-     * @param pageReqVO 分页查询
+     * @param pageReqVO 招聘职位分页请求
      * @return 招聘职位分页列表
      */
     PageResult<HrmRecruitPostDO> getRecruitPostPage(HrmRecruitPostPageReqVO pageReqVO);
@@ -81,14 +81,14 @@ public interface HrmRecruitPostService {
     /**
      * 更新招聘职位状态
      *
-     * @param reqVO 招聘职位状态信息
+     * @param reqVO 更新招聘职位状态请求
      */
     void updateRecruitPostStatus(HrmRecruitPostStatusReqVO reqVO);
 
     /**
      * 获取招聘职位状态统计列表
      *
-     * @param pageReqVO 分页查询
+     * @param pageReqVO 获取招聘职位状态数量请求
      * @return 状态与数量的映射
      */
     Map<Integer, Long> getRecruitPostStatusCount(HrmRecruitPostPageReqVO pageReqVO);
