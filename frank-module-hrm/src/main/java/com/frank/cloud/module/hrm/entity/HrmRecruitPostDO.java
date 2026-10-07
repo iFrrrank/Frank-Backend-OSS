@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -12,6 +13,7 @@ import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -19,6 +21,21 @@ import java.time.LocalDateTime;
 @TableName("hrm_recruit_post")
 @EqualsAndHashCode(callSuper = true)
 public class HrmRecruitPostDO extends BaseDO {
+
+    /**
+     * 薪资 - 面议值
+     */
+    public static final BigDecimal SALARY_NEGOTIABLE_VALUE = BigDecimal.valueOf(-1);
+
+    /**
+     * 薪资 - 面议单位值
+     */
+    public static final Integer SALARY_NEGOTIABLE_UNIT_VALUE = -1;
+
+    /**
+     * 年龄 - 不限值
+     */
+    public static final Integer AGE_UNLIMITED_VALUE = -1;
 
     /**
      * 招聘职位 Id
@@ -130,9 +147,10 @@ public class HrmRecruitPostDO extends BaseDO {
 
     /**
      * 面试官员工 Id数组
+     * 关联 {@link HrmEmployeeDO#getId()}
      */
-    @TableField("interview_employee_ids")
-    private String interviewEmployeeIds;
+    @TableField(value = "interview_employee_ids", typeHandler = LongListTypeHandler.class)
+    private List<Long> interviewEmployeeIds;
 
     /**
      * 职位描述

@@ -88,6 +88,13 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
     }
 
     @SuppressWarnings("UnusedReturnValue")
+    default int updateChannelIdByChannelId(Long channelId, Long newChannelId) {
+        return update(new LambdaUpdateWrapper<HrmEmployeeDO>()
+                .eq(HrmEmployeeDO::getChannelId, channelId)
+                .set(HrmEmployeeDO::getChannelId, newChannelId));
+    }
+
+    @SuppressWarnings("UnusedReturnValue")
     default int updatePositionById(Long id, Long deptId, String postName, String postLevel, String workAddress, Long leaderEmployeeId) {
         return update(new LambdaUpdateWrapper<HrmEmployeeDO>()
                 .eq(HrmEmployeeDO::getId, id)
@@ -113,6 +120,11 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
         return selectList(query.orderByDesc(HrmEmployeeDO::getId));
     }
 
+    default List<HrmEmployeeDO> selectListByCandidateIds(Collection<Long> candidateIds) {
+        return selectList(new LambdaQueryWrapperX<HrmEmployeeDO>()
+                .in(HrmEmployeeDO::getCandidateId, candidateIds));
+    }
+
     default List<Map<String, Object>> selectCountListByStatus(HrmEmployeePageReqVO reqVO) {
         MPJLambdaWrapperX<HrmEmployeeDO> query = buildQueryWrapper(reqVO);
         appendSurveyType(query, reqVO);
@@ -130,6 +142,12 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
                 .selectCount(HrmEmployeeDO::getId, "count")
                 .in(HrmEmployeeDO::getEntryStatus, entryStatuses)
                 .groupBy(HrmEmployeeDO::getDeptId, HrmEmployeeDO::getType));
+    }
+
+    default HrmEmployeeDO selectByCandidateId(Long candidateId) {
+        return selectLastOne(new LambdaQueryWrapperX<HrmEmployeeDO>()
+                .eq(HrmEmployeeDO::getCandidateId, candidateId)
+                .orderByAsc(HrmEmployeeDO::getId));
     }
 
     /**

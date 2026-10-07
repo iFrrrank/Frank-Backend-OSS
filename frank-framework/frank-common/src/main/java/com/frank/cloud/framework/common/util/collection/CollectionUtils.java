@@ -367,4 +367,11 @@ public class CollectionUtils {
         }
         return from.stream().map(func).filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new));
     }
+
+    public static <T, U> Set<U> convertLinkedSet(Collection<T> from, Function<T, U> func, Predicate<T> filter) {
+        if (CollUtil.isEmpty(from)) {
+            return new LinkedHashSet<>();
+        }
+        return from.stream().filter(filter).map(func).filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new));
+    }
 }

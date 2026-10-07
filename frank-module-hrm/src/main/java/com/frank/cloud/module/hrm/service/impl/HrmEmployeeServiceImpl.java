@@ -1012,6 +1012,64 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 获取招聘候选人对应的员工
+     *
+     * @param candidateId 招聘候选人 Id
+     * @return 员工
+     */
+    @Override
+    public HrmEmployeeDO getEmployeeByCandidateId(Long candidateId) {
+        return employeeMapper.selectByCandidateId(candidateId);
+    }
+
+    /**
+     * 获取招聘候选人对应的员工列表
+     *
+     * @param candidateIds 招聘候选人 Ids
+     * @return 员工列表
+     */
+    @Override
+    public List<HrmEmployeeDO> getEmployeeListByCandidateIds(Collection<Long> candidateIds) {
+        if (CollUtil.isEmpty(candidateIds)) {
+            return Collections.emptyList();
+        }
+        return employeeMapper.selectListByCandidateIds(candidateIds);
+    }
+
+    /**
+     * 将指定招聘渠道的员工迁移到新渠道
+     *
+     * @param channelId    原招聘渠道编号
+     * @param newChannelId 新招聘渠道编号
+     */
+    @Override
+    public void updateEmployeeChannelByChannelId(Long channelId, Long newChannelId) {
+        employeeMapper.updateChannelIdByChannelId(channelId, newChannelId);
+    }
+
+    /**
+     * 校验员工档案是否都处于指定入职状态
+     *
+     * @param ids         员工档案编号集合
+     * @param entryStatus 入职状态
+     */
+    @Override
+    public void validateEmployeeListByEntryStatus(Collection<Long> ids, Integer entryStatus) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        Set<Long> employeeIds = new HashSet<>(ids);
+        List<HrmEmployeeDO> employees = getEmployeeListByIds(employeeIds);
+        if (employees.size() != employeeIds.size()) {
+            throw exception(EMPLOYEE_NOT_EXISTS);
+        }
+        HrmEmployeeDO invalidEmployee = CollUtil.findOne(employees, employee -> ObjUtil.notEqual(employee.getEntryStatus(), entryStatus));
+        if (invalidEmployee != null) {
+            throw exception(EMPLOYEE_ENTRY_STATUS_INVALID, invalidEmployee.getName());
+        }
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id
