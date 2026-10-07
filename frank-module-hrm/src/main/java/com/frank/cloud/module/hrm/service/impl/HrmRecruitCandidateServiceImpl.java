@@ -396,6 +396,17 @@ public class HrmRecruitCandidateServiceImpl implements HrmRecruitCandidateServic
     }
 
     /**
+     * 将指定招聘渠道的候选人迁移到新渠道
+     *
+     * @param channelId    原招聘渠道编号
+     * @param newChannelId 新招聘渠道编号
+     */
+    @Override
+    public void updateRecruitCandidateChannelByChannelId(Long channelId, Long newChannelId) {
+        recruitCandidateMapper.updateChannelIdByChannelId(channelId, newChannelId);
+    }
+
+    /**
      * 判断候选人是否允许从来源状态直接流转到目标状态
      * 面试中、待入职和已入职等聚合动作必须走专用业务接口，不允许由通用状态接口跳转。
      *

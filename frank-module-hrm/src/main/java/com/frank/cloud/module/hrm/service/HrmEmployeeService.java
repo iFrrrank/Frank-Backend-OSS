@@ -292,4 +292,12 @@ public interface HrmEmployeeService {
      * @return 员工列表
      */
     List<HrmEmployeeDO> getEmployeeListByCandidateIds(Collection<Long> candidateIds);
+
+    /**
+     * 将指定招聘渠道的员工迁移到新渠道
+     *
+     * @param channelId    原招聘渠道编号
+     * @param newChannelId 新招聘渠道编号
+     */
+    void updateEmployeeChannelByChannelId(Long channelId, Long newChannelId);
 }

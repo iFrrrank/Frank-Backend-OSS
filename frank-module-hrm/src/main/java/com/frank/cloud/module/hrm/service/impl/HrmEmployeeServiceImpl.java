@@ -1037,6 +1037,17 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 将指定招聘渠道的员工迁移到新渠道
+     *
+     * @param channelId    原招聘渠道编号
+     * @param newChannelId 新招聘渠道编号
+     */
+    @Override
+    public void updateEmployeeChannelByChannelId(Long channelId, Long newChannelId) {
+        employeeMapper.updateChannelIdByChannelId(channelId, newChannelId);
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id

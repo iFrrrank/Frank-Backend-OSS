@@ -131,4 +131,12 @@ public interface HrmRecruitCandidateService {
      * @return 候选人
      */
     HrmRecruitCandidateDO validateRecruitCandidateExistsForUpdate(Long id);
+
+    /**
+     * 将指定招聘渠道的候选人迁移到新渠道
+     *
+     * @param channelId    原招聘渠道编号
+     * @param newChannelId 新招聘渠道编号
+     */
+    void updateRecruitCandidateChannelByChannelId(Long channelId, Long newChannelId);
 }

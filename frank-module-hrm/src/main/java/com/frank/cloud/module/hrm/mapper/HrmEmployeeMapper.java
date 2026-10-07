@@ -88,6 +88,13 @@ public interface HrmEmployeeMapper extends BaseMapperX<HrmEmployeeDO> {
     }
 
     @SuppressWarnings("UnusedReturnValue")
+    default int updateChannelIdByChannelId(Long channelId, Long newChannelId) {
+        return update(new LambdaUpdateWrapper<HrmEmployeeDO>()
+                .eq(HrmEmployeeDO::getChannelId, channelId)
+                .set(HrmEmployeeDO::getChannelId, newChannelId));
+    }
+
+    @SuppressWarnings("UnusedReturnValue")
     default int updatePositionById(Long id, Long deptId, String postName, String postLevel, String workAddress, Long leaderEmployeeId) {
         return update(new LambdaUpdateWrapper<HrmEmployeeDO>()
                 .eq(HrmEmployeeDO::getId, id)
