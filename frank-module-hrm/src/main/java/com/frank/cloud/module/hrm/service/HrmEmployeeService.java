@@ -266,4 +266,30 @@ public interface HrmEmployeeService {
      * @return 员工列表
      */
     List<HrmEmployeeDO> getEmployeeListByDeptIds(Collection<Long> deptIds);
+
+    /**
+     * 获取招聘候选人对应的员工
+     *
+     * @param candidateId 招聘候选人 Id
+     * @return 员工
+     */
+    HrmEmployeeDO getEmployeeByCandidateId(Long candidateId);
+
+    /**
+     * 获取招聘候选人对应的员工 Map
+     *
+     * @param candidateIds 招聘候选人 Ids
+     * @return 招聘候选人 Id 与员工的映射
+     */
+    default Map<Long, HrmEmployeeDO> getEmployeeMapByCandidateIds(Collection<Long> candidateIds) {
+        return convertMap(getEmployeeListByCandidateIds(candidateIds), HrmEmployeeDO::getCandidateId);
+    }
+
+    /**
+     * 获取招聘候选人对应的员工列表
+     *
+     * @param candidateIds 招聘候选人 Ids
+     * @return 员工列表
+     */
+    List<HrmEmployeeDO> getEmployeeListByCandidateIds(Collection<Long> candidateIds);
 }

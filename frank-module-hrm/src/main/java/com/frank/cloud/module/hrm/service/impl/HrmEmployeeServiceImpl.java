@@ -1012,6 +1012,31 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 获取招聘候选人对应的员工
+     *
+     * @param candidateId 招聘候选人 Id
+     * @return 员工
+     */
+    @Override
+    public HrmEmployeeDO getEmployeeByCandidateId(Long candidateId) {
+        return employeeMapper.selectByCandidateId(candidateId);
+    }
+
+    /**
+     * 获取招聘候选人对应的员工列表
+     *
+     * @param candidateIds 招聘候选人 Ids
+     * @return 员工列表
+     */
+    @Override
+    public List<HrmEmployeeDO> getEmployeeListByCandidateIds(Collection<Long> candidateIds) {
+        if (CollUtil.isEmpty(candidateIds)) {
+            return Collections.emptyList();
+        }
+        return employeeMapper.selectListByCandidateIds(candidateIds);
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id
