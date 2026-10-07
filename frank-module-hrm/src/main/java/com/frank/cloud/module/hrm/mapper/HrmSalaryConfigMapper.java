@@ -1,10 +1,16 @@
 package com.frank.cloud.module.hrm.mapper;
 
 import com.frank.cloud.framework.mybatis.core.mapper.BaseMapperX;
+import com.frank.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
 import com.frank.cloud.module.hrm.entity.HrmSalaryConfigDO;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
 public interface HrmSalaryConfigMapper extends BaseMapperX<HrmSalaryConfigDO> {
 
+    default HrmSalaryConfigDO selectFirst() {
+        return selectOne(new LambdaQueryWrapperX<HrmSalaryConfigDO>()
+                .orderByAsc(HrmSalaryConfigDO::getId)
+                .last("LIMIT 1"));
+    }
 }
