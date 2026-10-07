@@ -16,38 +16,45 @@ public interface HrmRecruitInterviewService {
     /**
      * 创建招聘面试
      *
-     * @param createReqVO 招聘面试信息
-     * @return 招聘面试编号
+     * @param createReqVO 创建招聘面试请求
+     * @return 招聘面试 Id
      */
     Long createRecruitInterview(HrmRecruitInterviewSaveReqVO createReqVO);
 
     /**
      * 更新招聘面试
      *
-     * @param updateReqVO 招聘面试信息
+     * @param updateReqVO 更新招聘面试请求
      */
     void updateRecruitInterview(HrmRecruitInterviewSaveReqVO updateReqVO);
 
     /**
+     * 更新招聘面试结果
+     *
+     * @param reqVO 更新招聘面试结果请求
+     */
+    void updateRecruitInterviewResult(HrmRecruitInterviewResultReqVO reqVO);
+
+    /**
      * 删除招聘面试
      *
-     * @param id 招聘面试编号
+     * @param id 面试编号
      */
     void deleteRecruitInterview(Long id);
 
     /**
      * 获取招聘面试
      *
-     * @param id 招聘面试编号
-     * @return 招聘面试
+     * @param id 面试编号
+     * @return 招聘面试详情
      */
     HrmRecruitInterviewDO getRecruitInterview(Long id);
 
     /**
      * 获取候选人的招聘面试列表
      *
-     * @param candidateId 候选人编号
-     * @return 招聘面试列表
+     * @param candidateId 候选人 Id
+     * @return 候选人的招聘面试列表
      */
     List<HrmRecruitInterviewDO> getRecruitInterviewListByCandidateId(Long candidateId);
 
@@ -80,22 +87,15 @@ public interface HrmRecruitInterviewService {
     /**
      * 删除候选人的面试记录
      *
-     * @param candidateId 候选人编号
+     * @param candidateId 候选人 Id
      */
     void deleteRecruitInterviewByCandidateId(Long candidateId);
 
     /**
      * 淘汰候选人时结束当前面试
      *
-     * @param candidateId     候选人编号
+     * @param candidateId     候选人 Id
      * @param eliminateReason 淘汰原因
      */
     void finishCurrentRecruitInterviewForElimination(Long candidateId, String eliminateReason);
-
-    /**
-     * 更新招聘面试结果
-     *
-     * @param reqVO 招聘面试结果信息
-     */
-    void updateRecruitInterviewResult(HrmRecruitInterviewResultReqVO reqVO);
 }

@@ -139,4 +139,29 @@ public interface HrmRecruitCandidateService {
      * @param newChannelId 新招聘渠道编号
      */
     void updateRecruitCandidateChannelByChannelId(Long channelId, Long newChannelId);
+
+    /**
+     * 更新招聘候选人的面试状态和轮次
+     *
+     * @param id          候选人 Id
+     * @param stageNumber 面试轮次
+     */
+    void updateRecruitCandidateInterview(Long id, Integer stageNumber);
+
+    /**
+     * 根据面试结果更新招聘候选人状态
+     *
+     * @param id     候选人 Id
+     * @param status 候选人状态
+     */
+    void updateRecruitCandidateStatusByInterviewResult(Long id, Integer status);
+
+    /**
+     * 修复删除面试后的候选人状态和轮次
+     *
+     * @param id          候选人 Id
+     * @param status      候选人状态
+     * @param stageNumber 面试轮次
+     */
+    void updateRecruitCandidateInterviewState(Long id, Integer status, Integer stageNumber);
 }

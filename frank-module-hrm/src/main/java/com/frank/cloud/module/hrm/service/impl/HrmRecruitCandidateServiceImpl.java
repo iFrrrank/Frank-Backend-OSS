@@ -407,6 +407,51 @@ public class HrmRecruitCandidateServiceImpl implements HrmRecruitCandidateServic
     }
 
     /**
+     * 更新招聘候选人的面试状态和轮次
+     *
+     * @param id          候选人 Id
+     * @param stageNumber 面试轮次
+     */
+    @Override
+    public void updateRecruitCandidateInterview(Long id, Integer stageNumber) {
+        // 1. 校验候选人是否存在
+        validateRecruitCandidateExists(id);
+
+        // 2. 更新候选人的面试状态和轮次
+        recruitCandidateMapper.updateById(new HrmRecruitCandidateDO()
+                .setId(id).setStatus(HrmRecruitCandidateStatusEnum.INTERVIEW.getStatus())
+                .setStageNumber(stageNumber).setStatusUpdateTime(LocalDateTime.now()));
+    }
+
+    /**
+     * 根据面试结果更新招聘候选人状态
+     *
+     * @param id     候选人 Id
+     * @param status 候选人状态
+     */
+    @Override
+    public void updateRecruitCandidateStatusByInterviewResult(Long id, Integer status) {
+        // 1. 校验候选人是否存在
+        validateRecruitCandidateExists(id);
+
+        // 2. 更新候选人状态
+        recruitCandidateMapper.updateById(new HrmRecruitCandidateDO().setId(id).setStatus(status).setStatusUpdateTime(LocalDateTime.now()));
+    }
+
+    /**
+     * 修复删除面试后的候选人状态和轮次
+     *
+     * @param id          候选人 Id
+     * @param status      候选人状态
+     * @param stageNumber 面试轮次
+     */
+    @Override
+    public void updateRecruitCandidateInterviewState(Long id, Integer status, Integer stageNumber) {
+        validateRecruitCandidateExists(id);
+        recruitCandidateMapper.updateById(new HrmRecruitCandidateDO().setId(id).setStatus(status).setStageNumber(stageNumber).setStatusUpdateTime(LocalDateTime.now()));
+    }
+
+    /**
      * 判断候选人是否允许从来源状态直接流转到目标状态
      * 面试中、待入职和已入职等聚合动作必须走专用业务接口，不允许由通用状态接口跳转。
      *

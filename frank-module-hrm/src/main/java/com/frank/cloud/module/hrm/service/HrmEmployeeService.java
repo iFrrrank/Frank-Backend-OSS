@@ -300,4 +300,12 @@ public interface HrmEmployeeService {
      * @param newChannelId 新招聘渠道编号
      */
     void updateEmployeeChannelByChannelId(Long channelId, Long newChannelId);
+
+    /**
+     * 校验员工档案是否都处于指定入职状态
+     *
+     * @param ids         员工档案编号集合
+     * @param entryStatus 入职状态
+     */
+    void validateEmployeeListByEntryStatus(Collection<Long> ids, Integer entryStatus);
 }

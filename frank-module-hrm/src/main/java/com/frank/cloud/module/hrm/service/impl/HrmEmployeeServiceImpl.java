@@ -1048,6 +1048,28 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 校验员工档案是否都处于指定入职状态
+     *
+     * @param ids         员工档案编号集合
+     * @param entryStatus 入职状态
+     */
+    @Override
+    public void validateEmployeeListByEntryStatus(Collection<Long> ids, Integer entryStatus) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        Set<Long> employeeIds = new HashSet<>(ids);
+        List<HrmEmployeeDO> employees = getEmployeeListByIds(employeeIds);
+        if (employees.size() != employeeIds.size()) {
+            throw exception(EMPLOYEE_NOT_EXISTS);
+        }
+        HrmEmployeeDO invalidEmployee = CollUtil.findOne(employees, employee -> ObjUtil.notEqual(employee.getEntryStatus(), entryStatus));
+        if (invalidEmployee != null) {
+            throw exception(EMPLOYEE_ENTRY_STATUS_INVALID, invalidEmployee.getName());
+        }
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id
