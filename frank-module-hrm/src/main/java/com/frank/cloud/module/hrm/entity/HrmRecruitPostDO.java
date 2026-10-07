@@ -21,6 +21,21 @@ import java.time.LocalDateTime;
 public class HrmRecruitPostDO extends BaseDO {
 
     /**
+     * 薪资 - 面议值
+     */
+    public static final BigDecimal SALARY_NEGOTIABLE_VALUE = BigDecimal.valueOf(-1);
+
+    /**
+     * 薪资 - 面议单位值
+     */
+    public static final Integer SALARY_NEGOTIABLE_UNIT_VALUE = -1;
+
+    /**
+     * 年龄 - 不限值
+     */
+    public static final Integer AGE_UNLIMITED_VALUE = -1;
+
+    /**
      * 招聘职位 Id
      */
     @TableId(value = "id", type = IdType.AUTO)
