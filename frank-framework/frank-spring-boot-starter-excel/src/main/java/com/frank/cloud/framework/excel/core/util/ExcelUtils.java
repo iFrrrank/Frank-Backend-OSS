@@ -11,9 +11,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Excel 工具类
@@ -86,5 +89,26 @@ public class ExcelUtils {
                 // 不要自动关闭，交给 Servlet 自己处理
                 .autoCloseStream(false)
                 .doReadAllSync();
+    }
+
+    /**
+     * 读取动态表头 Excel 数据
+     *
+     * @param file Excel 文件，可为空
+     * @return 按列下标存储的行数据
+     * @throws IOException 读取失败
+     */
+    public static List<Map<Integer, String>> read(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            return Collections.emptyList();
+        }
+        try (InputStream inputStream = file.getInputStream()) {
+            return FastExcelFactory.read(inputStream)
+                    // 不要自动关闭，交给 Servlet 自己处理
+                    .autoCloseStream(false)
+                    .headRowNumber(1)
+                    .sheet()
+                    .doReadSync();
+        }
     }
 }

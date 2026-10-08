@@ -5,6 +5,7 @@ import com.frank.cloud.module.hrm.entity.vo.HrmEmployeeChangeRecordCreateReqVO;
 
 import javax.validation.Valid;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 public interface HrmEmployeeChangeRecordService {
@@ -32,4 +33,13 @@ public interface HrmEmployeeChangeRecordService {
      * @return 员工异动记录列表
      */
     List<HrmEmployeeChangeRecordDO> getEmployeeChangeRecordListByEmployeeId(Long employeeId);
+
+    /**
+     * 获取指定员工和生效日期范围的异动记录列表
+     *
+     * @param employeeIds 员工 Ids
+     * @param effectTimes 生效时间双闭区间
+     * @return 异动记录列表
+     */
+    List<HrmEmployeeChangeRecordDO> getEmployeeChangeRecordListByEmployeeIdsAndEffectTimeBetween(Collection<Long> employeeIds, LocalDateTime[] effectTimes);
 }

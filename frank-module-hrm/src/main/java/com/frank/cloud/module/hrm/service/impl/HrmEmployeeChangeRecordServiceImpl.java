@@ -1,5 +1,6 @@
 package com.frank.cloud.module.hrm.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.enums.HrmEmployeeChangeTypeEnum;
 import com.frank.cloud.module.hrm.entity.HrmEmployeeChangeRecordDO;
@@ -10,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.getDayBeginTime;
@@ -62,5 +65,20 @@ public class HrmEmployeeChangeRecordServiceImpl implements HrmEmployeeChangeReco
     @Override
     public List<HrmEmployeeChangeRecordDO> getEmployeeChangeRecordListByEmployeeId(Long employeeId) {
         return changeRecordMapper.selectListByEmployeeId(employeeId);
+    }
+
+    /**
+     * 获取指定员工和生效日期范围的异动记录列表
+     *
+     * @param employeeIds 员工 Ids
+     * @param effectTimes 生效时间双闭区间
+     * @return 异动记录列表
+     */
+    @Override
+    public List<HrmEmployeeChangeRecordDO> getEmployeeChangeRecordListByEmployeeIdsAndEffectTimeBetween(Collection<Long> employeeIds, LocalDateTime[] effectTimes) {
+        if (CollUtil.isEmpty(employeeIds)) {
+            return Collections.emptyList();
+        }
+        return changeRecordMapper.selectListByEmployeeIdsAndEffectTimeBetween(employeeIds, effectTimes);
     }
 }

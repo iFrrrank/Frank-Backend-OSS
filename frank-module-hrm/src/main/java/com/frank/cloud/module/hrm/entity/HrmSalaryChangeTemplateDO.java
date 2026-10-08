@@ -4,11 +4,17 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 @Data
 @ToString
@@ -38,6 +44,28 @@ public class HrmSalaryChangeTemplateDO extends BaseDO {
     /**
      * 可调整工资项 JSON
      */
-    @TableField("options")
-    private String options;
+    @TableField(value = "options", typeHandler = JacksonTypeHandler.class)
+    private List<Option> options;
+
+    /**
+     * 调薪项配置
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Option {
+
+        /**
+         * 薪资项名称快照
+         * 关联 {@link HrmSalaryOptionDO#getName()}
+         */
+        private String name;
+
+        /**
+         * 薪资项编码
+         * 关联 {@link HrmSalaryOptionDO#getCode()}
+         */
+        private Integer code;
+    }
 }
