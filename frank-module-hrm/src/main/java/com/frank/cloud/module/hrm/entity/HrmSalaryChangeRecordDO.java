@@ -24,6 +24,8 @@ import java.util.List;
 @Accessors(chain = true)
 @TableName("hrm_salary_change_record")
 @EqualsAndHashCode(callSuper = true)
+@NoArgsConstructor
+@AllArgsConstructor
 public class HrmSalaryChangeRecordDO extends BaseDO {
 
     /**
