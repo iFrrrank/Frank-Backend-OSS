@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -15,6 +16,7 @@ import lombok.experimental.Accessors;
  * 同一月度工资表可以分多批次发放工资条，因此发放记录保持独立实体。
  */
 @Data
+@Builder
 @ToString
 @Accessors(chain = true)
 @TableName("hrm_salary_slip_send_record")
