@@ -12,29 +12,29 @@ public interface HrmSalarySlipTemplateService {
     /**
      * 创建工资条模板
      *
-     * @param createReqVO 工资条模板信息
-     * @return 工资条模板编号
+     * @param createReqVO 创建工资条模板请求
+     * @return 工资条模板 Id
      */
     Long createSalarySlipTemplate(@Valid HrmSalarySlipTemplateSaveReqVO createReqVO);
 
     /**
      * 更新工资条模板
      *
-     * @param updateReqVO 工资条模板信息
+     * @param updateReqVO 更新工资条模板请求
      */
     void updateSalarySlipTemplate(@Valid HrmSalarySlipTemplateSaveReqVO updateReqVO);
 
     /**
      * 删除工资条模板
      *
-     * @param id 工资条模板编号
+     * @param id 工资条模板 Id
      */
     void deleteSalarySlipTemplate(Long id);
 
     /**
-     * 获取工资条模板详情
+     * 获取工资条模板
      *
-     * @param id 工资条模板编号
+     * @param id 工资条模板 Id
      * @return 工资条模板详情
      */
     HrmSalarySlipTemplateDO getSalarySlipTemplate(Long id);

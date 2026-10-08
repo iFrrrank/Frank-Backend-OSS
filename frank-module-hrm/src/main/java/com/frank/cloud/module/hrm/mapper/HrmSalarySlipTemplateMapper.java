@@ -24,7 +24,6 @@ public interface HrmSalarySlipTemplateMapper extends BaseMapperX<HrmSalarySlipTe
      */
     default HrmSalarySlipTemplateDO selectGlobalDefaultTemplate() {
         return selectOne(new QueryWrapperX<HrmSalarySlipTemplateDO>()
-                .eq("tenant_id", 0L)
                 .eq("default_status", true)
                 .orderByDesc("id")
                 .limitN(1));
