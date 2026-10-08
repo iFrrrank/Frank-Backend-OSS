@@ -18,6 +18,27 @@ import lombok.experimental.Accessors;
 public class HrmSalaryOptionDO extends BaseDO {
 
     /**
+     * 根薪资项的父编码
+     */
+    public static final Integer ROOT_PARENT_CODE = 0;
+
+    /**
+     * 可调整薪资项的最小分类编码
+     */
+    public static final Integer ADJUSTABLE_CATEGORY_MIN_CODE = 10;
+
+    /**
+     * 可调整薪资项的最大分类编码
+     */
+    public static final Integer ADJUSTABLE_CATEGORY_MAX_CODE = 90;
+
+    /**
+     * 企业自定义薪资项编码起始值
+     * 预置目录编码均位于低位区间，自定义项使用独立高位区间，避免未来目录升级占用同一编码
+     */
+    public static final Integer CUSTOM_OPTION_CODE_BASE = 1_000_000_000;
+
+    /**
      * 租户工资项 Id
      */
     @TableId(value = "id", type = IdType.AUTO)

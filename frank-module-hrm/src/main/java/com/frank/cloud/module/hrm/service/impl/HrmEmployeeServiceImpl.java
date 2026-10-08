@@ -1070,6 +1070,17 @@ public class HrmEmployeeServiceImpl implements HrmEmployeeService {
     }
 
     /**
+     * 获取指定工号的员工档案
+     *
+     * @param jobNumber 工号
+     * @return 员工档案
+     */
+    @Override
+    public HrmEmployeeDO getEmployeeByJobNumber(String jobNumber) {
+        return employeeMapper.selectByJobNumber(jobNumber);
+    }
+
+    /**
      * 保存导入员工的工资卡和社保字段组
      *
      * @param employeeId     员工 Id

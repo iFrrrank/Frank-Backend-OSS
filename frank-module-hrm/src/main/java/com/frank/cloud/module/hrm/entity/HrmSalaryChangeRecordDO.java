@@ -4,16 +4,22 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
+@Builder
 @ToString
 @Accessors(chain = true)
 @TableName("hrm_salary_change_record")
@@ -83,18 +89,45 @@ public class HrmSalaryChangeRecordDO extends BaseDO {
     /**
      * 正式工资项后态快照 JSON
      */
-    @TableField("salary_options")
-    private String salaryOptions;
+    @TableField(value = "salary_options", typeHandler = JacksonTypeHandler.class)
+    private List<SalaryOption> salaryOptions;
 
     /**
      * 试用期工资项后态快照 JSON
      */
-    @TableField("probation_salary_options")
-    private String probationSalaryOptions;
+    @TableField(value = "probation_salary_options", typeHandler = JacksonTypeHandler.class)
+    private List<SalaryOption> probationSalaryOptions;
 
     /**
      * 备注
      */
     @TableField("remark")
     private String remark;
+
+    /**
+     * 薪资项快照
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SalaryOption {
+
+        /**
+         * 薪资项编码
+         * 关联 {@link HrmSalaryOptionDO#getCode()}
+         */
+        private Integer code;
+
+        /**
+         * 薪资项名称
+         * 关联 {@link HrmSalaryOptionDO#getName()}
+         */
+        private String name;
+
+        /**
+         * 薪资项金额
+         */
+        private BigDecimal value;
+    }
 }

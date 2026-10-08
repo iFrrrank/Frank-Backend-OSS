@@ -308,4 +308,12 @@ public interface HrmEmployeeService {
      * @param entryStatus 入职状态
      */
     void validateEmployeeListByEntryStatus(Collection<Long> ids, Integer entryStatus);
+
+    /**
+     * 获取指定工号的员工档案
+     *
+     * @param jobNumber 工号
+     * @return 员工档案
+     */
+    HrmEmployeeDO getEmployeeByJobNumber(String jobNumber);
 }
