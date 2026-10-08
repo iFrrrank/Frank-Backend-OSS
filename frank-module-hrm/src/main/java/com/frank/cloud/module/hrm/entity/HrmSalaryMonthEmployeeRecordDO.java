@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Data
+@Builder
 @ToString
 @Accessors(chain = true)
 @TableName("hrm_salary_month_employee_record")

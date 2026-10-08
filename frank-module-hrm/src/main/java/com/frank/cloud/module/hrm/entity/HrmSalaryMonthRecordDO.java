@@ -4,14 +4,19 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @ToString
@@ -113,6 +118,33 @@ public class HrmSalaryMonthRecordDO extends BaseDO {
     /**
      * 工资项表头快照 JSON
      */
-    @TableField("option_headers")
-    private String optionHeaders;
+    @TableField(value = "option_headers", typeHandler = JacksonTypeHandler.class)
+    private List<OptionHeader> optionHeaders;
+
+    /**
+     * 薪资项表头快照
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class OptionHeader {
+
+        /**
+         * 薪资项编码
+         * 关联 {@link HrmSalaryOptionDO#getCode()}
+         */
+        private Integer code;
+
+        /**
+         * 薪资项名称
+         * 关联 {@link HrmSalaryOptionDO#getName()}
+         */
+        private String name;
+
+        /**
+         * 子薪资项
+         */
+        private List<OptionHeader> children;
+    }
 }

@@ -16,28 +16,28 @@ public interface HrmSalaryMonthRecordService {
      * 创建月度工资表
      *
      * @param reqVO 创建信息
-     * @return 月度工资表编号
+     * @return 月度工资表 Id
      */
     Long createMonthRecord(HrmSalaryMonthRecordCreateReqVO reqVO);
 
     /**
      * 创建下月工资表
      *
-     * @return 月度工资表编号
+     * @return 下月工资表 Id
      */
     Long createNextMonthRecord();
 
     /**
      * 核算月度工资表
      *
-     * @param id 月度工资表编号
+     * @param id 月度工资表 Id
      */
     void computeMonthRecord(Long id);
 
     /**
      * 使用导入数据核算月度工资表
      *
-     * @param id                      月度工资表编号
+     * @param id                      月度工资表 Id
      * @param attendanceRows          考勤导入数据
      * @param additionalDeductionRows 专项附加扣除导入数据
      * @param cumulativeTaxRows       累计个税导入数据
@@ -49,7 +49,7 @@ public interface HrmSalaryMonthRecordService {
     /**
      * 核算月度工资表
      *
-     * @param id                      月度工资表编号
+     * @param id                      月度工资表 Id
      * @param syncInsuranceData       是否同步社保数据
      * @param syncAttendanceData      是否同步考勤数据
      * @param attendanceRows          考勤导入数据
@@ -64,15 +64,15 @@ public interface HrmSalaryMonthRecordService {
     /**
      * 删除月度工资表
      *
-     * @param id 月度工资表编号
+     * @param id 月度工资表 Id
      */
     void deleteMonthRecord(Long id);
 
     /**
      * 获取月度工资表
      *
-     * @param id 月度工资表编号
-     * @return 月度工资表
+     * @param id 月度工资表 Id
+     * @return 月度工资表详情
      */
     HrmSalaryMonthRecordDO getMonthRecord(Long id);
 
@@ -95,7 +95,7 @@ public interface HrmSalaryMonthRecordService {
     /**
      * 获取工资核算准备情况
      *
-     * @param monthRecordId 月度工资表编号
+     * @param monthRecordId 月度工资表 Id
      * @return 工资核算准备情况
      */
     HrmSalaryPayrollReadinessRespVO getPayrollReadiness(Long monthRecordId);
@@ -109,10 +109,10 @@ public interface HrmSalaryMonthRecordService {
     List<HrmEmployeeDO> getPayrollEmployeeList(HrmSalaryMonthRecordDO monthRecord);
 
     /**
-     * 获取月度工资表分页
+     * 获取月度工资表分页列表
      *
-     * @param reqVO 分页查询
-     * @return 月度工资表分页
+     * @param reqVO 月度工资表分页请求
+     * @return 月度工资表分页列表
      */
     PageResult<HrmSalaryMonthRecordDO> getMonthRecordPage(HrmSalaryMonthRecordPageReqVO reqVO);
 
@@ -127,7 +127,7 @@ public interface HrmSalaryMonthRecordService {
     /**
      * 校验月度工资表是否存在
      *
-     * @param id 月度工资表编号
+     * @param id 月度工资表 Id
      * @return 月度工资表
      */
     HrmSalaryMonthRecordDO validateMonthRecordExists(Long id);
@@ -135,7 +135,7 @@ public interface HrmSalaryMonthRecordService {
     /**
      * 校验月度工资表是否存在，并锁定当前记录
      *
-     * @param id 月度工资表编号
+     * @param id 月度工资表 Id
      * @return 月度工资表
      */
     HrmSalaryMonthRecordDO validateMonthRecordExistsForUpdate(Long id);
@@ -143,7 +143,7 @@ public interface HrmSalaryMonthRecordService {
     /**
      * 校验月度工资表是否可编辑
      *
-     * @param id 月度工资表编号
+     * @param id 月度工资表 Id
      * @return 月度工资表
      */
     HrmSalaryMonthRecordDO validateMonthRecordEditable(Long id);
@@ -151,7 +151,7 @@ public interface HrmSalaryMonthRecordService {
     /**
      * 校验月度工资表是否可编辑，并锁定当前记录
      *
-     * @param id 月度工资表编号
+     * @param id 月度工资表 Id
      * @return 月度工资表
      */
     HrmSalaryMonthRecordDO validateMonthRecordEditableForUpdate(Long id);
@@ -159,7 +159,7 @@ public interface HrmSalaryMonthRecordService {
     /**
      * 更新月度工资表汇总
      *
-     * @param id 月度工资表编号
+     * @param id 月度工资表 Id
      */
     void updateMonthRecordSummary(Long id);
 }
