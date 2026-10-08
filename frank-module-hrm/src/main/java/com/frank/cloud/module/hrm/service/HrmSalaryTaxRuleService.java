@@ -15,32 +15,33 @@ public interface HrmSalaryTaxRuleService {
     /**
      * 创建计税规则
      *
-     * @param createReqVO 创建信息
-     * @return 计税规则编号
+     * @param createReqVO 创建计税规则请求
+     * @return 计税规则 Id
      */
     Long createSalaryTaxRule(@Valid HrmSalaryTaxRuleSaveReqVO createReqVO);
 
     /**
-     * 更新计税规则
+     * 修改计税规则
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 修改计税规则请求
      */
     void updateSalaryTaxRule(@Valid HrmSalaryTaxRuleSaveReqVO updateReqVO);
 
     /**
      * 删除计税规则
      *
-     * @param id 计税规则编号
+     * @param id 计税规则 Id
      */
     void deleteSalaryTaxRule(Long id);
 
     /**
      * 获取计税规则
      *
-     * @param id 计税规则编号
-     * @return 计税规则
+     * @param id 计税规则 Id
+     * @return 计税规则详情
      */
     HrmSalaryTaxRuleDO getSalaryTaxRule(Long id);
+
 
     /**
      * 获取计税规则列表
@@ -68,9 +69,9 @@ public interface HrmSalaryTaxRuleService {
     }
 
     /**
-     * 校验计税规则存在
+     * 校验计税规则是否存在
      *
-     * @param id 计税规则编号
+     * @param id 计税规则 Id
      * @return 计税规则
      */
     HrmSalaryTaxRuleDO validateSalaryTaxRuleExists(Long id);
