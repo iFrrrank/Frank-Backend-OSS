@@ -23,10 +23,13 @@ import java.util.List;
  * HRM 工资条 DO
  */
 @Data
+@Builder
 @ToString
 @Accessors(chain = true)
 @TableName("hrm_salary_slip")
 @EqualsAndHashCode(callSuper = true)
+@NoArgsConstructor
+@AllArgsConstructor
 public class HrmSalarySlipDO extends BaseDO {
 
     /**
