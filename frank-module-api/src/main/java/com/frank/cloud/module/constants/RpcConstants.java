@@ -79,7 +79,7 @@ public class RpcConstants {
     /**
      * product 服务的前缀
      */
-    public static final String PRODUCT_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/product";
+    public static final String PRODUCT_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX + "/product";
 
     /**
      * crm 服务名
@@ -89,7 +89,7 @@ public class RpcConstants {
     /**
      * crm 服务的前缀
      */
-    public static final String CRM_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/crm";
+    public static final String CRM_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX + "/crm";
 
     /**
      * erp 服务名
@@ -99,7 +99,7 @@ public class RpcConstants {
     /**
      * erp 服务的前缀
      */
-    public static final String ERP_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/erp";
+    public static final String ERP_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX + "/erp";
 
     /**
      * statistics 服务名
@@ -109,7 +109,7 @@ public class RpcConstants {
     /**
      * statistics 服务的前缀
      */
-    public static final String STATISTICS_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/statistics";
+    public static final String STATISTICS_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX + "/statistics";
 
     /**
      * trade 服务名
@@ -119,5 +119,15 @@ public class RpcConstants {
     /**
      * trade 服务的前缀
      */
-    public static final String TRADE_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX +  "/trade";
+    public static final String TRADE_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX + "/trade";
+
+    /**
+     * hrm 服务名
+     */
+    public static final String HRM_SERVER_NAME = "hrm-server";
+
+    /**
+     * hrm 服务的前缀
+     */
+    public static final String HRM_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX + "/hrm";
 }

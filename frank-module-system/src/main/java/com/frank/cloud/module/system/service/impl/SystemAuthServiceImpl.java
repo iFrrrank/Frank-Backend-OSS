@@ -4,8 +4,10 @@ import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.util.monitor.TracerUtils;
+import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.common.util.servlet.ServletUtils;
 import com.frank.cloud.framework.common.util.validation.ValidationUtils;
+import com.frank.cloud.framework.datapermission.core.annotation.DataPermission;
 import com.frank.cloud.module.api.SmsCodeApi;
 import com.frank.cloud.module.api.dto.LoginLogCreateReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
@@ -19,8 +21,10 @@ import com.frank.cloud.module.system.entity.SystemUserDO;
 import com.frank.cloud.module.system.entity.convert.SystemAuthConvert;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginRespVO;
+import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSmsLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSocialLoginReqVO;
+import com.frank.cloud.module.system.entity.vo.SystemCaptchaVerificationReqVO;
 import com.frank.cloud.module.system.service.SystemAuthService;
 import com.frank.cloud.module.system.service.SystemLoginLogService;
 import com.frank.cloud.module.system.service.SystemOAuth2TokenService;
@@ -40,11 +44,7 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.servlet.ServletUtils.getClientIP;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_BAD_CREDENTIALS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_CAPTCHA_CODE_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_USER_DISABLED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_THIRD_LOGIN_NOT_BIND;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 @Slf4j
@@ -78,12 +78,31 @@ public class SystemAuthServiceImpl implements SystemAuthService {
     private Boolean captchaEnable;
 
     /**
+     * 用户注册
+     *
+     * @param registerReqVO 用户注册请求
+     * @return 注册结果
+     */
+    @Override
+    public SystemAuthLoginRespVO register(SystemAuthRegisterReqVO registerReqVO) {
+        // 1. 校验验证码
+        validateCaptcha(registerReqVO);
+
+        // 2. 校验用户名是否已存在
+        SystemUserDO user = userService.registerUser(registerReqVO);
+
+        // 3. 创建 Token 令牌，记录登录日志
+        return createTokenAfterLoginSuccess(user, registerReqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
+    }
+
+    /**
      * 账号密码登录
      *
      * @param reqVO 登录请求
      * @return 登录结果
      */
     @Override
+    @DataPermission(enable = false)
     public SystemAuthLoginRespVO login(SystemAuthLoginReqVO reqVO) {
         // 校验验证码
         validateCaptcha(reqVO);
@@ -97,7 +116,7 @@ public class SystemAuthServiceImpl implements SystemAuthService {
         }
 
         // 创建 Token 令牌，记录登录日志
-        return createTokenAfterLoginSuccess(user.getId(), reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
+        return createTokenAfterLoginSuccess(user, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
     /**
@@ -175,7 +194,7 @@ public class SystemAuthServiceImpl implements SystemAuthService {
         }
 
         // 创建 Token 令牌，记录登录日志
-        return createTokenAfterLoginSuccess(user.getId(), reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE);
+        return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE);
     }
 
     /**
@@ -199,30 +218,67 @@ public class SystemAuthServiceImpl implements SystemAuthService {
         }
 
         // 创建 Token 令牌，记录登录日志
-        return createTokenAfterLoginSuccess(user.getId(), user.getUsername(), LoginLogTypeEnum.LOGIN_SOCIAL);
+        return createTokenAfterLoginSuccess(user, user.getUsername(), LoginLogTypeEnum.LOGIN_SOCIAL);
     }
 
     /**
-     * 校验验证码
+     * 登录时校验验证码
      *
      * @param reqVO 登录请求
      */
     @VisibleForTesting
     void validateCaptcha(SystemAuthLoginReqVO reqVO) {
-        // 如果验证码关闭，则不进行校验
-        if (!captchaEnable) {
-            return;
-        }
+        ResponseModel response = doValidateCaptcha(reqVO);
         // 校验验证码
-        ValidationUtils.validate(validator, reqVO, SystemAuthLoginReqVO.CodeEnableGroup.class);
-        CaptchaVO captchaVO = new CaptchaVO();
-        captchaVO.setCaptchaVerification(reqVO.getCaptchaVerification());
-        ResponseModel response = captchaService.verification(captchaVO);
-        // 验证不通过
         if (!response.isSuccess()) {
-            // 创建登录失败日志（验证码不正确）
+            // 创建登录失败日志（验证码不正确)
             createLoginLog(null, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME, LoginResultEnum.CAPTCHA_CODE_ERROR);
             throw exception(AUTH_LOGIN_CAPTCHA_CODE_ERROR, response.getRepMsg());
+        }
+    }
+
+    /**
+     * 注册时校验验证码
+     *
+     * @param reqVO 注册请求
+     */
+    @VisibleForTesting
+    void validateCaptcha(SystemAuthRegisterReqVO reqVO) {
+        ResponseModel response = doValidateCaptcha(reqVO);
+        // 验证不通过
+        if (!response.isSuccess()) {
+            throw exception(AUTH_REGISTER_CAPTCHA_CODE_ERROR, response.getRepMsg());
+        }
+    }
+
+    /**
+     * 校验验证码
+     *
+     * @param reqVO 验证码请求
+     * @return 验证结果
+     */
+    private ResponseModel doValidateCaptcha(SystemCaptchaVerificationReqVO reqVO) {
+        // 如果验证码关闭，则不进行校验
+        if (!captchaEnable) {
+            return ResponseModel.success();
+        }
+        ValidationUtils.validate(validator, reqVO, SystemCaptchaVerificationReqVO.CodeEnableGroup.class);
+        CaptchaVO captchaVO = new CaptchaVO();
+        captchaVO.setCaptchaVerification(reqVO.getCaptchaVerification());
+        return captchaService.verification(captchaVO);
+    }
+
+    /**
+     * 校验用户状态
+     *
+     * @param user     用户
+     * @param username 用户名
+     * @param logType  登录类型
+     */
+    private void validateUserStatus(SystemUserDO user, String username, LoginLogTypeEnum logType) {
+        if (CommonStatusEnum.isDisable(user.getStatus())) {
+            createLoginLog(user.getId(), username, logType, LoginResultEnum.USER_DISABLED);
+            throw exception(AUTH_LOGIN_USER_DISABLED);
         }
     }
 
@@ -264,18 +320,22 @@ public class SystemAuthServiceImpl implements SystemAuthService {
     /**
      * 创建 Token 令牌，记录登录日志
      *
-     * @param userId   用户 Id
+     * @param user     用户
      * @param username 用户名
      * @param logType  登录类型
      * @return 登录结果
      */
-    private SystemAuthLoginRespVO createTokenAfterLoginSuccess(Long userId, String username, LoginLogTypeEnum logType) {
-        // 插入登录日志
-        createLoginLog(userId, username, logType, LoginResultEnum.SUCCESS);
+    private SystemAuthLoginRespVO createTokenAfterLoginSuccess(SystemUserDO user, String username, LoginLogTypeEnum logType) {
+        // 统一校验用户状态，避免短信、社交等登录方式遗漏
+        validateUserStatus(user, username, logType);
+
+        // 插入登陆日志
+        createLoginLog(user.getId(), username, logType, LoginResultEnum.SUCCESS);
         // 创建访问令牌
-        SystemOAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(userId, getUserType().getValue(), OAuth2ClientConstants.CLIENT_ID_DEFAULT, null);
+        SystemOAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(user.getId(), getUserType().getValue(),
+                OAuth2ClientConstants.CLIENT_ID_DEFAULT, null);
         // 构建返回结果
-        return SystemAuthConvert.INSTANCE.convert(accessTokenDO);
+        return BeanUtils.toBean(accessTokenDO, SystemAuthLoginRespVO.class);
     }
 
     /**

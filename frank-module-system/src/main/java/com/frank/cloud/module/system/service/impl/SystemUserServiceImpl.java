@@ -3,6 +3,7 @@ package com.frank.cloud.module.system.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.io.IoUtil;
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.exception.ServiceException;
@@ -10,10 +11,12 @@ import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.datapermission.core.util.DataPermissionUtils;
+import com.frank.cloud.module.api.ConfigApi;
 import com.frank.cloud.module.api.FileApi;
 import com.frank.cloud.module.system.entity.SystemDeptDO;
 import com.frank.cloud.module.system.entity.SystemUserDO;
 import com.frank.cloud.module.system.entity.SystemUserPostDO;
+import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemUserImportExcelVO;
 import com.frank.cloud.module.system.entity.vo.SystemUserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.SystemUserPageReqVO;
@@ -50,25 +53,13 @@ import java.util.Set;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_LIST_IS_EMPTY;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IS_DISABLE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_PASSWORD_FAILED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_EXISTS;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_PASSWORD_SUCCESS;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.*;
 
 @Service
 public class SystemUserServiceImpl implements SystemUserService {
+
+    static final String USER_REGISTER_ENABLED_KEY = "system.user.register-enabled";
 
     @Resource
     private SystemUserMapper userMapper;
@@ -93,6 +84,9 @@ public class SystemUserServiceImpl implements SystemUserService {
 
     @Resource
     private FileApi fileApi;
+
+    @Resource
+    private ConfigApi configApi;
 
     /**
      * 新增用户
@@ -121,6 +115,30 @@ public class SystemUserServiceImpl implements SystemUserService {
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
         return user.getId();
+    }
+
+    /**
+     * 注册用户
+     *
+     * @param registerReqVO 注册用户请求
+     * @return 用户详情
+     */
+    @Override
+    public SystemUserDO registerUser(SystemAuthRegisterReqVO registerReqVO) {
+        // 1.1 校验是否开启注册
+        if (ObjUtil.notEqual(configApi.getConfigValueByKey(USER_REGISTER_ENABLED_KEY).getCheckedData(), "true")) {
+            throw exception(USER_REGISTER_DISABLED);
+        }
+
+        // 1.2 校验正确性
+        validateUserForCreateOrUpdate(null, registerReqVO.getUsername(), null, null, null, null);
+
+        // 2. 插入用户
+        SystemUserDO user = BeanUtils.toBean(registerReqVO, SystemUserDO.class);
+        user.setStatus(CommonStatusEnum.ENABLE.getStatus());
+        user.setPassword(encodePassword(registerReqVO.getPassword()));
+        userMapper.insert(user);
+        return user;
     }
 
     /**

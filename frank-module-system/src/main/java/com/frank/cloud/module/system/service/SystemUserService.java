@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.module.system.entity.SystemUserDO;
+import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemUserImportExcelVO;
 import com.frank.cloud.module.system.entity.vo.SystemUserImportRespVO;
 import com.frank.cloud.module.system.entity.vo.SystemUserPageReqVO;
@@ -23,6 +24,14 @@ public interface SystemUserService {
      * @return 用户 Id
      */
     Long createUser(@Valid SystemUserSaveReqVO createReqVO);
+
+    /**
+     * 注册用户
+     *
+     * @param registerReqVO 注册用户请求
+     * @return 用户详情
+     */
+    SystemUserDO registerUser(@Valid SystemAuthRegisterReqVO registerReqVO);
 
     /**
      * 修改用户

@@ -15,6 +15,7 @@ import com.frank.cloud.module.system.entity.convert.SystemAuthConvert;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthPermissionInfoRespVO;
+import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSmsLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSocialLoginReqVO;
 import com.frank.cloud.module.system.service.SystemAuthService;
@@ -73,6 +74,19 @@ public class SystemAuthController {
 
     @Resource
     private SystemSocialClientService socialClientService;
+
+    /**
+     * 注册用户
+     *
+     * @param registerReqVO 注册用户请求
+     * @return 注册结果
+     */
+    @PostMapping("/register")
+    @PermitAll
+    @Operation(summary = "注册用户")
+    public CommonResult<SystemAuthLoginRespVO> register(@RequestBody @Valid SystemAuthRegisterReqVO registerReqVO) {
+        return success(authService.register(registerReqVO));
+    }
 
     /**
      * 账号密码登录

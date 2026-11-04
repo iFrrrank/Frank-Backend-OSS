@@ -3,12 +3,21 @@ package com.frank.cloud.module.system.service;
 import com.frank.cloud.module.system.entity.SystemUserDO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginRespVO;
+import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSmsLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSocialLoginReqVO;
 
 import javax.validation.Valid;
 
 public interface SystemAuthService {
+
+    /**
+     * 用户注册
+     *
+     * @param registerReqVO 用户注册请求
+     * @return 注册结果
+     */
+    SystemAuthLoginRespVO register(@Valid SystemAuthRegisterReqVO registerReqVO);
 
     /**
      * 账号密码登录
