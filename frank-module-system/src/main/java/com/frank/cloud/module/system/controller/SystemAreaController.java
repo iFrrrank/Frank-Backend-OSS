@@ -45,7 +45,7 @@ public class SystemAreaController {
      */
     @GetMapping("/get-by-ip")
     @Operation(summary = "获取 IP 对应的地区名")
-    @Parameter(name = "ip", description = "IP", required = true)
+    @Parameter(name = "ip", description = "IP 地址", required = true)
     public CommonResult<String> getAreaByIp(@RequestParam("ip") String ip) {
         // 获取城市
         Area area = IPUtils.getArea(ip);

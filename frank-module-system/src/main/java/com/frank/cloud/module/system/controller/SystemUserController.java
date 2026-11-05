@@ -110,7 +110,7 @@ public class SystemUserController {
      * @return 批量删除是否成功
      */
     @DeleteMapping("/delete-list")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Parameter(name = "ids", description = "用户 Id 列表", required = true)
     @Operation(summary = "批量删除用户")
     @PreAuthorize("@ss.hasPermission('system:user:delete')")
     public CommonResult<Boolean> deleteUserList(@RequestParam("ids") List<Long> ids) {
@@ -189,7 +189,7 @@ public class SystemUserController {
      */
     @GetMapping("/list-by-nickname")
     @Operation(summary = "根据用户昵称模糊查询用户列表")
-    @Parameter(name = "nickname", description = "昵称", required = true, example = "Frank")
+    @Parameter(name = "nickname", description = "用户昵称", required = true, example = "Frank")
     public CommonResult<List<SystemUserSimpleRespVO>> getSimpleUserListByNickname(@RequestParam("nickname") String nickname) {
         List<SystemUserDO> list = userService.getUserListByNickname(nickname);
         Map<Long, SystemDeptDO> deptMap = deptService.getDeptMap(convertList(list, SystemUserDO::getDeptId));
@@ -204,7 +204,7 @@ public class SystemUserController {
      */
     @GetMapping("/list")
     @Operation(summary = "获取用户列表")
-    @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
+    @Parameter(name = "ids", description = "用户 Ids", required = true, example = "1024,2048")
     @PreAuthorize("@ss.hasPermission('system:user:query')")
     public CommonResult<List<SystemUserRespVO>> getUserList(@RequestParam("ids") List<Long> ids) {
         List<SystemUserDO> list = userService.getUserList(ids);
@@ -240,7 +240,7 @@ public class SystemUserController {
      */
     @GetMapping("/get-simple")
     @Operation(summary = "获取用户精简信息", description = "无需权限，主要用于前端回显用户信息")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "用户 Id", required = true, example = "1024")
     public CommonResult<SystemUserSimpleRespVO> getSimpleUser(@RequestParam("id") Long id) {
         SystemUserDO user = userService.getUser(id);
         if (user == null) {

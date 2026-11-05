@@ -202,7 +202,7 @@ public class BpmProcessInstanceController {
      */
     @GetMapping("/get-print-data")
     @Operation(summary = "获取流程实例的打印数据")
-    @Parameter(name = "id", description = "流程实例 Id", required = true)
+    @Parameter(name = "processInstanceId", description = "流程实例 Id", required = true)
     @PreAuthorize("@ss.hasPermission('bpm:process-instance:query')")
     public CommonResult<BpmProcessPrintDataRespVO> getProcessInstancePrintData(@RequestParam("processInstanceId") String processInstanceId) {
         HistoricProcessInstance historicProcessInstance = processInstanceService.getHistoricProcessInstance(processInstanceId);

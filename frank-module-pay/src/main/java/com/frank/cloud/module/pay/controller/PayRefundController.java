@@ -51,12 +51,12 @@ public class PayRefundController {
     /**
      * 获取退款订单
      *
-     * @param id 订单编号
+     * @param id 退款订单 Id
      * @return 退款订单详情
      */
     @GetMapping("/get")
     @Operation(summary = "获取退款订单")
-    @Parameter(name = "id", description = "订单编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "退款订单 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pay:refund:query')")
     public CommonResult<PayRefundDetailsRespVO> getRefund(@RequestParam("id") Long id) {
         PayRefundDO refund = refundService.getRefund(id);

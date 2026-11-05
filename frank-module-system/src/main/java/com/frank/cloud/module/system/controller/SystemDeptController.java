@@ -88,7 +88,7 @@ public class SystemDeptController {
      */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除部门")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Parameter(name = "ids", description = "部门 Id 列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:dept:delete')")
     public CommonResult<Boolean> deleteDeptList(@RequestParam("ids") List<Long> ids) {
         deptService.deleteDeptList(ids, getLoginUserId());
@@ -129,7 +129,7 @@ public class SystemDeptController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取部门信息")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "部门 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dept:query')")
     public CommonResult<SystemDeptRespVO> getDept(@RequestParam("id") Long id) {
         SystemDeptDO dept = deptService.getDept(id);

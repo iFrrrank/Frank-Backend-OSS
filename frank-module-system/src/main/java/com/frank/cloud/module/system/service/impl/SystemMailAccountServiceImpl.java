@@ -83,7 +83,7 @@ public class SystemMailAccountServiceImpl implements SystemMailAccountService {
     /**
      * 批量删除邮箱账号
      *
-     * @param ids 邮箱账号编号列表
+     * @param ids 邮箱账号 Ids
      */
     @Override
     @CacheEvict(value = RedisKeyConstants.MAIL_ACCOUNT,

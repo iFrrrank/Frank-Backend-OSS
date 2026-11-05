@@ -94,7 +94,7 @@ public class SystemDictDataController {
      */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除字典数据")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Parameter(name = "ids", description = "字典数据 Ids", required = true)
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
     public CommonResult<Boolean> deleteDictDataList(@RequestParam("ids") List<Long> ids) {
         dictDataService.deleteDictDataList(ids);

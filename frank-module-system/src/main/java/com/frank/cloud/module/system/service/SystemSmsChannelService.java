@@ -36,7 +36,7 @@ public interface SystemSmsChannelService {
     /**
      * 批量删除短信渠道
      *
-     * @param ids 短信渠道编号列表
+     * @param ids 短信渠道 Ids
      */
     void deleteSmsChannelList(List<Long> ids);
 

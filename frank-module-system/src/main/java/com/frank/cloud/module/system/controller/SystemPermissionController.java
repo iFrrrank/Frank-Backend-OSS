@@ -36,7 +36,7 @@ public class SystemPermissionController {
      * @param roleId 角色 Id
      * @return 菜单 Ids
      */
-    @Operation(summary = "获取角色拥有的菜单编号")
+    @Operation(summary = "获取角色拥有的菜单 Ids")
     @Parameter(name = "roleId", description = "角色 Id", required = true)
     @GetMapping("/list-role-menus")
     @PreAuthorize("@ss.hasPermission('system:permission:assign-role-menu')")

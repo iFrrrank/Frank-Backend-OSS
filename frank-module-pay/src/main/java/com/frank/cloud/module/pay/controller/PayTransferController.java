@@ -46,7 +46,7 @@ public class PayTransferController {
     /**
      * 获取转账订单
      *
-     * @param id 转账订单编号
+     * @param id 转账订单 Id
      * @return 转账订单详情
      */
     @GetMapping("/get")

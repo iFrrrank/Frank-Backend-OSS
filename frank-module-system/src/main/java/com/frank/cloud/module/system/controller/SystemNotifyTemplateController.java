@@ -91,7 +91,7 @@ public class SystemNotifyTemplateController {
      */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除站内信模版")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Parameter(name = "ids", description = "站内信模版 Ids", required = true)
     @PreAuthorize("@ss.hasPermission('system:notify-template:delete')")
     public CommonResult<Boolean> deleteNotifyTemplateList(@RequestParam("ids") List<Long> ids) {
         notifyTemplateService.deleteNotifyTemplateList(ids);
@@ -106,7 +106,7 @@ public class SystemNotifyTemplateController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取站内信模版")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "站内信模版 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
     public CommonResult<SystemNotifyTemplateRespVO> getNotifyTemplate(@RequestParam("id") Long id) {
         SystemNotifyTemplateDO template = notifyTemplateService.getNotifyTemplate(id);

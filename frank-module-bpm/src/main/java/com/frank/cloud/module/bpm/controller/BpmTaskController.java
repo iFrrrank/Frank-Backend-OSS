@@ -214,7 +214,7 @@ public class BpmTaskController {
      */
     @GetMapping("/list-by-return")
     @Operation(summary = "获取所有可退回的节点", description = "用于【流程详情】的【退回】按钮")
-    @Parameter(name = "taskId", description = "当前任务 Id", required = true)
+    @Parameter(name = "id", description = "当前任务 Id", required = true)
     @PreAuthorize("@ss.hasPermission('bpm:task:update')")
     public CommonResult<List<BpmTaskRespVO>> getTaskListByReturn(@RequestParam("id") String id) {
         List<UserTask> userTaskList = bpmTaskService.getUserTaskListByReturn(id);

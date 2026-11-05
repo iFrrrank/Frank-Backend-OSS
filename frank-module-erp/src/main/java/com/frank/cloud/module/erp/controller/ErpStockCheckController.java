@@ -109,7 +109,7 @@ public class ErpStockCheckController {
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除库存调拨单")
-    @Parameter(name = "ids", description = "编号数组", required = true)
+    @Parameter(name = "ids", description = "库存调拨单 Ids", required = true)
     @PreAuthorize("@ss.hasPermission('erp:stock-check:delete')")
     public CommonResult<Boolean> deleteStockCheck(@RequestParam("ids") List<Long> ids) {
         stockCheckService.deleteStockCheck(ids);

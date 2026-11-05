@@ -78,7 +78,7 @@ public class SystemDictTypeController {
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除字典类型")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "字典类型 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
     public CommonResult<Boolean> deleteDictType(@RequestParam("id") Long id) {
         dictTypeService.deleteDictType(id);
@@ -93,7 +93,7 @@ public class SystemDictTypeController {
      */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除字典类型")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Parameter(name = "ids", description = "字典类型 Ids", required = true)
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
     public CommonResult<Boolean> deleteDictTypeList(@RequestParam("ids") List<Long> ids) {
         dictTypeService.deleteDictTypeList(ids);
@@ -121,7 +121,7 @@ public class SystemDictTypeController {
      * @return 字典类型详情
      */
     @Operation(summary = "获取字典类型详情")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "字典类型 Id", required = true, example = "1024")
     @GetMapping(value = "/get")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<SystemDictTypeRespVO> getDictType(@RequestParam("id") Long id) {

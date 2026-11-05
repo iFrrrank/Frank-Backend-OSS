@@ -30,7 +30,7 @@ public interface AfterSaleService {
      * 是否同意售后
      *
      * @param userId 用户 Id
-     * @param id     售后编号
+     * @param id     售后单 Id
      */
     void agreeAfterSale(Long userId, Long id);
 
@@ -46,7 +46,7 @@ public interface AfterSaleService {
      * 是否确认收货
      *
      * @param userId 用户 Id
-     * @param id     售后编号
+     * @param id     售后单 Id
      */
     void receiveAfterSale(Long userId, Long id);
 
@@ -63,7 +63,7 @@ public interface AfterSaleService {
      *
      * @param userId 用户 Id
      * @param userIp 用户 IP
-     * @param id     售后编号
+     * @param id     售后单 Id
      */
     void refundAfterSale(Long userId, String userIp, Long id);
 
@@ -71,7 +71,7 @@ public interface AfterSaleService {
      * 更新售后订单状态为已退款
      * 由 pay-module 支付服务，进行回调，参见 PayNotifyJob
      *
-     * @param id          售后编号
+     * @param id          售后单 Id
      * @param orderId     订单编号
      * @param payRefundId 支付退款编号
      */

@@ -83,7 +83,6 @@ import java.util.Stack;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.containsAny;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
@@ -91,9 +90,13 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.findFirst;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.newArrayList;
 import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.START_USER_NODE_ID;
-import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.*;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.getFlowElementById;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.getNextFlowNodes;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseCandidateStrategy;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseNodeType;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseReasonRequire;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseSignEnable;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_APPROVE_USER_SELECT_ASSIGNEES_NOT_CONFIG;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_CONFIG;

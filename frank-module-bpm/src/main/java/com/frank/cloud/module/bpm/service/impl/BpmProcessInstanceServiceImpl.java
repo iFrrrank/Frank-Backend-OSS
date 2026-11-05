@@ -90,7 +90,6 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.newArrayList;
 import static com.frank.cloud.module.bpm.entity.vo.BpmApprovalDetailRespVO.ActivityNode;
 import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.START_USER_NODE_ID;
@@ -108,7 +107,10 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTAN
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_EXISTS;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
-import static org.flowable.bpmn.constants.BpmnXMLConstants.*;
+import static org.flowable.bpmn.constants.BpmnXMLConstants.ELEMENT_CALL_ACTIVITY;
+import static org.flowable.bpmn.constants.BpmnXMLConstants.ELEMENT_EVENT_END;
+import static org.flowable.bpmn.constants.BpmnXMLConstants.ELEMENT_EVENT_START;
+import static org.flowable.bpmn.constants.BpmnXMLConstants.ELEMENT_TASK_USER;
 
 @Service
 public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService {

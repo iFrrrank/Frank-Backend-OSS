@@ -35,7 +35,7 @@ public interface SystemMailAccountService {
     /**
      * 批量删除邮箱账号
      *
-     * @param ids 邮箱账号编号列表
+     * @param ids 邮箱账号 Ids
      */
     void deleteMailAccountList(List<Long> ids);
 

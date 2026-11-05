@@ -205,7 +205,7 @@ public class HrmRecruitInterviewServiceImpl implements HrmRecruitInterviewServic
     /**
      * 删除招聘面试
      *
-     * @param id 面试编号
+     * @param id 面试 Id
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -231,7 +231,7 @@ public class HrmRecruitInterviewServiceImpl implements HrmRecruitInterviewServic
     /**
      * 获取招聘面试
      *
-     * @param id 面试编号
+     * @param id 面试 Id
      * @return 招聘面试详情
      */
     @Override

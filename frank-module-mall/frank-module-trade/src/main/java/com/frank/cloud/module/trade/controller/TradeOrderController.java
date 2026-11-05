@@ -104,12 +104,12 @@ public class TradeOrderController {
     /**
      * 获取交易订单详情
      *
-     * @param id 订单编号
+     * @param id 交易订单 Id
      * @return 订单详情
      */
     @GetMapping("/get-detail")
     @Operation(summary = "获取交易订单详情")
-    @Parameter(name = "id", description = "订单编号", required = true, example = "1")
+    @Parameter(name = "id", description = "交易订单 Id", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('trade:order:query')")
     public CommonResult<TradeOrderDetailRespVO> getOrderDetail(@RequestParam("id") Long id) {
         // 查询订单
@@ -130,12 +130,12 @@ public class TradeOrderController {
     /**
      * 获取交易订单的物流轨迹
      *
-     * @param id 交易订单编号
+     * @param id 交易订单 Id
      * @return 交易订单的物流轨迹
      */
     @GetMapping("/get-express-track-list")
     @Operation(summary = "获取交易订单的物流轨迹")
-    @Parameter(name = "id", description = "交易订单编号")
+    @Parameter(name = "id", description = "交易订单 Id")
     @PreAuthorize("@ss.hasPermission('trade:order:query')")
     public CommonResult<List<?>> getOrderExpressTrackList(@RequestParam("id") Long id) {
         return success(TradeOrderConvert.INSTANCE.convertList02(tradeOrderQueryService.getExpressTrackList(id)));
@@ -200,12 +200,12 @@ public class TradeOrderController {
     /**
      * 订单核销
      *
-     * @param id 交易订单编号
+     * @param id 交易订单 Id
      * @return 订单核销是否成功
      */
     @PutMapping("/pick-up-by-id")
     @Operation(summary = "订单核销")
-    @Parameter(name = "id", description = "交易订单编号")
+    @Parameter(name = "id", description = "交易订单 Id")
     @PreAuthorize("@ss.hasPermission('trade:order:pick-up')")
     public CommonResult<Boolean> pickUpOrderById(@RequestParam("id") Long id) {
         tradeOrderUpdateService.pickUpOrderByAdmin(getLoginUserId(), id);

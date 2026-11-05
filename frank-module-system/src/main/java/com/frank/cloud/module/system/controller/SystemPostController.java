@@ -95,7 +95,7 @@ public class SystemPostController {
      */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除岗位")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Parameter(name = "ids", description = "岗位 Id 列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:post:delete')")
     public CommonResult<Boolean> deletePostList(@RequestParam("ids") List<Long> ids) {
         postService.deletePostList(ids);
@@ -110,7 +110,7 @@ public class SystemPostController {
      */
     @GetMapping(value = "/get")
     @Operation(summary = "获取岗位信息")
-    @Parameter(name = "id", description = "岗位编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "岗位 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:post:query')")
     public CommonResult<SystemPostRespVO> getPost(@RequestParam("id") Long id) {
         SystemPostDO post = postService.getPost(id);

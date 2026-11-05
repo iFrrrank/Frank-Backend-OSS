@@ -78,7 +78,7 @@ public class SystemMailTemplateController {
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除邮件模版")
-    @Parameter(name = "id", description = "邮件模板 Id", required = true, example = "1024")
+    @Parameter(name = "id", description = "邮件模版 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
     public CommonResult<Boolean> deleteMailTemplate(@RequestParam("id") Long id) {
         mailTempleService.deleteMailTemplate(id);
@@ -88,12 +88,12 @@ public class SystemMailTemplateController {
     /**
      * 批量删除邮件模版
      *
-     * @param ids 邮件模板编号列表
+     * @param ids 邮件模版 Ids
      * @return 删除邮件模版是否成功
      */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除邮件模版")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Parameter(name = "ids", description = "邮件模版 Ids", required = true)
     @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
     public CommonResult<Boolean> deleteMailTemplateList(@RequestParam("ids") List<Long> ids) {
         mailTempleService.deleteMailTemplateList(ids);
@@ -108,7 +108,7 @@ public class SystemMailTemplateController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取邮件模版")
-    @Parameter(name = "id", description = "邮件模板 Id", required = true, example = "1024")
+    @Parameter(name = "id", description = "邮件模版 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
     public CommonResult<SystemMailTemplateRespVO> getMailTemplate(@RequestParam("id") Long id) {
         SystemMailTemplateDO template = mailTempleService.getMailTemplate(id);

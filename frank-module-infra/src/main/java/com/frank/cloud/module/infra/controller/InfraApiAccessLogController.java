@@ -46,7 +46,7 @@ public class InfraApiAccessLogController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取 API 访问日志")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "访问日志 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:api-access-log:query')")
     public CommonResult<InfraApiAccessLogRespVO> getApiAccessLog(@RequestParam("id") Long id) {
         InfraApiAccessLogDO apiAccessLog = apiAccessLogService.getApiAccessLog(id);

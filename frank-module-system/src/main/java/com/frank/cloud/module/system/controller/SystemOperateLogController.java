@@ -45,7 +45,7 @@ public class SystemOperateLogController {
      */
     @GetMapping("/get")
     @Operation(summary = "查看操作日志")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "操作日志 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:operate-log:query')")
     public CommonResult<SystemOperateLogRespVO> getOperateLog(@RequestParam("id") Long id) {
         SystemOperateLogDO operateLog = operateLogService.getOperateLog(id);

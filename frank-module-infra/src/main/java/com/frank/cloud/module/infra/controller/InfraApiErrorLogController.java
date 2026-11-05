@@ -68,7 +68,7 @@ public class InfraApiErrorLogController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取 API 错误日志")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "错误日志 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:query')")
     public CommonResult<InfraApiErrorLogRespVO> getApiErrorLog(@RequestParam("id") Long id) {
         InfraApiErrorLogDO apiErrorLog = apiErrorLogService.getApiErrorLog(id);

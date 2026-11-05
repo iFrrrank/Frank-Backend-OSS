@@ -130,7 +130,7 @@ public class HrmSalaryMonthRecordController {
     @PostMapping(value = "/compute-import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "带导入文件核算工资表")
     @Parameters({
-            @Parameter(name = "id", description = "工资表编号", required = true, example = "1024"),
+            @Parameter(name = "id", description = "工资表 Id", required = true, example = "1024"),
             @Parameter(name = "syncInsuranceData", description = "是否同步社保数据", example = "true"),
             @Parameter(name = "syncAttendanceData", description = "是否同步考勤数据", example = "false"),
             @Parameter(name = "attendanceFile", description = "考勤数据文件"),

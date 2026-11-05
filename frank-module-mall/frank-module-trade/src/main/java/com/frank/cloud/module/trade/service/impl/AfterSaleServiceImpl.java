@@ -88,7 +88,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
      * 是否同意售后
      *
      * @param loginUserId 用户 Id
-     * @param id          售后编号
+     * @param id          售后单 Id
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -218,7 +218,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     /**
      * 更新售后订单状态为已退款
      *
-     * @param id          售后编号
+     * @param id          售后单 Id
      * @param orderId     订单编号
      * @param payRefundId 支付退款编号
      */
@@ -291,7 +291,7 @@ public class AfterSaleServiceImpl implements AfterSaleService {
     /**
      * 校验售后单是否可收货，即处于买家已发货
      *
-     * @param id 售后编号
+     * @param id 售后单 Id
      * @return 售后单
      */
     private AfterSaleDO validateAfterSaleReceivable(Long id) {

@@ -105,13 +105,13 @@ public class SystemOAuth2OpenController {
     @Operation(summary = "获取访问令牌", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【获取】调用")
     @Parameters({
             @Parameter(name = "grant_type", required = true, description = "授权类型", example = "code"),
-            @Parameter(name = "code", description = "授权范围", example = "userinfo.read"),
+            @Parameter(name = "code", description = "授权编码", example = "userinfo.read"),
             @Parameter(name = "redirect_uri", description = "重定向 URI", example = "https://www.frank.tech.cn"),
             @Parameter(name = "state", description = "状态", example = "1"),
-            @Parameter(name = "username", example = "frank"),
-            @Parameter(name = "password", example = "********"), // 多个使用空格分隔
-            @Parameter(name = "scope", example = "user_info"),
-            @Parameter(name = "refresh_token", example = "123424233"),
+            @Parameter(name = "username", description = "用户名", example = "frank"),
+            @Parameter(name = "password", description = "密码", example = "********"), // 多个使用空格分隔
+            @Parameter(name = "scope", description = "授权范围", example = "user_info"),
+            @Parameter(name = "refresh_token", description = "刷新令牌", example = "123424233"),
     })
     public CommonResult<SystemOAuth2OpenAccessTokenRespVO> postAccessToken(HttpServletRequest request,
                                                                            @RequestParam("grant_type") String grantType,
@@ -217,7 +217,7 @@ public class SystemOAuth2OpenController {
      */
     @GetMapping("/authorize")
     @Operation(summary = "获取授权信息", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【获取】调用")
-    @Parameter(name = "clientId", required = true, description = "客户端编号", example = "1024")
+    @Parameter(name = "clientId", required = true, description = "OAuth2 客户端 Id", example = "1024")
     public CommonResult<SystemOAuth2OpenAuthorizeInfoRespVO> authorize(@RequestParam("clientId") String clientId) {
         // 0. 校验用户已经登录。通过 Spring Security 实现
 
@@ -250,11 +250,11 @@ public class SystemOAuth2OpenController {
     @Operation(summary = "申请授权", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【提交】调用")
     @Parameters({
             @Parameter(name = "response_type", required = true, description = "响应类型", example = "code"),
-            @Parameter(name = "client_id", required = true, description = "客户端编号", example = "1024"),
+            @Parameter(name = "client_id", required = true, description = "OAuth2 客户端 Id", example = "1024"),
             @Parameter(name = "scope", description = "授权范围", example = "userinfo.read"), // 使用 Map<String, Boolean> 格式，Spring MVC 暂时不支持这么接收参数
             @Parameter(name = "redirect_uri", required = true, description = "重定向 URI", example = "https://www.frank.tech.cn"),
             @Parameter(name = "auto_approve", required = true, description = "用户是否接受", example = "true"),
-            @Parameter(name = "state", example = "1")
+            @Parameter(name = "state", description = "状态", example = "1")
     })
     public CommonResult<String> approveOrDeny(@RequestParam("response_type") String responseType,
                                               @RequestParam("client_id") String clientId,

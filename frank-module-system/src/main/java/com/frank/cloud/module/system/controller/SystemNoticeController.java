@@ -92,7 +92,7 @@ public class SystemNoticeController {
      */
     @DeleteMapping("/delete-list")
     @Operation(summary = "批量删除通知公告")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Parameter(name = "ids", description = "通知公告 Ids", required = true)
     @PreAuthorize("@ss.hasPermission('system:notice:delete')")
     public CommonResult<Boolean> deleteNoticeList(@RequestParam("ids") List<Long> ids) {
         noticeService.deleteNoticeList(ids);

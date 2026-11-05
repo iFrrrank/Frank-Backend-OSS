@@ -96,7 +96,7 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
     /**
      * 批量删除邮件模版
      *
-     * @param ids 邮件模板编号列表
+     * @param ids 邮件模版 Ids
      */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE, allEntries = true)

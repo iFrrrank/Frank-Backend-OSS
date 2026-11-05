@@ -95,12 +95,12 @@ public class HrmRecruitInterviewController {
     /**
      * 删除招聘面试
      *
-     * @param id 面试编号
+     * @param id 面试 Id
      * @return 删除是否成功
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除招聘面试")
-    @Parameter(name = "id", description = "面试编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "面试 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:interview:delete')")
     public CommonResult<Boolean> deleteRecruitInterview(@RequestParam("id") Long id) {
         recruitInterviewService.deleteRecruitInterview(id);
@@ -110,12 +110,12 @@ public class HrmRecruitInterviewController {
     /**
      * 获取招聘面试
      *
-     * @param id 面试编号
+     * @param id 面试 Id
      * @return 招聘面试详情
      */
     @GetMapping("/get")
     @Operation(summary = "获取招聘面试")
-    @Parameter(name = "id", description = "面试编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "面试 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('hrm:recruit:interview:query')")
     public CommonResult<HrmRecruitInterviewRespVO> getRecruitInterview(@RequestParam("id") Long id) {
         return success(buildRecruitInterviewRespVO(recruitInterviewService.getRecruitInterview(id)));
