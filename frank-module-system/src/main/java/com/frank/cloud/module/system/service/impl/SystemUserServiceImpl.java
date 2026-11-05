@@ -58,9 +58,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 import static com.frank.cloud.module.constants.LogRecordConstants.*;
 

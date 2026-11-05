@@ -185,9 +185,8 @@ public class CrmBusinessController {
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<List<CrmBusinessRespVO>> getBusinessListByCustomer(@RequestParam("customerId") Long customerId) {
         List<CrmBusinessDO> list = businessService.getBusinessListByCustomerId(customerId);
-        return success(convertList(list, business ->
-                new CrmBusinessRespVO().setId(business.getId()).setName(business.getName())
-                        .setCustomerId(business.getCustomerId())));
+        return success(convertList(list, business -> new CrmBusinessRespVO().setId(business.getId())
+                .setName(business.getName()).setCustomerId(business.getCustomerId())));
     }
 
     /**
