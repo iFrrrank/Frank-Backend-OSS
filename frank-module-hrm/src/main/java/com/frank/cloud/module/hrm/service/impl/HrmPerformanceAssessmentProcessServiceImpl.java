@@ -65,9 +65,36 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.anyMatch;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_ASSESSMENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_DATA_ILLEGAL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_PROCESS_CONFIG_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_PROCESS_RUNNING_CANNOT_MODIFY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_REVIEW_STAGE_CONFIG_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_REVIEW_STAGE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_STAGE_ACTION_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_STAGE_HANDLER_USER_NOT_BOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_STAGE_NO_PERMISSION;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_TARGET_CONFIRM_CONFIG_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_TARGET_CONFIRM_NO_PERMISSION;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_HANDLE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_HANDLE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_TIMEOUT_HANDLE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_TIMEOUT_HANDLE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_CONFIRM_RESULT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_CONFIRM_RESULT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_CONFIRM_TARGET_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_CONFIRM_TARGET_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_RESULT_AUDIT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_RESULT_AUDIT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_TYPE;
 
 @Service
 @Validated

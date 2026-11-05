@@ -31,9 +31,20 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_GROUP_DEPT_CONFLICT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_GROUP_EMPLOYEE_CONFLICT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_GROUP_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_GROUP_NOT_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_GROUP_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_GROUP_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_GROUP_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_GROUP_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_GROUP_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_GROUP_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_GROUP_UPDATE_SUCCESS;
 
 @Service
 @Validated

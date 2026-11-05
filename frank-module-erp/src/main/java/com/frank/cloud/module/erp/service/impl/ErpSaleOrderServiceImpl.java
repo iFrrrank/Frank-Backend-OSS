@@ -30,8 +30,22 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_APPROVE_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_DELETE_FAIL_APPROVE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_ITEM_OUT_FAIL_PRODUCT_EXCEED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_ITEM_RETURN_FAIL_OUT_EXCEED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NOT_APPROVE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_NO_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_PROCESS_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_PROCESS_FAIL_EXISTS_OUT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_PROCESS_FAIL_EXISTS_RETURN;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_ORDER_UPDATE_FAIL_APPROVE;
 
 @Service
 public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {

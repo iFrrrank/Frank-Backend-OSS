@@ -52,7 +52,9 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @Tag(name = "管理后台 - 流程任务实例")

@@ -17,7 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertLinkedSet;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CONFIG_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_ELIMINATE_REASON_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_ELIMINATE_REASON_UPDATE_SUCCESS;
 
 @Service
 @Validated

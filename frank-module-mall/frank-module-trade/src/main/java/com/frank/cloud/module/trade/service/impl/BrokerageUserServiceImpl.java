@@ -26,7 +26,13 @@ import java.util.Objects;
 import java.util.Optional;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BROKERAGE_BIND_LOOP;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BROKERAGE_BIND_SELF;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BROKERAGE_BIND_USER_NOT_ENABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BROKERAGE_CREATE_USER_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BROKERAGE_USER_FROZEN_PRICE_NOT_ENOUGH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BROKERAGE_USER_LEVEL_NOT_SUPPORT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.BROKERAGE_USER_NOT_EXISTS;
 
 @Service
 public class BrokerageUserServiceImpl implements BrokerageUserService {

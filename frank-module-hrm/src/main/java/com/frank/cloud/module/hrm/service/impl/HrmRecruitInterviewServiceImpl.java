@@ -43,8 +43,19 @@ import java.util.Set;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.object.ObjectUtils.notEqualsAny;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_CANCEL_REASON_REQUIRED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_FINISHED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_NOT_CURRENT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_RESULT_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_STATE_INVALID;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_ARRANGE_INTERVIEW_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_ARRANGE_INTERVIEW_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_INTERVIEW_RESULT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_INTERVIEW_RESULT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_INTERVIEW_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_INTERVIEW_SUCCESS;
 
 @Service
 @Validated

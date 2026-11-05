@@ -28,8 +28,23 @@ import java.util.List;
 
 import static com.fhs.common.utils.CheckUtils.isNotEmpty;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.containsAny;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.sum;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_SPU_CONFLICTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_ACTIVITY_UPDATE_STOCK_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_PRODUCT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_SINGLE_LIMIT_COUNT_EXCEED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SECKILL_JOIN_ACTIVITY_TIME_ERROR;
 
 @Service
 public class PromotionSeckillActivityServiceImpl extends AbstractPromotionActivityService implements PromotionSeckillActivityService {

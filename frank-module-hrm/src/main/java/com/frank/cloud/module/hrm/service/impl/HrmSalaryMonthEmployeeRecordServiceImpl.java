@@ -67,12 +67,20 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.distinct;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.findFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.isBetween;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceScale;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_DATA_ILLEGAL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_EMP_RECORD_NOT_EXISTS;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_EMPLOYEE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_EMPLOYEE_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_TYPE;
 
 @Service
 @Validated

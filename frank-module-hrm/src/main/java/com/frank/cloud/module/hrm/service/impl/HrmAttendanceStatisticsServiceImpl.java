@@ -58,7 +58,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.distinct;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.sum;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.*;
 
 @Service

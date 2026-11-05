@@ -24,7 +24,11 @@ import java.util.Objects;
 import static cn.hutool.core.collection.CollUtil.intersectionDistinct;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_SCOPE_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
 
 @Service
 public class PromotionRewardActivityServiceImpl implements PromotionRewardActivityService {

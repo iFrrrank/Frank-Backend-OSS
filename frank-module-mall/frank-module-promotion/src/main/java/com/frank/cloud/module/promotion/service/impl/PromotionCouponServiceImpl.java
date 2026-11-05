@@ -37,9 +37,20 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_DELETE_FAIL_USED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_STATUS_NOT_UNUSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_STATUS_NOT_USED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_CANNOT_TAKE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_EXPIRED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_NOT_ENOUGH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_TEMPLATE_USER_ALREADY_TAKE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COUPON_VALID_TIME_NOT_NOW;
 import static java.util.Arrays.asList;
 
 @Slf4j

@@ -24,7 +24,11 @@ import java.util.Map;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_POST_TYPE;
 
 @Tag(name = "管理后台 - HRM 操作日志")
 @RestController

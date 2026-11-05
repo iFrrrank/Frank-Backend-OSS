@@ -33,7 +33,14 @@ import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_EXITS_CHILDREN;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NOT_ENABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NOT_FOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NOT_IN_SCOPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_IS_CHILD;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_NOT_EXITS;
 
 @Service
 public class SystemDeptServiceImpl implements SystemDeptService {

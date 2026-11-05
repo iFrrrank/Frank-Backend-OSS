@@ -31,8 +31,18 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_MOVE_APPROVE_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_MOVE_DELETE_FAIL_APPROVE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_MOVE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_MOVE_NO_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_MOVE_PROCESS_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_MOVE_UPDATE_FAIL_APPROVE;
 
 @Service
 public class ErpStockMoveServiceImpl implements ErpStockMoveService {

@@ -28,7 +28,9 @@ import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_EXIST_SAME_CHANNEL_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_IS_DISABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_NOT_FOUND;
 
 @Service
 @Slf4j

@@ -21,7 +21,9 @@ import javax.annotation.Resource;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_CONFIG_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_CONFIG_NOT_EXISTS;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_CONFIG_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_CONFIG_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_CONFIG_UPDATE_SUCCESS;
 
 @Service
 @Validated

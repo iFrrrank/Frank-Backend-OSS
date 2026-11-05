@@ -75,7 +75,15 @@ import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndT
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.UTC_MS_WITH_XXX_OFFSET_FORMATTER;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.toEpochSecond;
 import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_UNIQUE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_ORDER_NOTIFY_CONFIRM_RECEIVE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_ORDER_UPLOAD_SHIPPING_INFO_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_PHONE_CODE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_QRCODE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_SUBSCRIBE_MESSAGE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_SUBSCRIBE_TEMPLATE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_USER_AUTH_FAILURE;
 import static java.util.Collections.singletonList;
 
 @Service

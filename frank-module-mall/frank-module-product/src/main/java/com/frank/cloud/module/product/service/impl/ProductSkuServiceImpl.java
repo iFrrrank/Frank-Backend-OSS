@@ -32,7 +32,12 @@ import java.util.stream.Collectors;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROPERTY_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_PROPERTIES_DUPLICATED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_STOCK_NOT_ENOUGH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_ATTR_NUMBERS_MUST_BE_EQUALS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_SKU_NOT_DUPLICATE;
 
 @Service
 public class ProductSkuServiceImpl implements ProductSkuService {

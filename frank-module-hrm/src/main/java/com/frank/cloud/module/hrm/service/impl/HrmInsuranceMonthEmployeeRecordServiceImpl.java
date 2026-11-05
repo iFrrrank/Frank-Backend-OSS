@@ -54,11 +54,23 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceMultiplyPercent;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceScale;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_DATA_ILLEGAL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_EMPLOYEE_SCHEME_NOT_CONFIGURED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_MONTH_EMPLOYEE_NOT_ELIGIBLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_MONTH_EMP_RECORD_NOT_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_EMPLOYEE_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_EMPLOYEE_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_EMPLOYEE_STOP_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_EMPLOYEE_STOP_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_EMPLOYEE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_EMPLOYEE_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_TYPE;
 
 @Service
 @Validated

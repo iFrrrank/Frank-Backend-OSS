@@ -43,8 +43,30 @@ import java.util.Objects;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.object.ObjectUtils.equalsAny;
 import static com.frank.cloud.framework.common.util.object.ObjectUtils.notEqualsAny;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_CANDIDATE_CONVERTED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CANDIDATE_CONVERT_STATUS_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CANDIDATE_DELETE_STATUS_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CANDIDATE_ELIMINATE_STATUS_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CANDIDATE_HAS_EMPLOYEE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CANDIDATE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CANDIDATE_STATUS_TRANSITION_INVALID;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_CONVERT_EMPLOYEE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_CONVERT_EMPLOYEE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_ELIMINATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_ELIMINATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_CHANNEL_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_CHANNEL_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_POST_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_POST_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_STATUS_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_STATUS_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_SUCCESS;
 
 @Service
 @Validated

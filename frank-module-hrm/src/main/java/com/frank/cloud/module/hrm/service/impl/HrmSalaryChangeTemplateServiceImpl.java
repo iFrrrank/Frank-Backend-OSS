@@ -23,7 +23,9 @@ import java.util.Set;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_CHANGE_TEMPLATE_DEFAULT_CANNOT_DELETE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_CHANGE_TEMPLATE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_CHANGE_TEMPLATE_OPTION_INVALID;
 
 @Service
 @Validated

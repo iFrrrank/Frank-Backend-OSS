@@ -25,7 +25,11 @@ import static cn.hutool.core.util.ObjectUtil.notEqual;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_RESOURCE_BELONG_INVALID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_SALARY_CARD_NOT_EXISTS;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_SALARY_CARD_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_SALARY_CARD_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_SALARY_CARD_SAVE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_SALARY_CARD_SAVE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_TYPE;
 
 @Service
 @Validated

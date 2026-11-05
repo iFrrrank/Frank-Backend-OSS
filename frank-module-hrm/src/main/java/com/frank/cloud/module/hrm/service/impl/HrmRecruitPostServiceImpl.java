@@ -31,7 +31,13 @@ import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_POST_NOT_EXISTS;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_POST_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_POST_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_POST_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_POST_UPDATE_STATUS_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_POST_UPDATE_STATUS_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_POST_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_POST_UPDATE_SUCCESS;
 
 @Service
 @Validated

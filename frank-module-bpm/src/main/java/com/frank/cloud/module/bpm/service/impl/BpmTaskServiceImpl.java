@@ -83,10 +83,39 @@ import java.util.Stack;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.containsAny;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.findFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.newArrayList;
 import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.START_USER_NODE_ID;
 import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_APPROVE_USER_SELECT_ASSIGNEES_NOT_CONFIG;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_CONFIG;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_DELEGATE_FAIL_USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_DELEGATE_FAIL_USER_REPEAT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_IS_PENDING;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_OPERATE_FAIL_ASSIGN_NOT_SELF;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_REASON_REQUIRE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_RETURN_FAIL_SOURCE_TARGET_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGNATURE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_TYPE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_USER_NOT_EXIST;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_USER_REPEAT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_DELETE_NO_PARENT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TARGET_NODE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_REPEAT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_NOT_ALLOW;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_PROCESS_NOT_RUNNING;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_TASK_NOT_EXISTS;
 
 @Slf4j
 @Service

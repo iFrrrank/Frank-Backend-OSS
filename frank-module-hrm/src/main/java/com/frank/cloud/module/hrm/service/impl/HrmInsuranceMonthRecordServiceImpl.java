@@ -24,8 +24,17 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceScale;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_FIRST_MONTH_RECORD_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_MONTH_RECORD_ARCHIVED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_MONTH_RECORD_CANNOT_DELETE_ONLY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_MONTH_RECORD_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_MONTH_RECORD_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_MONTH_RECORD_NOT_LATEST;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_MONTH_TYPE;
 
 @Service
 @Validated

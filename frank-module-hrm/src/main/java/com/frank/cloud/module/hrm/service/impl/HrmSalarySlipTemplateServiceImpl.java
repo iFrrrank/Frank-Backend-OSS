@@ -29,7 +29,11 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getMaxValue;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_DATA_ILLEGAL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_SLIP_TEMPLATE_NOT_EXISTS;
 import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.*;

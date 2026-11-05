@@ -58,9 +58,30 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_ADMIN_NOT_ALLOW_DELETE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_ADMIN_NOT_ALLOW_DISABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_INIT_PASSWORD;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_LIST_IS_EMPTY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IS_DISABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_PASSWORD_FAILED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_REGISTER_DISABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_PASSWORD_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUCCESS;
+
 
 @Service
 public class SystemUserServiceImpl implements SystemUserService {
@@ -599,7 +620,7 @@ public class SystemUserServiceImpl implements SystemUserService {
             // 校验邮箱是否唯一
             validateEmailUnique(id, email);
             // 校验部门是否处于开启状态
-            deptService.validateDeptList(CollectionUtils.singleton(deptId));
+            deptService.validateDeptList(singleton(deptId));
             // 校验岗位是否处于开启状态
             postService.validatePostList(postIds);
             return user;

@@ -25,7 +25,10 @@ import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_SPU_CONFLICTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_STATUS_DISABLE_NOT_UPDATE;
 
 @Service
 public class PromotionCombinationActivityServiceImpl extends AbstractPromotionActivityService implements PromotionCombinationActivityService {

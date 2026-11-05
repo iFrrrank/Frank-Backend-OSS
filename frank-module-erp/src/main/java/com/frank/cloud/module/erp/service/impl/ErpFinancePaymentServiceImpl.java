@@ -34,8 +34,17 @@ import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.newArrayList;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_APPROVE_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_DELETE_FAIL_APPROVE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_NO_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_PROCESS_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_UPDATE_FAIL_APPROVE;
 
 @Service
 @Validated

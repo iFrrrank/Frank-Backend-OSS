@@ -48,7 +48,14 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.servlet.ServletUtils.getClientIP;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_BAD_CREDENTIALS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_CAPTCHA_CODE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_USER_DISABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_MOBILE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_REGISTER_CAPTCHA_CODE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_THIRD_LOGIN_NOT_BIND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 
 @Service
 @Slf4j

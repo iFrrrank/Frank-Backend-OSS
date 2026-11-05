@@ -34,7 +34,10 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
 
 @Tag(name = "管理后台 - HRM 招聘面试")
 @RestController

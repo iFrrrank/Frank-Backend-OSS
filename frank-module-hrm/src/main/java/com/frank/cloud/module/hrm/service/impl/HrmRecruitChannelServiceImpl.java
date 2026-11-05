@@ -28,8 +28,20 @@ import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CHANNEL_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CHANNEL_SYSTEM_DELETE_FORBIDDEN;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CHANNEL_SYSTEM_NAME_UPDATE_FORBIDDEN;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CHANNEL_TRANSFER_DISABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_CHANNEL_TRANSFER_SELF;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_UPDATE_STATUS_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_UPDATE_STATUS_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CHANNEL_UPDATE_SUCCESS;
 
 @Service
 @Validated

@@ -30,8 +30,17 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_APPROVE_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_DELETE_FAIL_APPROVE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_NO_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_PROCESS_FAIL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_UPDATE_FAIL_APPROVE;
 
 @Service
 public class ErpStockCheckServiceImpl implements ErpStockCheckService {

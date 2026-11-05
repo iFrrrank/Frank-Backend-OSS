@@ -36,8 +36,20 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceMultiplyPercent;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceScale;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_DATA_ILLEGAL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_SCHEME_AREA_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_SCHEME_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_SCHEME_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_SCHEME_PROJECT_EMPTY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_SCHEME_PROJECT_TYPE_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_SCHEME_USED;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_SCHEME_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_SCHEME_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_SCHEME_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_SCHEME_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_SCHEME_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_SCHEME_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_SCHEME_UPDATE_SUCCESS;
 
 @Service
 @Validated

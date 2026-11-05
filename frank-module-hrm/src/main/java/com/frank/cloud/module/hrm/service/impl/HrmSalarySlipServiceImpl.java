@@ -36,7 +36,10 @@ import java.util.Set;
 
 import static cn.hutool.core.collection.CollUtil.anyMatch;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_SLIP_ALREADY_SENT;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_SLIP_NOT_EXISTS;
 

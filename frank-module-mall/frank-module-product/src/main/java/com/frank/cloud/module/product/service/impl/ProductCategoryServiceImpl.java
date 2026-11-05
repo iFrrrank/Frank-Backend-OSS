@@ -20,7 +20,13 @@ import java.util.Map;
 import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_DISABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_EXISTS_CHILDREN;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_HAVE_BIND_SPU;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_PARENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.CATEGORY_PARENT_NOT_FIRST_LEVEL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SPU_SAVE_FAIL_CATEGORY_LEVEL_ERROR;
 import static com.frank.cloud.module.product.entity.ProductCategoryDO.CATEGORY_LEVEL;
 import static com.frank.cloud.module.product.entity.ProductCategoryDO.PARENT_ID_NULL;
 

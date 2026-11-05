@@ -19,7 +19,13 @@ import static cn.hutool.core.util.ObjectUtil.notEqual;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_CONTACT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_RESOURCE_BELONG_INVALID;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CONTACT_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CONTACT_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CONTACT_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CONTACT_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CONTACT_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CONTACT_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_TYPE;
 
 @Service
 @Validated
