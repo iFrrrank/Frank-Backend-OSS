@@ -37,7 +37,11 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_FIELD_CONFIG_INVALID;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_FIELD_NOT_VISIBLE;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_ARCHIVE_FIELD_CONFIG_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_ARCHIVE_FIELD_CONFIG_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CONFIG_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CREATE_FIELD_CONFIG_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_CREATE_FIELD_CONFIG_UPDATE_SUCCESS;
 
 @Service
 @Validated

@@ -22,6 +22,17 @@ public class InfraApiAccessLogServiceImpl implements InfraApiAccessLogService {
     private InfraApiAccessLogMapper apiAccessLogMapper;
 
     /**
+     * 获取 API 访问日志
+     *
+     * @param id 访问日志 Id
+     * @return API 访问日志
+     */
+    @Override
+    public InfraApiAccessLogDO getApiAccessLog(Long id) {
+        return apiAccessLogMapper.selectById(id);
+    }
+
+    /**
      * 创建 API 访问日志
      *
      * @param createDTO API 访问日志

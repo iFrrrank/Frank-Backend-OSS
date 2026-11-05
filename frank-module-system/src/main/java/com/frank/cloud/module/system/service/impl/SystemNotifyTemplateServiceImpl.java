@@ -91,6 +91,17 @@ public class SystemNotifyTemplateServiceImpl implements SystemNotifyTemplateServ
     }
 
     /**
+     * 批量删除站内信模版
+     *
+     * @param ids 站内信模版 Ids
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE, allEntries = true)
+    public void deleteNotifyTemplateList(List<Long> ids) {
+        notifyTemplateMapper.deleteByIds(ids);
+    }
+
+    /**
      * 获取站内信模版
      *
      * @param id 站内信模版 Id
@@ -127,13 +138,13 @@ public class SystemNotifyTemplateServiceImpl implements SystemNotifyTemplateServ
     /**
      * 从缓存中获取站内信模板
      *
-     * @param templateCode 站内信模板编码
+     * @param code 站内信模板编码
      * @return 站内信模板
      */
     @Override
     @Cacheable(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE, key = "#code", unless = "#result == null")
-    public SystemNotifyTemplateDO getNotifyTemplateByCodeFromCache(String templateCode) {
-        return notifyTemplateMapper.selectByCode(templateCode);
+    public SystemNotifyTemplateDO getNotifyTemplateByCodeFromCache(String code) {
+        return notifyTemplateMapper.selectByCode(code);
     }
 
     /**

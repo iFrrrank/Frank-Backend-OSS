@@ -7,6 +7,7 @@ import com.frank.cloud.module.system.entity.vo.SystemOAuth2ClientSaveReqVO;
 
 import javax.validation.Valid;
 import java.util.Collection;
+import java.util.List;
 
 public interface SystemOAuth2ClientService {
 
@@ -33,6 +34,13 @@ public interface SystemOAuth2ClientService {
     void deleteOAuth2Client(Long id);
 
     /**
+     * 批量删除 OAuth2 客户端
+     *
+     * @param ids OAuth2 客户端 Ids
+     */
+    void deleteOAuth2ClientList(List<Long> ids);
+
+    /**
      * 获取 OAuth2 客户端
      *
      * @param id OAuth2 客户端 Id
@@ -43,7 +51,7 @@ public interface SystemOAuth2ClientService {
     /**
      * 获取 OAuth2 客户端分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 客户端分页请求
      * @return OAuth2 客户端分页列表
      */
     PageResult<SystemOAuth2ClientDO> getOAuth2ClientPage(SystemOAuth2ClientPageReqVO pageReqVO);

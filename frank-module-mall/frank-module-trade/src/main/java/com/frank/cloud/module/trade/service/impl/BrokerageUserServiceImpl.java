@@ -293,7 +293,7 @@ public class BrokerageUserServiceImpl implements BrokerageUserService {
     }
 
     /**
-     * 根据绑定用户 Id，获得下级用户 Id 列表
+     * 根据绑定用户 Id，获取下级用户 Id 列表
      *
      * @param bindUserId 绑定用户 Id
      * @param level      下级用户的层级

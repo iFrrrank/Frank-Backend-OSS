@@ -38,6 +38,9 @@ public class SystemAuthPermissionInfoRespVO {
         @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
         private Long id;
 
+        @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "frank")
+        private String username;
+
         @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank")
         private String nickname;
 
@@ -46,6 +49,9 @@ public class SystemAuthPermissionInfoRespVO {
 
         @Schema(description = "部门编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
         private Long deptId;
+
+        @Schema(description = "用户邮箱", example = "frank@frank.tech.cn")
+        private String email;
     }
 
     @Schema(description = "管理后台 - 登录用户的菜单信息 Response VO")
@@ -91,4 +97,3 @@ public class SystemAuthPermissionInfoRespVO {
         private List<SystemMenuVO> children;
     }
 }
-

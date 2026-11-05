@@ -48,8 +48,29 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
 import static com.frank.cloud.framework.common.util.object.ObjectUtils.notEqualsAny;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_DATA_ILLEGAL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_PLAN_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_PLAN_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_PLAN_STARTED_CANNOT_MODIFY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_PLAN_STATUS_NOT_ALLOW_DELETE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_STAGE_ACTION_INVALID;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_ARCHIVE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_ARCHIVE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_INTERVIEW_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_INTERVIEW_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_OPEN_SCORING_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_OPEN_SCORING_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_START_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_START_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_TERMINATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_TERMINATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_PLAN_UPDATE_SUCCESS;
 
 @Service
 @Validated
@@ -518,7 +539,7 @@ public class HrmPerformancePlanServiceImpl implements HrmPerformancePlanService 
             return;
         }
 
-        // 1. 获得当前普通员工范围和排除员工范围
+        // 1. 获取当前普通员工范围和排除员工范围
         List<Scope> scopes = new ArrayList<>(plan.getScopes());
         Scope employeeScope = CollUtil.findOne(scopes, scope -> Objects.equals(scope.getType(), HrmPerformancePlanScopeTypeEnum.EMPLOYEE_DEPT.getType()));
         Scope excludedScope = CollUtil.findOne(scopes, scope -> Objects.equals(scope.getType(), HrmPerformancePlanScopeTypeEnum.EXCLUDED_EMPLOYEE.getType()));

@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.enums.UserTypeEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
+import com.frank.cloud.framework.datapermission.core.annotation.DataPermission;
 import com.frank.cloud.framework.security.config.SecurityProperties;
 import com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils;
 import com.frank.cloud.module.enums.LoginLogTypeEnum;
@@ -12,10 +13,12 @@ import com.frank.cloud.module.system.entity.SystemMenuDO;
 import com.frank.cloud.module.system.entity.SystemRoleDO;
 import com.frank.cloud.module.system.entity.SystemUserDO;
 import com.frank.cloud.module.system.entity.convert.SystemAuthConvert;
+import com.frank.cloud.module.system.entity.vo.AuthSmsSendReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthPermissionInfoRespVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
+import com.frank.cloud.module.system.entity.vo.SystemAuthResetPasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSmsLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSocialLoginReqVO;
 import com.frank.cloud.module.system.service.SystemAuthService;
@@ -138,6 +141,7 @@ public class SystemAuthController {
      * @return 登录用户的权限信息
      */
     @GetMapping("/get-permission-info")
+    @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致无法查询用户
     @Operation(summary = "获取登录用户的权限信息")
     public CommonResult<SystemAuthPermissionInfoRespVO> getPermissionInfo() {
         // 1.1 获取用户信息
@@ -174,6 +178,34 @@ public class SystemAuthController {
     @Operation(summary = "使用短信验证码登录")
     public CommonResult<SystemAuthLoginRespVO> smsLogin(@RequestBody @Valid SystemAuthSmsLoginReqVO reqVO) {
         return success(authService.smsLogin(reqVO));
+    }
+
+    /**
+     * 发送手机验证码
+     *
+     * @param reqVO 发送手机验证码请求
+     * @return 发送是否成功
+     */
+    @PostMapping("/send-sms-code")
+    @PermitAll
+    @Operation(summary = "发送手机验证码")
+    public CommonResult<Boolean> sendLoginSmsCode(@RequestBody @Valid AuthSmsSendReqVO reqVO) {
+        authService.sendSmsCode(reqVO);
+        return success(true);
+    }
+
+    /**
+     * 重置密码
+     *
+     * @param reqVO 重置密码请求
+     * @return 重置密码是否成功
+     */
+    @PostMapping("/reset-password")
+    @PermitAll
+    @Operation(summary = "重置密码")
+    public CommonResult<Boolean> resetPassword(@RequestBody @Valid SystemAuthResetPasswordReqVO reqVO) {
+        authService.resetPassword(reqVO);
+        return success(true);
     }
 
     /**

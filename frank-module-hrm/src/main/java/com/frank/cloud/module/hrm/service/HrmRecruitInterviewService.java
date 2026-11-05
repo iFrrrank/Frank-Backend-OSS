@@ -38,14 +38,14 @@ public interface HrmRecruitInterviewService {
     /**
      * 删除招聘面试
      *
-     * @param id 面试编号
+     * @param id 面试 Id
      */
     void deleteRecruitInterview(Long id);
 
     /**
      * 获取招聘面试
      *
-     * @param id 面试编号
+     * @param id 面试 Id
      * @return 招聘面试详情
      */
     HrmRecruitInterviewDO getRecruitInterview(Long id);

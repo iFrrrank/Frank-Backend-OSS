@@ -37,9 +37,18 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_EMP_RECORD_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_RECORD_STATUS_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_SLIP_EMPLOYEE_ACCOUNT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_SLIP_RECORD_NOT_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_SLIP_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_SLIP_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_SLIP_SEND_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_SLIP_SEND_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_SLIP_TYPE;
 
 @Service
 @Validated
@@ -129,7 +138,7 @@ public class HrmSalarySlipSendRecordServiceImpl implements HrmSalarySlipSendReco
      */
     @Override
     public PageResult<HrmSalaryMonthEmployeeRecordDO> getSalarySlipSendEmployeePage(HrmSalarySlipSendEmployeeReqVO reqVO) {
-        // 1. 获得月度工资表
+        // 1. 获取月度工资表
         if (monthRecordService.getMonthRecord(reqVO.getMonthRecordId()) == null) {
             return PageResult.empty();
         }

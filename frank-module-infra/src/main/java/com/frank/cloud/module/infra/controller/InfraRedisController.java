@@ -26,11 +26,16 @@ public class InfraRedisController {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+    /**
+     * 获取 Redis 监控信息
+     *
+     * @return Redis 监控信息
+     */
     @GetMapping("/get-monitor-info")
-    @Operation(summary = "获得 Redis 监控信息")
+    @Operation(summary = "获取 Redis 监控信息")
     @PreAuthorize("@ss.hasPermission('infra:redis:get-monitor-info')")
     public CommonResult<InfraRedisMonitorRespVO> getRedisMonitorInfo() {
-        // 获得 Redis 统计信息
+        // 获取 Redis 统计信息
         Properties info = stringRedisTemplate.execute((RedisCallback<Properties>) RedisServerCommands::info);
         Long dbSize = stringRedisTemplate.execute(RedisServerCommands::dbSize);
         Properties commandStats = stringRedisTemplate.execute((RedisCallback<Properties>) connection -> connection.info("commandstats"));

@@ -270,7 +270,7 @@ public class ErpStockMoveServiceImpl implements ErpStockMoveService {
      * @param newList 出库单项列表
      */
     private void updateStockMoveItemList(Long id, List<ErpStockMoveItemDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpStockMoveItemDO> oldList = stockMoveItemMapper.selectListByMoveId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpStockMoveItemDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -31,12 +32,15 @@ import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_ADMIN_CODE_ERROR;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_CAN_NOT_UPDATE_SYSTEM_TYPE_ROLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_CODE_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_IS_DISABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_NAME_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_NOT_EXISTS;
 import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_CREATE_SUB_TYPE;
@@ -73,7 +77,7 @@ public class SystemRoleServiceImpl implements SystemRoleService {
         // 2. 插入到数据库
         SystemRoleDO role = BeanUtils.toBean(createReqVO, SystemRoleDO.class)
                 .setType(ObjectUtil.defaultIfNull(type, RoleTypeEnum.CUSTOM.getType()))
-                .setStatus(CommonStatusEnum.ENABLE.getStatus())
+                .setStatus(ObjectUtil.defaultIfNull(createReqVO.getStatus(), CommonStatusEnum.ENABLE.getStatus()))
                 .setDataScope(DataScopeEnum.ALL.getScope()); // 默认可查看所有数据。原因是，可能一些项目不需要项目权限
         roleMapper.insert(role);
 
@@ -101,6 +105,7 @@ public class SystemRoleServiceImpl implements SystemRoleService {
         roleMapper.updateById(updateObj);
 
         // 3. 记录操作日志上下文
+        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(role, SystemRoleSaveReqVO.class));
         LogRecordContext.putVariable("role", role);
     }
 
@@ -123,8 +128,25 @@ public class SystemRoleServiceImpl implements SystemRoleService {
         permissionService.processRoleDeleted(id);
 
         // 3. 记录操作日志上下文
-        LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(role, SystemRoleSaveReqVO.class));
         LogRecordContext.putVariable("role", role);
+    }
+
+    /**
+     * 批量删除角色
+     *
+     * @param ids 角色 Id 列表
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = RedisKeyConstants.ROLE, allEntries = true)
+    public void deleteRoleList(List<Long> ids) {
+        // 1. 校验是否可以删除
+        ids.forEach(this::validateRoleForUpdate);
+
+        // 2.1 标记删除
+        roleMapper.deleteByIds(ids);
+        // 2.2 删除相关数据
+        ids.forEach(id -> permissionService.processRoleDeleted(id));
     }
 
     /**
@@ -141,7 +163,7 @@ public class SystemRoleServiceImpl implements SystemRoleService {
     /**
      * 获取角色分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 角色分页请求
      * @return 角色分页列表
      */
     @Override
@@ -161,9 +183,19 @@ public class SystemRoleServiceImpl implements SystemRoleService {
     }
 
     /**
+     * 获取所有角色列表
+     *
+     * @return 角色列表
+     */
+    @Override
+    public List<SystemRoleDO> getRoleList() {
+        return roleMapper.selectList();
+    }
+
+    /**
      * 获取角色列表
      *
-     * @param ids 角色编号数组
+     * @param ids 角色 Id 集合
      * @return 角色列表
      */
     @Override
@@ -177,7 +209,7 @@ public class SystemRoleServiceImpl implements SystemRoleService {
     /**
      * 判断角色编号数组中，是否有管理员
      *
-     * @param roleIds 角色编号数组
+     * @param roleIds 角色 Id 集合
      * @return 是否有管理员
      */
     @Override
@@ -209,10 +241,10 @@ public class SystemRoleServiceImpl implements SystemRoleService {
      *
      * @param roleId           角色 Id
      * @param dataScope        数据范围
-     * @param dataScopeDeptIds 部门编号数组
+     * @param dataScopeDeptIds 部门 Id 集合
      */
     @Override
-    @CacheEvict(value = RedisKeyConstants.ROLE, key = "#id")
+    @CacheEvict(value = RedisKeyConstants.ROLE, key = "#roleId")
     public void updateRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds) {
         // 校验角色是否可以被更新
         validateRoleForUpdate(roleId);
@@ -224,10 +256,10 @@ public class SystemRoleServiceImpl implements SystemRoleService {
     }
 
     /**
-     * 从缓存中获取角色数组
+     * 从缓存中获取角色列表
      *
-     * @param ids 角色编号数组
-     * @return 角色数组
+     * @param ids 角色 Id 集合
+     * @return 角色列表
      */
     @Override
     public List<SystemRoleDO> getRoleListFromCache(Collection<Long> ids) {
@@ -240,9 +272,32 @@ public class SystemRoleServiceImpl implements SystemRoleService {
     }
 
     /**
+     * 校验角色们是否有效
+     *
+     * @param ids 角色 Id 集合
+     */
+    @Override
+    public void validateRoleList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return;
+        }
+        // 获取角色信息
+        List<SystemRoleDO> roles = roleMapper.selectByIds(ids);
+        Map<Long, SystemRoleDO> roleMap = convertMap(roles, SystemRoleDO::getId);
+        // 校验
+        ids.forEach(id -> {
+            SystemRoleDO role = roleMap.get(id);
+            if (role == null) {
+                throw exception(ROLE_NOT_EXISTS);
+            }
+            if (!CommonStatusEnum.ENABLE.getStatus().equals(role.getStatus())) {
+                throw exception(ROLE_IS_DISABLE, role.getName());
+            }
+        });
+    }
+
+    /**
      * 校验角色的唯一字段是否重复
-     * 1. 是否存在相同名字的角色
-     * 2. 是否存在相同编码的角色
      *
      * @param name 角色名字
      * @param code 角色编码

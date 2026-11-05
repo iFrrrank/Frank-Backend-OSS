@@ -850,7 +850,7 @@ public class BpmTaskServiceImpl implements BpmTaskService {
         }
         Assert.notNull(cancelUser, "任务中没有所有者和审批人，数据错误");
 
-        // 2.1 获得子任务列表，包括子任务的子任务
+        // 2.1 获取子任务列表，包括子任务的子任务
         List<Task> childTaskList = getAllChildTaskList(task);
         childTaskList.add(task);
         // 2.2 更新子任务为已取消
@@ -969,7 +969,7 @@ public class BpmTaskServiceImpl implements BpmTaskService {
      * @param reqVO         退回流程任务请求
      */
     public void returnTask(Long userId, BpmnModel bpmnModel, Task currentTask, FlowElement targetElement, BpmTaskReturnReqVO reqVO) {
-        // 1. 获得所有需要回撤的任务 taskDefinitionKey，用于稍后的 moveActivityIdsToSingleActivityId 回撤
+        // 1. 获取所有需要回撤的任务 taskDefinitionKey，用于稍后的 moveActivityIdsToSingleActivityId 回撤
         // 1.1 获取所有正常进行的任务节点 Key
         List<Task> taskList = taskService.createTaskQuery().processInstanceId(currentTask.getProcessInstanceId()).list();
         List<String> runTaskKeyList = convertList(taskList, Task::getTaskDefinitionKey);

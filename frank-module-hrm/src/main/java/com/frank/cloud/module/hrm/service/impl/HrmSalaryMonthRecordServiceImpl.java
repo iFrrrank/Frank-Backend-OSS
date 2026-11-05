@@ -64,13 +64,30 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.sum;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.isAfterOrEqual;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.isBeforeOrEqual;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceAdd;
 import static com.frank.cloud.framework.common.util.object.ObjectUtils.defaultIfNull;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_CONFIG_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_RECORD_CANNOT_DELETE_ONLY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_RECORD_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_RECORD_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_RECORD_NOT_LATEST;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_RECORD_STATUS_INVALID;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_COMPUTE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_COMPUTE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_TYPE;
 import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ROOT_PARENT_CODE;
 import static com.frank.cloud.module.hrm.util.HrmExcelUtils.getCell;
 import static com.frank.cloud.module.hrm.util.HrmExcelUtils.parseAmount;
@@ -162,7 +179,7 @@ public class HrmSalaryMonthRecordServiceImpl implements HrmSalaryMonthRecordServ
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = HRM_SALARY_MONTH_TYPE, subType = HRM_SALARY_MONTH_CREATE_SUB_TYPE, bizNo = "{{#salaryMonthRecord.id}}", success = HRM_SALARY_MONTH_CREATE_SUCCESS)
     public Long createNextMonthRecord() {
-        // 1. 获得最近月度工资表
+        // 1. 获取最近月度工资表
         HrmSalaryMonthRecordDO lastRecord = monthRecordMapper.selectLast();
 
         // 2.1 首次创建时，使用工资配置的开始年月
@@ -233,7 +250,7 @@ public class HrmSalaryMonthRecordServiceImpl implements HrmSalaryMonthRecordServ
         // 1.1 校验工资表并构造计薪周期
         HrmSalaryMonthRecordDO monthRecord = validateMonthRecordEditableForUpdate(id);
         LocalDateTime[] salaryTimes = LocalDateTimeUtils.getDateTimeRange(monthRecord.getStartTime().toLocalDate(), monthRecord.getEndTime().toLocalDate());
-        // 1.2 获得计薪周期内、且已分配薪资组的员工
+        // 1.2 获取计薪周期内、且已分配薪资组的员工
         List<HrmEmployeeDO> payrollEmployees = getPayrollEmployeeList(monthRecord);
         Map<Long, HrmSalaryGroupDO> salaryGroupMap = salaryGroupService.getEmployeeSalaryGroupMap(payrollEmployees);
         payrollEmployees = filterList(payrollEmployees, employee -> salaryGroupMap.containsKey(employee.getId()));
@@ -261,7 +278,7 @@ public class HrmSalaryMonthRecordServiceImpl implements HrmSalaryMonthRecordServ
         Map<Long, List<HrmSalaryOptionValueVO>> employeeOptionValueMap = new LinkedHashMap<>();
         Map<Long, HrmSalaryTaxRuleDO> employeeTaxRuleMap = new LinkedHashMap<>();
         for (HrmEmployeeDO employee : payrollEmployees) {
-            // 3.1 获得本周期生效薪资；没有薪资档案时继承上月可维护薪资项
+            // 3.1 获取本周期生效薪资；没有薪资档案时继承上月可维护薪资项
             String jobNumber = employee.getJobNumber();
             List<HrmSalaryOptionValueVO> values = BeanUtils.toBean(salaryEmployeeInfoService.getEffectiveSalaryOptionList(employee, salaryTimes), HrmSalaryOptionValueVO.class);
             if (CollUtil.isEmpty(values)) {
@@ -387,7 +404,7 @@ public class HrmSalaryMonthRecordServiceImpl implements HrmSalaryMonthRecordServ
      */
     @Override
     public HrmSalaryPayrollReadinessRespVO getPayrollReadiness(Long monthRecordId) {
-        // 1. 获得月度工资表和计薪周期内的员工
+        // 1. 获取月度工资表和计薪周期内的员工
         HrmSalaryMonthRecordDO monthRecord = monthRecordId == null ? monthRecordMapper.selectLast() : monthRecordMapper.selectById(monthRecordId);
         if (monthRecord == null) {
             return null;
@@ -401,7 +418,7 @@ public class HrmSalaryMonthRecordServiceImpl implements HrmSalaryMonthRecordServ
         Set<Long> candidateIds = convertSet(payrollCandidates, HrmEmployeeDO::getId);
         Set<Long> salaryEmployeeIds = salaryEmployeeInfoService.getSalaryEmployeeInfoMap(candidateIds).keySet();
 
-        // 3. 获得实际计薪员工和工资周期内的员工异动
+        // 3. 获取实际计薪员工和工资周期内的员工异动
         List<HrmSalaryMonthEmployeeRecordDO> employeeRecords = monthEmployeeRecordService.getMonthEmployeeRecordListByMonthRecordId(monthRecord.getId());
         Set<Long> payrollEmployeeIds = CollUtil.isEmpty(employeeRecords) ? candidateIds : convertSet(employeeRecords, HrmSalaryMonthEmployeeRecordDO::getEmployeeId);
         List<HrmEmployeeDO> noSalaryEmployees = filterList(payrollCandidates, employee -> employee.getId() != null && !salaryEmployeeIds.contains(employee.getId()));

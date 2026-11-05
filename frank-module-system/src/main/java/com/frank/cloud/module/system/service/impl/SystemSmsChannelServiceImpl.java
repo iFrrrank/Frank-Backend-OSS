@@ -11,6 +11,7 @@ import com.frank.cloud.module.system.framework.sms.core.property.SystemSmsChanne
 import com.frank.cloud.module.system.mapper.SystemSmsChannelMapper;
 import com.frank.cloud.module.system.service.SystemSmsChannelService;
 import com.frank.cloud.module.system.service.SystemSmsTemplateService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -21,13 +22,14 @@ import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_CHANNEL_HA
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SMS_CHANNEL_NOT_EXISTS;
 
 @Service
+@Slf4j
 public class SystemSmsChannelServiceImpl implements SystemSmsChannelService {
 
     @Resource
-    private SystemSmsChannelMapper smsChannelMapper;
+    private SystemSmsClientFactory smsClientFactory;
 
     @Resource
-    private SystemSmsClientFactory smsClientFactory;
+    private SystemSmsChannelMapper smsChannelMapper;
 
     @Resource
     private SystemSmsTemplateService smsTemplateService;
@@ -85,6 +87,24 @@ public class SystemSmsChannelServiceImpl implements SystemSmsChannelService {
         }
         // 删除
         smsChannelMapper.deleteById(id);
+    }
+
+    /**
+     * 批量删除短信渠道
+     *
+     * @param ids 短信渠道 Ids
+     */
+    @Override
+    public void deleteSmsChannelList(List<Long> ids) {
+        // 1. 校验是否有在使用该账号的模版
+        ids.forEach(id -> {
+            if (smsTemplateService.getSmsTemplateCountByChannelId(id) > 0) {
+                throw exception(SMS_CHANNEL_HAS_CHILDREN);
+            }
+        });
+
+        // 2. 批量删除
+        smsChannelMapper.deleteByIds(ids);
     }
 
     /**

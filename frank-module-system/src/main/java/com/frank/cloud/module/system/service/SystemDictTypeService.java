@@ -32,6 +32,13 @@ public interface SystemDictTypeService {
     void deleteDictType(Long id);
 
     /**
+     * 批量删除字典类型
+     *
+     * @param ids 字典类型 Ids
+     */
+    void deleteDictTypeList(List<Long> ids);
+
+    /**
      * 获取字典类型详情
      *
      * @param type 字典类型
@@ -48,10 +55,10 @@ public interface SystemDictTypeService {
     SystemDictTypeDO getDictType(Long id);
 
     /**
-     * 获取字典类型分页列表
+     * 获取字典类型的分页列表
      *
-     * @param pageReqVO 分页请求
-     * @return 字典类型分页列表
+     * @param pageReqVO 字典类型分页请求
+     * @return 字典类型的分页列表
      */
     PageResult<SystemDictTypeDO> getDictTypePage(SystemDictTypePageReqVO pageReqVO);
 

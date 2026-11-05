@@ -7,6 +7,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
@@ -17,7 +20,10 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("promotion_seckill_activity")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@TableName(value = "promotion_seckill_activity", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class PromotionSeckillActivityDO extends BaseDO {
 

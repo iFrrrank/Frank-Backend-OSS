@@ -11,11 +11,13 @@ import com.frank.cloud.module.infra.entity.vo.InfraApiAccessLogPageReqVO;
 import com.frank.cloud.module.infra.entity.vo.InfraApiAccessLogRespVO;
 import com.frank.cloud.module.infra.service.InfraApiAccessLogService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -35,6 +37,21 @@ public class InfraApiAccessLogController {
 
     @Resource
     private InfraApiAccessLogService apiAccessLogService;
+
+    /**
+     * 获取 API 访问日志
+     *
+     * @param id 访问日志 Id
+     * @return API 访问日志
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获取 API 访问日志")
+    @Parameter(name = "id", description = "访问日志 Id", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('infra:api-access-log:query')")
+    public CommonResult<InfraApiAccessLogRespVO> getApiAccessLog(@RequestParam("id") Long id) {
+        InfraApiAccessLogDO apiAccessLog = apiAccessLogService.getApiAccessLog(id);
+        return success(BeanUtils.toBean(apiAccessLog, InfraApiAccessLogRespVO.class));
+    }
 
     /**
      * 获取 API 访问日志分页列表

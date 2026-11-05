@@ -15,7 +15,7 @@ import java.util.Map;
 
 @Data
 @Accessors(chain = true)
-@TableName("system_notify_message")
+@TableName(value = "system_notify_message", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class SystemNotifyMessageDO extends BaseDO {
 

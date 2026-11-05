@@ -98,12 +98,12 @@ public class PayOrderController {
     /**
      * 获取支付订单详情
      *
-     * @param id 支付订单号
+     * @param id 支付订单 Id
      * @return 支付订单
      */
     @GetMapping("/get-detail")
     @Operation(summary = "获取支付订单详情")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "支付订单 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pay:order:query')")
     public CommonResult<PayOrderDetailsRespVO> getOrderDetail(@RequestParam("id") Long id) {
         PayOrderDO order = orderService.getOrder(id);

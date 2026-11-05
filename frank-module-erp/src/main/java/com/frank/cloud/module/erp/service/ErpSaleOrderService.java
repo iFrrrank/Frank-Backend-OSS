@@ -18,7 +18,7 @@ public interface ErpSaleOrderService {
      * 创建销售订单
      *
      * @param createReqVO 创建销售订单请求
-     * @return 订单编号
+     * @return 销售订单 Id
      */
     Long createSaleOrder(@Valid ErpSaleOrderSaveReqVO createReqVO);
 

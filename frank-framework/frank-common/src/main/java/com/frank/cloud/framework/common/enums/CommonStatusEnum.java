@@ -42,4 +42,3 @@ public enum CommonStatusEnum implements ArrayValuable<Integer> {
         return ARRAYS;
     }
 }
-

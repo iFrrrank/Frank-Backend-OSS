@@ -65,9 +65,36 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.anyMatch;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_ASSESSMENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_DATA_ILLEGAL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_PROCESS_CONFIG_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_PROCESS_RUNNING_CANNOT_MODIFY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_REVIEW_STAGE_CONFIG_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_REVIEW_STAGE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_STAGE_ACTION_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_STAGE_HANDLER_USER_NOT_BOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_STAGE_NO_PERMISSION;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_TARGET_CONFIRM_CONFIG_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_TARGET_CONFIRM_NO_PERMISSION;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_HANDLE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_HANDLE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_TIMEOUT_HANDLE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_APPEAL_TIMEOUT_HANDLE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_CONFIRM_RESULT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_CONFIRM_RESULT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_CONFIRM_TARGET_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_CONFIRM_TARGET_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_RESULT_AUDIT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_RESULT_AUDIT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_TYPE;
 
 @Service
 @Validated
@@ -347,7 +374,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
         if (stage == null || ObjUtil.notEqual(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()) || stage.getHandlerEmployeeId() == null) {
             return;
         }
-        // 1. 获得阶段处理员工和绩效计划
+        // 1. 获取阶段处理员工和绩效计划
         HrmEmployeeDO handler = employeeService.getEmployee(stage.getHandlerEmployeeId());
         HrmPerformancePlanDO plan = planService.getPerformancePlan(assessment.getPlanId());
         if (handler == null || handler.getUserId() == null || plan == null) {
@@ -378,7 +405,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
         if (CollUtil.isEmpty(employeeIds)) {
             return;
         }
-        // 1. 批量获得接收通知的员工和绩效计划
+        // 1. 批量获取接收通知的员工和绩效计划
         Set<Long> validEmployeeIds = convertSet(employeeIds, employeeId -> employeeId, Objects::nonNull);
         if (CollUtil.isEmpty(validEmployeeIds)) {
             return;
@@ -852,7 +879,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
      * @return 重新打开的评分阶段列表
      */
     private List<HrmPerformanceAssessmentStageDO> reopenReviewStages(HrmPerformanceAssessmentDO assessment, List<Long> selectedStageIds, Integer resultAuditResumeSort) {
-        // 1. 获得明确选择的已完成评分阶段
+        // 1. 获取明确选择的已完成评分阶段
         List<HrmPerformanceAssessmentStageDO> reviewStages = assessmentStageMapper.selectListByAssessmentIdAndTypes(assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
         List<HrmPerformanceAssessmentStageDO> completedStages = filterList(reviewStages, stage -> Objects.equals(stage.getStatus(),
                 HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()));
@@ -1069,7 +1096,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
     }
 
     /**
-     * 获得当前用户指定类型的绩效任务分页
+     * 获取当前用户指定类型的绩效任务分页
      *
      * @param userId 用户 Id
      * @param reqVO  分页查询
@@ -1137,7 +1164,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
     }
 
     /**
-     * 校验并获得待处理的员工绩效考核阶段
+     * 校验并获取待处理的员工绩效考核阶段
      *
      * @param assessmentId 员工绩效考核编号
      * @param type         阶段类型

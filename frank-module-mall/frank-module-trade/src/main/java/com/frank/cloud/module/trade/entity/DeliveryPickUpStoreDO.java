@@ -9,6 +9,9 @@ import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
@@ -19,7 +22,10 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("trade_delivery_pick_up_store")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@TableName(value = "trade_delivery_pick_up_store", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class DeliveryPickUpStoreDO extends BaseDO {
 

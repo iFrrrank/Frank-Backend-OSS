@@ -27,4 +27,3 @@ public class SmsCodeValidateReqDTO {
     @NotEmpty(message = "验证码")
     private String code;
 }
-

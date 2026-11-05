@@ -32,6 +32,13 @@ public interface SystemMenuService {
     void deleteMenu(Long id);
 
     /**
+     * 批量删除菜单
+     *
+     * @param ids 菜单 Id 列表
+     */
+    void deleteMenuList(List<Long> ids);
+
+    /**
      * 获取菜单列表
      *
      * @param reqVO 获取菜单列表请求
@@ -47,10 +54,10 @@ public interface SystemMenuService {
     List<SystemMenuDO> getMenuList();
 
     /**
-     * 获取菜单数组
+     * 获取菜单列表
      *
-     * @param ids 菜单编号数组
-     * @return 菜单数组
+     * @param ids 菜单 Id 集合
+     * @return 菜单列表
      */
     List<SystemMenuDO> getMenuList(Collection<Long> ids);
 

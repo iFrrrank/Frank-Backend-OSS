@@ -162,7 +162,7 @@ public class PromotionRewardActivityServiceImpl implements PromotionRewardActivi
      * @param rewardActivity 满减送活动
      */
     private void validateRewardActivitySpuConflicts(Long id, PromotionRewardActivityBaseVO rewardActivity) {
-        // 1. 获得开启的所有的活动
+        // 1. 获取开启的所有的活动
         List<PromotionRewardActivityDO> list = rewardActivityMapper.selectList(PromotionRewardActivityDO::getStatus, CommonStatusEnum.ENABLE.getStatus());
         if (id != null) { // 排除自己这个活动
             list.removeIf(activity -> id.equals(activity.getId()));

@@ -169,6 +169,22 @@ public interface CrmBusinessService {
     List<CrmBusinessDO> getBusinessListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId);
 
     /**
+     * 获取商机列表，基于指定客户
+     *
+     * @param customerId 客户 Id
+     * @return 商机列表
+     */
+    List<CrmBusinessDO> getBusinessListByCustomerId(Long customerId);
+
+    /**
+     * 获取商机列表，基于指定联系人
+     *
+     * @param contactId 联系人 Id
+     * @return 商机列表
+     */
+    List<CrmBusinessDO> getBusinessListByContact(Long contactId);
+
+    /**
      * 更新商机相关跟进信息
      *
      * @param id                 商机 Id

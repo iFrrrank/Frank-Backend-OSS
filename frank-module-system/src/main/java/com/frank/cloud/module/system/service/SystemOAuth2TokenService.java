@@ -6,10 +6,6 @@ import com.frank.cloud.module.system.entity.vo.SystemOAuth2AccessTokenPageReqVO;
 
 import java.util.List;
 
-/**
- * OAuth2.0 Token Service 接口
- * 从功能上，和 Spring Security OAuth 的 DefaultTokenServices + JdbcTokenStore 的功能，提供访问令牌、刷新令牌的操作
- */
 public interface SystemOAuth2TokenService {
 
     /**
@@ -34,6 +30,14 @@ public interface SystemOAuth2TokenService {
      * @return 访问令牌信息
      */
     SystemOAuth2AccessTokenDO removeAccessToken(String accessToken);
+
+    /**
+     * 删除用户的访问令牌
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     */
+    void removeAccessToken(Long userId, Integer userType);
 
     /**
      * 刷新访问令牌

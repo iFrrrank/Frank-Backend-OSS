@@ -106,7 +106,7 @@ public class PromotionArticleCategoryController {
     @GetMapping("/list-all-simple")
     @Operation(summary = "获取文章分类精简列表", description = "只包含被开启的文章分类，主要用于前端的下拉选项")
     public CommonResult<List<PromotionArticleCategorySimpleRespVO>> getSimpleDeptList() {
-        // 获得分类列表，只要开启状态的
+        // 获取分类列表，只要开启状态的
         List<PromotionArticleCategoryDO> list = articleCategoryService.getArticleCategoryListByStatus(CommonStatusEnum.ENABLE.getStatus());
         // 降序排序后，返回给前端
         list.sort(Comparator.comparing(PromotionArticleCategoryDO::getSort).reversed());

@@ -47,7 +47,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
 
 @Service
 public class HrmPerformanceAssessmentQueryServiceImpl implements HrmPerformanceAssessmentQueryService {

@@ -93,7 +93,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的状态
+     * 获取流程实例的状态
      *
      * @param processVariables 流程实例的 variables
      * @return 状态
@@ -103,7 +103,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的审批原因
+     * 获取流程实例的审批原因
      *
      * @param processInstance 流程实例
      * @return 审批原因
@@ -113,7 +113,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的表单
+     * 获取流程实例的表单
      *
      * @param processInstance 流程实例
      * @return 表单
@@ -124,7 +124,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的表单
+     * 获取流程实例的表单
      *
      * @param processInstance 流程实例
      * @return 表单
@@ -147,7 +147,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的发起用户选择的审批人 Map
+     * 获取流程实例的发起用户选择的审批人 Map
      *
      * @param processInstance 流程实例
      * @return 发起用户选择的审批人 Map
@@ -157,7 +157,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的发起用户选择的审批人 Map
+     * 获取流程实例的发起用户选择的审批人 Map
      *
      * @param processVariables 流程变量
      * @return 发起用户选择的审批人 Map
@@ -171,7 +171,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的审批用户选择的下一个节点的审批人 Map
+     * 获取流程实例的审批用户选择的下一个节点的审批人 Map
      *
      * @param processInstance 流程实例
      * @return 审批用户选择的下一个节点的审批人 Map
@@ -181,7 +181,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的审批用户选择的下一个节点的审批人 Map
+     * 获取流程实例的审批用户选择的下一个节点的审批人 Map
      *
      * @param processVariables 流程变量
      * @return 审批用户选择的下一个节点的审批人Map Map
@@ -195,7 +195,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得流程实例的摘要
+     * 获取流程实例的摘要
      * 仅有 {@link BpmModelFormTypeEnum#getType()} 表单，才有摘要。
      * 原因是，只有它才有表单项的配置，从而可以根据配置，展示摘要。
      *
@@ -237,7 +237,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得任务的状态
+     * 获取任务的状态
      *
      * @param task 任务
      * @return 状态
@@ -247,7 +247,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得任务的审批原因
+     * 获取任务的审批原因
      *
      * @param task 任务
      * @return 审批原因
@@ -257,7 +257,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得任务的签名图片 URL
+     * 获取任务的签名图片 URL
      *
      * @param task 任务
      * @return 签名图片 URL
@@ -267,7 +267,7 @@ public class FlowableUtils {
     }
 
     /**
-     * 获得任务的表单
+     * 获取任务的表单
      *
      * @param task 任务
      * @return 表单

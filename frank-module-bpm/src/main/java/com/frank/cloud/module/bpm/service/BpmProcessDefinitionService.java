@@ -107,7 +107,7 @@ public interface BpmProcessDefinitionService {
     BpmProcessDefinitionInfoDO getProcessDefinitionInfo(String id);
 
     /**
-     * 获得流程定义对应的 BPMN
+     * 获取流程定义对应的 BPMN
      *
      * @param id 流程定义 Id
      * @return BPMN

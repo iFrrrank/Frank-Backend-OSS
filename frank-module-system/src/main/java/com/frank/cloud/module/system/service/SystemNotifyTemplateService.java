@@ -6,6 +6,7 @@ import com.frank.cloud.module.system.entity.vo.SystemNotifyTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemNotifyTemplateSaveReqVO;
 
 import javax.validation.Valid;
+import java.util.List;
 import java.util.Map;
 
 public interface SystemNotifyTemplateService {
@@ -31,6 +32,13 @@ public interface SystemNotifyTemplateService {
      * @param id 站内信模版 Id
      */
     void deleteNotifyTemplate(Long id);
+
+    /**
+     * 批量删除站内信模版
+     *
+     * @param ids 站内信模版 Ids
+     */
+    void deleteNotifyTemplateList(List<Long> ids);
 
     /**
      * 获取站内信模版
@@ -60,8 +68,8 @@ public interface SystemNotifyTemplateService {
     /**
      * 从缓存中获取站内信模板
      *
-     * @param templateCode 站内信模板编码
+     * @param code 站内信模板编码
      * @return 站内信模板
      */
-    SystemNotifyTemplateDO getNotifyTemplateByCodeFromCache(String templateCode);
+    SystemNotifyTemplateDO getNotifyTemplateByCodeFromCache(String code);
 }

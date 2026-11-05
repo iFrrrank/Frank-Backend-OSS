@@ -21,7 +21,7 @@ import java.util.List;
 @Builder
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_salary_month_employee_record")
+@TableName(value = "hrm_salary_month_employee_record", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmSalaryMonthEmployeeRecordDO extends BaseDO {
 

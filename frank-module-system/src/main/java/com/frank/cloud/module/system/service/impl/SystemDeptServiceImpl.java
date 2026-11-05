@@ -5,16 +5,19 @@ import cn.hutool.core.util.ObjectUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.framework.datapermission.core.annotation.DataPermission;
+import com.frank.cloud.module.api.dto.DeptDataPermissionRespDTO;
 import com.frank.cloud.module.system.entity.SystemDeptDO;
 import com.frank.cloud.module.system.entity.vo.SystemDeptListReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemDeptSaveReqVO;
 import com.frank.cloud.module.system.mapper.SystemDeptMapper;
 import com.frank.cloud.module.system.service.SystemDeptService;
+import com.frank.cloud.module.system.service.SystemPermissionService;
 import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
@@ -30,13 +33,23 @@ import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_EXITS_CHILDREN;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NOT_ENABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NOT_FOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_NOT_IN_SCOPE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_IS_CHILD;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DEPT_PARENT_NOT_EXITS;
 
 @Service
 public class SystemDeptServiceImpl implements SystemDeptService {
 
     @Resource
     private SystemDeptMapper deptMapper;
+
+    @Resource
+    private SystemPermissionService permissionService;
 
     /**
      * 创建部门
@@ -103,6 +116,28 @@ public class SystemDeptServiceImpl implements SystemDeptService {
         }
         // 删除部门
         deptMapper.deleteById(id);
+    }
+
+    /**
+     * 批量删除部门
+     *
+     * @param ids    部门 Id 列表
+     * @param userId 操作人用户 Id
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST, allEntries = true)
+    public void deleteDeptList(List<Long> ids, Long userId) {
+        // 校验数据权限，避免越权删除部门
+        validateDeptListDataScope(ids, userId);
+        // 校验是否有子部门
+        for (Long id : ids) {
+            if (deptMapper.selectCountByParentId(id) > 0) {
+                throw exception(DEPT_EXITS_CHILDREN);
+            }
+        }
+        // 批量删除部门
+        deptMapper.deleteByIds(ids);
     }
 
     /**
@@ -177,10 +212,22 @@ public class SystemDeptServiceImpl implements SystemDeptService {
      */
     @Override
     public List<SystemDeptDO> getChildDeptList(Long id) {
+        return getChildDeptList(Collections.singleton(id));
+    }
+
+    /**
+     * 获取指定部门的所有子部门
+     *
+     * @param ids 部门 Ids
+     * @return 子部门列表
+     */
+    @Override
+    public List<SystemDeptDO> getChildDeptList(Collection<Long> ids) {
         List<SystemDeptDO> children = new LinkedList<>();
         // 遍历每一层
-        Collection<Long> parentIds = Collections.singleton(id);
-        for (int i = 0; i < Short.MAX_VALUE; i++) { // 使用 Short.MAX_VALUE 避免 bug 场景下，存在死循环
+        Collection<Long> parentIds = ids;
+        // 使用 Short.MAX_VALUE 避免 bug 场景下，存在死循环
+        for (int i = 0; i < Short.MAX_VALUE; i++) {
             // 查询当前层，所有的子部门
             List<SystemDeptDO> depts = deptMapper.selectListByParentId(parentIds);
             // 1. 如果没有子部门，则结束遍历
@@ -195,29 +242,14 @@ public class SystemDeptServiceImpl implements SystemDeptService {
     }
 
     /**
-     * 获取指定部门的所有子部门
+     * 获取指定领导者的部门列表
      *
-     * @param ids 部门 Ids
-     * @return 子部门列表
+     * @param id 领导者用户 Id
+     * @return 部门列表
      */
     @Override
-    public List<SystemDeptDO> getChildDeptList(Collection<Long> ids) {
-        List<SystemDeptDO> children = new LinkedList<>();
-        // 遍历每一层
-        Collection<Long> parentIds = ids;
-        // TODO: 使用 Short.MAX_VALUE 避免 bug 场景下，存在死循环
-        for (int i = 0; i < Short.MAX_VALUE; i++) {
-            // 查询当前层，所有的子部门
-            List<SystemDeptDO> depts = deptMapper.selectListByParentId(parentIds);
-            // 1. 如果没有子部门，则结束遍历
-            if (CollUtil.isEmpty(depts)) {
-                break;
-            }
-            // 2. 如果有子部门，继续遍历
-            children.addAll(depts);
-            parentIds = convertSet(depts, SystemDeptDO::getId);
-        }
-        return children;
+    public List<SystemDeptDO> getDeptListByLeaderUserId(Long id) {
+        return deptMapper.selectListByLeaderUserId(id);
     }
 
     /**
@@ -247,7 +279,6 @@ public class SystemDeptServiceImpl implements SystemDeptService {
         Set<Long> visitedDeptIds = new HashSet<>();
         visitedDeptIds.add(id);
         SystemDeptDO dept = getDept(id);
-        // TODO DONE @AI：使用 Short.MAX_VALUE 限制父链遍历次数，并通过已访问集合提前结束脏数据环路。
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             if (dept == null || dept.getParentId() == null
                     || ObjectUtil.equal(dept.getParentId(), SystemDeptDO.PARENT_ID_ROOT)
@@ -340,6 +371,28 @@ public class SystemDeptServiceImpl implements SystemDeptService {
         SystemDeptDO dept = deptMapper.selectById(id);
         if (dept == null) {
             throw exception(DEPT_NOT_FOUND);
+        }
+    }
+
+    /**
+     * 校验用户是否有指定部门列表的数据权限
+     *
+     * @param ids    部门 Id 列表
+     * @param userId 用户 Id
+     */
+    private void validateDeptListDataScope(List<Long> ids, Long userId) {
+        if (userId == null) {
+            return;
+        }
+        DeptDataPermissionRespDTO permission = permissionService.getDeptDataPermission(userId);
+        if (permission != null && Boolean.TRUE.equals(permission.getAll())) {
+            return;
+        }
+        Set<Long> allowedDeptIds = permission != null ? permission.getDeptIds() : null;
+        for (Long id : ids) {
+            if (allowedDeptIds == null || !allowedDeptIds.contains(id)) {
+                throw exception(DEPT_NOT_IN_SCOPE);
+            }
         }
     }
 }

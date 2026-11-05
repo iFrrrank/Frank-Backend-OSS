@@ -19,7 +19,7 @@ public interface DictDataApi {
     String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/dict-data";
 
     @GetMapping(PREFIX + "/list")
-    @Operation(summary = "获得指定字典类型的字典数据列表")
+    @Operation(summary = "获取指定字典类型的字典数据列表")
     @Parameter(name = "dictType", description = "字典类型", example = "SEX", required = true)
     CommonResult<List<DictDataRespDTO>> getDictDataList(@RequestParam("dictType") String dictType);
 }

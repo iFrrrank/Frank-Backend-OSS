@@ -81,6 +81,21 @@ public class SystemMenuController {
     }
 
     /**
+     * 批量删除菜单
+     *
+     * @param ids 菜单 Id 列表
+     * @return 批量删除菜单是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除菜单")
+    @Parameter(name = "ids", description = "菜单 Id 列表", required = true, example = "1024,2048")
+    @PreAuthorize("@ss.hasPermission('system:menu:delete')")
+    public CommonResult<Boolean> deleteMenuList(@RequestParam("ids") List<Long> ids) {
+        menuService.deleteMenuList(ids);
+        return success(true);
+    }
+
+    /**
      * 获取菜单列表
      *
      * @param reqVO 获取菜单列表请求
@@ -120,7 +135,7 @@ public class SystemMenuController {
     @GetMapping("/get")
     @Operation(summary = "获取菜单信息")
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
-    public CommonResult<SystemMenuRespVO> getMenu(Long id) {
+    public CommonResult<SystemMenuRespVO> getMenu(@RequestParam("id") Long id) {
         SystemMenuDO menu = menuService.getMenu(id);
         return success(BeanUtils.toBean(menu, SystemMenuRespVO.class));
     }

@@ -6,8 +6,11 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
@@ -15,9 +18,12 @@ import java.util.List;
 
 @Data
 @ToString
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
-@TableName("crm_customer_limit_config")
+@TableName(value = "crm_customer_limit_config", autoResultMap = true)
 public class CrmCustomerLimitConfigDO extends BaseDO {
 
     /**
@@ -51,7 +57,7 @@ public class CrmCustomerLimitConfigDO extends BaseDO {
     private Integer maxCount;
 
     /**
-     * 成交客户是否占有拥有客户数（当 type = 1 时）
+     * 成交客户是否占用上限，0：占用；1：不占用
      */
     @TableField("deal_count_enabled")
     private Boolean dealCountEnabled;

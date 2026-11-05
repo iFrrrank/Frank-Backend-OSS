@@ -67,12 +67,20 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.distinct;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.findFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.isBetween;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceScale;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_DATA_ILLEGAL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_MONTH_EMP_RECORD_NOT_EXISTS;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_EMPLOYEE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_EMPLOYEE_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_MONTH_TYPE;
 
 @Service
 @Validated
@@ -272,19 +280,19 @@ public class HrmSalaryMonthEmployeeRecordServiceImpl implements HrmSalaryMonthEm
     }
 
     /**
-     * 获得员工月度工资分页列表
+     * 获取员工月度工资分页列表
      *
      * @param reqVO 员工月度工资分页请求
      * @return 员工月度工资分页列表
      */
     @Override
     public PageResult<HrmSalaryMonthEmployeeRecordDO> getMonthEmployeeRecordPage(HrmSalaryMonthEmployeeRecordPageReqVO reqVO) {
-        // 1.1 获得月度工资表
+        // 1.1 获取月度工资表
         HrmSalaryMonthRecordDO monthRecord = monthRecordService.getMonthRecord(reqVO.getMonthRecordId());
         if (monthRecord == null) {
             return PageResult.empty();
         }
-        // 1.2 获得符合员工信息和异动条件的员工编号
+        // 1.2 获取符合员工信息和异动条件的员工编号
         Set<Long> employeeIds = reqVO.getEmployeeIds() == null ? resolveMonthEmployeeRecordEmployeeIds(reqVO, monthRecord, true) : new HashSet<>(reqVO.getEmployeeIds());
         if (employeeIds != null && CollUtil.isEmpty(employeeIds)) {
             return PageResult.empty();
@@ -306,12 +314,12 @@ public class HrmSalaryMonthEmployeeRecordServiceImpl implements HrmSalaryMonthEm
      */
     @Override
     public List<HrmSalaryMonthEmployeeRecordDO> getMonthEmployeeRecordList(HrmSalaryMonthEmployeeRecordListReqVO reqVO) {
-        // 1.1 获得月度工资表
+        // 1.1 获取月度工资表
         HrmSalaryMonthRecordDO monthRecord = monthRecordService.getMonthRecord(reqVO.getMonthRecordId());
         if (monthRecord == null) {
             return Collections.emptyList();
         }
-        // 1.2 获得符合员工信息和异动条件的员工编号
+        // 1.2 获取符合员工信息和异动条件的员工编号
         Set<Long> employeeIds = reqVO.getEmployeeIds() == null ? resolveMonthEmployeeRecordEmployeeIds(reqVO, monthRecord) : new HashSet<>(reqVO.getEmployeeIds());
         if (employeeIds != null && CollUtil.isEmpty(employeeIds)) {
             return Collections.emptyList();
@@ -378,7 +386,7 @@ public class HrmSalaryMonthEmployeeRecordServiceImpl implements HrmSalaryMonthEm
      */
     @Override
     public Map<Integer, Long> getMonthEmployeeChangeCount(HrmSalaryMonthEmployeeRecordPageReqVO reqVO) {
-        // 1.1 获得月度工资表
+        // 1.1 获取月度工资表
         HrmSalaryMonthRecordDO monthRecord = monthRecordService.getMonthRecord(reqVO.getMonthRecordId());
         if (monthRecord == null) {
             return Collections.emptyMap();
@@ -416,7 +424,7 @@ public class HrmSalaryMonthEmployeeRecordServiceImpl implements HrmSalaryMonthEm
      */
     @Override
     public PageResult<HrmSalaryMonthEmployeeRecordDO> getEmployeeMonthRecordPage(HrmSalaryEmployeeMonthRecordPageReqVO reqVO) {
-        // 1. 获得符合状态条件的月度工资表编号
+        // 1. 获取符合状态条件的月度工资表编号
         List<HrmSalaryMonthRecordDO> monthRecords = monthRecordService.getMonthRecordListByStatus(reqVO.getMonthRecordStatus());
         if (CollUtil.isEmpty(monthRecords)) {
             return PageResult.empty();
@@ -738,7 +746,7 @@ public class HrmSalaryMonthEmployeeRecordServiceImpl implements HrmSalaryMonthEm
     }
 
     /**
-     * 获得符合工资表、员工信息和异动类型条件的员工编号
+     * 获取符合工资表、员工信息和异动类型条件的员工编号
      *
      * @param monthRecordId      月度工资表编号
      * @param employeeId         员工编号
@@ -764,7 +772,7 @@ public class HrmSalaryMonthEmployeeRecordServiceImpl implements HrmSalaryMonthEm
             return Collections.singleton(employeeId);
         }
 
-        // 2.1 获得工资表员工编号
+        // 2.1 获取工资表员工编号
         List<HrmSalaryMonthEmployeeRecordDO> employeeRecords = monthEmployeeRecordMapper.selectListByMonthRecordId(monthRecordId);
         if (CollUtil.isEmpty(employeeRecords)) {
             return Collections.emptySet();

@@ -20,7 +20,7 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_performance_result_template")
+@TableName(value = "hrm_performance_result_template", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmPerformanceResultTemplateDO extends BaseDO {
 

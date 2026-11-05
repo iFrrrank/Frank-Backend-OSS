@@ -33,8 +33,14 @@ import static cn.hutool.core.util.ObjectUtil.notEqual;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.EMPLOYEE_RESOURCE_BELONG_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_EMPLOYEE_INFO_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.INSURANCE_EMP_STATUS_ILLEGAL;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_EMPLOYEE_INFO_SAVE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_EMPLOYEE_INFO_SAVE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_EMPLOYEE_INFO_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_EMPLOYEE_INFO_UPDATE_SCHEME_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_INSURANCE_EMPLOYEE_INFO_UPDATE_SCHEME_SUCCESS;
 
 @Service
 @Validated

@@ -19,7 +19,7 @@ public interface MemberLevelApi {
     String PREFIX = RpcConstants.MEMBER_SERVER_PREFIX + "/level";
 
     @GetMapping(PREFIX + "/get")
-    @Operation(summary = "获得会员等级")
+    @Operation(summary = "获取会员等级")
     @Parameter(name = "id", description = "会员等级 Id", required = true, example = "1024")
     CommonResult<MemberLevelRespDTO> getMemberLevel(@RequestParam("id") Long id);
 

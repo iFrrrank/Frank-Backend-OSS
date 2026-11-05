@@ -15,14 +15,14 @@ import java.util.Map;
 public interface PayClient<T> {
 
     /**
-     * 获得渠道编号
+     * 获取渠道编号
      *
      * @return 渠道编号
      */
     Long getId();
 
     /**
-     * 获得渠道配置
+     * 获取渠道配置
      *
      * @return 渠道配置
      */
@@ -47,7 +47,7 @@ public interface PayClient<T> {
     PayOrderRespDTO parseOrderNotify(Map<String, String> params, String body, Map<String, String> headers);
 
     /**
-     * 获得支付订单信息
+     * 获取支付订单信息
      *
      * @param outTradeNo 外部订单号
      * @return 支付订单信息
@@ -73,7 +73,7 @@ public interface PayClient<T> {
     PayRefundRespDTO parseRefundNotify(Map<String, String> params, String body, Map<String, String> headers);
 
     /**
-     * 获得退款订单信息
+     * 获取退款订单信息
      *
      * @param outTradeNo  外部订单号
      * @param outRefundNo 外部退款号
@@ -90,7 +90,7 @@ public interface PayClient<T> {
     PayTransferRespDTO unifiedTransfer(PayTransferUnifiedReqDTO reqDTO);
 
     /**
-     * 获得转账订单信息
+     * 获取转账订单信息
      *
      * @param outTradeNo 外部订单号
      * @return 转账信息

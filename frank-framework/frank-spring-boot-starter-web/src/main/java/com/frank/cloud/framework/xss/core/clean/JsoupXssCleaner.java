@@ -60,4 +60,3 @@ public class JsoupXssCleaner implements XssCleaner {
         return Jsoup.clean(html, baseUri, safelist, new Document.OutputSettings().prettyPrint(false));
     }
 }
-

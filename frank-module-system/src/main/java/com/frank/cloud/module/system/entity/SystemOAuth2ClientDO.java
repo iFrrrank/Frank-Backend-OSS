@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -13,7 +14,7 @@ import java.util.List;
 
 @Data
 @Accessors(chain = true)
-@TableName("system_oauth2_client")
+@TableName(value = "system_oauth2_client", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class SystemOAuth2ClientDO extends BaseDO {
 
@@ -74,37 +75,37 @@ public class SystemOAuth2ClientDO extends BaseDO {
     /**
      * 可重定向的 URI 地址
      */
-    @TableField("redirect_uris")
+    @TableField(value = "redirect_uris", typeHandler = JacksonTypeHandler.class)
     private List<String> redirectUris;
 
     /**
      * 授权类型
      */
-    @TableField("authorized_grant_types")
+    @TableField(value = "authorized_grant_types", typeHandler = JacksonTypeHandler.class)
     private List<String> authorizedGrantTypes;
 
     /**
      * 授权范围
      */
-    @TableField("scopes")
+    @TableField(value = "scopes", typeHandler = JacksonTypeHandler.class)
     private List<String> scopes;
 
     /**
      * 自动通过的授权范围
      */
-    @TableField("auto_approve_scopes")
+    @TableField(value = "auto_approve_scopes", typeHandler = JacksonTypeHandler.class)
     private List<String> autoApproveScopes;
 
     /**
      * 权限
      */
-    @TableField("authorities")
+    @TableField(value = "authorities", typeHandler = JacksonTypeHandler.class)
     private List<String> authorities;
 
     /**
      * 资源
      */
-    @TableField("resource_ids")
+    @TableField(value = "resource_ids", typeHandler = JacksonTypeHandler.class)
     private List<String> resourceIds;
 
     /**

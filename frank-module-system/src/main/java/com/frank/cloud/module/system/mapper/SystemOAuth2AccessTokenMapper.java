@@ -29,4 +29,9 @@ public interface SystemOAuth2AccessTokenMapper extends BaseMapperX<SystemOAuth2A
                 .gt(SystemOAuth2AccessTokenDO::getExpiresTime, LocalDateTime.now())
                 .orderByDesc(SystemOAuth2AccessTokenDO::getId));
     }
+
+    default List<SystemOAuth2AccessTokenDO> selectListByUserIdAndUserType(Long userId, Integer userType) {
+        return selectList(SystemOAuth2AccessTokenDO::getUserId, userId,
+                SystemOAuth2AccessTokenDO::getUserType, userType);
+    }
 }

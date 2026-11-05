@@ -75,7 +75,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
      * 创建销售订单
      *
      * @param createReqVO 创建销售订单请求
-     * @return 订单编号
+     * @return 销售订单 Id
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -364,7 +364,7 @@ public class ErpSaleOrderServiceImpl implements ErpSaleOrderService {
      * @param newList 订单项列表
      */
     private void updateSaleOrderItemList(Long id, List<ErpSaleOrderItemsDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpSaleOrderItemsDO> oldList = saleOrderItemsMapper.selectListByOrderId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpSaleOrderItemsDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

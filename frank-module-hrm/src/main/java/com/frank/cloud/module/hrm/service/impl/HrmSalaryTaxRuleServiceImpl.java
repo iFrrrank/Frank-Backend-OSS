@@ -22,8 +22,16 @@ import java.util.Collections;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_TAX_RULE_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_TAX_RULE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_TAX_RULE_USED;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_TAX_RULE_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_TAX_RULE_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_TAX_RULE_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_TAX_RULE_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_TAX_RULE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_TAX_RULE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_TAX_RULE_UPDATE_SUCCESS;
 
 @Service
 @Validated

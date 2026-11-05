@@ -369,7 +369,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
      * @param newList 退货项列表
      */
     private void updatePurchaseReturnItemList(Long id, List<ErpPurchaseReturnItemsDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpPurchaseReturnItemsDO> oldList = purchaseReturnItemsMapper.selectListByReturnId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpPurchaseReturnItemsDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

@@ -26,7 +26,7 @@ public interface CouponApi {
     String PREFIX = RpcConstants.PROMOTION_SERVER_PREFIX + "/coupon";
 
     @GetMapping(PREFIX + "/list-by-user-id")
-    @Operation(summary = "获得用户的优惠劵列表")
+    @Operation(summary = "获取用户的优惠劵列表")
     CommonResult<List<CouponRespDTO>> getCouponListByUserId(@RequestParam("userId") Long userId, @RequestParam("status") Integer status);
 
     @PutMapping(PREFIX + "/use")

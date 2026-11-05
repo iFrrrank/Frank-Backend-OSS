@@ -66,4 +66,3 @@ public class SystemDeptDO extends BaseDO {
     @TableField("status")
     private Integer status;
 }
-

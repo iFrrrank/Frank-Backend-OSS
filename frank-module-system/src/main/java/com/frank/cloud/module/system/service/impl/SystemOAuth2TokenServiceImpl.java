@@ -83,7 +83,7 @@ public class SystemOAuth2TokenServiceImpl implements SystemOAuth2TokenService {
      * @return 访问令牌的信息
      */
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public SystemOAuth2AccessTokenDO createAccessToken(Long userId, Integer userType, String clientId, List<String> scopes) {
         SystemOAuth2ClientDO clientDO = oauth2ClientService.validOAuthClientFromCache(clientId);
         // 创建刷新令牌
@@ -101,6 +101,7 @@ public class SystemOAuth2TokenServiceImpl implements SystemOAuth2TokenService {
      * @return 访问令牌信息
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public SystemOAuth2AccessTokenDO removeAccessToken(String accessToken) {
         // 删除访问令牌
         SystemOAuth2AccessTokenDO accessTokenDO = oauth2AccessTokenMapper.selectByAccessToken(accessToken);
@@ -111,7 +112,30 @@ public class SystemOAuth2TokenServiceImpl implements SystemOAuth2TokenService {
         oauth2AccessTokenRedisDAO.delete(accessToken);
         // 删除刷新令牌
         oauth2RefreshTokenMapper.deleteByRefreshToken(accessTokenDO.getRefreshToken());
+        oauth2AccessTokenRedisDAO.delete(accessTokenDO.getRefreshToken());
         return accessTokenDO;
+    }
+
+    /**
+     * 删除用户的访问令牌
+     *
+     * @param userId   用户 Id
+     * @param userType 用户类型
+     */
+    @Override
+    public void removeAccessToken(Long userId, Integer userType) {
+        List<SystemOAuth2AccessTokenDO> accessTokens = oauth2AccessTokenMapper.selectListByUserIdAndUserType(userId, userType);
+        if (CollUtil.isEmpty(accessTokens)) {
+            return;
+        }
+        accessTokens.forEach(accessToken -> {
+            // 删除访问令牌
+            oauth2AccessTokenMapper.deleteById(accessToken.getId());
+            oauth2AccessTokenRedisDAO.delete(accessToken.getAccessToken());
+            // 删除刷新令牌
+            oauth2RefreshTokenMapper.deleteByRefreshToken(accessToken.getRefreshToken());
+            oauth2AccessTokenRedisDAO.delete(accessToken.getRefreshToken());
+        });
     }
 
     /**
@@ -169,7 +193,6 @@ public class SystemOAuth2TokenServiceImpl implements SystemOAuth2TokenService {
                 .setClientId(clientDO.getClientId()).setScopes(refreshTokenDO.getScopes())
                 .setRefreshToken(refreshTokenDO.getRefreshToken())
                 .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getAccessTokenValiditySeconds()));
-        // accessTokenDO.setTenantId(TenantContextHolder.getTenantId());
         oauth2AccessTokenMapper.insert(accessTokenDO);
         // 记录到 Redis 中
         oauth2AccessTokenRedisDAO.set(accessTokenDO);
@@ -234,6 +257,9 @@ public class SystemOAuth2TokenServiceImpl implements SystemOAuth2TokenService {
      * @return 用户信息
      */
     private Map<String, String> buildUserInfo(Long userId, Integer userType) {
+        if (userId == null || userId <= 0) {
+            return Collections.emptyMap();
+        }
         if (userType.equals(UserTypeEnum.ADMIN.getValue())) {
             SystemUserDO user = userService.getUser(userId);
             return MapUtil.builder(LoginUser.INFO_KEY_NICKNAME, user.getNickname()).put(LoginUser.INFO_KEY_DEPT_ID, StrUtil.toStringOrNull(user.getDeptId())).build();

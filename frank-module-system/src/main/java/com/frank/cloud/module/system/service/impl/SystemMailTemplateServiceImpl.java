@@ -5,12 +5,12 @@ import cn.hutool.core.util.ReUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.frank.cloud.module.system.entity.SystemMailTemplateDO;
 import com.frank.cloud.module.system.entity.vo.SystemMailTemplatePageReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemMailTemplateSaveReqVO;
 import com.frank.cloud.module.system.mapper.SystemMailTemplateMapper;
 import com.frank.cloud.module.system.service.SystemMailTemplateService;
-import com.frank.cloud.module.system.utils.RedisKeyConstants;
 import com.google.common.annotations.VisibleForTesting;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -19,8 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
@@ -52,7 +54,8 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
         validateCodeUnique(null, createReqVO.getCode());
 
         // 插入
-        SystemMailTemplateDO template = BeanUtils.toBean(createReqVO, SystemMailTemplateDO.class).setParams(parseTemplateContentParams(createReqVO.getContent()));
+        SystemMailTemplateDO template = BeanUtils.toBean(createReqVO, SystemMailTemplateDO.class)
+                .setParams(parseTemplateTitleAndContentParams(createReqVO.getTitle(), createReqVO.getContent()));
         mailTemplateMapper.insert(template);
         return template.getId();
     }
@@ -64,7 +67,6 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
      */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE, allEntries = true)
-    // allEntries 清空所有缓存，因为可能修改到 code 字段，不好清理
     public void updateMailTemplate(SystemMailTemplateSaveReqVO updateReqVO) {
         // 校验邮件模版是否存在
         validateMailTemplateExists(updateReqVO.getId());
@@ -72,7 +74,8 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
         validateCodeUnique(updateReqVO.getId(), updateReqVO.getCode());
 
         // 更新
-        SystemMailTemplateDO updateObj = BeanUtils.toBean(updateReqVO, SystemMailTemplateDO.class).setParams(parseTemplateContentParams(updateReqVO.getContent()));
+        SystemMailTemplateDO updateObj = BeanUtils.toBean(updateReqVO, SystemMailTemplateDO.class)
+                .setParams(parseTemplateTitleAndContentParams(updateReqVO.getTitle(), updateReqVO.getContent()));
         mailTemplateMapper.updateById(updateObj);
     }
 
@@ -88,6 +91,17 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
         validateMailTemplateExists(id);
         // 删除
         mailTemplateMapper.deleteById(id);
+    }
+
+    /**
+     * 批量删除邮件模版
+     *
+     * @param ids 邮件模版 Ids
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE, allEntries = true)
+    public void deleteMailTemplateList(List<Long> ids) {
+        mailTemplateMapper.deleteByIds(ids);
     }
 
     /**
@@ -123,6 +137,17 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
     }
 
     /**
+     * 根据状态获取邮件模板列表
+     *
+     * @param status 状态
+     * @return 邮件模板列表
+     */
+    @Override
+    public List<SystemMailTemplateDO> getMailTemplateListByStatus(Integer status) {
+        return mailTemplateMapper.selectListByStatus(status);
+    }
+
+    /**
      * 获取指定邮件账号下的邮件模板数量
      *
      * @param accountId 邮件账号 Id
@@ -136,13 +161,64 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
     /**
      * 格式化邮件模版内容
      *
-     * @param title          邮件模板标题
+     * @param content        邮件模板内容
      * @param templateParams 邮件模板参数
      * @return 格式化后的邮件模版内容
      */
     @Override
-    public String formatMailTemplateContent(String title, Map<String, Object> templateParams) {
-        return StrUtil.format(title, templateParams);
+    public String formatMailTemplateContent(String content, Map<String, Object> templateParams) {
+        // 1. 先替换模板变量
+        String formattedContent = StrUtil.format(content, templateParams);
+
+        // 2.1 反转义HTML特殊字符
+        formattedContent = unescapeHtml(formattedContent);
+        // 2.2 处理代码块（确保<pre><code>标签格式正确）
+        formattedContent = formatHtmlCodeBlocks(formattedContent);
+        // 2.3 将最外层的 pre 标签替换为 div 标签
+        formattedContent = replaceOuterPreWithDiv(formattedContent);
+        return formattedContent;
+    }
+
+    private String replaceOuterPreWithDiv(String content) {
+        if (StrUtil.isEmpty(content)) {
+            return content;
+        }
+        String regex = "(?s)<pre[^>]*>(.*?)</pre>";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(content);
+        StringBuffer sb = new StringBuffer();
+        while (matcher.find()) {
+            String innerContent = matcher.group(1);
+            matcher.appendReplacement(sb, Matcher.quoteReplacement("<div>" + innerContent + "</div>"));
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
+    }
+
+    private String unescapeHtml(String input) {
+        if (StrUtil.isEmpty(input)) {
+            return input;
+        }
+        return input
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&nbsp;", " ");
+    }
+
+    private String formatHtmlCodeBlocks(String content) {
+        Pattern codeBlockPattern = Pattern.compile("<pre\\s*.*?><code\\s*.*?>(.*?)</code></pre>", Pattern.DOTALL);
+        Matcher matcher = codeBlockPattern.matcher(content);
+        StringBuffer sb = new StringBuffer();
+        while (matcher.find()) {
+            String codeBlock = matcher.group(1);
+            String replacement = "<pre style=\"background-color: #f5f5f5; padding: 10px; border-radius: 5px; overflow-x: auto;\"><code>" + codeBlock + "</code></pre>";
+            matcher.appendReplacement(sb, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
     }
 
     /**
@@ -152,7 +228,7 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
      * @return 邮件模板
      */
     @Override
-    @Cacheable(value = RedisKeyConstants.MAIL_TEMPLATE, key = "#code", unless = "#result == null")
+    @Cacheable(value = RedisKeyConstants.MAIL_TEMPLATE, key = "#templateCode", unless = "#result == null")
     public SystemMailTemplateDO getMailTemplateByCodeFromCache(String templateCode) {
         return mailTemplateMapper.selectByCode(templateCode);
     }
@@ -169,10 +245,25 @@ public class SystemMailTemplateServiceImpl implements SystemMailTemplateService 
         if (template == null) {
             return;
         }
-        // 存在 template 记录的情况下：新增时，说明重复，更新时，如果 id 不一致，说明也重复
         if (id == null || ObjUtil.notEqual(id, template.getId())) {
             throw exception(MAIL_TEMPLATE_CODE_EXISTS);
         }
+    }
+
+    /**
+     * 解析标题和内容中的参数
+     */
+    @VisibleForTesting
+    public List<String> parseTemplateTitleAndContentParams(String title, String content) {
+        List<String> titleParams = ReUtil.findAllGroup1(PATTERN_PARAMS, title);
+        List<String> contentParams = ReUtil.findAllGroup1(PATTERN_PARAMS, content);
+        List<String> allParams = new ArrayList<>(titleParams);
+        for (String param : contentParams) {
+            if (!allParams.contains(param)) {
+                allParams.add(param);
+            }
+        }
+        return allParams;
     }
 
     /**

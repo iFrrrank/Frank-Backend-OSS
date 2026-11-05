@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -18,7 +19,8 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("product_sku")
+@Builder
+@TableName(value = "product_sku", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class ProductSkuDO extends BaseDO {
 

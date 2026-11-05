@@ -43,8 +43,19 @@ import java.util.Set;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.object.ObjectUtils.notEqualsAny;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_CANCEL_REASON_REQUIRED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_FINISHED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_NOT_CURRENT;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_RESULT_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.RECRUIT_INTERVIEW_STATE_INVALID;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_ARRANGE_INTERVIEW_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_ARRANGE_INTERVIEW_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_INTERVIEW_RESULT_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_INTERVIEW_RESULT_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_INTERVIEW_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_RECRUIT_CANDIDATE_UPDATE_INTERVIEW_SUCCESS;
 
 @Service
 @Validated
@@ -194,7 +205,7 @@ public class HrmRecruitInterviewServiceImpl implements HrmRecruitInterviewServic
     /**
      * 删除招聘面试
      *
-     * @param id 面试编号
+     * @param id 面试 Id
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -220,7 +231,7 @@ public class HrmRecruitInterviewServiceImpl implements HrmRecruitInterviewServic
     /**
      * 获取招聘面试
      *
-     * @param id 面试编号
+     * @param id 面试 Id
      * @return 招聘面试详情
      */
     @Override
@@ -348,7 +359,7 @@ public class HrmRecruitInterviewServiceImpl implements HrmRecruitInterviewServic
     }
 
     private void sendRecruitInterviewArrangedMessage(HrmRecruitCandidateDO recruitCandidate, HrmRecruitInterviewDO recruitInterview) {
-        // 1. 获得已绑定后台账号的面试官用户编号
+        // 1. 获取已绑定后台账号的面试官用户编号
         Set<Long> employeeIds = new LinkedHashSet<>();
         if (recruitInterview.getInterviewEmployeeId() != null) {
             employeeIds.add(recruitInterview.getInterviewEmployeeId());

@@ -22,6 +22,11 @@ public interface DictTypeConstants {
     String USER_SEX = "system_user_sex";
 
     /**
+     * 数据范围
+     */
+    String DATA_SCOPE = "system_data_scope";
+
+    /**
      * 登录日志的类型
      */
     String LOGIN_TYPE = "system_login_type";
@@ -113,11 +118,32 @@ public interface DictTypeConstants {
      */
     String OPERATE_TYPE = "infra_operate_type";
 
-    // Mall：product 字典类型的枚举类
+    // Mall：product / trade 字典类型的枚举类
     /**
      * 商品 SPU 状态
      */
     String PRODUCT_SPU_STATUS = "product_spu_status";
+
+    /**
+     * 佣金记录状态
+     */
+    String BROKERAGE_RECORD_STATUS = "brokerage_record_status";
+
+    /**
+     * 佣金提现类型
+     */
+    String BROKERAGE_WITHDRAW_TYPE = "brokerage_withdraw_type";
+
+    /**
+     * 佣金提现状态
+     */
+    String BROKERAGE_WITHDRAW_STATUS = "brokerage_withdraw_status";
+
+    // BPM 字典类型的枚举类
+    /**
+     * 流程评论类型
+     */
+    String COMMENT_TYPE = "bpm_comment_type";
 
     // CRM 字典类型的枚举类
     /**

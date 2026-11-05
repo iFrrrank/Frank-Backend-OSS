@@ -31,7 +31,7 @@ public class DataPermissionRuleHandler implements MultiDataPermissionHandler {
             return null;
         }
 
-        // 获得 Mapper 对应的数据权限的规则
+        // 获取 Mapper 对应的数据权限的规则
         List<DataPermissionRule> rules = ruleFactory.getDataPermissionRule(mappedStatementId);
         if (CollUtil.isEmpty(rules)) {
             return null;
@@ -58,4 +58,3 @@ public class DataPermissionRuleHandler implements MultiDataPermissionHandler {
         return allExpression;
     }
 }
-

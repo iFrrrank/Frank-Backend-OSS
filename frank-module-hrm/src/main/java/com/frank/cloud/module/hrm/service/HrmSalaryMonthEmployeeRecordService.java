@@ -62,7 +62,7 @@ public interface HrmSalaryMonthEmployeeRecordService {
     void deleteMonthEmployeeRecordListByMonthRecordId(Long monthRecordId);
 
     /**
-     * 获得员工月度工资分页列表
+     * 获取员工月度工资分页列表
      *
      * @param reqVO 员工月度工资分页请求
      * @return 员工月度工资分页列表

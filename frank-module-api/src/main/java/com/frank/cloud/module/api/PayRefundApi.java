@@ -26,7 +26,7 @@ public interface PayRefundApi {
     CommonResult<Long> createRefund(@Valid @RequestBody PayRefundCreateReqDTO reqDTO);
 
     @GetMapping(PREFIX + "/get")
-    @Operation(summary = "获得退款单")
+    @Operation(summary = "获取退款单")
     @Parameter(name = "id", description = "退款单编号", example = "1", required = true)
     CommonResult<PayRefundRespDTO> getRefund(@RequestParam("id") Long id);
 }

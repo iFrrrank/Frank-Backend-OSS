@@ -31,6 +31,8 @@ import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUt
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.newArrayList;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED;
@@ -253,7 +255,7 @@ public class PromotionDiscountActivityServiceImpl implements PromotionDiscountAc
      * @param products 参加折扣活动的商品列表
      */
     private void updateDiscountProduct(PromotionDiscountActivityDO activity, List<PromotionDiscountActivityCreateReqVO.Product> products) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<PromotionDiscountProductDO> newList = BeanUtils.toBean(products, PromotionDiscountProductDO.class,
                 product -> product.setActivityId(activity.getId())
                         .setActivityName(activity.getName()).setActivityStatus(activity.getStatus())

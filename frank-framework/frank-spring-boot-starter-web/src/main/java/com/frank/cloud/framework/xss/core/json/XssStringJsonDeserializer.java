@@ -78,4 +78,3 @@ public class XssStringJsonDeserializer extends StringDeserializer {
         return (String) ctxt.handleUnexpectedToken(_valueClass, p);
     }
 }
-

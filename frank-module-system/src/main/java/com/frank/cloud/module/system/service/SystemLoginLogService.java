@@ -10,6 +10,14 @@ import javax.validation.Valid;
 public interface SystemLoginLogService {
 
     /**
+     * 获取登录日志
+     *
+     * @param id 登录日志 Id
+     * @return 登录日志
+     */
+    SystemLoginLogDO getLoginLog(Long id);
+
+    /**
      * 创建登录日志
      *
      * @param reqDTO 日志信息

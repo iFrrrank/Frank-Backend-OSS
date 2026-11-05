@@ -195,7 +195,7 @@ public class DeliveryExpressTemplateServiceImpl implements DeliveryExpressTempla
      * @param charges    收费
      */
     private void updateExpressTemplateCharge(Long templateId, Integer chargeMode, List<DeliveryExpressTemplateChargeBaseVO> charges) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<DeliveryExpressTemplateChargeDO> oldList = expressTemplateChargeMapper.selectListByTemplateId(templateId);
         List<DeliveryExpressTemplateChargeDO> newList = DeliveryExpressTemplateConvert.INSTANCE.convertTemplateChargeList(templateId, chargeMode, charges);
         List<List<DeliveryExpressTemplateChargeDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> {
@@ -225,7 +225,7 @@ public class DeliveryExpressTemplateServiceImpl implements DeliveryExpressTempla
      * @param frees      运费
      */
     private void updateExpressTemplateFree(Long templateId, List<DeliveryExpressTemplateFreeBaseVO> frees) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<DeliveryExpressTemplateFreeDO> oldList = expressTemplateFreeMapper.selectListByTemplateId(templateId);
         List<DeliveryExpressTemplateFreeDO> newList = DeliveryExpressTemplateConvert.INSTANCE.convertTemplateFreeList(templateId, frees);
         List<List<DeliveryExpressTemplateFreeDO>> diffList = diffList(oldList, newList,

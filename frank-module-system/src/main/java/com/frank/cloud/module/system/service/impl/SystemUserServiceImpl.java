@@ -6,10 +6,13 @@ import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
+import com.frank.cloud.framework.common.enums.UserTypeEnum;
+import com.frank.cloud.framework.common.exception.ErrorCode;
 import com.frank.cloud.framework.common.exception.ServiceException;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
+import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 import com.frank.cloud.framework.datapermission.core.util.DataPermissionUtils;
 import com.frank.cloud.module.api.ConfigApi;
 import com.frank.cloud.module.api.FileApi;
@@ -26,19 +29,23 @@ import com.frank.cloud.module.system.entity.vo.SystemUserSaveReqVO;
 import com.frank.cloud.module.system.mapper.SystemUserMapper;
 import com.frank.cloud.module.system.mapper.SystemUserPostMapper;
 import com.frank.cloud.module.system.service.SystemDeptService;
+import com.frank.cloud.module.system.service.SystemOAuth2TokenService;
 import com.frank.cloud.module.system.service.SystemPermissionService;
 import com.frank.cloud.module.system.service.SystemPostService;
+import com.frank.cloud.module.system.service.SystemRoleService;
 import com.frank.cloud.module.system.service.SystemUserService;
 import com.google.common.annotations.VisibleForTesting;
 import com.mzt.logapi.context.LogRecordContext;
 import com.mzt.logapi.service.impl.DiffParseFunction;
 import com.mzt.logapi.starter.annotation.LogRecord;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import javax.validation.ConstraintViolationException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -53,8 +60,28 @@ import java.util.Set;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_ADMIN_NOT_ALLOW_DELETE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_ADMIN_NOT_ALLOW_DISABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_EMAIL_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_INIT_PASSWORD;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IMPORT_LIST_IS_EMPTY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_IS_DISABLE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_PASSWORD_FAILED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_REGISTER_DISABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_USERNAME_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_PASSWORD_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_USER_UPDATE_SUCCESS;
+
 
 @Service
 public class SystemUserServiceImpl implements SystemUserService {
@@ -78,6 +105,13 @@ public class SystemUserServiceImpl implements SystemUserService {
 
     @Resource
     private SystemPermissionService permissionService;
+
+    @Resource
+    private SystemRoleService roleService;
+
+    @Resource
+    @Lazy
+    private SystemOAuth2TokenService oauth2TokenService;
 
     @Value("${sys.user.init-password:12345678}")
     private String userInitPassword;
@@ -175,8 +209,10 @@ public class SystemUserServiceImpl implements SystemUserService {
     @Transactional(rollbackFor = Exception.class)
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_DELETE_SUB_TYPE, bizNo = "{{#id}}", success = SYSTEM_USER_DELETE_SUCCESS)
     public void deleteUser(Long id) {
-        // 1. 校验用户存在
+        // 1.1 校验用户存在
         SystemUserDO user = validateUserExists(id);
+        // 1.2 校验是否允许删除管理员账号
+        validateUserNotAdmin(id, USER_ADMIN_NOT_ALLOW_DELETE);
 
         // 2.1 删除用户
         userMapper.deleteById(id);
@@ -187,6 +223,26 @@ public class SystemUserServiceImpl implements SystemUserService {
 
         // 3. 记录操作日志上下文
         LogRecordContext.putVariable("user", user);
+    }
+
+    /**
+     * 批量删除用户
+     *
+     * @param ids 用户 Id 列表
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUserList(List<Long> ids) {
+        // 1. 校验是否允许删除管理员账号
+        ids.forEach(id -> validateUserNotAdmin(id, USER_ADMIN_NOT_ALLOW_DELETE));
+
+        // 2.1 批量删除用户
+        userMapper.deleteByIds(ids);
+        // 2.2 删除用户关联数据与岗位
+        ids.forEach(id -> {
+            permissionService.processUserDeleted(id);
+            userPostMapper.deleteByUserId(id);
+        });
     }
 
     /**
@@ -216,7 +272,7 @@ public class SystemUserServiceImpl implements SystemUserService {
      * 修改用户个人密码
      *
      * @param id    用户 Id
-     * @param reqVO 个人密码更新请求
+     * @param reqVO 修改用户个人密码请求
      */
     @Override
     public void updateUserPassword(Long id, SystemUserProfileUpdatePasswordReqVO reqVO) {
@@ -236,13 +292,23 @@ public class SystemUserServiceImpl implements SystemUserService {
      */
     @Override
     public void updateUserStatus(Long id, Integer status) {
-        // 校验用户存在
+        // 1.1 校验用户存在
         validateUserExists(id);
-        // 更新状态
+        // 1.2 如果是禁用操作，校验是否为管理员账号
+        if (CommonStatusEnum.isDisable(status)) {
+            validateUserNotAdmin(id, USER_ADMIN_NOT_ALLOW_DISABLE);
+        }
+
+        // 2.1 更新状态
         SystemUserDO updateObj = new SystemUserDO();
         updateObj.setId(id);
         updateObj.setStatus(status);
         userMapper.updateById(updateObj);
+
+        // 2.2 如果是禁用用户，则删除其访问令牌，使其立即下线
+        if (CommonStatusEnum.isDisable(status)) {
+            oauth2TokenService.removeAccessToken(id, UserTypeEnum.ADMIN.getValue());
+        }
     }
 
     /**
@@ -253,18 +319,27 @@ public class SystemUserServiceImpl implements SystemUserService {
      */
     @Override
     public PageResult<SystemUserDO> getUserPage(SystemUserPageReqVO pageReqVO) {
-        return userMapper.selectPage(pageReqVO, getDeptCondition(pageReqVO.getDeptId()));
+        // 如果有角色编号，查询该角色对应的用户编号集合
+        Set<Long> userIds = null;
+        if (pageReqVO.getRoleId() != null) {
+            userIds = permissionService.getUserRoleIdListByRoleId(singleton(pageReqVO.getRoleId()));
+            if (CollUtil.isEmpty(userIds)) {
+                return new PageResult<>(0L);
+            }
+        }
+        return userMapper.selectPage(pageReqVO, getDeptCondition(pageReqVO.getDeptId()), userIds);
     }
 
     /**
-     * 获取指定状态的用户
+     * 获取指定状态、指定部门的用户
      *
      * @param status 用户状态
+     * @param deptId 部门 Id
      * @return 用户列表
      */
     @Override
-    public List<SystemUserDO> getUserListByStatus(Integer status) {
-        return userMapper.selectListByStatus(status);
+    public List<SystemUserDO> getUserListByStatus(Integer status, Long deptId) {
+        return userMapper.selectListByStatusAndDeptId(status, deptId);
     }
 
     /**
@@ -288,30 +363,56 @@ public class SystemUserServiceImpl implements SystemUserService {
     @Override
     @Transactional(rollbackFor = Exception.class) // 添加事务，异常则回滚所有导入
     public SystemUserImportRespVO importUserList(List<SystemUserImportExcelVO> importUsers, Boolean isUpdateSupport) {
+        // 1.1 参数校验
         if (CollUtil.isEmpty(importUsers)) {
             throw exception(USER_IMPORT_LIST_IS_EMPTY);
         }
+        // 1.2 校验初始密码是否配置
+        if (StrUtil.isEmpty(userInitPassword)) {
+            throw exception(USER_IMPORT_INIT_PASSWORD);
+        }
+
+        // 2. 遍历，逐个创建或更新
         SystemUserImportRespVO respVO = SystemUserImportRespVO.builder().createUsernames(new ArrayList<>()).updateUsernames(new ArrayList<>()).failureUsernames(new LinkedHashMap<>()).build();
         importUsers.forEach(importUser -> {
-            // 校验，判断是否有不符合的原因
+            // 2.1.1 校验字段是否符合要求
             try {
-                validateUserForCreateOrUpdate(null, null, importUser.getMobile(), importUser.getEmail(), importUser.getDeptId(), null);
+                SystemUserSaveReqVO saveReqVO = BeanUtils.toBean(importUser, SystemUserSaveReqVO.class);
+                saveReqVO.setPassword(userInitPassword);
+                ValidationUtils.validate(saveReqVO);
+            } catch (ConstraintViolationException ex) {
+                respVO.getFailureUsernames().put(importUser.getUsername(), ex.getMessage());
+                return;
+            }
+            // 2.1.2 校验，判断是否有不符合的原因
+            SystemUserDO existUser = userMapper.selectByUsername(importUser.getUsername());
+            try {
+                validateUserForCreateOrUpdate(existUser == null ? null : existUser.getId(),
+                        null, importUser.getMobile(), importUser.getEmail(), importUser.getDeptId(), null);
             } catch (ServiceException ex) {
                 respVO.getFailureUsernames().put(importUser.getUsername(), ex.getMessage());
                 return;
             }
-            // 判断如果不存在，再进行插入
-            SystemUserDO existUser = userMapper.selectByUsername(importUser.getUsername());
+
+            // 2.2.1 判断如果不存在，在进行插入
             if (existUser == null) {
                 // 设置默认密码及空岗位编号数组
                 userMapper.insert(BeanUtils.toBean(importUser, SystemUserDO.class).setPassword(encodePassword(userInitPassword)).setPostIds(new HashSet<>()));
                 respVO.getCreateUsernames().add(importUser.getUsername());
                 return;
             }
-            // 如果存在，判断是否允许更新
+            // 2.2.2 如果存在，判断是否允许更新
             if (!isUpdateSupport) {
                 respVO.getFailureUsernames().put(importUser.getUsername(), USER_USERNAME_EXISTS.getMsg());
                 return;
+            }
+            if (CommonStatusEnum.isDisable(importUser.getStatus())) {
+                try {
+                    validateUserNotAdmin(existUser.getId(), USER_ADMIN_NOT_ALLOW_DISABLE);
+                } catch (ServiceException ex) {
+                    respVO.getFailureUsernames().put(importUser.getUsername(), ex.getMessage());
+                    return;
+                }
             }
             SystemUserDO updateUser = BeanUtils.toBean(importUser, SystemUserDO.class);
             updateUser.setId(existUser.getId());
@@ -367,10 +468,21 @@ public class SystemUserServiceImpl implements SystemUserService {
     }
 
     /**
+     * 根据用户昵称模糊查询用户列表
+     *
+     * @param nickname 用户昵称
+     * @return 用户列表
+     */
+    @Override
+    public List<SystemUserDO> getUserListByNickname(String nickname) {
+        return userMapper.selectListByNickname(nickname);
+    }
+
+    /**
      * 修改用户个人信息
      *
      * @param id    用户 Id
-     * @param reqVO 用户个人信息
+     * @param reqVO 修改用户个人信息请求
      */
     @Override
     public void updateUserProfile(Long id, SystemUserProfileUpdateReqVO reqVO) {
@@ -432,6 +544,16 @@ public class SystemUserServiceImpl implements SystemUserService {
     }
 
     /**
+     * 获取所有用户列表
+     *
+     * @return 用户列表
+     */
+    @Override
+    public List<SystemUserDO> getUserListAll() {
+        return userMapper.selectList();
+    }
+
+    /**
      * 获取指定岗位的用户 Ids
      *
      * @param postIds 岗位数组
@@ -461,7 +583,7 @@ public class SystemUserServiceImpl implements SystemUserService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 获取岗位信息
+        // 获取用户信息
         List<SystemUserDO> users = userMapper.selectByIds(ids);
         Map<Long, SystemUserDO> userMap = CollectionUtils.convertMap(users, SystemUserDO::getId);
         // 校验
@@ -498,7 +620,7 @@ public class SystemUserServiceImpl implements SystemUserService {
             // 校验邮箱是否唯一
             validateEmailUnique(id, email);
             // 校验部门是否处于开启状态
-            deptService.validateDeptList(CollectionUtils.singleton(deptId));
+            deptService.validateDeptList(singleton(deptId));
             // 校验岗位是否处于开启状态
             postService.validatePostList(postIds);
             return user;
@@ -592,6 +714,23 @@ public class SystemUserServiceImpl implements SystemUserService {
         }
         if (!user.getId().equals(id)) {
             throw exception(USER_EMAIL_EXISTS);
+        }
+    }
+
+    /**
+     * 校验用户是否为管理员，管理员不允许被禁用或删除
+     *
+     * @param id        用户 Id
+     * @param errorCode 错误码
+     */
+    private void validateUserNotAdmin(Long id, ErrorCode errorCode) {
+        SystemUserDO user = userMapper.selectById(id);
+        if (user != null && "admin".equals(user.getUsername())) {
+            throw exception(errorCode);
+        }
+        Set<Long> roleIds = permissionService.getUserRoleIdListByUserId(id);
+        if (roleService.hasAnySuperAdmin(roleIds)) {
+            throw exception(errorCode);
         }
     }
 

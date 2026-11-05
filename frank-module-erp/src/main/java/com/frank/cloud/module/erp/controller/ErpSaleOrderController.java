@@ -73,7 +73,7 @@ public class ErpSaleOrderController {
      * 创建销售订单
      *
      * @param createReqVO 创建销售订单请求
-     * @return 订单编号
+     * @return 销售订单 Id
      */
     @PostMapping("/create")
     @Operation(summary = "创建销售订单")

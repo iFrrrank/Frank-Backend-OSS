@@ -38,6 +38,7 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.newArrayList;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_APPROVE_FAIL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_DELETE_FAIL_APPROVE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.FINANCE_PAYMENT_NOT_EXISTS;
@@ -325,7 +326,7 @@ public class ErpFinancePaymentServiceImpl implements ErpFinancePaymentService {
      * @param newList 付款单项列表
      */
     private void updateFinancePaymentItemList(Long id, List<ErpFinancePaymentItemDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpFinancePaymentItemDO> oldList = financePaymentItemMapper.selectListByPaymentId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpFinancePaymentItemDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

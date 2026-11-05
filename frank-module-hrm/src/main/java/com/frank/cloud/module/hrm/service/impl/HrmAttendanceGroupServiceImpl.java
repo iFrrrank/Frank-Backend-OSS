@@ -40,9 +40,21 @@ import java.util.Set;
 import java.util.function.Function;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_DEFAULT_CANNOT_DELETE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_GROUP_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_NAME_DUPLICATE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_ATTENDANCE_GROUP_CREATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_ATTENDANCE_GROUP_CREATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_ATTENDANCE_GROUP_DELETE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_ATTENDANCE_GROUP_DELETE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_ATTENDANCE_GROUP_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_ATTENDANCE_GROUP_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_ATTENDANCE_GROUP_UPDATE_SUCCESS;
 
 @Service
 @Validated

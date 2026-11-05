@@ -271,7 +271,7 @@ public class ErpStockInServiceImpl implements ErpStockInService {
      * @param newList 入库单项列表
      */
     private void updateStockInItemList(Long id, List<ErpStockInItemDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpStockInItemDO> oldList = stockInItemMapper.selectListByInId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpStockInItemDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

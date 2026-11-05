@@ -16,15 +16,21 @@ import com.frank.cloud.module.infra.framework.file.core.client.local.LocalFileCl
 import com.frank.cloud.module.infra.framework.file.core.client.s3.S3FileClientConfig;
 import com.frank.cloud.module.infra.framework.file.core.client.sftp.SftpFileClientConfig;
 import com.frank.cloud.module.infra.framework.file.core.enums.FileStorageEnum;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.experimental.Accessors;
 
 import java.lang.reflect.Field;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Accessors(chain = true)
-@TableName("infra_file_config")
+@TableName(value = "infra_file_config", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class InfraFileConfigDO extends BaseDO {
 

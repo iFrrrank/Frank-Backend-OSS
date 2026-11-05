@@ -45,14 +45,6 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.c
 import static com.frank.cloud.framework.common.util.http.HttpUtils.obtainBasicAuthorization;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-/**
- * 提供给外部应用调用为主
- * 一般来说，管理后台的 /system-api/* 是不直接提供给外部应用使用，主要是外部应用能够访问的数据与接口是有限的，而管理后台的 RBAC 无法很好的控制。
- * 参考大量的开放平台，都是独立的一套 OpenAPI，对应到【本系统】就是在 Controller 下新建 open 包，实现 /open-api/* 接口，然后通过 scope 进行控制。
- * 另外，一个公司如果有多个管理后台，它们 client_id 产生的 access token 相互之间是无法互通的，即无法访问它们系统的 API 接口，直到两个 client_id 产生信任授权。
- * 考虑到【本系统】暂时不想做的过于复杂，默认只有获取到 access token 之后，可以访问【本系统】管理后台的 /system-api/* 所有接口，除非手动添加 scope 控制。
- * scope 的使用示例，可见 {@link SystemOAuth2UserController} 类
- */
 @RestController
 @RequestMapping("/system/oauth2")
 @Validated
@@ -113,13 +105,13 @@ public class SystemOAuth2OpenController {
     @Operation(summary = "获取访问令牌", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【获取】调用")
     @Parameters({
             @Parameter(name = "grant_type", required = true, description = "授权类型", example = "code"),
-            @Parameter(name = "code", description = "授权范围", example = "userinfo.read"),
+            @Parameter(name = "code", description = "授权编码", example = "userinfo.read"),
             @Parameter(name = "redirect_uri", description = "重定向 URI", example = "https://www.frank.tech.cn"),
             @Parameter(name = "state", description = "状态", example = "1"),
-            @Parameter(name = "username", example = "frank"),
-            @Parameter(name = "password", example = "********"), // 多个使用空格分隔
-            @Parameter(name = "scope", example = "user_info"),
-            @Parameter(name = "refresh_token", example = "123424233"),
+            @Parameter(name = "username", description = "用户名", example = "frank"),
+            @Parameter(name = "password", description = "密码", example = "********"), // 多个使用空格分隔
+            @Parameter(name = "scope", description = "授权范围", example = "user_info"),
+            @Parameter(name = "refresh_token", description = "刷新令牌", example = "123424233"),
     })
     public CommonResult<SystemOAuth2OpenAccessTokenRespVO> postAccessToken(HttpServletRequest request,
                                                                            @RequestParam("grant_type") String grantType,
@@ -225,7 +217,7 @@ public class SystemOAuth2OpenController {
      */
     @GetMapping("/authorize")
     @Operation(summary = "获取授权信息", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【获取】调用")
-    @Parameter(name = "clientId", required = true, description = "客户端编号", example = "1024")
+    @Parameter(name = "clientId", required = true, description = "OAuth2 客户端 Id", example = "1024")
     public CommonResult<SystemOAuth2OpenAuthorizeInfoRespVO> authorize(@RequestParam("clientId") String clientId) {
         // 0. 校验用户已经登录。通过 Spring Security 实现
 
@@ -258,11 +250,11 @@ public class SystemOAuth2OpenController {
     @Operation(summary = "申请授权", description = "适合 code 授权码模式，或者 implicit 简化模式；在 sso.vue 单点登录界面被【提交】调用")
     @Parameters({
             @Parameter(name = "response_type", required = true, description = "响应类型", example = "code"),
-            @Parameter(name = "client_id", required = true, description = "客户端编号", example = "1024"),
+            @Parameter(name = "client_id", required = true, description = "OAuth2 客户端 Id", example = "1024"),
             @Parameter(name = "scope", description = "授权范围", example = "userinfo.read"), // 使用 Map<String, Boolean> 格式，Spring MVC 暂时不支持这么接收参数
             @Parameter(name = "redirect_uri", required = true, description = "重定向 URI", example = "https://www.frank.tech.cn"),
             @Parameter(name = "auto_approve", required = true, description = "用户是否接受", example = "true"),
-            @Parameter(name = "state", example = "1")
+            @Parameter(name = "state", description = "状态", example = "1")
     })
     public CommonResult<String> approveOrDeny(@RequestParam("response_type") String responseType,
                                               @RequestParam("client_id") String clientId,

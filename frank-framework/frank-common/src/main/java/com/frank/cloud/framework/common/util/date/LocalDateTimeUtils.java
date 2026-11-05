@@ -505,7 +505,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定日期的开始时间
+     * 获取指定日期的开始时间
      *
      * @param date 日期
      * @return 当日开始时间；日期为空时返回 {@code null}
@@ -515,7 +515,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定时间所在日期的开始时间
+     * 获取指定时间所在日期的开始时间
      *
      * @param time 时间
      * @return 当日开始时间；时间为空时返回 {@code null}
@@ -525,7 +525,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定日期的结束时间
+     * 获取指定日期的结束时间
      *
      * @param date 日期
      * @return 当日结束时间；日期为空时返回 {@code null}
@@ -535,7 +535,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得自然日期范围对应的日期时间闭区间
+     * 获取自然日期范围对应的日期时间闭区间
      *
      * @param beginDate 开始日期
      * @param endDate   结束日期
@@ -549,7 +549,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定月份的日期时间闭区间
+     * 获取指定月份的日期时间闭区间
      *
      * @param year  年份
      * @param month 月份
@@ -593,7 +593,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定年月的月初时间
+     * 获取指定年月的月初时间
      *
      * @param year  年份
      * @param month 月份
@@ -604,7 +604,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定年月的月初时间
+     * 获取指定年月的月初时间
      *
      * @param month 年月
      * @return 月初时间
@@ -614,7 +614,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定年月的下月月初时间
+     * 获取指定年月的下月月初时间
      *
      * @param year  年份
      * @param month 月份
@@ -625,7 +625,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定年月的下月月初时间
+     * 获取指定年月的下月月初时间
      *
      * @param month 年月
      * @return 下月月初时间
@@ -667,7 +667,7 @@ public class LocalDateTimeUtils {
     }
 
     /**
-     * 获得指定日期所在季度
+     * 获取指定日期所在季度
      *
      * @param date 日期
      * @return 所在季度

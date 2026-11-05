@@ -24,7 +24,7 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_performance_assessment_template")
+@TableName(value = "hrm_performance_assessment_template", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmPerformanceAssessmentTemplateDO extends BaseDO {
 

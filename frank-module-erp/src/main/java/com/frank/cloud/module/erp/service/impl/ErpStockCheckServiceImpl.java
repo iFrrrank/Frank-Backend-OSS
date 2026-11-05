@@ -273,7 +273,7 @@ public class ErpStockCheckServiceImpl implements ErpStockCheckService {
      * @param newList 盘点单项列表
      */
     private void updateStockCheckItemList(Long id, List<ErpStockCheckItemDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpStockCheckItemDO> oldList = stockCheckItemMapper.selectListByCheckId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpStockCheckItemDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

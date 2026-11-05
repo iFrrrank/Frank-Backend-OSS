@@ -56,8 +56,14 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_ARCHIVE_NOT_READY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_ASSESSMENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_DATA_ILLEGAL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_INTERVIEW_NOT_READY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_SCORING_NOT_READY;
 
 @Service
 @Validated

@@ -366,7 +366,7 @@ public class ErpPurchaseOrderServiceImpl implements ErpPurchaseOrderService {
      * @param newList 订单项列表
      */
     private void updatePurchaseOrderItemList(Long id, List<ErpPurchaseOrderItemsDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpPurchaseOrderItemsDO> oldList = purchaseOrderItemsMapper.selectListByOrderId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpPurchaseOrderItemsDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

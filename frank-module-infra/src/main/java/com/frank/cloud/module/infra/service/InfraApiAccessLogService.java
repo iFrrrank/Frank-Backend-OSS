@@ -8,6 +8,14 @@ import com.frank.cloud.module.infra.entity.vo.InfraApiAccessLogPageReqVO;
 public interface InfraApiAccessLogService {
 
     /**
+     * 获取 API 访问日志
+     *
+     * @param id 访问日志 Id
+     * @return API 访问日志
+     */
+    InfraApiAccessLogDO getApiAccessLog(Long id);
+
+    /**
      * 创建 API 访问日志
      *
      * @param createDTO API 访问日志

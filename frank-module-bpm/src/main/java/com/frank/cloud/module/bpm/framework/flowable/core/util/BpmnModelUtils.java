@@ -59,22 +59,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.BUTTON_SETTING_ELEMENT;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.BUTTON_SETTING_ELEMENT_DISPLAY_NAME_ATTRIBUTE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.BUTTON_SETTING_ELEMENT_ENABLE_ATTRIBUTE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.BUTTON_SETTING_ELEMENT_ID_ATTRIBUTE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.FORM_FIELD_PERMISSION_ELEMENT;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.FORM_FIELD_PERMISSION_ELEMENT_FIELD_ATTRIBUTE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.FORM_FIELD_PERMISSION_ELEMENT_PERMISSION_ATTRIBUTE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.REASON_REQUIRE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.SIGN_ENABLE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.TRIGGER_PARAM;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.TRIGGER_TYPE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.USER_TASK_ASSIGN_EMPTY_HANDLER_TYPE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.USER_TASK_ASSIGN_START_USER_HANDLER_TYPE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.USER_TASK_ASSIGN_USER_IDS;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.USER_TASK_REJECT_HANDLER_TYPE;
-import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.USER_TASK_REJECT_RETURN_TASK_ID;
+import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.*;
 import static org.flowable.bpmn.constants.BpmnXMLConstants.FLOWABLE_EXTENSIONS_NAMESPACE;
 import static org.flowable.bpmn.constants.BpmnXMLConstants.FLOWABLE_EXTENSIONS_PREFIX;
 
@@ -521,7 +506,7 @@ public class BpmnModelUtils {
     }
 
     /**
-     * 获得 BPMN 流程中，指定的元素们
+     * 获取 BPMN 流程中，指定的元素们
      *
      * @param model 模型
      * @param clazz 指定元素。例如说，{@link UserTask}、{@link Gateway} 等等

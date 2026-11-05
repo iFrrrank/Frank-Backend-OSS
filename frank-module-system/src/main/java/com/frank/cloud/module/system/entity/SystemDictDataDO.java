@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -60,7 +61,7 @@ public class SystemDictDataDO extends BaseDO {
     /**
      * css 样式
      */
-    @TableField("css_class")
+    @TableField(value = "css_class", updateStrategy = FieldStrategy.ALWAYS)
     private String cssClass;
 
     /**

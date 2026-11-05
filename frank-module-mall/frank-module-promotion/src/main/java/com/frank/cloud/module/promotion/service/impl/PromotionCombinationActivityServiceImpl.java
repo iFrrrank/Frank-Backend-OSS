@@ -174,7 +174,7 @@ public class PromotionCombinationActivityServiceImpl extends AbstractPromotionAc
     }
 
     /**
-     * 获得拼团活动分页列表
+     * 获取拼团活动分页列表
      *
      * @param pageVO 拼团活动分页请求
      * @return 拼团活动分页列表
@@ -232,7 +232,7 @@ public class PromotionCombinationActivityServiceImpl extends AbstractPromotionAc
      * @param products 拼团商品
      */
     private void updateCombinationProduct(PromotionCombinationActivityDO activity, List<PromotionCombinationProductBaseVO> products) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<PromotionCombinationProductDO> newList = PromotionCombinationActivityConvert.INSTANCE.convertList(products, activity);
         List<PromotionCombinationProductDO> oldList = combinationProductMapper.selectListByActivityIds(CollUtil.newArrayList(activity.getId()));
         List<List<PromotionCombinationProductDO>> diffList = CollectionUtils.diffList(oldList, newList, (oldVal, newVal) -> {

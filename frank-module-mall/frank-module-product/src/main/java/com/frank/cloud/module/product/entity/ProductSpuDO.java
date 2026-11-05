@@ -8,6 +8,9 @@ import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import com.frank.cloud.framework.mybatis.core.type.IntegerListTypeHandler;
 import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
@@ -17,7 +20,10 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("product_spu")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@TableName(value = "product_spu", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class ProductSpuDO extends BaseDO {
 

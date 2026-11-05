@@ -61,12 +61,23 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.getDayBeginTime;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.isBeforeOrEqual;
 import static com.frank.cloud.framework.common.util.object.ObjectUtils.defaultIfNull;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_CHANGE_EFFECT_DATE_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_CHANGE_RECORD_STATUS_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_DATA_ILLEGAL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_EMPLOYEE_INFO_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_IMPORT_LIST_IS_EMPTY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_PENDING_CHANGE_RECORD_EXISTS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_EMPLOYEE_BATCH_SET_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_EMPLOYEE_BATCH_SET_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_EMPLOYEE_SET_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_EMPLOYEE_SET_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_EMPLOYEE_TYPE;
 import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ROOT_PARENT_CODE;
 import static com.frank.cloud.module.hrm.util.HrmExcelUtils.*;
 

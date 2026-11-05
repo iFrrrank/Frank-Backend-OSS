@@ -42,7 +42,14 @@ import java.util.Set;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_CLOCK_GROUP_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_CLOCK_NON_MANUAL_MODIFY_FORBIDDEN;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_CLOCK_NOT_ALLOWED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_CLOCK_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_CLOCK_POINT_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_CLOCK_REST_DAY;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_CLOCK_TIME_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.ATTENDANCE_CLOCK_WIFI_INVALID;
 
 @Service
 @Validated

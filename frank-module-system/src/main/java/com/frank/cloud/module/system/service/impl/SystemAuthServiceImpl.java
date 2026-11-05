@@ -10,6 +10,8 @@ import com.frank.cloud.framework.common.util.validation.ValidationUtils;
 import com.frank.cloud.framework.datapermission.core.annotation.DataPermission;
 import com.frank.cloud.module.api.SmsCodeApi;
 import com.frank.cloud.module.api.dto.LoginLogCreateReqDTO;
+import com.frank.cloud.module.api.dto.SmsCodeSendReqDTO;
+import com.frank.cloud.module.api.dto.SmsCodeUseReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserBindReqDTO;
 import com.frank.cloud.module.api.dto.SocialUserRespDTO;
 import com.frank.cloud.module.constants.OAuth2ClientConstants;
@@ -19,9 +21,11 @@ import com.frank.cloud.module.enums.SmsSceneEnum;
 import com.frank.cloud.module.system.entity.SystemOAuth2AccessTokenDO;
 import com.frank.cloud.module.system.entity.SystemUserDO;
 import com.frank.cloud.module.system.entity.convert.SystemAuthConvert;
+import com.frank.cloud.module.system.entity.vo.AuthSmsSendReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
+import com.frank.cloud.module.system.entity.vo.SystemAuthResetPasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSmsLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSocialLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemCaptchaVerificationReqVO;
@@ -44,7 +48,14 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.servlet.ServletUtils.getClientIP;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_BAD_CREDENTIALS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_CAPTCHA_CODE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_LOGIN_USER_DISABLED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_MOBILE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_REGISTER_CAPTCHA_CODE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.AUTH_THIRD_LOGIN_NOT_BIND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_MOBILE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.USER_NOT_EXISTS;
 
 @Service
 @Slf4j
@@ -195,6 +206,55 @@ public class SystemAuthServiceImpl implements SystemAuthService {
 
         // 创建 Token 令牌，记录登录日志
         return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE);
+    }
+
+    /**
+     * 发送手机验证码
+     *
+     * @param reqVO 发送手机验证码请求
+     */
+    @Override
+    public void sendSmsCode(AuthSmsSendReqVO reqVO) {
+        // 如果是重置密码场景，需要校验图形验证码是否正确
+        if (Objects.equals(SmsSceneEnum.ADMIN_MEMBER_RESET_PASSWORD.getScene(), reqVO.getScene())) {
+            ResponseModel response = doValidateCaptcha(reqVO);
+            if (!response.isSuccess()) {
+                throw exception(AUTH_REGISTER_CAPTCHA_CODE_ERROR, response.getRepMsg());
+            }
+        }
+
+        // 登录场景，验证是否存在
+        if (userService.getUserByMobile(reqVO.getMobile()) == null) {
+            throw exception(AUTH_MOBILE_NOT_EXISTS);
+        }
+        // 发送验证码
+        SmsCodeSendReqDTO sendReqDTO = new SmsCodeSendReqDTO();
+        sendReqDTO.setMobile(reqVO.getMobile());
+        sendReqDTO.setScene(reqVO.getScene());
+        sendReqDTO.setCreateIp(getClientIP());
+        smsCodeApi.sendSmsCode(sendReqDTO).getCheckedData();
+    }
+
+    /**
+     * 重置密码
+     *
+     * @param reqVO 重置密码请求
+     */
+    @Override
+    public void resetPassword(SystemAuthResetPasswordReqVO reqVO) {
+        SystemUserDO userByMobile = userService.getUserByMobile(reqVO.getMobile());
+        if (userByMobile == null) {
+            throw exception(USER_MOBILE_NOT_EXISTS);
+        }
+
+        SmsCodeUseReqDTO useReqDTO = new SmsCodeUseReqDTO();
+        useReqDTO.setCode(reqVO.getCode());
+        useReqDTO.setMobile(reqVO.getMobile());
+        useReqDTO.setScene(SmsSceneEnum.ADMIN_MEMBER_RESET_PASSWORD.getScene());
+        useReqDTO.setUsedIp(getClientIP());
+        smsCodeApi.useSmsCode(useReqDTO).getCheckedData();
+
+        userService.updateUserPassword(userByMobile.getId(), reqVO.getPassword());
     }
 
     /**

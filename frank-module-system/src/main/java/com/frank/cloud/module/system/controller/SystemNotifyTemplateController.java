@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -83,6 +84,21 @@ public class SystemNotifyTemplateController {
     }
 
     /**
+     * 批量删除站内信模版
+     *
+     * @param ids 站内信模版 Ids
+     * @return 批量删除站内信模版是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除站内信模版")
+    @Parameter(name = "ids", description = "站内信模版 Ids", required = true)
+    @PreAuthorize("@ss.hasPermission('system:notify-template:delete')")
+    public CommonResult<Boolean> deleteNotifyTemplateList(@RequestParam("ids") List<Long> ids) {
+        notifyTemplateService.deleteNotifyTemplateList(ids);
+        return success(true);
+    }
+
+    /**
      * 获取站内信模版
      *
      * @param id 站内信模版 Id
@@ -90,7 +106,7 @@ public class SystemNotifyTemplateController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取站内信模版")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "站内信模版 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
     public CommonResult<SystemNotifyTemplateRespVO> getNotifyTemplate(@RequestParam("id") Long id) {
         SystemNotifyTemplateDO template = notifyTemplateService.getNotifyTemplate(id);

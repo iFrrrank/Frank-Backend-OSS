@@ -174,7 +174,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 获得商品分类信息
+        // 获取商品分类信息
         List<ProductCategoryDO> list = categoryMapper.selectByIds(ids);
         Map<Long, ProductCategoryDO> categoryMap = CollectionUtils.convertMap(list, ProductCategoryDO::getId);
         // 校验

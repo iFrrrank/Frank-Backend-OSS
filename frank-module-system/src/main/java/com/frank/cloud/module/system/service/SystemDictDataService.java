@@ -6,15 +6,16 @@ import com.frank.cloud.module.system.entity.vo.SystemDictDataPageReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemDictDataSaveReqVO;
 import org.springframework.lang.Nullable;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface SystemDictDataService {
 
     /**
-     * 创建字典数据
+     * 新增字典数据
      *
-     * @param createReqVO 字典数据信息
-     * @return 字典数据编号
+     * @param createReqVO 新增字典数据请求
+     * @return 字典数据 Id
      */
     Long createDictData(SystemDictDataSaveReqVO createReqVO);
 
@@ -33,6 +34,13 @@ public interface SystemDictDataService {
     void deleteDictData(Long id);
 
     /**
+     * 批量删除字典数据
+     *
+     * @param ids 字典数据 Ids
+     */
+    void deleteDictDataList(List<Long> ids);
+
+    /**
      * 获取字典数据列表
      *
      * @param status   字典数据状态
@@ -44,7 +52,7 @@ public interface SystemDictDataService {
     /**
      * 获取字典数据分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 字典数据分页请求
      * @return 字典数据分页列表
      */
     PageResult<SystemDictDataDO> getDictDataPage(SystemDictDataPageReqVO pageReqVO);
@@ -64,6 +72,34 @@ public interface SystemDictDataService {
      * @return 数据数量
      */
     long getDictDataCountByDictType(String dictType);
+
+    /**
+     * 校验字典数据是否有效。如下情况，视为无效：
+     * 1. 字典数据不存在
+     * 2. 字典数据被禁用
+     *
+     * @param dictType 字典类型
+     * @param values   字典数据值的数组
+     */
+    void validateDictDataList(String dictType, Collection<String> values);
+
+    /**
+     * 获取指定的字典数据
+     *
+     * @param dictType 字典类型
+     * @param value    字典数据值
+     * @return 字典数据
+     */
+    SystemDictDataDO getDictData(String dictType, String value);
+
+    /**
+     * 解析获取指定的字典数据，从缓存中
+     *
+     * @param dictType 字典类型
+     * @param label    字典数据标签
+     * @return 字典数据
+     */
+    SystemDictDataDO parseDictData(String dictType, String label);
 
     /**
      * 获取指定数据类型的字典数据列表

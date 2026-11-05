@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -69,10 +70,25 @@ public class SystemOAuth2ClientController {
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除 OAuth2 客户端")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Parameter(name = "id", description = "OAuth2 客户端 Id", required = true)
     @PreAuthorize("@ss.hasPermission('system:oauth2-client:delete')")
     public CommonResult<Boolean> deleteOAuth2Client(@RequestParam("id") Long id) {
         oAuth2ClientService.deleteOAuth2Client(id);
+        return success(true);
+    }
+
+    /**
+     * 批量删除 OAuth2 客户端
+     *
+     * @param ids OAuth2 客户端 Ids
+     * @return 批量删除 OAuth2 客户端是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Parameter(name = "ids", description = "OAuth2 客户端 Ids", required = true)
+    @Operation(summary = "批量删除 OAuth2 客户端")
+    @PreAuthorize("@ss.hasPermission('system:oauth2-client:delete')")
+    public CommonResult<Boolean> deleteOAuth2ClientList(@RequestParam("ids") List<Long> ids) {
+        oAuth2ClientService.deleteOAuth2ClientList(ids);
         return success(true);
     }
 
@@ -84,7 +100,7 @@ public class SystemOAuth2ClientController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取 OAuth2 客户端")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "OAuth2 客户端 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:oauth2-client:query')")
     public CommonResult<SystemOAuth2ClientRespVO> getOAuth2Client(@RequestParam("id") Long id) {
         SystemOAuth2ClientDO client = oAuth2ClientService.getOAuth2Client(id);
@@ -94,7 +110,7 @@ public class SystemOAuth2ClientController {
     /**
      * 获取 OAuth2 客户端分页列表
      *
-     * @param pageVO 分页请求
+     * @param pageVO 客户端分页请求
      * @return OAuth2 客户端分页列表
      */
     @GetMapping("/page")

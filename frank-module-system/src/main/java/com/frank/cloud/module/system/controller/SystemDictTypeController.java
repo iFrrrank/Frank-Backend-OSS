@@ -78,17 +78,32 @@ public class SystemDictTypeController {
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除字典类型")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "字典类型 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
-    public CommonResult<Boolean> deleteDictType(Long id) {
+    public CommonResult<Boolean> deleteDictType(@RequestParam("id") Long id) {
         dictTypeService.deleteDictType(id);
+        return success(true);
+    }
+
+    /**
+     * 批量删除字典类型
+     *
+     * @param ids 字典类型 Ids
+     * @return 批量删除字典类型是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除字典类型")
+    @Parameter(name = "ids", description = "字典类型 Ids", required = true)
+    @PreAuthorize("@ss.hasPermission('system:dict:delete')")
+    public CommonResult<Boolean> deleteDictTypeList(@RequestParam("ids") List<Long> ids) {
+        dictTypeService.deleteDictTypeList(ids);
         return success(true);
     }
 
     /**
      * 获取字典类型的分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 字典类型分页请求
      * @return 字典类型的分页列表
      */
     @GetMapping("/page")
@@ -100,13 +115,13 @@ public class SystemDictTypeController {
     }
 
     /**
-     * 获取字典类型详情况
+     * 获取字典类型详情
      *
      * @param id 字典类型 Id
-     * @return 字典类型信息
+     * @return 字典类型详情
      */
-    @Operation(summary = "获取字典类型详情况")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "获取字典类型详情")
+    @Parameter(name = "id", description = "字典类型 Id", required = true, example = "1024")
     @GetMapping(value = "/get")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<SystemDictTypeRespVO> getDictType(@RequestParam("id") Long id) {
@@ -131,11 +146,11 @@ public class SystemDictTypeController {
      * 导出字典类型
      *
      * @param response    HttpServletResponse
-     * @param exportReqVO 字典类型分页列表请求
+     * @param exportReqVO 字典类型分页请求
      * @throws IOException IOException
      */
     @Operation(summary = "导出字典类型")
-    @GetMapping("/export")
+    @GetMapping({"/export", "/export-excel"})
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     @ApiAccessLog(operateType = EXPORT)
     public void export(HttpServletResponse response, @Valid SystemDictTypePageReqVO exportReqVO) throws IOException {

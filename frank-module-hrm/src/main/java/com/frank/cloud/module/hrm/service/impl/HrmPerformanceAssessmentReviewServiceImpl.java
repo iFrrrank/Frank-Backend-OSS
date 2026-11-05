@@ -59,10 +59,32 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.anyMatch;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.PERCENT_100;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_ASSESSMENT_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_DATA_ILLEGAL;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_QUOTA_SETTING_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_RESULT_LEVEL_NOT_MATCH;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_REVIEW_STAGE_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_REVIEW_STAGE_NO_PERMISSION;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_REVIEW_STAGE_REJECT_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_STAGE_ACTION_INVALID;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_TARGET_CONFIRM_CONFIG_INVALID;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_FILL_QUOTA_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_FILL_QUOTA_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_REJECT_SCORE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_REJECT_SCORE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_SCORE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_SCORE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_PERFORMANCE_TYPE;
 
 @Service
 @Validated
@@ -120,7 +142,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
     }
 
     /**
-     * 获得当前用户指定类型的绩效任务分页
+     * 获取当前用户指定类型的绩效任务分页
      *
      * @param userId 用户编号
      * @param reqVO  分页查询
@@ -582,7 +604,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
             throw exception(PERFORMANCE_DATA_ILLEGAL);
         }
 
-        // 2.2 获得并校验当前评分阶段的评语
+        // 2.2 获取并校验当前评分阶段的评语
         String roleComment = Objects.equals(
                 reviewStage.getRaterType(), HrmPerformanceRaterTypeEnum.SELF.getType()) ? reqVO.getSelfComment() : reqVO.getReviewerComment();
         String stageComment = StringUtils.hasText(reqVO.getComment()) ? reqVO.getComment() : roleComment;

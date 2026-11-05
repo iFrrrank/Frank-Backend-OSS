@@ -96,9 +96,10 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
     }
 
     /**
-     * 判断用户是否有某个角色（任意一个权限即可）
+     * 判断用户是否有某个角色（任意一个角色即可）
      *
-     * @param roles 角色数组
+     * @param userId 用户 Id
+     * @param roles  角色数组
      * @return 用户是否有某个角色
      */
     @Override
@@ -120,10 +121,10 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
     }
 
     /**
-     * 获取角色拥有的菜单编号集合
+     * 获取角色拥有的菜单 Ids
      *
-     * @param roleIds 角色编号数组
-     * @return 菜单编号集合
+     * @param roleIds 角色 Id 集合
+     * @return 菜单 Ids
      */
     @Override
     public Set<Long> getRoleMenuListByRoleId(Collection<Long> roleIds) {
@@ -147,8 +148,10 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
      */
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
-    @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST, allEntries = true)
-    // allEntries 清空所有缓存，主要一次更新涉及到的 menuIds 较多，反倒批量会更快
+    @Caching(evict = {
+            @CacheEvict(value = RedisKeyConstants.MENU_ROLE_ID_LIST, allEntries = true),
+            @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, allEntries = true)
+    })
     public void assignRoleMenu(Long roleId, Set<Long> menuIds) {
         // 获取角色拥有菜单编号
         Set<Long> dbMenuIds = convertSet(roleMenuMapper.selectListByRoleId(roleId), SystemRoleMenuDO::getMenuId);
@@ -174,7 +177,7 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
      *
      * @param roleId           角色 Id
      * @param dataScope        数据范围
-     * @param dataScopeDeptIds 部门编号数组
+     * @param dataScopeDeptIds 部门 Id 集合
      */
     @Override
     public void assignRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds) {
@@ -182,10 +185,10 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
     }
 
     /**
-     * 设置用户角色
+     * 赋予用户角色
      *
-     * @param userId  角色 Id
-     * @param roleIds 角色 Ids 集合
+     * @param userId  用户 Id
+     * @param roleIds 角色 Ids
      */
     @Override
     @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
@@ -241,7 +244,7 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
     }
 
     /**
-     * 获取用户拥有的角色编号集合
+     * 获取管理员拥有的角色 Ids
      *
      * @param userId 用户 Id
      * @return 角色 Ids
@@ -254,7 +257,7 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
     /**
      * 获取拥有多个角色的用户 Ids
      *
-     * @param roleIds 角色 Ids
+     * @param roleIds 角色 Id 集合
      * @return 用户 Ids
      */
     @Override
@@ -274,7 +277,7 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
     }
 
     /**
-     * 从缓存中获取获取用户拥有的角色 Ids
+     * 从缓存中获取用户拥有的角色 Ids
      *
      * @param userId 用户 Id
      * @return 角色 Ids
@@ -334,7 +337,7 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
                 CollUtil.addAll(result.getDeptIds(), role.getDataScopeDeptIds());
                 // 自定义可见部门时，保证可以看到自己所在的部门。否则，一些场景下可能会有问题。
                 // 例如说，登录时，基于 t_user 的 username 查询会可能被 dept_id 过滤掉
-                CollUtil.addAll(result.getDeptIds(), userDeptId.get());
+                CollectionUtils.addIfNotNull(result.getDeptIds(), userDeptId.get());
                 continue;
             }
             // 情况三，DEPT_ONLY
@@ -344,9 +347,13 @@ public class SystemPermissionServiceImpl implements SystemPermissionService {
             }
             // 情况四，DEPT_DEPT_AND_CHILD
             if (Objects.equals(role.getDataScope(), DataScopeEnum.DEPT_AND_CHILD.getScope())) {
-                CollUtil.addAll(result.getDeptIds(), deptService.getChildDeptIdListFromCache(userDeptId.get()));
+                Long deptId = userDeptId.get();
+                if (deptId == null) {
+                    continue;
+                }
+                CollUtil.addAll(result.getDeptIds(), deptService.getChildDeptIdListFromCache(deptId));
                 // 添加本身部门编号
-                CollUtil.addAll(result.getDeptIds(), userDeptId.get());
+                CollUtil.addAll(result.getDeptIds(), deptId);
                 continue;
             }
             // 情况五，SELF

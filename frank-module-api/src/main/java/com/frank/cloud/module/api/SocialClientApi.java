@@ -30,7 +30,7 @@ public interface SocialClientApi {
     String PREFIX = RpcConstants.SYSTEM_SERVER_PREFIX + "/social-client";
 
     @GetMapping(PREFIX + "/get-authorize-url")
-    @Operation(summary = "获得社交平台的授权 URL")
+    @Operation(summary = "获取社交平台的授权 URL")
     @Parameters({
             @Parameter(name = "socialType", description = "社交平台类型", example = "1", required = true),
             @Parameter(name = "userType", description = "用户类型", example = "1", required = true),
@@ -47,7 +47,7 @@ public interface SocialClientApi {
     CommonResult<SocialWxJsapiSignatureRespDTO> createWxMpJsapiSignature(@RequestParam("userType") Integer userType, @RequestParam("url") String url);
 
     @GetMapping(PREFIX + "/create-wx-ma-phone-number-info")
-    @Operation(summary = "获得微信小程序的手机信息")
+    @Operation(summary = "获取微信小程序的手机信息")
     @Parameters({
             @Parameter(name = "userType", description = "用户类型", example = "1", required = true),
             @Parameter(name = "phoneCode", description = "手机授权码", example = "frank", required = true)
@@ -55,11 +55,11 @@ public interface SocialClientApi {
     CommonResult<SocialWxPhoneNumberInfoRespDTO> getWxMaPhoneNumberInfo(@RequestParam("userType") Integer userType, @RequestParam("phoneCode") String phoneCode);
 
     @GetMapping(PREFIX + "/get-wxa-qrcode")
-    @Operation(summary = "获得小程序二维码")
+    @Operation(summary = "获取小程序二维码")
     CommonResult<byte[]> getWxaQrcode(@SpringQueryMap SocialWxQrcodeReqDTO reqVO);
 
     @GetMapping(PREFIX + "/get-wxa-subscribe-template-list")
-    @Operation(summary = "获得微信小程订阅模板")
+    @Operation(summary = "获取微信小程订阅模板")
     CommonResult<List<SocialWxaSubscribeTemplateRespDTO>> getWxaSubscribeTemplateList(@RequestParam("userType") Integer userType);
 
     @PostMapping(PREFIX + "/send-wxa-subscribe-message")

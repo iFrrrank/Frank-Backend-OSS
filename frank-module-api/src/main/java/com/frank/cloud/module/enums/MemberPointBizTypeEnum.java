@@ -17,7 +17,7 @@ public enum MemberPointBizTypeEnum implements ArrayValuable<Integer> {
     /**
      * 签到
      */
-    SIGN(1, "签到", "签到获得 {} 积分", true),
+    SIGN(1, "签到", "签到获取 {} 积分", true),
 
     /**
      * 管理员修改
@@ -46,7 +46,7 @@ public enum MemberPointBizTypeEnum implements ArrayValuable<Integer> {
      * 订单积分奖励
      * 支付订单时，赠送积分
      */
-    ORDER_GIVE(21, "订单积分奖励", "下单获得 {} 积分", true),
+    ORDER_GIVE(21, "订单积分奖励", "下单获取 {} 积分", true),
 
     /**
      * 订单积分奖励（整单取消）

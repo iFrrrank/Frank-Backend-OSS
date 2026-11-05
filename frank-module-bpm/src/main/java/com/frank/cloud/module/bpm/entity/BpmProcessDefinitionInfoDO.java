@@ -10,8 +10,11 @@ import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import com.frank.cloud.module.api.dto.AdminUserRespDTO;
 import com.frank.cloud.module.bpm.entity.vo.BpmModelMetaInfoVO;
 import com.frank.cloud.module.enums.BpmModelTypeEnum;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 import org.flowable.engine.repository.ProcessDefinition;
@@ -19,10 +22,13 @@ import org.flowable.engine.repository.ProcessDefinition;
 import java.util.List;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @ToString
 @Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
-@TableName("bpm_process_definition_info")
+@TableName(value = "bpm_process_definition_info", autoResultMap = true)
 public class BpmProcessDefinitionInfoDO extends BaseDO {
 
     /**

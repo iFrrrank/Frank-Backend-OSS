@@ -92,12 +92,12 @@ public class AfterSaleController {
     /**
      * 获取售后订单详情
      *
-     * @param id 售后编号
+     * @param id 售后单 Id
      * @return 售后订单详情
      */
     @GetMapping("/get-detail")
     @Operation(summary = "获取售后订单详情")
-    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "售后单 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:query')")
     public CommonResult<AfterSaleDetailRespVO> getOrderDetail(@RequestParam("id") Long id) {
         // 查询订单
@@ -119,12 +119,12 @@ public class AfterSaleController {
     /**
      * 是否同意售后
      *
-     * @param id 售后编号
+     * @param id 售后单 Id
      * @return 是否同意售后
      */
     @PutMapping("/agree")
     @Operation(summary = "是否同意售后")
-    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "售后单 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:agree')")
     public CommonResult<Boolean> agreeAfterSale(@RequestParam("id") Long id) {
         afterSaleService.agreeAfterSale(getLoginUserId(), id);
@@ -148,12 +148,12 @@ public class AfterSaleController {
     /**
      * 是否确认收货
      *
-     * @param id 售后编号
+     * @param id 售后单 Id
      * @return 是否确认收货
      */
     @PutMapping("/receive")
     @Operation(summary = "确认收货")
-    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "售后单 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
     public CommonResult<Boolean> receiveAfterSale(@RequestParam("id") Long id) {
         afterSaleService.receiveAfterSale(getLoginUserId(), id);
@@ -168,7 +168,7 @@ public class AfterSaleController {
      */
     @PutMapping("/refuse")
     @Operation(summary = "拒绝收货")
-    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "售后单 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:receive')")
     public CommonResult<Boolean> refuseAfterSale(AfterSaleRefuseReqVO refuseReqVO) {
         afterSaleService.refuseAfterSale(getLoginUserId(), refuseReqVO);
@@ -178,12 +178,12 @@ public class AfterSaleController {
     /**
      * 是否确认退款
      *
-     * @param id 售后编号
+     * @param id 售后单 Id
      * @return 是否确认退款
      */
     @PutMapping("/refund")
     @Operation(summary = "是否确认退款")
-    @Parameter(name = "id", description = "售后编号", required = true, example = "1024")
+    @Parameter(name = "id", description = "售后单 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:after-sale:refund')")
     public CommonResult<Boolean> refundAfterSale(@RequestParam("id") Long id) {
         afterSaleService.refundAfterSale(getLoginUserId(), getClientIP(), id);

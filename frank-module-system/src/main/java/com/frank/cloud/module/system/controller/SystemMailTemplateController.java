@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.controller;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -77,10 +78,25 @@ public class SystemMailTemplateController {
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除邮件模版")
-    @Parameter(name = "id", description = "邮件模板 Id", required = true, example = "1024")
+    @Parameter(name = "id", description = "邮件模版 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
     public CommonResult<Boolean> deleteMailTemplate(@RequestParam("id") Long id) {
         mailTempleService.deleteMailTemplate(id);
+        return success(true);
+    }
+
+    /**
+     * 批量删除邮件模版
+     *
+     * @param ids 邮件模版 Ids
+     * @return 删除邮件模版是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除邮件模版")
+    @Parameter(name = "ids", description = "邮件模版 Ids", required = true)
+    @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
+    public CommonResult<Boolean> deleteMailTemplateList(@RequestParam("ids") List<Long> ids) {
+        mailTempleService.deleteMailTemplateList(ids);
         return success(true);
     }
 
@@ -92,7 +108,7 @@ public class SystemMailTemplateController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取邮件模版")
-    @Parameter(name = "id", description = "邮件模板 Id", required = true, example = "1024")
+    @Parameter(name = "id", description = "邮件模版 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
     public CommonResult<SystemMailTemplateRespVO> getMailTemplate(@RequestParam("id") Long id) {
         SystemMailTemplateDO template = mailTempleService.getMailTemplate(id);
@@ -121,7 +137,7 @@ public class SystemMailTemplateController {
     @GetMapping({"/list-all-simple", "simple-list"})
     @Operation(summary = "获取邮件模版精简列表")
     public CommonResult<List<SystemMailTemplateSimpleRespVO>> getSimpleTemplateList() {
-        List<SystemMailTemplateDO> list = mailTempleService.getMailTemplateList();
+        List<SystemMailTemplateDO> list = mailTempleService.getMailTemplateListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(BeanUtils.toBean(list, SystemMailTemplateSimpleRespVO.class));
     }
 

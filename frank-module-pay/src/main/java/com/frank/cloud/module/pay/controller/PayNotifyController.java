@@ -168,7 +168,7 @@ public class PayNotifyController {
      * @return 通知明细
      */
     @GetMapping("/get-detail")
-    @Operation(summary = "获得回调通知的明细")
+    @Operation(summary = "获取回调通知的明细")
     @Parameter(name = "id", description = "通知 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('pay:notify:query')")
     public CommonResult<PayNotifyTaskDetailRespVO> getNotifyTaskDetail(@RequestParam("id") Long id) {

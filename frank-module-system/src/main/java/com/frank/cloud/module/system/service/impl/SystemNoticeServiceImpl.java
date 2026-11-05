@@ -11,6 +11,7 @@ import com.google.common.annotations.VisibleForTesting;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.NOTICE_NOT_FOUND;
@@ -59,6 +60,16 @@ public class SystemNoticeServiceImpl implements SystemNoticeService {
         validateNoticeExists(id);
         // 删除通知公告
         noticeMapper.deleteById(id);
+    }
+
+    /**
+     * 批量删除通知公告
+     *
+     * @param ids 通知公告 Ids
+     */
+    @Override
+    public void deleteNoticeList(List<Long> ids) {
+        noticeMapper.deleteByIds(ids);
     }
 
     /**

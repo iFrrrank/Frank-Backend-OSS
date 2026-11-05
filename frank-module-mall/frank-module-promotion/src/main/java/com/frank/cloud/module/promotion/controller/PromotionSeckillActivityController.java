@@ -155,7 +155,7 @@ public class PromotionSeckillActivityController {
     @Operation(summary = "通过秒杀活动 Ids 获取秒杀活动列表")
     @Parameter(name = "ids", description = "秒杀活动 Ids", required = true, example = "[1024, 1025]")
     public CommonResult<List<PromotionSeckillActivityRespVO>> getSeckillActivityListByIds(@RequestParam("ids") List<Long> ids) {
-        // 1. 获得开启的活动列表
+        // 1. 获取开启的活动列表
         List<PromotionSeckillActivityDO> activityList = seckillActivityService.getSeckillActivityListByIds(ids);
         activityList.removeIf(activity -> CommonStatusEnum.isDisable(activity.getStatus()));
         if (CollUtil.isEmpty(activityList)) {

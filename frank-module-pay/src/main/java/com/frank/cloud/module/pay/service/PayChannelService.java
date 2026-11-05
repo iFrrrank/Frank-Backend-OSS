@@ -60,7 +60,7 @@ public interface PayChannelService {
     PayChannelDO getChannelByAppIdAndCode(Long appId, String code);
 
     /**
-     * 根据支付应用 ID 集合，获得支付渠道列表
+     * 根据支付应用 ID 集合，获取支付渠道列表
      *
      * @param appIds 支付应用 Id 集合
      * @return 支付渠道列表

@@ -20,7 +20,9 @@ import java.util.Set;
 
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
-import static com.frank.cloud.module.constants.LogRecordConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_FILE_UPDATE_SUB_TYPE;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_FILE_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.LogRecordConstants.HRM_EMPLOYEE_TYPE;
 
 @Service
 @Validated

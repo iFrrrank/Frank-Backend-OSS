@@ -78,4 +78,3 @@ public class OperateLogCreateReqDTO {
     @Schema(description = "Java 请求参数", requiredMode = Schema.RequiredMode.REQUIRED)
     private String javaMethodArgs;
 }
-

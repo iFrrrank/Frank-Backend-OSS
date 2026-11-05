@@ -80,6 +80,21 @@ public class SystemSmsChannelController {
     }
 
     /**
+     * 批量删除短信渠道
+     *
+     * @param ids 短信渠道 Ids
+     * @return 删除短信渠道是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Parameter(name = "ids", description = "短信渠道 Ids", required = true)
+    @Operation(summary = "批量删除短信渠道")
+    @PreAuthorize("@ss.hasPermission('system:sms-channel:delete')")
+    public CommonResult<Boolean> deleteSmsChannelList(@RequestParam("ids") List<Long> ids) {
+        smsChannelService.deleteSmsChannelList(ids);
+        return success(true);
+    }
+
+    /**
      * 获取短信渠道
      *
      * @param id 短信渠道 Id

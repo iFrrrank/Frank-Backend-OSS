@@ -588,7 +588,7 @@ public class SystemSocialClientServiceImpl implements SystemSocialClientService 
      * @return WxMpService 对象
      */
     WxMaService getWxMaService(Integer userType) {
-        // 1. 查询 DB 的配置项，获得对应的 WxMaService 对象
+        // 1. 查询 DB 的配置项，获取对应的 WxMaService 对象
         SystemSocialClientDO client = socialClientMapper.selectBySocialTypeAndUserType(SocialTypeEnum.WECHAT_MINI_PROGRAM.getType(), userType);
         if (client != null && Objects.equals(client.getStatus(), CommonStatusEnum.ENABLE.getStatus())) {
             return wxMaServiceCache.getUnchecked(client.getClientId() + ":" + client.getClientSecret());

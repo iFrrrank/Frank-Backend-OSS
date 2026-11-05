@@ -10,6 +10,14 @@ import javax.validation.Valid;
 public interface InfraApiErrorLogService {
 
     /**
+     * 获取 API 错误日志
+     *
+     * @param id 错误日志 Id
+     * @return API 错误日志
+     */
+    InfraApiErrorLogDO getApiErrorLog(Long id);
+
+    /**
      * 创建 API 错误日志
      *
      * @param createReqDTO API 错误日志

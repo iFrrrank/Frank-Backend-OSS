@@ -111,7 +111,7 @@ public class SystemNotifyMessageController {
      */
     @GetMapping("/get-unread-list")
     @Operation(summary = "获取当前用户的最新站内信列表，默认 10 条")
-    @Parameter(name = "size", description = "10")
+    @Parameter(name = "size", description = "站内信数量", example = "10")
     public CommonResult<List<SystemNotifyMessageRespVO>> getUnreadNotifyMessageList(@RequestParam(name = "size", defaultValue = "10") Integer size) {
         List<SystemNotifyMessageDO> list = notifyMessageService.getUnreadNotifyMessageList(getLoginUserId(), UserTypeEnum.ADMIN.getValue(), size);
         return success(BeanUtils.toBean(list, SystemNotifyMessageRespVO.class));

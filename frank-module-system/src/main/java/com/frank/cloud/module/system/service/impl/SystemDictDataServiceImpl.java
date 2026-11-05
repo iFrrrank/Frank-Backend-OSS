@@ -1,7 +1,9 @@
 package com.frank.cloud.module.system.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.system.entity.SystemDictDataDO;
 import com.frank.cloud.module.system.entity.SystemDictTypeDO;
@@ -14,10 +16,13 @@ import com.google.common.annotations.VisibleForTesting;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_DATA_NOT_ENABLE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_DATA_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_DATA_VALUE_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.DICT_TYPE_NOT_ENABLE;
@@ -38,10 +43,10 @@ public class SystemDictDataServiceImpl implements SystemDictDataService {
     private SystemDictDataMapper dictDataMapper;
 
     /**
-     * 创建字典数据
+     * 新增字典数据
      *
-     * @param createReqVO 字典数据信息
-     * @return 字典数据编号
+     * @param createReqVO 新增字典数据请求
+     * @return 字典数据 Id
      */
     @Override
     public Long createDictData(SystemDictDataSaveReqVO createReqVO) {
@@ -89,6 +94,16 @@ public class SystemDictDataServiceImpl implements SystemDictDataService {
     }
 
     /**
+     * 批量删除字典数据
+     *
+     * @param ids 字典数据 Ids
+     */
+    @Override
+    public void deleteDictDataList(List<Long> ids) {
+        dictDataMapper.deleteByIds(ids);
+    }
+
+    /**
      * 获取字典数据列表
      *
      * @param status   字典数据状态
@@ -105,7 +120,7 @@ public class SystemDictDataServiceImpl implements SystemDictDataService {
     /**
      * 获取字典数据分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 字典数据分页请求
      * @return 字典数据分页列表
      */
     @Override
@@ -133,6 +148,57 @@ public class SystemDictDataServiceImpl implements SystemDictDataService {
     @Override
     public long getDictDataCountByDictType(String dictType) {
         return dictDataMapper.selectCountByDictType(dictType);
+    }
+
+    /**
+     * 校验字典数据是否有效。如下情况，视为无效：
+     * 1. 字典数据不存在
+     * 2. 字典数据被禁用
+     *
+     * @param dictType 字典类型
+     * @param values   字典数据值的数组
+     */
+    @Override
+    public void validateDictDataList(String dictType, Collection<String> values) {
+        if (CollUtil.isEmpty(values)) {
+            return;
+        }
+        Map<String, SystemDictDataDO> dictDataMap = CollectionUtils.convertMap(
+                dictDataMapper.selectByDictTypeAndValues(dictType, values), SystemDictDataDO::getValue);
+        // 校验
+        values.forEach(value -> {
+            SystemDictDataDO dictData = dictDataMap.get(value);
+            if (dictData == null) {
+                throw exception(DICT_DATA_NOT_EXISTS);
+            }
+            if (!CommonStatusEnum.ENABLE.getStatus().equals(dictData.getStatus())) {
+                throw exception(DICT_DATA_NOT_ENABLE, dictData.getLabel());
+            }
+        });
+    }
+
+    /**
+     * 获取指定的字典数据
+     *
+     * @param dictType 字典类型
+     * @param value    字典数据值
+     * @return 字典数据
+     */
+    @Override
+    public SystemDictDataDO getDictData(String dictType, String value) {
+        return dictDataMapper.selectByDictTypeAndValue(dictType, value);
+    }
+
+    /**
+     * 解析获取指定的字典数据，从缓存中
+     *
+     * @param dictType 字典类型
+     * @param label    字典数据标签
+     * @return 字典数据
+     */
+    @Override
+    public SystemDictDataDO parseDictData(String dictType, String label) {
+        return dictDataMapper.selectByDictTypeAndLabel(dictType, label);
     }
 
     /**

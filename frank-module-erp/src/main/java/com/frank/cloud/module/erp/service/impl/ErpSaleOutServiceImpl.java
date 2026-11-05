@@ -381,7 +381,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
      * @param newList 销售出库项列表
      */
     private void updateSaleOutItemList(Long id, List<ErpSaleOutItemsDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpSaleOutItemsDO> oldList = saleOutItemsMapper.selectListByOutId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpSaleOutItemsDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

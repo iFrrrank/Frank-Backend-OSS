@@ -111,7 +111,7 @@ public class ErpAccountController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取结算账户")
-    @Parameter(name = "id", description = "结算账户", required = true, example = "1024")
+    @Parameter(name = "id", description = "账户 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('erp:account:query')")
     public CommonResult<ErpAccountRespVO> getAccount(@RequestParam("id") Long id) {
         ErpAccountDO account = accountService.getAccount(id);

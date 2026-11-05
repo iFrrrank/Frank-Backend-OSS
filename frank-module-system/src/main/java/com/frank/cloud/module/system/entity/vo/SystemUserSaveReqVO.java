@@ -79,4 +79,3 @@ public class SystemUserSaveReqVO {
         return id != null || (ObjectUtil.isAllNotEmpty(password));
     }
 }
-

@@ -84,7 +84,7 @@ public class BrokerageWithdrawController {
      */
     @GetMapping("/get")
     @Operation(summary = "获取佣金提现")
-    @Parameter(name = "id", description = "Id", required = true, example = "1024")
+    @Parameter(name = "id", description = "佣金提现 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('trade:brokerage-withdraw:query')")
     public CommonResult<BrokerageWithdrawRespVO> getBrokerageWithdraw(@RequestParam("id") Long id) {
         BrokerageWithdrawDO brokerageWithdraw = brokerageWithdrawService.getBrokerageWithdraw(id);

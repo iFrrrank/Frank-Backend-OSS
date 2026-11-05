@@ -41,7 +41,7 @@ public class PromotionBargainHelpServiceImpl implements PromotionBargainHelpServ
     }
 
     /**
-     * 获得砍价记录助力人数 Map
+     * 获取砍价记录助力人数 Map
      *
      * @param recordIds 砍价记录 Ids
      * @return 助力人数 Map

@@ -23,6 +23,17 @@ public class SystemOperateLogServiceImpl implements SystemOperateLogService {
     private SystemOperateLogMapper operateLogMapper;
 
     /**
+     * 获取操作日志
+     *
+     * @param id 操作日志 Id
+     * @return 操作日志
+     */
+    @Override
+    public SystemOperateLogDO getOperateLog(Long id) {
+        return operateLogMapper.selectById(id);
+    }
+
+    /**
      * 创建操作日志
      *
      * @param createReqDTO 创建操作日志请求

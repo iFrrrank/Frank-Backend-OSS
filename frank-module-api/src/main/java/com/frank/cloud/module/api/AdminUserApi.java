@@ -41,8 +41,8 @@ public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
     CommonResult<List<AdminUserRespDTO>> getUserListBySubordinate(@RequestParam("id") Long id);
 
     @GetMapping(PREFIX + "/list")
-    @Operation(summary = "通过部门 Ids 查询用户们")
-    @Parameter(name = "ids", description = "部门 Ids", example = "1,2", required = true)
+    @Operation(summary = "通过用户 Ids 查询用户们")
+    @Parameter(name = "ids", description = "用户 Ids", example = "1,2", required = true)
     CommonResult<List<AdminUserRespDTO>> getUserList(@RequestParam("ids") Collection<Long> ids);
 
     @GetMapping(PREFIX + "/list-by-dept-id")
@@ -54,6 +54,16 @@ public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
     @Operation(summary = "获取指定岗位的用户列表")
     @Parameter(name = "postIds", description = "岗位 Ids", example = "2,3", required = true)
     CommonResult<List<AdminUserRespDTO>> getUserListByPostIds(@RequestParam("postIds") Collection<Long> postIds);
+
+    @GetMapping(PREFIX + "/list-by-nickname")
+    @Operation(summary = "根据昵称模糊搜索用户")
+    @Parameter(name = "nickname", description = "昵称关键词", example = "Frank", required = true)
+    CommonResult<List<AdminUserRespDTO>> getUserListByNickname(@RequestParam("nickname") String nickname);
+
+    @GetMapping(PREFIX + "/list-by-status")
+    @Operation(summary = "获取指定状态的用户列表")
+    @Parameter(name = "status", description = "用户状态", required = true, example = "0")
+    CommonResult<List<AdminUserRespDTO>> getUserListByStatus(@RequestParam("status") Integer status);
 
     /**
      * 获取用户 Map
@@ -68,13 +78,15 @@ public interface AdminUserApi extends AutoTransable<AdminUserRespDTO> {
 
     /**
      * 校验用户是否有效。如下情况，视为无效：
-     * 1. 用户 Id不存在
+     * 1. 用户 Id 不存在
      * 2. 用户被禁用
      *
      * @param id 用户 Id
+     * @return 校验通过的用户信息
      */
-    default void validateUser(Long id) {
-        validateUserList(Collections.singleton(id));
+    default AdminUserRespDTO validateUser(Long id) {
+        validateUserList(Collections.singleton(id)).checkError();
+        return getUser(id).getCheckedData();
     }
 
     @GetMapping(PREFIX + "/valid")

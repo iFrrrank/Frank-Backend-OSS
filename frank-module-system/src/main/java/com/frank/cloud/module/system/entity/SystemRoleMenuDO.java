@@ -33,8 +33,3 @@ public class SystemRoleMenuDO extends BaseDO {
     @TableField("menu_id")
     private Long menuId;
 }
-
-
-
-
-

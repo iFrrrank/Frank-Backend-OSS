@@ -96,7 +96,7 @@ public class PromotionCouponServiceImpl implements PromotionCouponService {
      */
     @Override
     public PageResult<PromotionCouponDO> getCouponPage(PromotionCouponPageReqVO pageVO) {
-        // 获得用户 Id
+        // 获取用户 Id
         if (StrUtil.isNotEmpty(pageVO.getNickname())) {
             List<MemberUserRespDTO> users = memberUserApi.getUserListByNickname(pageVO.getNickname()).getCheckedData();
             if (CollUtil.isEmpty(users)) {

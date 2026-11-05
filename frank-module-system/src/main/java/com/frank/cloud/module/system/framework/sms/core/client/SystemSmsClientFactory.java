@@ -8,7 +8,7 @@ import com.frank.cloud.module.system.framework.sms.core.property.SystemSmsChanne
 public interface SystemSmsClientFactory {
 
     /**
-     * 获得短信 Client
+     * 获取短信 Client
      *
      * @param channelId 渠道编号
      * @return 短信 Client
@@ -16,7 +16,7 @@ public interface SystemSmsClientFactory {
     SystemSmsClient getSmsClient(Long channelId);
 
     /**
-     * 获得短信 Client
+     * 获取短信 Client
      *
      * @param channelCode 渠道编码
      * @return 短信 Client

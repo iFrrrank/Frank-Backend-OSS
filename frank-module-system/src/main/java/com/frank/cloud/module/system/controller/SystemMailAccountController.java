@@ -79,6 +79,21 @@ public class SystemMailAccountController {
     }
 
     /**
+     * 批量删除邮箱账号
+     *
+     * @param ids 邮箱账号 Ids
+     * @return 删除邮箱账号是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除邮箱账号")
+    @Parameter(name = "ids", description = "邮箱账号 Ids", required = true)
+    @PreAuthorize("@ss.hasPermission('system:mail-account:delete')")
+    public CommonResult<Boolean> deleteMailAccountList(@RequestParam("ids") List<Long> ids) {
+        mailAccountService.deleteMailAccountList(ids);
+        return success(true);
+    }
+
+    /**
      * 获取邮箱账号
      *
      * @param id 邮箱账号 Id
