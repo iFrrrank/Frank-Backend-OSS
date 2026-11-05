@@ -8,6 +8,9 @@ import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
@@ -19,7 +22,10 @@ import java.util.Map;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("trade_order")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@TableName(value = "trade_order", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class TradeOrderDO extends BaseDO {
 

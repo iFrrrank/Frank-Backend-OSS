@@ -26,17 +26,32 @@ public interface SystemUserMapper extends BaseMapperX<SystemUserDO> {
     }
 
     default PageResult<SystemUserDO> selectPage(SystemUserPageReqVO reqVO, Collection<Long> deptIds) {
+        return selectPage(reqVO, deptIds, null);
+    }
+
+    default PageResult<SystemUserDO> selectPage(SystemUserPageReqVO reqVO, Collection<Long> deptIds, Collection<Long> userIds) {
         return selectPage(reqVO, new LambdaQueryWrapperX<SystemUserDO>()
                 .likeIfPresent(SystemUserDO::getUsername, reqVO.getUsername())
                 .likeIfPresent(SystemUserDO::getMobile, reqVO.getMobile())
                 .eqIfPresent(SystemUserDO::getStatus, reqVO.getStatus())
                 .betweenIfPresent(SystemUserDO::getCreateTime, reqVO.getCreateTime())
                 .inIfPresent(SystemUserDO::getDeptId, deptIds)
+                .inIfPresent(SystemUserDO::getId, userIds)
                 .orderByDesc(SystemUserDO::getId));
     }
 
+    default List<SystemUserDO> selectListByNickname(String nickname) {
+        return selectList(new LambdaQueryWrapperX<SystemUserDO>().like(SystemUserDO::getNickname, nickname));
+    }
+
     default List<SystemUserDO> selectListByStatus(Integer status) {
-        return selectList(SystemUserDO::getStatus, status);
+        return selectListByStatusAndDeptId(status, null);
+    }
+
+    default List<SystemUserDO> selectListByStatusAndDeptId(Integer status, Long deptId) {
+        return selectList(new LambdaQueryWrapperX<SystemUserDO>()
+                .eq(SystemUserDO::getStatus, status)
+                .eqIfPresent(SystemUserDO::getDeptId, deptId));
     }
 
     default List<SystemUserDO> selectListByDeptIds(Collection<Long> deptIds) {

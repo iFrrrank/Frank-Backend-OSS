@@ -7,10 +7,6 @@ import java.util.Set;
 
 import static java.util.Collections.singleton;
 
-/**
- * 权限 Service 接口
- * 提供用户-角色、角色-菜单、角色-部门的关联权限处理
- */
 public interface SystemPermissionService {
 
     /**
@@ -23,28 +19,29 @@ public interface SystemPermissionService {
     boolean hasAnyPermissions(Long userId, String... permissions);
 
     /**
-     * 判断用户是否有某个角色（任意一个权限即可）
+     * 判断用户是否有某个角色（任意一个角色即可）
      *
-     * @param roles 角色数组
+     * @param userId 用户 Id
+     * @param roles  角色数组
      * @return 用户是否有某个角色
      */
     boolean hasAnyRoles(Long userId, String... roles);
 
     /**
-     * 获取角色拥有的菜单 Id
+     * 获取角色拥有的菜单 Ids
      *
      * @param roleId 角色 Id
-     * @return 菜单 Id
+     * @return 菜单 Ids
      */
     default Set<Long> getRoleMenuListByRoleId(Long roleId) {
         return getRoleMenuListByRoleId(singleton(roleId));
     }
 
     /**
-     * 获取角色拥有的菜单编号集合
+     * 获取角色拥有的菜单 Ids
      *
-     * @param roleIds 角色编号数组
-     * @return 菜单编号集合
+     * @param roleIds 角色 Id 集合
+     * @return 菜单 Ids
      */
     Set<Long> getRoleMenuListByRoleId(Collection<Long> roleIds);
 
@@ -61,15 +58,15 @@ public interface SystemPermissionService {
      *
      * @param roleId           角色 Id
      * @param dataScope        数据范围
-     * @param dataScopeDeptIds 部门编号数组
+     * @param dataScopeDeptIds 部门 Id 集合
      */
     void assignRoleDataScope(Long roleId, Integer dataScope, Set<Long> dataScopeDeptIds);
 
     /**
-     * 设置用户角色
+     * 赋予用户角色
      *
-     * @param userId  角色 Id
-     * @param roleIds 角色 Ids 集合
+     * @param userId  用户 Id
+     * @param roleIds 角色 Ids
      */
     void assignUserRole(Long userId, Set<Long> roleIds);
 
@@ -88,7 +85,7 @@ public interface SystemPermissionService {
     void processRoleDeleted(Long roleId);
 
     /**
-     * 获取用户拥有的角色编号集合
+     * 获取管理员拥有的角色 Ids
      *
      * @param userId 用户 Id
      * @return 角色 Ids
@@ -98,7 +95,7 @@ public interface SystemPermissionService {
     /**
      * 获取拥有多个角色的用户 Ids
      *
-     * @param roleIds 角色 Ids
+     * @param roleIds 角色 Id 集合
      * @return 用户 Ids
      */
     Set<Long> getUserRoleIdListByRoleId(Collection<Long> roleIds);
@@ -111,7 +108,7 @@ public interface SystemPermissionService {
     void processMenuDeleted(Long menuId);
 
     /**
-     * 从缓存中获取获取用户拥有的角色 Ids
+     * 从缓存中获取用户拥有的角色 Ids
      *
      * @param userId 用户 Id
      * @return 角色 Ids

@@ -51,6 +51,10 @@ public interface CrmBusinessMapper extends BaseMapperX<CrmBusinessDO> {
         return selectCount(CrmBusinessDO::getStatusTypeId, statusTypeId);
     }
 
+    default List<CrmBusinessDO> selectListByCustomerId(Long customerId) {
+        return selectList(CrmBusinessDO::getCustomerId, customerId);
+    }
+
     default List<CrmBusinessDO> selectListByCustomerIdOwnerUserId(Long customerId, Long ownerUserId) {
         return selectList(new LambdaQueryWrapperX<CrmBusinessDO>().eq(CrmBusinessDO::getCustomerId, customerId).eq(CrmBusinessDO::getOwnerUserId, ownerUserId));
     }

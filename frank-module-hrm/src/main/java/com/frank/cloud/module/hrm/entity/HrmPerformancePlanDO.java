@@ -29,7 +29,7 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_performance_plan")
+@TableName(value = "hrm_performance_plan", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmPerformancePlanDO extends BaseDO {
 

@@ -74,15 +74,30 @@ public class SystemDictDataController {
     /**
      * 删除字典数据
      *
-     * @param id 字典数据
+     * @param id 字典数据 Id
      * @return 删除字典数据是否成功
      */
     @DeleteMapping("/delete")
     @Operation(summary = "删除字典数据")
     @Parameter(name = "id", description = "字典数据 Id", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
-    public CommonResult<Boolean> deleteDictData(Long id) {
+    public CommonResult<Boolean> deleteDictData(@RequestParam("id") Long id) {
         dictDataService.deleteDictData(id);
+        return success(true);
+    }
+
+    /**
+     * 批量删除字典数据
+     *
+     * @param ids 字典数据 Ids
+     * @return 批量删除字典数据是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除字典数据")
+    @Parameter(name = "ids", description = "编号列表", required = true)
+    @PreAuthorize("@ss.hasPermission('system:dict:delete')")
+    public CommonResult<Boolean> deleteDictDataList(@RequestParam("ids") List<Long> ids) {
+        dictDataService.deleteDictDataList(ids);
         return success(true);
     }
 
@@ -102,7 +117,7 @@ public class SystemDictDataController {
     /**
      * 获取字典数据分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 字典数据分页请求
      * @return 字典数据分页列表
      */
     @GetMapping("/page")
@@ -132,10 +147,10 @@ public class SystemDictDataController {
      * 导出字典数据
      *
      * @param response    HttpServletResponse
-     * @param exportReqVO 导出字典数据响应
+     * @param exportReqVO 字典数据分页请求
      * @throws IOException 导出失败，抛出异常
      */
-    @GetMapping("/export")
+    @GetMapping({"/export", "/export-excel"})
     @Operation(summary = "导出字典数据")
     @PreAuthorize("@ss.hasPermission('system:dict:export')")
     @ApiAccessLog(operateType = EXPORT)

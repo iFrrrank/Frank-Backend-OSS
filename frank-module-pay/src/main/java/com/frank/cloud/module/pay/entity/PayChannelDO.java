@@ -13,15 +13,23 @@ import com.frank.cloud.module.pay.framework.pay.core.client.PayClientConfig;
 import com.frank.cloud.module.pay.framework.pay.core.client.impl.NonePayClientConfig;
 import com.frank.cloud.module.pay.framework.pay.core.client.impl.alipay.AlipayPayClientConfig;
 import com.frank.cloud.module.pay.framework.pay.core.client.impl.weixin.WxPayClientConfig;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 import lombok.experimental.Accessors;
 
 import java.lang.reflect.Field;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString(callSuper = true)
 @Accessors(chain = true)
-@TableName("pay_channel")
+@TableName(value = "pay_channel", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class PayChannelDO extends BaseDO {
 

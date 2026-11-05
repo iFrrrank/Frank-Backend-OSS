@@ -28,6 +28,17 @@ public class InfraApiErrorLogServiceImpl implements InfraApiErrorLogService {
     private InfraApiErrorLogMapper apiErrorLogMapper;
 
     /**
+     * 获取 API 错误日志
+     *
+     * @param id 错误日志 Id
+     * @return API 错误日志
+     */
+    @Override
+    public InfraApiErrorLogDO getApiErrorLog(Long id) {
+        return apiErrorLogMapper.selectById(id);
+    }
+
+    /**
      * 创建 API 错误日志
      *
      * @param createReqDTO API 错误日志
@@ -43,6 +54,13 @@ public class InfraApiErrorLogServiceImpl implements InfraApiErrorLogService {
         }
     }
 
+    /**
+     * 更新 API 错误日志的状态
+     *
+     * @param id            API 错误日志 Id
+     * @param processStatus 处理状态
+     * @param processUserId 处理人 Id
+     */
     @Override
     public void updateApiErrorLogProcess(Long id, Integer processStatus, Long processUserId) {
         InfraApiErrorLogDO errorLog = apiErrorLogMapper.selectById(id);

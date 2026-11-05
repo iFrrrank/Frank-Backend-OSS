@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.util.Collection;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.OAUTH2_CLIENT_AUTHORIZED_GRANT_TYPE_NOT_EXISTS;
@@ -87,6 +88,20 @@ public class SystemOAuth2ClientServiceImpl implements SystemOAuth2ClientService 
     }
 
     /**
+     * 批量删除 OAuth2 客户端
+     *
+     * @param ids OAuth2 客户端 Ids
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.OAUTH_CLIENT, allEntries = true)
+    public void deleteOAuth2ClientList(List<Long> ids) {
+        // 校验 OAuth2 客户端是否存在
+        ids.forEach(this::validateOAuth2ClientExists);
+        // 删除
+        oauth2ClientMapper.deleteByIds(ids);
+    }
+
+    /**
      * 获取 OAuth2 客户端
      *
      * @param id OAuth2 客户端 Id
@@ -100,7 +115,7 @@ public class SystemOAuth2ClientServiceImpl implements SystemOAuth2ClientService 
     /**
      * 获取 OAuth2 客户端分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 客户端分页请求
      * @return OAuth2 客户端分页列表
      */
     @Override

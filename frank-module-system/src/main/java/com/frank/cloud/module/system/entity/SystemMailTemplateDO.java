@@ -14,7 +14,7 @@ import java.util.List;
 
 @Data
 @Accessors(chain = true)
-@TableName("system_mail_template")
+@TableName(value = "system_mail_template", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class SystemMailTemplateDO extends BaseDO {
 

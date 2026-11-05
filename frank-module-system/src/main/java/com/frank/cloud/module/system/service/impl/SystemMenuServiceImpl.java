@@ -2,6 +2,7 @@ package com.frank.cloud.module.system.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
 import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
 import com.frank.cloud.module.enums.MenuTypeEnum;
@@ -24,13 +25,16 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_COMPONENT_NAME_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_EXISTS_CHILDREN;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_NAME_DUPLICATE;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.MENU_NOT_EXISTS;
@@ -61,6 +65,7 @@ public class SystemMenuServiceImpl implements SystemMenuService {
         validateParentMenu(createReqVO.getParentId(), null);
         // 校验菜单（自己）
         validateMenu(createReqVO.getParentId(), createReqVO.getName(), null);
+        validateMenuComponentName(createReqVO.getComponentName(), null);
 
         // 插入数据库
         SystemMenuDO menu = BeanUtils.toBean(createReqVO, SystemMenuDO.class);
@@ -87,6 +92,7 @@ public class SystemMenuServiceImpl implements SystemMenuService {
         validateParentMenu(updateReqVO.getParentId(), updateReqVO.getId());
         // 校验菜单（自己）
         validateMenu(updateReqVO.getParentId(), updateReqVO.getName(), updateReqVO.getId());
+        validateMenuComponentName(updateReqVO.getComponentName(), updateReqVO.getId());
 
         // 更新到数据库
         SystemMenuDO updateObj = BeanUtils.toBean(updateReqVO, SystemMenuDO.class);
@@ -119,6 +125,28 @@ public class SystemMenuServiceImpl implements SystemMenuService {
     }
 
     /**
+     * 批量删除菜单
+     *
+     * @param ids 菜单 Id 列表
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, allEntries = true)
+    public void deleteMenuList(List<Long> ids) {
+        // 校验是否还有子菜单
+        ids.forEach(id -> {
+            if (menuMapper.selectCountByParentId(id) > 0) {
+                throw exception(MENU_EXISTS_CHILDREN);
+            }
+        });
+
+        // 标记删除
+        menuMapper.deleteByIds(ids);
+        // 删除授予给角色的权限
+        ids.forEach(id -> permissionService.processMenuDeleted(id));
+    }
+
+    /**
      * 获取菜单列表
      *
      * @param reqVO 获取菜单列表请求
@@ -140,10 +168,10 @@ public class SystemMenuServiceImpl implements SystemMenuService {
     }
 
     /**
-     * 获取菜单数组
+     * 获取菜单列表
      *
-     * @param ids 菜单编号数组
-     * @return 菜单数组
+     * @param ids 菜单 Id 集合
+     * @return 菜单列表
      */
     @Override
     public List<SystemMenuDO> getMenuList(Collection<Long> ids) {
@@ -151,7 +179,12 @@ public class SystemMenuServiceImpl implements SystemMenuService {
         if (CollUtil.isEmpty(ids)) {
             return Lists.newArrayList();
         }
-        return menuMapper.selectByIds(ids);
+        // 避免数据库的 in 太多，拆分查询，再到内存中合并
+        List<List<Long>> idList = CollUtil.split(new LinkedHashSet<>(ids), 1000);
+        return idList.stream()
+                .map(menuMapper::selectByIds)
+                .flatMap(List::stream)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -205,9 +238,6 @@ public class SystemMenuServiceImpl implements SystemMenuService {
 
     /**
      * 校验父菜单是否存在
-     * 1. 不能设置自己为父菜单
-     * 2. 父菜单不存在
-     * 3. 父菜单必须是 {@link MenuTypeEnum#MENU} 菜单类型
      *
      * @param parentId 父菜单 Id
      * @param childId  当前菜单 Id
@@ -235,10 +265,9 @@ public class SystemMenuServiceImpl implements SystemMenuService {
 
     /**
      * 校验菜单是否合法
-     * 1. 校验相同父菜单编号下，是否存在相同的菜单名
      *
-     * @param name     菜单名字
      * @param parentId 父菜单 Id
+     * @param name     菜单名字
      * @param id       菜单 Id
      */
     @VisibleForTesting
@@ -257,8 +286,31 @@ public class SystemMenuServiceImpl implements SystemMenuService {
     }
 
     /**
+     * 校验菜单组件名是否合法
+     *
+     * @param componentName 组件名
+     * @param id            菜单 Id
+     */
+    @VisibleForTesting
+    void validateMenuComponentName(String componentName, Long id) {
+        if (StrUtil.isEmpty(componentName)) {
+            return;
+        }
+        SystemMenuDO menu = menuMapper.selectByComponentName(componentName);
+        if (menu == null) {
+            return;
+        }
+        // 如果 id 为空，说明不用比较是否为相同 id 的菜单
+        if (id == null) {
+            throw exception(MENU_COMPONENT_NAME_DUPLICATE);
+        }
+        if (!menu.getId().equals(id)) {
+            throw exception(MENU_COMPONENT_NAME_DUPLICATE);
+        }
+    }
+
+    /**
      * 初始化菜单的通用属性
-     * 例如，只有目录或者菜单类型的菜单，才设置 icon
      *
      * @param menu 菜单
      */
@@ -283,17 +335,19 @@ public class SystemMenuServiceImpl implements SystemMenuService {
             return true;
         }
 
-        // 1. 遍历到 parentId 为根节点，则无需判断
+        // 1. 先判断自身是否禁用
+        if (CommonStatusEnum.isDisable(node.getStatus())) {
+            disabledMenuCache.add(node.getId());
+            return true;
+        }
+
+        // 2. 遍历到 parentId 为根节点，则无需判断
         Long parentId = node.getParentId();
         if (ObjUtil.equal(parentId, ID_ROOT)) {
-            if (CommonStatusEnum.isDisable(node.getStatus())) {
-                disabledMenuCache.add(node.getId());
-                return true;
-            }
             return false;
         }
 
-        // 2. 继续遍历 parent 节点
+        // 3. 继续遍历 parent 节点
         SystemMenuDO parent = menuMap.get(parentId);
         if (parent == null || isMenuDisabled(parent, menuMap, disabledMenuCache)) {
             disabledMenuCache.add(node.getId());

@@ -28,4 +28,8 @@ public interface SystemMenuMapper extends BaseMapperX<SystemMenuDO> {
     default List<SystemMenuDO> selectListByPermission(String permission) {
         return selectList(SystemMenuDO::getPermission, permission);
     }
+
+    default SystemMenuDO selectByComponentName(String componentName) {
+        return selectOne(SystemMenuDO::getComponentName, componentName);
+    }
 }

@@ -13,6 +13,9 @@ import com.frank.cloud.module.enums.HrmPerformancePlanStatusEnum;
 import com.frank.cloud.module.enums.HrmPerformanceResultAuditStatusEnum;
 import com.frank.cloud.module.enums.HrmPerformanceStageTypeEnum;
 import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
@@ -24,6 +27,9 @@ import java.util.List;
 @Data
 @Accessors(chain = true)
 @ToString(callSuper = true)
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @TableName(value = "hrm_performance_assessment", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmPerformanceAssessmentDO extends BaseDO {

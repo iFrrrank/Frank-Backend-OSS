@@ -6,8 +6,11 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import com.frank.cloud.framework.mybatis.core.type.LongListTypeHandler;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
 
@@ -16,8 +19,11 @@ import java.util.List;
 
 @Data
 @ToString
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Accessors(chain = true)
-@TableName("crm_follow_up_record")
+@TableName(value = "crm_follow_up_record", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class CrmFollowUpRecordDO extends BaseDO {
 

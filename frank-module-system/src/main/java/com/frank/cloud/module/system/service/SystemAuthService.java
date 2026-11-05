@@ -1,9 +1,11 @@
 package com.frank.cloud.module.system.service;
 
 import com.frank.cloud.module.system.entity.SystemUserDO;
+import com.frank.cloud.module.system.entity.vo.AuthSmsSendReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthLoginRespVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
+import com.frank.cloud.module.system.entity.vo.SystemAuthResetPasswordReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSmsLoginReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthSocialLoginReqVO;
 
@@ -59,6 +61,20 @@ public interface SystemAuthService {
      * @return 登录结果
      */
     SystemAuthLoginRespVO smsLogin(SystemAuthSmsLoginReqVO reqVO);
+
+    /**
+     * 发送手机验证码
+     *
+     * @param reqVO 发送手机验证码请求
+     */
+    void sendSmsCode(AuthSmsSendReqVO reqVO);
+
+    /**
+     * 重置密码
+     *
+     * @param reqVO 重置密码请求
+     */
+    void resetPassword(SystemAuthResetPasswordReqVO reqVO);
 
     /**
      * 社交快捷登录，使用 code 授权码

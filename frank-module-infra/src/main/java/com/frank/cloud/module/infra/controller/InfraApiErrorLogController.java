@@ -61,6 +61,21 @@ public class InfraApiErrorLogController {
     }
 
     /**
+     * 获取 API 错误日志
+     *
+     * @param id 错误日志 Id
+     * @return API 错误日志
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获得 API 错误日志")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('infra:api-error-log:query')")
+    public CommonResult<InfraApiErrorLogRespVO> getApiErrorLog(@RequestParam("id") Long id) {
+        InfraApiErrorLogDO apiErrorLog = apiErrorLogService.getApiErrorLog(id);
+        return success(BeanUtils.toBean(apiErrorLog, InfraApiErrorLogRespVO.class));
+    }
+
+    /**
      * 获取 API 错误日志分页列表
      *
      * @param pageReqVO API 错误日志分页请求

@@ -71,7 +71,6 @@ public class SystemRoleController {
         return success(true);
     }
 
-
     /**
      * 删除角色
      *
@@ -84,6 +83,21 @@ public class SystemRoleController {
     @PreAuthorize("@ss.hasPermission('system:role:delete')")
     public CommonResult<Boolean> deleteRole(@RequestParam("id") Long id) {
         roleService.deleteRole(id);
+        return success(true);
+    }
+
+    /**
+     * 批量删除角色
+     *
+     * @param ids 角色 Id 列表
+     * @return 批量删除角色是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除角色")
+    @Parameter(name = "ids", description = "角色 Id 列表", required = true, example = "1024,2048")
+    @PreAuthorize("@ss.hasPermission('system:role:delete')")
+    public CommonResult<Boolean> deleteRoleList(@RequestParam("ids") List<Long> ids) {
+        roleService.deleteRoleList(ids);
         return success(true);
     }
 
@@ -104,7 +118,7 @@ public class SystemRoleController {
     /**
      * 获取角色分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 角色分页请求
      * @return 角色分页列表
      */
     @GetMapping("/page")

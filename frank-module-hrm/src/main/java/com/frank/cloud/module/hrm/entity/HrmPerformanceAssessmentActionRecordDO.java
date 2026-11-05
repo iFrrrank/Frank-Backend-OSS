@@ -7,6 +7,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.experimental.Accessors;
@@ -16,7 +19,10 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_performance_assessment_action_record")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@TableName(value = "hrm_performance_assessment_action_record", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmPerformanceAssessmentActionRecordDO extends BaseDO {
 

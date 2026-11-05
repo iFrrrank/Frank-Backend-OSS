@@ -22,7 +22,7 @@ import java.util.List;
 @Builder
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_salary_change_record")
+@TableName(value = "hrm_salary_change_record", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor

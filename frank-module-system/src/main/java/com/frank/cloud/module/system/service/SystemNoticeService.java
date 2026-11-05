@@ -5,6 +5,8 @@ import com.frank.cloud.module.system.entity.SystemNoticeDO;
 import com.frank.cloud.module.system.entity.vo.SystemNoticePageReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemNoticeSaveReqVO;
 
+import java.util.List;
+
 public interface SystemNoticeService {
 
     /**
@@ -28,6 +30,13 @@ public interface SystemNoticeService {
      * @param id 通知公告 Id
      */
     void deleteNotice(Long id);
+
+    /**
+     * 批量删除通知公告
+     *
+     * @param ids 通知公告 Ids
+     */
+    void deleteNoticeList(List<Long> ids);
 
     /**
      * 获取通知公告分页列表

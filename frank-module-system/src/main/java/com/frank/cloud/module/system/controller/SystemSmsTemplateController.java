@@ -89,6 +89,21 @@ public class SystemSmsTemplateController {
     }
 
     /**
+     * 批量删除短信模板
+     *
+     * @param ids 短信模板编号列表
+     * @return 删除短信模板是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "批量删除短信模板")
+    @PreAuthorize("@ss.hasPermission('system:sms-template:delete')")
+    public CommonResult<Boolean> deleteSmsTemplateList(@RequestParam("ids") List<Long> ids) {
+        smsTemplateService.deleteSmsTemplateList(ids);
+        return success(true);
+    }
+
+    /**
      * 获取短信模板
      *
      * @param id 短信模板 Id

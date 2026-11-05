@@ -17,7 +17,7 @@ import java.util.Set;
 
 @Data
 @Accessors(chain = true)
-@TableName("system_user")
+@TableName(value = "system_user", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class SystemUserDO extends BaseDO {
 
@@ -113,5 +113,3 @@ public class SystemUserDO extends BaseDO {
     @TableField("status")
     private Integer status;
 }
-
-

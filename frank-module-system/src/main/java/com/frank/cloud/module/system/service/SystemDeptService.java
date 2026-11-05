@@ -6,6 +6,7 @@ import com.frank.cloud.module.system.entity.vo.SystemDeptListReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemDeptSaveReqVO;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -33,6 +34,14 @@ public interface SystemDeptService {
      * @param id 部门 Id
      */
     void deleteDept(Long id);
+
+    /**
+     * 批量删除部门
+     *
+     * @param ids    部门 Id 列表
+     * @param userId 操作人用户 Id
+     */
+    void deleteDeptList(List<Long> ids, Long userId);
 
     /**
      * 获取部门信息
@@ -84,7 +93,9 @@ public interface SystemDeptService {
      * @param id 部门 Id
      * @return 子部门列表
      */
-    List<SystemDeptDO> getChildDeptList(Long id);
+    default List<SystemDeptDO> getChildDeptList(Long id) {
+        return getChildDeptList(Collections.singleton(id));
+    }
 
     /**
      * 获取指定部门的所有子部门
@@ -93,6 +104,14 @@ public interface SystemDeptService {
      * @return 子部门列表
      */
     List<SystemDeptDO> getChildDeptList(Collection<Long> ids);
+
+    /**
+     * 获取指定领导者的部门列表
+     *
+     * @param id 领导者用户 Id
+     * @return 部门列表
+     */
+    List<SystemDeptDO> getDeptListByLeaderUserId(Long id);
 
     /**
      * 从缓存中获取所有子部门

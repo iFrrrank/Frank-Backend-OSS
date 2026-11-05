@@ -29,7 +29,7 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_attendance_group")
+@TableName(value = "hrm_attendance_group", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmAttendanceGroupDO extends BaseDO {
 

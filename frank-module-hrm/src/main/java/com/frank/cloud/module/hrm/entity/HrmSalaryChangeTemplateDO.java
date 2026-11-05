@@ -19,7 +19,7 @@ import java.util.List;
 @Data
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_salary_change_template")
+@TableName(value = "hrm_salary_change_template", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmSalaryChangeTemplateDO extends BaseDO {
 

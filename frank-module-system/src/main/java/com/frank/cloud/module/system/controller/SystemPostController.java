@@ -88,6 +88,21 @@ public class SystemPostController {
     }
 
     /**
+     * 批量删除岗位
+     *
+     * @param ids 岗位 Id 列表
+     * @return 批量删除是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除岗位")
+    @Parameter(name = "ids", description = "编号列表", required = true)
+    @PreAuthorize("@ss.hasPermission('system:post:delete')")
+    public CommonResult<Boolean> deletePostList(@RequestParam("ids") List<Long> ids) {
+        postService.deletePostList(ids);
+        return success(true);
+    }
+
+    /**
      * 获取岗位信息
      *
      * @param id 岗位 Id
@@ -138,7 +153,7 @@ public class SystemPostController {
      * @param reqVO    岗位分页列表请求
      * @throws IOException IOException
      */
-    @GetMapping("/export")
+    @GetMapping({"/export", "/export-excel"})
     @Operation(summary = "导出岗位")
     @PreAuthorize("@ss.hasPermission('system:post:export')")
     @ApiAccessLog(operateType = EXPORT)

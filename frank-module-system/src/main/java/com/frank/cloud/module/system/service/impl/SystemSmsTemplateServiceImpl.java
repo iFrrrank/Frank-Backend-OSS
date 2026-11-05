@@ -80,7 +80,7 @@ public class SystemSmsTemplateServiceImpl implements SystemSmsTemplateService {
     /**
      * 更新短信模板
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新短信模板请求
      */
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.SMS_TEMPLATE, allEntries = true)
@@ -111,8 +111,22 @@ public class SystemSmsTemplateServiceImpl implements SystemSmsTemplateService {
     public void deleteSmsTemplate(Long id) {
         // 校验短信模板是否存在
         validateSmsTemplateExists(id);
-        // 更新
+        // 删除
         smsTemplateMapper.deleteById(id);
+    }
+
+    /**
+     * 批量删除短信模板
+     *
+     * @param ids 短信模板 Ids
+     */
+    @Override
+    @CacheEvict(cacheNames = RedisKeyConstants.SMS_TEMPLATE, allEntries = true)
+    public void deleteSmsTemplateList(List<Long> ids) {
+        // 校验短信模板是否存在
+        ids.forEach(this::validateSmsTemplateExists);
+        // 删除
+        smsTemplateMapper.deleteByIds(ids);
     }
 
     /**
@@ -129,12 +143,23 @@ public class SystemSmsTemplateServiceImpl implements SystemSmsTemplateService {
     /**
      * 获取短信模板分页列表
      *
-     * @param pageReqVO 分页请求
+     * @param pageReqVO 短信模板分页请求
      * @return 短信模板分页列表
      */
     @Override
     public PageResult<SystemSmsTemplateDO> getSmsTemplatePage(SystemSmsTemplatePageReqVO pageReqVO) {
         return smsTemplateMapper.selectPage(pageReqVO);
+    }
+
+    /**
+     * 获取指定状态的短信模板列表
+     *
+     * @param status 状态
+     * @return 短信模板列表
+     */
+    @Override
+    public List<SystemSmsTemplateDO> getSmsTemplateListByStatus(Integer status) {
+        return smsTemplateMapper.selectListByStatus(status);
     }
 
     /**
@@ -155,7 +180,7 @@ public class SystemSmsTemplateServiceImpl implements SystemSmsTemplateService {
      * @return 短信模板
      */
     @Override
-    @Cacheable(cacheNames = RedisKeyConstants.SMS_TEMPLATE, key = "#code", unless = "#result == null")
+    @Cacheable(cacheNames = RedisKeyConstants.SMS_TEMPLATE, key = "#templateCode", unless = "#result == null")
     public SystemSmsTemplateDO getSmsTemplateByCodeFromCache(String templateCode) {
         return smsTemplateMapper.selectByCode(templateCode);
     }

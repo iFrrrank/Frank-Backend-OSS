@@ -176,6 +176,38 @@ public class CrmBusinessController {
     }
 
     /**
+     * 获得商机列表，基于指定客户
+     *
+     * @param customerId 客户 Id
+     * @return 商机列表
+     */
+    @GetMapping("/list-by-customer")
+    @Operation(summary = "获得商机列表，基于指定客户")
+    @Parameter(name = "customerId", description = "客户编号", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:business:query')")
+    public CommonResult<List<CrmBusinessRespVO>> getBusinessListByCustomer(@RequestParam("customerId") Long customerId) {
+        List<CrmBusinessDO> list = businessService.getBusinessListByCustomerId(customerId);
+        return success(convertList(list, business ->
+                new CrmBusinessRespVO().setId(business.getId()).setName(business.getName())
+                        .setCustomerId(business.getCustomerId())));
+    }
+
+    /**
+     * 获得商机列表，基于指定联系人
+     *
+     * @param contactId 联系人 Id
+     * @return 商机列表
+     */
+    @GetMapping("/list-by-contact")
+    @Operation(summary = "获得商机列表，基于指定联系人")
+    @Parameter(name = "contactId", description = "联系人编号", required = true)
+    @PreAuthorize("@ss.hasPermission('crm:business:query')")
+    public CommonResult<List<CrmBusinessRespVO>> getBusinessListByContact(@RequestParam("contactId") Long contactId) {
+        List<CrmBusinessDO> list = businessService.getBusinessListByContact(contactId);
+        return success(buildBusinessDetailList(list));
+    }
+
+    /**
      * 获取商机分页列表
      *
      * @param pageVO 商机分页请求

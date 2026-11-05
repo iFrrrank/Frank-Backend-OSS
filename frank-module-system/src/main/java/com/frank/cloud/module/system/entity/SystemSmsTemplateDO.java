@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -13,7 +14,7 @@ import java.util.List;
 
 @Data
 @Accessors(chain = true)
-@TableName("system_sms_template")
+@TableName(value = "system_sms_template", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class SystemSmsTemplateDO extends BaseDO {
 
@@ -56,7 +57,7 @@ public class SystemSmsTemplateDO extends BaseDO {
     /**
      * 参数数组
      */
-    @TableField("params")
+    @TableField(value = "params", typeHandler = JacksonTypeHandler.class)
     private List<String> params;
 
     /**

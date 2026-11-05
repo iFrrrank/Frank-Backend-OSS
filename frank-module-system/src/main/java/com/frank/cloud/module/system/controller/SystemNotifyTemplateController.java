@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -79,6 +80,21 @@ public class SystemNotifyTemplateController {
     @PreAuthorize("@ss.hasPermission('system:notify-template:delete')")
     public CommonResult<Boolean> deleteNotifyTemplate(@RequestParam("id") Long id) {
         notifyTemplateService.deleteNotifyTemplate(id);
+        return success(true);
+    }
+
+    /**
+     * 批量删除站内信模版
+     *
+     * @param ids 站内信模版 Ids
+     * @return 批量删除站内信模版是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除站内信模版")
+    @Parameter(name = "ids", description = "编号列表", required = true)
+    @PreAuthorize("@ss.hasPermission('system:notify-template:delete')")
+    public CommonResult<Boolean> deleteNotifyTemplateList(@RequestParam("ids") List<Long> ids) {
+        notifyTemplateService.deleteNotifyTemplateList(ids);
         return success(true);
     }
 

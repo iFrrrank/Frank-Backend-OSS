@@ -1,5 +1,6 @@
 package com.frank.cloud.module.system.controller;
 
+import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.pojo.CommonResult;
 import com.frank.cloud.framework.common.pojo.PageResult;
 import com.frank.cloud.framework.common.util.object.BeanUtils;
@@ -85,6 +86,21 @@ public class SystemMailTemplateController {
     }
 
     /**
+     * 批量删除邮件模版
+     *
+     * @param ids 邮件模板编号列表
+     * @return 删除邮件模版是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除邮件模版")
+    @Parameter(name = "ids", description = "编号列表", required = true)
+    @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
+    public CommonResult<Boolean> deleteMailTemplateList(@RequestParam("ids") List<Long> ids) {
+        mailTempleService.deleteMailTemplateList(ids);
+        return success(true);
+    }
+
+    /**
      * 获取邮件模版
      *
      * @param id 邮件模版 Id
@@ -121,7 +137,7 @@ public class SystemMailTemplateController {
     @GetMapping({"/list-all-simple", "simple-list"})
     @Operation(summary = "获取邮件模版精简列表")
     public CommonResult<List<SystemMailTemplateSimpleRespVO>> getSimpleTemplateList() {
-        List<SystemMailTemplateDO> list = mailTempleService.getMailTemplateList();
+        List<SystemMailTemplateDO> list = mailTempleService.getMailTemplateListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(BeanUtils.toBean(list, SystemMailTemplateSimpleRespVO.class));
     }
 

@@ -89,6 +89,26 @@ public class SystemDictTypeServiceImpl implements SystemDictTypeService {
     }
 
     /**
+     * 批量删除字典类型
+     *
+     * @param ids 字典类型 Ids
+     */
+    @Override
+    public void deleteDictTypeList(List<Long> ids) {
+        // 1. 校验是否有字典数据
+        List<SystemDictTypeDO> dictTypes = dictTypeMapper.selectByIds(ids);
+        dictTypes.forEach(dictType -> {
+            if (dictDataService.getDictDataCountByDictType(dictType.getType()) > 0) {
+                throw exception(DICT_TYPE_HAS_CHILDREN);
+            }
+        });
+
+        // 2. 批量删除字典类型
+        LocalDateTime now = LocalDateTime.now();
+        ids.forEach(id -> dictTypeMapper.updateToDelete(id, now));
+    }
+
+    /**
      * 获取字典类型详情
      *
      * @param type 字典类型
@@ -111,10 +131,10 @@ public class SystemDictTypeServiceImpl implements SystemDictTypeService {
     }
 
     /**
-     * 获取字典类型分页列表
+     * 获取字典类型的分页列表
      *
-     * @param pageReqVO 分页请求
-     * @return 字典类型分页列表
+     * @param pageReqVO 字典类型分页请求
+     * @return 字典类型的分页列表
      */
     @Override
     public PageResult<SystemDictTypeDO> getDictTypePage(SystemDictTypePageReqVO pageReqVO) {

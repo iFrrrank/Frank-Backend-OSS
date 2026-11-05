@@ -9,6 +9,14 @@ import com.frank.cloud.module.system.entity.vo.SystemOperateLogPageReqVO;
 public interface SystemOperateLogService {
 
     /**
+     * 获取操作日志
+     *
+     * @param id 操作日志 Id
+     * @return 操作日志
+     */
+    SystemOperateLogDO getOperateLog(Long id);
+
+    /**
      * 创建操作日志
      *
      * @param createReqDTO 创建操作日志请求

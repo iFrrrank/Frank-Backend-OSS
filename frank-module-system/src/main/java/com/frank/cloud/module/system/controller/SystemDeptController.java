@@ -27,6 +27,7 @@ import javax.validation.Valid;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
+import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 @RestController
 @RequestMapping("/system/dept")
@@ -80,6 +81,21 @@ public class SystemDeptController {
     }
 
     /**
+     * 批量删除部门
+     *
+     * @param ids 部门 Id 列表
+     * @return 批量删除是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Operation(summary = "批量删除部门")
+    @Parameter(name = "ids", description = "编号列表", required = true)
+    @PreAuthorize("@ss.hasPermission('system:dept:delete')")
+    public CommonResult<Boolean> deleteDeptList(@RequestParam("ids") List<Long> ids) {
+        deptService.deleteDeptList(ids, getLoginUserId());
+        return success(true);
+    }
+
+    /**
      * 获取部门列表
      *
      * @param reqVO 获取部门列表请求
@@ -98,7 +114,7 @@ public class SystemDeptController {
      *
      * @return 部门精简信息列表
      */
-    @GetMapping(value = {"/simple-list"})
+    @GetMapping(value = {"/list-all-simple", "/simple-list"})
     @Operation(summary = "获取部门精简信息列表", description = "只包含被开启的部门，主要用于前端的下拉选项")
     public CommonResult<List<SystemDeptSimpleRespVO>> getSimpleDeptList() {
         List<SystemDeptDO> list = deptService.getDeptList(new SystemDeptListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus()));

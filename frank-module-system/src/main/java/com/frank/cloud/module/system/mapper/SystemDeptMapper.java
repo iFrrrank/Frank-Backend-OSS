@@ -29,4 +29,8 @@ public interface SystemDeptMapper extends BaseMapperX<SystemDeptDO> {
                 .likeIfPresent(SystemDeptDO::getName, reqVO.getName())
                 .eqIfPresent(SystemDeptDO::getStatus, reqVO.getStatus()));
     }
+
+    default List<SystemDeptDO> selectListByLeaderUserId(Long id) {
+        return selectList(SystemDeptDO::getLeaderUserId, id);
+    }
 }

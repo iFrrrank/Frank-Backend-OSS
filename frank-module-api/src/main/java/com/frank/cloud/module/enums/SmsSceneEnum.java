@@ -7,9 +7,6 @@ import lombok.Getter;
 
 import java.util.Arrays;
 
-/**
- * 短信验证码发送场景的枚举
- */
 @Getter
 @AllArgsConstructor
 public enum SmsSceneEnum implements ArrayValuable<Integer> {
@@ -37,7 +34,17 @@ public enum SmsSceneEnum implements ArrayValuable<Integer> {
     /**
      * 后台用户 - 手机号登录
      */
-    ADMIN_MEMBER_LOGIN(21, "admin-sms-login", "后台用户 - 手机号登录");
+    ADMIN_MEMBER_LOGIN(21, "admin-sms-login", "后台用户 - 手机号登录"),
+
+    /**
+     * 后台用户 - 手机号注册
+     */
+    ADMIN_MEMBER_REGISTER(22, "admin-sms-register", "后台用户 - 手机号注册"),
+
+    /**
+     * 后台用户 - 忘记密码
+     */
+    ADMIN_MEMBER_RESET_PASSWORD(23, "admin-reset-password", "后台用户 - 忘记密码");
 
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(SmsSceneEnum::getScene).toArray(Integer[]::new);
 

@@ -34,6 +34,13 @@ public interface SystemMailTemplateService {
     void deleteMailTemplate(Long id);
 
     /**
+     * 批量删除邮件模版
+     *
+     * @param ids 邮件模板编号列表
+     */
+    void deleteMailTemplateList(List<Long> ids);
+
+    /**
      * 获取邮件模版
      *
      * @param id 邮件模版 Id
@@ -57,6 +64,14 @@ public interface SystemMailTemplateService {
     List<SystemMailTemplateDO> getMailTemplateList();
 
     /**
+     * 根据状态获取邮件模板列表
+     *
+     * @param status 状态
+     * @return 邮件模板列表
+     */
+    List<SystemMailTemplateDO> getMailTemplateListByStatus(Integer status);
+
+    /**
      * 获取指定邮件账号下的邮件模板数量
      *
      * @param accountId 邮件账号 Id
@@ -67,11 +82,11 @@ public interface SystemMailTemplateService {
     /**
      * 格式化邮件模版内容
      *
-     * @param title          邮件模板标题
+     * @param content        邮件模板内容
      * @param templateParams 邮件模板参数
      * @return 格式化后的邮件模版内容
      */
-    String formatMailTemplateContent(String title, Map<String, Object> templateParams);
+    String formatMailTemplateContent(String content, Map<String, Object> templateParams);
 
     /**
      * 从缓存中获取邮件模版

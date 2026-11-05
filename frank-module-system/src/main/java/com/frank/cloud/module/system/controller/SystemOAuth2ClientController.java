@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.util.List;
 
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
@@ -77,6 +78,21 @@ public class SystemOAuth2ClientController {
     }
 
     /**
+     * 批量删除 OAuth2 客户端
+     *
+     * @param ids OAuth2 客户端 Ids
+     * @return 批量删除 OAuth2 客户端是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "批量删除 OAuth2 客户端")
+    @PreAuthorize("@ss.hasPermission('system:oauth2-client:delete')")
+    public CommonResult<Boolean> deleteOAuth2ClientList(@RequestParam("ids") List<Long> ids) {
+        oAuth2ClientService.deleteOAuth2ClientList(ids);
+        return success(true);
+    }
+
+    /**
      * 获取 OAuth2 客户端
      *
      * @param id OAuth2 客户端 Id
@@ -94,7 +110,7 @@ public class SystemOAuth2ClientController {
     /**
      * 获取 OAuth2 客户端分页列表
      *
-     * @param pageVO 分页请求
+     * @param pageVO 客户端分页请求
      * @return OAuth2 客户端分页列表
      */
     @GetMapping("/page")

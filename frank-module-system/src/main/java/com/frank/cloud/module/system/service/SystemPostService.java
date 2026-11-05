@@ -34,6 +34,13 @@ public interface SystemPostService {
     void deletePost(Long id);
 
     /**
+     * 批量删除岗位
+     *
+     * @param ids 岗位 Id 列表
+     */
+    void deletePostList(List<Long> ids);
+
+    /**
      * 获取岗位列表
      *
      * @param ids 岗位编号数组
@@ -53,7 +60,7 @@ public interface SystemPostService {
     /**
      * 获取岗位分页列表
      *
-     * @param pageReqVO 分页条件
+     * @param pageReqVO 获取岗位分页列表请求
      * @return 岗位分页列表
      */
     PageResult<SystemPostDO> getPostPage(SystemPostPageReqVO pageReqVO);

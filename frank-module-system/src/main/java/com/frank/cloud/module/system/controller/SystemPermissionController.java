@@ -24,22 +24,23 @@ import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 
 @RestController
 @RequestMapping("/system/permission")
+@Validated
 public class SystemPermissionController {
 
     @Resource
     private SystemPermissionService permissionService;
 
     /**
-     * 获取角色拥有的菜单 Id
+     * 获取角色拥有的菜单 Ids
      *
      * @param roleId 角色 Id
-     * @return 菜单 Id
+     * @return 菜单 Ids
      */
     @Operation(summary = "获取角色拥有的菜单编号")
     @Parameter(name = "roleId", description = "角色 Id", required = true)
     @GetMapping("/list-role-menus")
     @PreAuthorize("@ss.hasPermission('system:permission:assign-role-menu')")
-    public CommonResult<Set<Long>> getRoleMenuList(Long roleId) {
+    public CommonResult<Set<Long>> getRoleMenuList(@RequestParam("roleId") Long roleId) {
         return success(permissionService.getRoleMenuListByRoleId(roleId));
     }
 
@@ -73,10 +74,10 @@ public class SystemPermissionController {
     }
 
     /**
-     * 获取管理员拥有的角色 Id 列表
+     * 获取管理员拥有的角色 Ids
      *
      * @param userId 用户 Id
-     * @return 角色 Id 列表
+     * @return 角色 Ids
      */
     @Operation(summary = "获取管理员拥有的角色 Id 列表")
     @Parameter(name = "userId", description = "用户 Id", required = true)

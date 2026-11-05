@@ -3,6 +3,7 @@ package com.frank.cloud.module.system.entity.vo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.URL;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.Size;
@@ -26,4 +27,8 @@ public class SystemUserProfileUpdateReqVO {
 
     @Schema(description = "用户性别，参见 SexEnum 枚举类", example = "1")
     private Integer sex;
+
+    @Schema(description = "用户头像", example = "https://www.frank.tech.cn/xxx.png")
+    @URL(message = "头像地址格式不正确")
+    private String avatar;
 }

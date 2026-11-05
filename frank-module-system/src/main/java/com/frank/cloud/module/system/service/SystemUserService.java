@@ -1,6 +1,8 @@
 package com.frank.cloud.module.system.service;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.framework.common.pojo.PageResult;
+import com.frank.cloud.framework.common.util.collection.CollectionUtils;
 import com.frank.cloud.module.system.entity.SystemUserDO;
 import com.frank.cloud.module.system.entity.vo.SystemAuthRegisterReqVO;
 import com.frank.cloud.module.system.entity.vo.SystemUserImportExcelVO;
@@ -13,7 +15,10 @@ import com.frank.cloud.module.system.entity.vo.SystemUserSaveReqVO;
 import javax.validation.Valid;
 import java.io.InputStream;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public interface SystemUserService {
 
@@ -48,6 +53,13 @@ public interface SystemUserService {
     void deleteUser(Long id);
 
     /**
+     * 批量删除用户
+     *
+     * @param ids 用户 Id 列表
+     */
+    void deleteUserList(List<Long> ids);
+
+    /**
      * 重置用户密码
      *
      * @param id       用户 Id
@@ -59,7 +71,7 @@ public interface SystemUserService {
      * 修改用户个人密码
      *
      * @param id    用户 Id
-     * @param reqVO 个人密码更新请求
+     * @param reqVO 修改用户个人密码请求
      */
     void updateUserPassword(Long id, @Valid SystemUserProfileUpdatePasswordReqVO reqVO);
 
@@ -85,7 +97,18 @@ public interface SystemUserService {
      * @param status 用户状态
      * @return 用户列表
      */
-    List<SystemUserDO> getUserListByStatus(Integer status);
+    default List<SystemUserDO> getUserListByStatus(Integer status) {
+        return getUserListByStatus(status, null);
+    }
+
+    /**
+     * 获取指定状态、指定部门的用户
+     *
+     * @param status 用户状态
+     * @param deptId 部门 Id
+     * @return 用户列表
+     */
+    List<SystemUserDO> getUserListByStatus(Integer status, Long deptId);
 
     /**
      * 获取用户信息
@@ -138,10 +161,18 @@ public interface SystemUserService {
     SystemUserDO getUserByMobile(String mobile);
 
     /**
+     * 根据用户昵称模糊查询用户列表
+     *
+     * @param nickname 用户昵称
+     * @return 用户列表
+     */
+    List<SystemUserDO> getUserListByNickname(String nickname);
+
+    /**
      * 修改用户个人信息
      *
      * @param id    用户 Id
-     * @param reqVO 用户个人信息
+     * @param reqVO 修改用户个人信息请求
      */
     void updateUserProfile(Long id, @Valid SystemUserProfileUpdateReqVO reqVO);
 
@@ -170,12 +201,41 @@ public interface SystemUserService {
     List<SystemUserDO> getUserList(Collection<Long> ids);
 
     /**
+     * 获取所有用户列表
+     *
+     * @return 用户列表
+     */
+    List<SystemUserDO> getUserListAll();
+
+    /**
+     * 获取用户 Map
+     *
+     * @param ids 用户 Ids
+     * @return 用户 Map
+     */
+    default Map<Long, SystemUserDO> getUserMap(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return new HashMap<>();
+        }
+        return CollectionUtils.convertMap(getUserList(ids), SystemUserDO::getId);
+    }
+
+    /**
      * 获取指定岗位的用户 Ids
      *
      * @param postIds 岗位数组
      * @return 用户 Ids
      */
     List<SystemUserDO> getUserListByPostIds(Collection<Long> postIds);
+
+    /**
+     * 校验用户是否有效
+     *
+     * @param id 用户 Id
+     */
+    default void validateUser(Long id) {
+        validateUserList(Collections.singleton(id));
+    }
 
     /**
      * 校验用户是否有效。如下情况，视为无效：

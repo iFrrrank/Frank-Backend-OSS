@@ -22,7 +22,7 @@ import java.util.List;
 @Builder
 @ToString
 @Accessors(chain = true)
-@TableName("hrm_salary_employee_info")
+@TableName(value = "hrm_salary_employee_info", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class HrmSalaryEmployeeInfoDO extends BaseDO {
 

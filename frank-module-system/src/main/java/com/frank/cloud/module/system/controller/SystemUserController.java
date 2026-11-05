@@ -41,6 +41,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -103,6 +104,21 @@ public class SystemUserController {
     }
 
     /**
+     * 批量删除用户
+     *
+     * @param ids 用户 Id 列表
+     * @return 批量删除是否成功
+     */
+    @DeleteMapping("/delete-list")
+    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "批量删除用户")
+    @PreAuthorize("@ss.hasPermission('system:user:delete')")
+    public CommonResult<Boolean> deleteUserList(@RequestParam("ids") List<Long> ids) {
+        userService.deleteUserList(ids);
+        return success(true);
+    }
+
+    /**
      * 重置用户密码
      *
      * @param reqVO 重置用户密码请求
@@ -138,7 +154,7 @@ public class SystemUserController {
      */
     @GetMapping("/page")
     @Operation(summary = "获取用户分页列表")
-    @PreAuthorize("@ss.hasPermission('system:user:list')")
+    @PreAuthorize("@ss.hasAnyPermissions('system:user:list', 'system:user:query')")
     public CommonResult<PageResult<SystemUserRespVO>> getUserPage(@Valid SystemUserPageReqVO pageReqVO) {
         // 获取用户分页列表
         PageResult<SystemUserDO> pageResult = userService.getUserPage(pageReqVO);
@@ -153,15 +169,47 @@ public class SystemUserController {
     /**
      * 获取用户精简信息列表
      *
+     * @param deptId 部门 Id
      * @return 用户精简信息列表
      */
     @GetMapping({"/list-all-simple", "/simple-list"})
     @Operation(summary = "获取用户精简信息列表", description = "只包含被开启的用户，主要用于前端的下拉选项")
-    public CommonResult<List<SystemUserSimpleRespVO>> getSimpleUserList() {
-        List<SystemUserDO> list = userService.getUserListByStatus(CommonStatusEnum.ENABLE.getStatus());
+    public CommonResult<List<SystemUserSimpleRespVO>> getSimpleUserList(@RequestParam(value = "deptId", required = false) Long deptId) {
+        List<SystemUserDO> list = userService.getUserListByStatus(CommonStatusEnum.ENABLE.getStatus(), deptId);
         // 拼接数据
         Map<Long, SystemDeptDO> deptMap = deptService.getDeptMap(convertList(list, SystemUserDO::getDeptId));
         return success(SystemUserConvert.INSTANCE.convertSimpleList(list, deptMap));
+    }
+
+    /**
+     * 根据用户昵称模糊查询用户列表
+     *
+     * @param nickname 用户昵称
+     * @return 用户精简信息列表
+     */
+    @GetMapping("/list-by-nickname")
+    @Operation(summary = "根据用户昵称模糊查询用户列表")
+    @Parameter(name = "nickname", description = "昵称", required = true, example = "Frank")
+    public CommonResult<List<SystemUserSimpleRespVO>> getSimpleUserListByNickname(@RequestParam("nickname") String nickname) {
+        List<SystemUserDO> list = userService.getUserListByNickname(nickname);
+        Map<Long, SystemDeptDO> deptMap = deptService.getDeptMap(convertList(list, SystemUserDO::getDeptId));
+        return success(SystemUserConvert.INSTANCE.convertSimpleList(list, deptMap));
+    }
+
+    /**
+     * 获取用户列表
+     *
+     * @param ids 用户 Ids
+     * @return 用户列表
+     */
+    @GetMapping("/list")
+    @Operation(summary = "获取用户列表")
+    @Parameter(name = "ids", description = "编号列表", required = true, example = "1024,2048")
+    @PreAuthorize("@ss.hasPermission('system:user:query')")
+    public CommonResult<List<SystemUserRespVO>> getUserList(@RequestParam("ids") List<Long> ids) {
+        List<SystemUserDO> list = userService.getUserList(ids);
+        Map<Long, SystemDeptDO> deptMap = deptService.getDeptMap(convertList(list, SystemUserDO::getDeptId));
+        return success(SystemUserConvert.INSTANCE.convertList(list, deptMap));
     }
 
     /**
@@ -185,13 +233,32 @@ public class SystemUserController {
     }
 
     /**
+     * 获取用户精简信息
+     *
+     * @param id 用户 Id
+     * @return 用户精简信息
+     */
+    @GetMapping("/get-simple")
+    @Operation(summary = "获取用户精简信息", description = "无需权限，主要用于前端回显用户信息")
+    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    public CommonResult<SystemUserSimpleRespVO> getSimpleUser(@RequestParam("id") Long id) {
+        SystemUserDO user = userService.getUser(id);
+        if (user == null) {
+            return success(null);
+        }
+        SystemDeptDO dept = deptService.getDept(user.getDeptId());
+        return success(SystemUserConvert.INSTANCE.convertSimpleList(Collections.singletonList(user),
+                dept != null ? Collections.singletonMap(dept.getId(), dept) : Collections.emptyMap()).get(0));
+    }
+
+    /**
      * 导出用户
      *
      * @param exportReqVO 导出用户请求
      * @param response    HttpServletResponse
      * @throws IOException IOException
      */
-    @GetMapping("/export")
+    @GetMapping({"/export", "/export-excel"})
     @Operation(summary = "导出用户")
     @PreAuthorize("@ss.hasPermission('system:user:export')")
     @ApiAccessLog(operateType = EXPORT)

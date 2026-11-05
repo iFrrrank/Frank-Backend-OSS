@@ -26,6 +26,11 @@ public class InfraRedisController {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+    /**
+     * 获取 Redis 监控信息
+     *
+     * @return Redis 监控信息
+     */
     @GetMapping("/get-monitor-info")
     @Operation(summary = "获得 Redis 监控信息")
     @PreAuthorize("@ss.hasPermission('infra:redis:get-monitor-info')")

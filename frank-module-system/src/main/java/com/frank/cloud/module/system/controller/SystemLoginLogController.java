@@ -15,6 +15,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
@@ -33,6 +34,20 @@ public class SystemLoginLogController {
 
     @Resource
     private SystemLoginLogService loginLogService;
+
+    /**
+     * 获取登录日志
+     *
+     * @param id 登录日志 Id
+     * @return 登录日志
+     */
+    @GetMapping("/get")
+    @Operation(summary = "获得登录日志")
+    @PreAuthorize("@ss.hasPermission('system:login-log:query')")
+    public CommonResult<SystemLoginLogRespVO> getLoginLog(@RequestParam("id") Long id) {
+        SystemLoginLogDO loginLog = loginLogService.getLoginLog(id);
+        return success(BeanUtils.toBean(loginLog, SystemLoginLogRespVO.class));
+    }
 
     /**
      * 获取登录日志分页列表
@@ -55,7 +70,7 @@ public class SystemLoginLogController {
      * @param exportReqVO 登录日志分页列表
      * @throws IOException IOException
      */
-    @GetMapping("/export")
+    @GetMapping({"/export-excel", "/export"})
     @Operation(summary = "导出登录日志")
     @PreAuthorize("@ss.hasPermission('system:login-log:export')")
     @ApiAccessLog(operateType = EXPORT)

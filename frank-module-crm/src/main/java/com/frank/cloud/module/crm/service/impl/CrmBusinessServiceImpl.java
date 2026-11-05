@@ -388,6 +388,34 @@ public class CrmBusinessServiceImpl implements CrmBusinessService {
     }
 
     /**
+     * 获得商机列表，基于指定客户
+     *
+     * @param customerId 客户 Id
+     * @return 商机列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CUSTOMER, bizId = "#customerId", level = CrmPermissionLevelEnum.READ)
+    public List<CrmBusinessDO> getBusinessListByCustomerId(Long customerId) {
+        return businessMapper.selectListByCustomerId(customerId);
+    }
+
+    /**
+     * 获得商机列表，基于指定联系人
+     *
+     * @param contactId 联系人 Id
+     * @return 商机列表
+     */
+    @Override
+    @CrmPermission(bizType = CrmBizTypeEnum.CRM_CONTACT, bizId = "#contactId", level = CrmPermissionLevelEnum.READ)
+    public List<CrmBusinessDO> getBusinessListByContact(Long contactId) {
+        List<CrmContactBusinessDO> contactBusinessList = contactBusinessService.getContactBusinessListByContactId(contactId);
+        if (CollUtil.isEmpty(contactBusinessList)) {
+            return Collections.emptyList();
+        }
+        return businessMapper.selectByIds(convertSet(contactBusinessList, CrmContactBusinessDO::getBusinessId));
+    }
+
+    /**
      * 更新商机相关跟进信息
      *
      * @param id                 商机 Id

@@ -14,7 +14,7 @@ import java.util.List;
 
 @Data
 @Accessors(chain = true)
-@TableName("system_notify_template")
+@TableName(value = "system_notify_template", autoResultMap = true)
 @EqualsAndHashCode(callSuper = true)
 public class SystemNotifyTemplateDO extends BaseDO {
 

@@ -18,6 +18,17 @@ public class SystemLoginLogServiceImpl implements SystemLoginLogService {
     private SystemLoginLogMapper loginLogMapper;
 
     /**
+     * 获取登录日志
+     *
+     * @param id 登录日志 Id
+     * @return 登录日志
+     */
+    @Override
+    public SystemLoginLogDO getLoginLog(Long id) {
+        return loginLogMapper.selectById(id);
+    }
+
+    /**
      * 创建登录日志
      *
      * @param reqDTO 日志信息
