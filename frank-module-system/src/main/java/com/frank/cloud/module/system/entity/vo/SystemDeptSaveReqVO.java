@@ -46,4 +46,3 @@ public class SystemDeptSaveReqVO {
     @InEnum(value = CommonStatusEnum.class, message = "修改状态必须是 {value}")
     private Integer status;
 }
-

@@ -38,4 +38,3 @@ public class BpmSyncHttpRequestTrigger extends BpmAbstractHttpRequestTrigger {
                 setting.getUrl(), setting.getHeader(), setting.getBody(), true, setting.getResponse());
     }
 }
-

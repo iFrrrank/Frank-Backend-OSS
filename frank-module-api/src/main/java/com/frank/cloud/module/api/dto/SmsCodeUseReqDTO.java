@@ -31,4 +31,3 @@ public class SmsCodeUseReqDTO {
     @NotEmpty(message = "使用 IP 不能为空")
     private String usedIp;
 }
-

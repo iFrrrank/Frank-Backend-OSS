@@ -40,4 +40,3 @@ public class InEnumValidator implements ConstraintValidator<InEnum, Integer> {
         return false;
     }
 }
-

@@ -31,4 +31,3 @@ public class SystemOAuth2OpenAccessTokenRespVO {
     @Schema(description = "授权范围，如果多个授权范围，使用空格分隔", example = "user_info")
     private String scope;
 }
-

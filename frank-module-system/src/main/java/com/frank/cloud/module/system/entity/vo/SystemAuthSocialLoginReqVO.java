@@ -31,4 +31,3 @@ public class SystemAuthSocialLoginReqVO {
     @NotEmpty(message = "state 不能为空")
     private String state;
 }
-

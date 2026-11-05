@@ -21,4 +21,3 @@ public class OperateLogPageReqDTO extends PageParam {
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
     private Long userId;
 }
-

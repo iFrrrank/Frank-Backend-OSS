@@ -78,4 +78,3 @@ public class SystemOAuth2ClientSaveReqVO {
         return StrUtil.isEmpty(additionalInformation) || JsonUtils.isJson(additionalInformation);
     }
 }
-

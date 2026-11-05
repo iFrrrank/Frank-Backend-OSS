@@ -66,4 +66,3 @@ public class BpmFormDeleteTrigger implements BpmTrigger {
         }
     }
 }
-

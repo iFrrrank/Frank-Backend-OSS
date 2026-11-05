@@ -42,4 +42,3 @@ public class LoginLogCreateReqDTO {
     @Schema(description = "浏览器 UserAgent", requiredMode = Schema.RequiredMode.REQUIRED, example = "Mozilla/5.0")
     private String userAgent;
 }
-

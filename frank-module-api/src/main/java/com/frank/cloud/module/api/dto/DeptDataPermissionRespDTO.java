@@ -25,4 +25,3 @@ public class DeptDataPermissionRespDTO {
         this.deptIds = new HashSet<>();
     }
 }
-

@@ -33,4 +33,3 @@ public class SystemUserPostDO extends BaseDO {
     @TableField("post_id")
     private Long postId;
 }
-
