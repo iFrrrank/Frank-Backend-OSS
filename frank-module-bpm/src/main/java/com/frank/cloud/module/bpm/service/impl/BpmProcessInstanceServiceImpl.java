@@ -84,33 +84,15 @@ import java.util.Optional;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSetByFlatMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.newArrayList;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
 import static com.frank.cloud.module.bpm.entity.vo.BpmApprovalDetailRespVO.ActivityNode;
 import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.START_USER_NODE_ID;
 import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnVariableConstants.PROCESS_INSTANCE_VARIABLE_NEED_SIMULATE_PREFIX;
 import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseNodeType;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_DEFINITION_IS_SUSPENDED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_DEFINITION_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_CANCEL_CHILD_FAIL_NOT_ALLOW;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_CANCEL_FAIL_NOT_ALLOW;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_CANCEL_FAIL_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_CANCEL_FAIL_NOT_SELF;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_CAN_START;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_CONFIG;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
-import static org.flowable.bpmn.constants.BpmnXMLConstants.ELEMENT_CALL_ACTIVITY;
-import static org.flowable.bpmn.constants.BpmnXMLConstants.ELEMENT_EVENT_END;
-import static org.flowable.bpmn.constants.BpmnXMLConstants.ELEMENT_EVENT_START;
-import static org.flowable.bpmn.constants.BpmnXMLConstants.ELEMENT_TASK_USER;
+import static org.flowable.bpmn.constants.BpmnXMLConstants.*;
 
 @Service
 public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService {
@@ -366,6 +348,17 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
     }
 
     /**
+     * 移除流程实例变量
+     *
+     * @param id            流程实例 Id
+     * @param variableNames 流程变量名称集合
+     */
+    @Override
+    public void removeProcessInstanceVariables(String id, Collection<String> variableNames) {
+        runtimeService.removeVariables(id, variableNames);
+    }
+
+    /**
      * 获取流程实例分页列表
      *
      * @param userId    用户 Id
@@ -565,8 +558,8 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
      * @return 流程实例
      */
     private String createProcessInstance0(Long userId, ProcessDefinition definition,
-            Map<String, Object> variables, String businessKey,
-            Map<String, List<Long>> startUserSelectAssignees) {
+                                          Map<String, Object> variables, String businessKey,
+                                          Map<String, List<Long>> startUserSelectAssignees) {
         // 1.1 校验流程定义
         if (definition == null) {
             throw exception(PROCESS_DEFINITION_NOT_EXISTS);
@@ -687,8 +680,8 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
      * @return 【进行中】的活动节点列表
      */
     private List<ActivityNode> getEndActivityNodeList(Long startUserId, BpmnModel bpmnModel, BpmProcessDefinitionInfoDO processDefinitionInfo,
-            HistoricProcessInstance historicProcessInstance, Integer processInstanceStatus,
-            List<HistoricActivityInstance> activities, List<HistoricTaskInstance> tasks) {
+                                                      HistoricProcessInstance historicProcessInstance, Integer processInstanceStatus,
+                                                      List<HistoricActivityInstance> activities, List<HistoricTaskInstance> tasks) {
         // 遍历 tasks 列表，只处理已结束的 UserTask
         // 为什么不通过 activities 呢？因为，加签场景下，它只存在于 tasks，没有 activities，导致如果遍历 activities 的话，它无法成为一个节点
         List<HistoricTaskInstance> endTasks = filterList(tasks, task -> task.getEndTime() != null);
@@ -779,7 +772,7 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
      * @return 【进行中】的活动节点列表
      */
     private List<ActivityNode> getRunApproveNodeList(Long startUserId, BpmnModel bpmnModel, ProcessDefinition processDefinition,
-            Map<String, Object> processVariables, List<HistoricActivityInstance> activities, List<HistoricTaskInstance> tasks) {
+                                                     Map<String, Object> processVariables, List<HistoricActivityInstance> activities, List<HistoricTaskInstance> tasks) {
         // 构建运行中的任务、子流程，基于 activityId 分组
         List<HistoricActivityInstance> runActivities = filterList(activities,
                 activity -> activity.getEndTime() == null && (StrUtil.equalsAny(activity.getActivityType(), ELEMENT_TASK_USER, ELEMENT_CALL_ACTIVITY)));
@@ -852,8 +845,8 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
      * 主要是，拼接审批人的用户信息、部门信息
      */
     private BpmApprovalDetailRespVO buildApprovalDetail(BpmApprovalDetailReqVO reqVO, BpmnModel bpmnModel, ProcessDefinition processDefinition, BpmProcessDefinitionInfoDO processDefinitionInfo,
-            HistoricProcessInstance processInstance, Integer processInstanceStatus, List<ActivityNode> endApprovalNodeInfos,
-            List<ActivityNode> runningApprovalNodeInfos, List<ActivityNode> simulateApprovalNodeInfos, BpmTaskRespVO todoTask) {
+                                                        HistoricProcessInstance processInstance, Integer processInstanceStatus, List<ActivityNode> endApprovalNodeInfos,
+                                                        List<ActivityNode> runningApprovalNodeInfos, List<ActivityNode> simulateApprovalNodeInfos, BpmTaskRespVO todoTask) {
         // 1. 获取所有需要读取用户信息的 userIds
         List<ActivityNode> approveNodes = newArrayList(asList(endApprovalNodeInfos, runningApprovalNodeInfos, simulateApprovalNodeInfos));
         Set<Long> userIds = BpmProcessInstanceConvert.INSTANCE.parseUserIds(processInstance, approveNodes, todoTask);
@@ -886,7 +879,7 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
      * 获得【预测（未来）】的活动节点们
      */
     private List<ActivityNode> getSimulateApproveNodeList(Long startUserId, BpmnModel bpmnModel, BpmProcessDefinitionInfoDO processDefinitionInfo,
-            Map<String, Object> processVariables, List<HistoricActivityInstance> activities, Set<String> needSimulateTaskDefKeysByReturn) {
+                                                          Map<String, Object> processVariables, List<HistoricActivityInstance> activities, Set<String> needSimulateTaskDefKeysByReturn) {
         // 包括了历史的操作，不是只有 startEvent 到当前节点的记录
         Set<String> runActivityIds = convertSet(activities, HistoricActivityInstance::getActivityId);
         // 情况一：BPMN 设计器
@@ -906,8 +899,8 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
     }
 
     private ActivityNode buildNotRunApproveNodeForBpmn(Long startUserId, BpmnModel bpmnModel, List<FlowElement> flowElements,
-            BpmProcessDefinitionInfoDO processDefinitionInfo, Map<String, Object> processVariables,
-            FlowElement node, Set<String> runActivityIds, Set<String> needSimulateTaskDefKeysByReturn) {
+                                                       BpmProcessDefinitionInfoDO processDefinitionInfo, Map<String, Object> processVariables,
+                                                       FlowElement node, Set<String> runActivityIds, Set<String> needSimulateTaskDefKeysByReturn) {
         // 回退操作时候，会记录需要预测的节点到流程变量中。即使节点在历史操作中，也需要预测。
         if (!needSimulateTaskDefKeysByReturn.contains(node.getId()) && runActivityIds.contains(node.getId())) {
             return null;
@@ -944,7 +937,7 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
     }
 
     private ActivityNode buildNotRunApproveNodeForSimple(Long startUserId, BpmnModel bpmnModel, BpmProcessDefinitionInfoDO processDefinitionInfo, Map<String, Object> processVariables,
-            BpmSimpleModelNodeVO node, Set<String> runActivityIds, Set<String> needSimulateTaskDefKeysByReturn) {
+                                                         BpmSimpleModelNodeVO node, Set<String> runActivityIds, Set<String> needSimulateTaskDefKeysByReturn) {
         // 包括了历史的操作，不是只有 startEvent 到当前节点的记录
         // 特殊：回退操作时候，会记录需要预测的节点到流程变量中。即使在历史操作中，也需要预测
         if (runActivityIds.contains(node.getId()) && !needSimulateTaskDefKeysByReturn.contains(node.getId())) {

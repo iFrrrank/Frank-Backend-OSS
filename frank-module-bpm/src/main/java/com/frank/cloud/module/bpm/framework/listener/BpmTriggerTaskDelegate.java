@@ -1,5 +1,6 @@
 package com.frank.cloud.module.bpm.framework.listener;
 
+import cn.hutool.core.collection.CollUtil;
 import com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils;
 import com.frank.cloud.module.bpm.framework.trigger.BpmTrigger;
 import com.frank.cloud.module.enums.BpmTriggerTypeEnum;
@@ -7,10 +8,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.JavaDelegate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
 import java.util.EnumMap;
 import java.util.List;
 
@@ -24,12 +25,15 @@ public class BpmTriggerTaskDelegate implements JavaDelegate {
 
     public static final String BEAN_NAME = "bpmTriggerTaskDelegate";
     private final EnumMap<BpmTriggerTypeEnum, BpmTrigger> triggerMap = new EnumMap<>(BpmTriggerTypeEnum.class);
-    @Resource
+
+    @Autowired(required = false)
     private List<BpmTrigger> triggers;
 
     @PostConstruct
     private void init() {
-        triggers.forEach(trigger -> triggerMap.put(trigger.getType(), trigger));
+        if (CollUtil.isNotEmpty(triggers)) {
+            triggers.forEach(trigger -> triggerMap.put(trigger.getType(), trigger));
+        }
     }
 
     @Override

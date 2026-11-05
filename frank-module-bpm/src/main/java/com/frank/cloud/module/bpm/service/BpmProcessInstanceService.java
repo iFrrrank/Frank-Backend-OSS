@@ -12,6 +12,7 @@ import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.runtime.ProcessInstance;
 
 import javax.validation.Valid;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -86,6 +87,14 @@ public interface BpmProcessInstanceService {
      * @param variables 流程变量
      */
     void updateProcessInstanceVariables(String id, Map<String, Object> variables);
+
+    /**
+     * 移除流程实例变量
+     *
+     * @param id            流程实例 Id
+     * @param variableNames 流程变量名称集合
+     */
+    void removeProcessInstanceVariables(String id, Collection<String> variableNames);
 
     /**
      * 获取流程实例分页列表
