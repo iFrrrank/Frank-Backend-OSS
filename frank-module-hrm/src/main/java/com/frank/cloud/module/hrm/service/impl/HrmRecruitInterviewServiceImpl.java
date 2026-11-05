@@ -348,7 +348,7 @@ public class HrmRecruitInterviewServiceImpl implements HrmRecruitInterviewServic
     }
 
     private void sendRecruitInterviewArrangedMessage(HrmRecruitCandidateDO recruitCandidate, HrmRecruitInterviewDO recruitInterview) {
-        // 1. 获得已绑定后台账号的面试官用户编号
+        // 1. 获取已绑定后台账号的面试官用户编号
         Set<Long> employeeIds = new LinkedHashSet<>();
         if (recruitInterview.getInterviewEmployeeId() != null) {
             employeeIds.add(recruitInterview.getInterviewEmployeeId());

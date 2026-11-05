@@ -49,7 +49,7 @@ public class GrayLoadBalancer implements ReactorServiceInstanceLoadBalancer {
 
     @Override
     public Mono<Response<ServiceInstance>> choose(Request request) {
-        // 获得 HttpHeaders 属性，实现从 header 中获取 version
+        // 获取 HttpHeaders 属性，实现从 header 中获取 version
         HttpHeaders headers = ((RequestDataContext) request.getContext()).getClientRequest().getHeaders();
         // 选择实例
         ServiceInstanceListSupplier supplier = serviceInstanceListSupplierProvider.getIfAvailable(

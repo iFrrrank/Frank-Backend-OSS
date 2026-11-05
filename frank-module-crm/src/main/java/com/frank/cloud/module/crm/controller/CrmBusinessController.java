@@ -54,9 +54,7 @@ import static com.frank.cloud.framework.apilog.core.enums.OperateTypeEnum.EXPORT
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.pojo.CommonResult.success;
 import static com.frank.cloud.framework.common.pojo.PageParam.PAGE_SIZE_NONE;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
 import static com.frank.cloud.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.CUSTOMER_NOT_EXISTS;
 
@@ -176,13 +174,13 @@ public class CrmBusinessController {
     }
 
     /**
-     * 获得商机列表，基于指定客户
+     * 获取商机列表，基于指定客户
      *
      * @param customerId 客户 Id
      * @return 商机列表
      */
     @GetMapping("/list-by-customer")
-    @Operation(summary = "获得商机列表，基于指定客户")
+    @Operation(summary = "获取商机列表，基于指定客户")
     @Parameter(name = "customerId", description = "客户编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<List<CrmBusinessRespVO>> getBusinessListByCustomer(@RequestParam("customerId") Long customerId) {
@@ -193,13 +191,13 @@ public class CrmBusinessController {
     }
 
     /**
-     * 获得商机列表，基于指定联系人
+     * 获取商机列表，基于指定联系人
      *
      * @param contactId 联系人 Id
      * @return 商机列表
      */
     @GetMapping("/list-by-contact")
-    @Operation(summary = "获得商机列表，基于指定联系人")
+    @Operation(summary = "获取商机列表，基于指定联系人")
     @Parameter(name = "contactId", description = "联系人编号", required = true)
     @PreAuthorize("@ss.hasPermission('crm:business:query')")
     public CommonResult<List<CrmBusinessRespVO>> getBusinessListByContact(@RequestParam("contactId") Long contactId) {

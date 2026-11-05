@@ -28,16 +28,9 @@ import java.util.Map;
 
 import static cn.hutool.core.collection.CollUtil.intersectionDistinct;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
 import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndThen;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_SPU_CONFLICTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.DISCOUNT_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SKU_NOT_EXISTS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class PromotionDiscountActivityServiceImpl implements PromotionDiscountActivityService {
@@ -253,7 +246,7 @@ public class PromotionDiscountActivityServiceImpl implements PromotionDiscountAc
      * @param products 参加折扣活动的商品列表
      */
     private void updateDiscountProduct(PromotionDiscountActivityDO activity, List<PromotionDiscountActivityCreateReqVO.Product> products) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<PromotionDiscountProductDO> newList = BeanUtils.toBean(products, PromotionDiscountProductDO.class,
                 product -> product.setActivityId(activity.getId())
                         .setActivityName(activity.getName()).setActivityStatus(activity.getStatus())

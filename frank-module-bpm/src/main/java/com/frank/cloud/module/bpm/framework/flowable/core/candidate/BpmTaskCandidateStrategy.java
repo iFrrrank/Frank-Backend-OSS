@@ -37,7 +37,7 @@ public interface BpmTaskCandidateStrategy {
     }
 
     /**
-     * 基于候选人参数，获得任务的候选用户们
+     * 基于候选人参数，获取任务的候选用户们
      * 注意：实现 calculateUsers 系列方法时，有两种选择：
      * 1. 只重写 calculateUsers 默认方法
      * 2. 都重写 calculateUsersByTask 和 calculateUsersByActivity 两个方法
@@ -50,7 +50,7 @@ public interface BpmTaskCandidateStrategy {
     }
 
     /**
-     * 基于【执行任务】，获得任务的候选用户们
+     * 基于【执行任务】，获取任务的候选用户们
      *
      * @param execution 执行任务
      * @return 用户 Ids
@@ -60,7 +60,7 @@ public interface BpmTaskCandidateStrategy {
     }
 
     /**
-     * 基于【流程活动】，获得任务的候选用户们
+     * 基于【流程活动】，获取任务的候选用户们
      * 目的：用于获取未执行节点的候选用户们
      *
      * @param bpmnModel           流程图

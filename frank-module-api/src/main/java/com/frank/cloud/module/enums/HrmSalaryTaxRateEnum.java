@@ -52,7 +52,7 @@ public enum HrmSalaryTaxRateEnum {
     private final BigDecimal quickDeduction;
 
     /**
-     * 获得应纳税所得额对应的税率档位
+     * 获取应纳税所得额对应的税率档位
      *
      * @param taxType 计税类型
      * @param taxable 应纳税所得额

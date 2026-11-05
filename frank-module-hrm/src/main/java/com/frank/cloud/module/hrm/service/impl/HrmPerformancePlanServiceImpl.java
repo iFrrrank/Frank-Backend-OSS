@@ -518,7 +518,7 @@ public class HrmPerformancePlanServiceImpl implements HrmPerformancePlanService 
             return;
         }
 
-        // 1. 获得当前普通员工范围和排除员工范围
+        // 1. 获取当前普通员工范围和排除员工范围
         List<Scope> scopes = new ArrayList<>(plan.getScopes());
         Scope employeeScope = CollUtil.findOne(scopes, scope -> Objects.equals(scope.getType(), HrmPerformancePlanScopeTypeEnum.EMPLOYEE_DEPT.getType()));
         Scope excludedScope = CollUtil.findOne(scopes, scope -> Objects.equals(scope.getType(), HrmPerformancePlanScopeTypeEnum.EXCLUDED_EMPLOYEE.getType()));

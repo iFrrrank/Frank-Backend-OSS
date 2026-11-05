@@ -58,7 +58,7 @@ public abstract class AbstractPayClient<T extends PayClientConfig> implements Pa
     protected abstract void doInit();
 
     /**
-     * 获得渠道编号
+     * 获取渠道编号
      *
      * @return 渠道编号
      */
@@ -68,7 +68,7 @@ public abstract class AbstractPayClient<T extends PayClientConfig> implements Pa
     }
 
     /**
-     * 获得渠道配置
+     * 获取渠道配置
      *
      * @return 渠道配置
      */
@@ -121,7 +121,7 @@ public abstract class AbstractPayClient<T extends PayClientConfig> implements Pa
     }
 
     /**
-     * 获得支付订单信息
+     * 获取支付订单信息
      *
      * @param outTradeNo 外部订单号
      * @return 支付订单信息
@@ -182,7 +182,7 @@ public abstract class AbstractPayClient<T extends PayClientConfig> implements Pa
     }
 
     /**
-     * 获得退款订单信息
+     * 获取退款订单信息
      *
      * @param outTradeNo  外部订单号
      * @param outRefundNo 外部退款号
@@ -242,7 +242,7 @@ public abstract class AbstractPayClient<T extends PayClientConfig> implements Pa
     }
 
     /**
-     * 获得转账订单信息
+     * 获取转账订单信息
      *
      * @param outTradeNo 外部订单号
      * @return 转账信息

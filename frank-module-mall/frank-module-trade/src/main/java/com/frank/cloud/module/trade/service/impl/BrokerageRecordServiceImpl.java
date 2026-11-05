@@ -175,7 +175,7 @@ public class BrokerageRecordServiceImpl implements BrokerageRecordService {
             return;
         }
 
-        // 1.1 获得一级推广人
+        // 1.1 获取一级推广人
         BrokerageUserDO firstUser = brokerageUserService.getBindBrokerageUser(userId);
         if (firstUser == null || !BooleanUtil.isTrue(firstUser.getBrokerageEnabled())) {
             return;
@@ -183,7 +183,7 @@ public class BrokerageRecordServiceImpl implements BrokerageRecordService {
         // 1.2 计算一级分佣
         addBrokerage(firstUser, list, memberConfig.getBrokerageFrozenDays(), memberConfig.getBrokerageFirstPercent(), bizType, 1);
 
-        // 2.1 获得二级推广员
+        // 2.1 获取二级推广员
         if (firstUser.getBindUserId() == null) {
             return;
         }

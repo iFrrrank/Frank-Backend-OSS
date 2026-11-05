@@ -75,7 +75,7 @@ public interface PromotionCombinationActivityService {
     List<PromotionCombinationActivityDO> getCombinationActivityListByIds(Collection<Long> ids);
 
     /**
-     * 获得拼团活动分页列表
+     * 获取拼团活动分页列表
      *
      * @param pageVO 拼团活动分页请求
      * @return 拼团活动分页列表

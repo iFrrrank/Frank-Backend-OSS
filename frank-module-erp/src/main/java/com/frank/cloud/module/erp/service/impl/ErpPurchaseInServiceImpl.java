@@ -35,20 +35,8 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_APPROVE_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_DELETE_FAIL_APPROVE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_FAIL_PAYMENT_PRICE_EXCEED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_NOT_APPROVE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_NO_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_PROCESS_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_PROCESS_FAIL_EXISTS_PAYMENT;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_IN_UPDATE_FAIL_APPROVE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
@@ -374,7 +362,7 @@ public class ErpPurchaseInServiceImpl implements ErpPurchaseInService {
      * @param newList 入库清单列表
      */
     private void updatePurchaseInItemList(Long id, List<ErpPurchaseInItemsDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpPurchaseInItemsDO> oldList = purchaseInItemsMapper.selectListByInId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpPurchaseInItemsDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

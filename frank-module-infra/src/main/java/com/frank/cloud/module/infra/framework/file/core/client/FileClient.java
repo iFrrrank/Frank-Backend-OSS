@@ -6,7 +6,7 @@ package com.frank.cloud.module.infra.framework.file.core.client;
 public interface FileClient {
 
     /**
-     * 获得客户端 Id
+     * 获取客户端 Id
      *
      * @return 客户端 Id
      */
@@ -31,7 +31,7 @@ public interface FileClient {
     void delete(String path) throws Exception;
 
     /**
-     * 获得文件的内容
+     * 获取文件的内容
      *
      * @param path 相对路径
      * @return 文件的内容
@@ -39,7 +39,7 @@ public interface FileClient {
     byte[] getContent(String path) throws Exception;
 
     /**
-     * 获得文件预签名地址，用于上传
+     * 获取文件预签名地址，用于上传
      *
      * @param path 相对路径
      * @return 文件预签名地址

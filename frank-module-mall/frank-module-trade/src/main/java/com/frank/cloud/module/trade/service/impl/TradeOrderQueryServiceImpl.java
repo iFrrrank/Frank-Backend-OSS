@@ -211,7 +211,7 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
      * @return 用户 Ids
      */
     private Set<Long> buildQueryConditionUserIds(TradeOrderPageReqVO reqVO) {
-        // 获得 userId 相关的查询
+        // 获取 userId 相关的查询
         Set<Long> userIds = new HashSet<>();
         if (StrUtil.isNotEmpty(reqVO.getUserMobile())) {
             MemberUserRespDTO user = memberUserApi.getUserByMobile(reqVO.getUserMobile()).getCheckedData();

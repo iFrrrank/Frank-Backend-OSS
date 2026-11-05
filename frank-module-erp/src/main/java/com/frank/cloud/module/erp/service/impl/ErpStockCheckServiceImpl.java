@@ -30,17 +30,8 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_APPROVE_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_DELETE_FAIL_APPROVE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_NO_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_PROCESS_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_CHECK_UPDATE_FAIL_APPROVE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class ErpStockCheckServiceImpl implements ErpStockCheckService {
@@ -273,7 +264,7 @@ public class ErpStockCheckServiceImpl implements ErpStockCheckService {
      * @param newList 盘点单项列表
      */
     private void updateStockCheckItemList(Long id, List<ErpStockCheckItemDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpStockCheckItemDO> oldList = stockCheckItemMapper.selectListByCheckId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpStockCheckItemDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

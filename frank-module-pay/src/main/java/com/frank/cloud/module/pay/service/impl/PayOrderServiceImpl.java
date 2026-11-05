@@ -41,17 +41,7 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_NOT_FOUND;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_EXTENSION_IS_PAID;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_EXTENSION_NOT_FOUND;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_EXTENSION_STATUS_IS_NOT_WAITING;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_IS_EXPIRED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_NOT_FOUND;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_REFUND_FAIL_STATUS_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_STATUS_IS_NOT_WAITING;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_STATUS_IS_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PAY_ORDER_SUBMIT_CHANNEL_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.REFUND_PRICE_EXCEED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Validated
 @Slf4j
@@ -219,7 +209,7 @@ public class PayOrderServiceImpl implements PayOrderService {
      */
     @Override // 注意，这里不能添加事务注解，避免调用支付渠道失败时，将 PayOrderExtensionDO 回滚了
     public PayOrderSubmitRespVO submitOrder(PayOrderSubmitReqVO reqVO, String userIp) {
-        // 1.1 获得 PayOrderDO，并校验其是否存在
+        // 1.1 获取 PayOrderDO，并校验其是否存在
         PayOrderDO order = validateOrderCanSubmit(reqVO.getId());
         // 1.2 校验支付渠道是否有效
         PayChannelDO channel = validateChannelCanSubmit(order.getAppId(), reqVO.getChannelCode());

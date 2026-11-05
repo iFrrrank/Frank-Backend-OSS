@@ -34,20 +34,8 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_APPROVE_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_DELETE_FAIL_APPROVE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_FAIL_REFUND_PRICE_EXCEED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_NOT_APPROVE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_NO_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_PROCESS_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_PROCESS_FAIL_EXISTS_REFUND;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PURCHASE_RETURN_UPDATE_FAIL_APPROVE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
@@ -369,7 +357,7 @@ public class ErpPurchaseReturnServiceImpl implements ErpPurchaseReturnService {
      * @param newList 退货项列表
      */
     private void updatePurchaseReturnItemList(Long id, List<ErpPurchaseReturnItemsDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpPurchaseReturnItemsDO> oldList = purchaseReturnItemsMapper.selectListByReturnId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpPurchaseReturnItemsDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

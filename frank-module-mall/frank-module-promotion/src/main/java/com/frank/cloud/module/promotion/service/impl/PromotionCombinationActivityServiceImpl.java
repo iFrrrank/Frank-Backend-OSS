@@ -25,10 +25,7 @@ import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED_OR_END;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_SPU_CONFLICTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.COMBINATION_ACTIVITY_STATUS_DISABLE_NOT_UPDATE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class PromotionCombinationActivityServiceImpl extends AbstractPromotionActivityService implements PromotionCombinationActivityService {
@@ -174,7 +171,7 @@ public class PromotionCombinationActivityServiceImpl extends AbstractPromotionAc
     }
 
     /**
-     * 获得拼团活动分页列表
+     * 获取拼团活动分页列表
      *
      * @param pageVO 拼团活动分页请求
      * @return 拼团活动分页列表
@@ -232,7 +229,7 @@ public class PromotionCombinationActivityServiceImpl extends AbstractPromotionAc
      * @param products 拼团商品
      */
     private void updateCombinationProduct(PromotionCombinationActivityDO activity, List<PromotionCombinationProductBaseVO> products) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<PromotionCombinationProductDO> newList = PromotionCombinationActivityConvert.INSTANCE.convertList(products, activity);
         List<PromotionCombinationProductDO> oldList = combinationProductMapper.selectListByActivityIds(CollUtil.newArrayList(activity.getId()));
         List<List<PromotionCombinationProductDO>> diffList = CollectionUtils.diffList(oldList, newList, (oldVal, newVal) -> {

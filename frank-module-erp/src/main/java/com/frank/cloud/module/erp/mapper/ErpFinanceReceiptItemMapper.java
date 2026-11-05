@@ -19,7 +19,7 @@ public interface ErpFinanceReceiptItemMapper extends BaseMapperX<ErpFinanceRecei
         // SQL sum 查询
         List<Map<String, Object>> result = selectMaps(new QueryWrapper<ErpFinanceReceiptItemDO>()
                 .select("SUM(receipt_price) AS receiptPriceSum").eq("biz_id", bizId).eq("biz_type", bizType));
-        // 获得数量
+        // 获取数量
         if (CollUtil.isEmpty(result)) {
             return BigDecimal.ZERO;
         }

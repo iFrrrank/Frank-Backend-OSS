@@ -24,11 +24,7 @@ import java.util.Objects;
 import static cn.hutool.core.collection.CollUtil.intersectionDistinct;
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_CLOSE_FAIL_STATUS_CLOSED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_DELETE_FAIL_STATUS_NOT_CLOSED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_SCOPE_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.REWARD_ACTIVITY_UPDATE_FAIL_STATUS_CLOSED;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class PromotionRewardActivityServiceImpl implements PromotionRewardActivityService {
@@ -162,7 +158,7 @@ public class PromotionRewardActivityServiceImpl implements PromotionRewardActivi
      * @param rewardActivity 满减送活动
      */
     private void validateRewardActivitySpuConflicts(Long id, PromotionRewardActivityBaseVO rewardActivity) {
-        // 1. 获得开启的所有的活动
+        // 1. 获取开启的所有的活动
         List<PromotionRewardActivityDO> list = rewardActivityMapper.selectList(PromotionRewardActivityDO::getStatus, CommonStatusEnum.ENABLE.getStatus());
         if (id != null) { // 排除自己这个活动
             list.removeIf(activity -> id.equals(activity.getId()));

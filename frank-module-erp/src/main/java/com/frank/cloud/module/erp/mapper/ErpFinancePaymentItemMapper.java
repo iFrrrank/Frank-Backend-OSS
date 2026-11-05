@@ -21,7 +21,7 @@ public interface ErpFinancePaymentItemMapper extends BaseMapperX<ErpFinancePayme
                 .select("SUM(payment_price) AS paymentPriceSum")
                 .eq("biz_id", bizId)
                 .eq("biz_type", bizType));
-        // 获得数量
+        // 获取数量
         if (CollUtil.isEmpty(result)) {
             return BigDecimal.ZERO;
         }

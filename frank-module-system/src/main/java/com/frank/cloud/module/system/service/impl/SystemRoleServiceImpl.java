@@ -37,19 +37,8 @@ import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_ADMIN_CODE_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_CAN_NOT_UPDATE_SYSTEM_TYPE_ROLE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_CODE_DUPLICATE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_IS_DISABLE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_NAME_DUPLICATE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ROLE_NOT_EXISTS;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_CREATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_CREATE_SUCCESS;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_DELETE_SUB_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_DELETE_SUCCESS;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_UPDATE_SUB_TYPE;
-import static com.frank.cloud.module.constants.LogRecordConstants.SYSTEM_ROLE_UPDATE_SUCCESS;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
+import static com.frank.cloud.module.constants.LogRecordConstants.*;
 
 @Service
 public class SystemRoleServiceImpl implements SystemRoleService {
@@ -281,7 +270,7 @@ public class SystemRoleServiceImpl implements SystemRoleService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 获得角色信息
+        // 获取角色信息
         List<SystemRoleDO> roles = roleMapper.selectByIds(ids);
         Map<Long, SystemRoleDO> roleMap = convertMap(roles, SystemRoleDO::getId);
         // 校验

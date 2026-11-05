@@ -347,7 +347,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
         if (stage == null || ObjUtil.notEqual(stage.getStatus(), HrmPerformanceAssessmentStageStatusEnum.PENDING.getStatus()) || stage.getHandlerEmployeeId() == null) {
             return;
         }
-        // 1. 获得阶段处理员工和绩效计划
+        // 1. 获取阶段处理员工和绩效计划
         HrmEmployeeDO handler = employeeService.getEmployee(stage.getHandlerEmployeeId());
         HrmPerformancePlanDO plan = planService.getPerformancePlan(assessment.getPlanId());
         if (handler == null || handler.getUserId() == null || plan == null) {
@@ -378,7 +378,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
         if (CollUtil.isEmpty(employeeIds)) {
             return;
         }
-        // 1. 批量获得接收通知的员工和绩效计划
+        // 1. 批量获取接收通知的员工和绩效计划
         Set<Long> validEmployeeIds = convertSet(employeeIds, employeeId -> employeeId, Objects::nonNull);
         if (CollUtil.isEmpty(validEmployeeIds)) {
             return;
@@ -852,7 +852,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
      * @return 重新打开的评分阶段列表
      */
     private List<HrmPerformanceAssessmentStageDO> reopenReviewStages(HrmPerformanceAssessmentDO assessment, List<Long> selectedStageIds, Integer resultAuditResumeSort) {
-        // 1. 获得明确选择的已完成评分阶段
+        // 1. 获取明确选择的已完成评分阶段
         List<HrmPerformanceAssessmentStageDO> reviewStages = assessmentStageMapper.selectListByAssessmentIdAndTypes(assessment.getId(), HrmPerformanceStageTypeEnum.REVIEW_TYPES);
         List<HrmPerformanceAssessmentStageDO> completedStages = filterList(reviewStages, stage -> Objects.equals(stage.getStatus(),
                 HrmPerformanceAssessmentStageStatusEnum.PROCESSED.getStatus()));
@@ -1069,7 +1069,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
     }
 
     /**
-     * 获得当前用户指定类型的绩效任务分页
+     * 获取当前用户指定类型的绩效任务分页
      *
      * @param userId 用户 Id
      * @param reqVO  分页查询
@@ -1137,7 +1137,7 @@ public class HrmPerformanceAssessmentProcessServiceImpl implements HrmPerformanc
     }
 
     /**
-     * 校验并获得待处理的员工绩效考核阶段
+     * 校验并获取待处理的员工绩效考核阶段
      *
      * @param assessmentId 员工绩效考核编号
      * @param type         阶段类型

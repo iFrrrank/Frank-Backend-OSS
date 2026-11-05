@@ -87,7 +87,7 @@ public class BpmProcessDefinitionController {
     @Operation(summary = "获取流程定义列表")
     @Parameter(name = "suspensionState", description = "中断状态，参见 Flowable SuspensionState 枚举", required = true, example = "1")
     public CommonResult<List<BpmProcessDefinitionRespVO>> getProcessDefinitionList(@RequestParam("suspensionState") Integer suspensionState) {
-        // 1.1 获得开启的流程定义
+        // 1.1 获取开启的流程定义
         List<ProcessDefinition> list = processDefinitionService.getProcessDefinitionListBySuspensionState(suspensionState);
         if (CollUtil.isEmpty(list)) {
             return success(Collections.emptyList());

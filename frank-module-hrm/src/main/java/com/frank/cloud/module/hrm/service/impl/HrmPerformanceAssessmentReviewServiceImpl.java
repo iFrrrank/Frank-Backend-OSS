@@ -120,7 +120,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
     }
 
     /**
-     * 获得当前用户指定类型的绩效任务分页
+     * 获取当前用户指定类型的绩效任务分页
      *
      * @param userId 用户编号
      * @param reqVO  分页查询
@@ -582,7 +582,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
             throw exception(PERFORMANCE_DATA_ILLEGAL);
         }
 
-        // 2.2 获得并校验当前评分阶段的评语
+        // 2.2 获取并校验当前评分阶段的评语
         String roleComment = Objects.equals(
                 reviewStage.getRaterType(), HrmPerformanceRaterTypeEnum.SELF.getType()) ? reqVO.getSelfComment() : reqVO.getReviewerComment();
         String stageComment = StringUtils.hasText(reqVO.getComment()) ? reqVO.getComment() : roleComment;

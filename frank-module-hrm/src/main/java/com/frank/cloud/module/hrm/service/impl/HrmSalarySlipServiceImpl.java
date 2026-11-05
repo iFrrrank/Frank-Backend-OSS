@@ -65,7 +65,7 @@ public class HrmSalarySlipServiceImpl implements HrmSalarySlipService {
     public void createSalarySlipList(Long sendRecordId,
                                      List<HrmSalaryMonthEmployeeRecordDO> employeeRecords,
                                      HrmSalarySlipTemplateDO template) {
-        // 1. 获得员工和模板快照
+        // 1. 获取员工和模板快照
         Map<Long, HrmEmployeeDO> employeeMap = employeeService.getEmployeeMap(convertSet(employeeRecords, HrmSalaryMonthEmployeeRecordDO::getEmployeeId));
         List<HrmSalarySlipTemplateDO.Option> templateOptions = template.getOptions();
 
@@ -236,7 +236,7 @@ public class HrmSalarySlipServiceImpl implements HrmSalarySlipService {
         // 1. 构建薪资项值 Map
         Map<Integer, HrmSalaryMonthEmployeeRecordDO.OptionValue> valueMap = convertMap(employeeRecord.getOptionValues(), HrmSalaryMonthEmployeeRecordDO.OptionValue::getCode);
 
-        // 2. 获得并排序模板项；空模板按本月薪资项生成默认明细
+        // 2. 获取并排序模板项；空模板按本月薪资项生成默认明细
         List<HrmSalarySlipTemplateDO.Option> options = convertList(templateOptions, option -> option);
         if (CollUtil.isEmpty(options)) {
             options = convertList(valueMap.values(), value -> HrmSalarySlipTemplateDO.Option.builder()

@@ -132,7 +132,7 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String createProcessInstance(Long userId, BpmProcessInstanceCreateReqVO createReqVO) {
-        // 获得流程定义
+        // 获取流程定义
         ProcessDefinition definition = processDefinitionService.getProcessDefinition(createReqVO.getProcessDefinitionId());
         // 发起流程
         return createProcessInstance0(userId, definition, createReqVO.getVariables(), null, createReqVO.getStartUserSelectAssignees());
@@ -290,12 +290,12 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
      */
     @Override
     public BpmProcessInstanceBpmnModelViewRespVO getProcessInstanceBpmnModelView(String id) {
-        // 1.1 获得流程实例
+        // 1.1 获取流程实例
         HistoricProcessInstance processInstance = getHistoricProcessInstance(id);
         if (processInstance == null) {
             return null;
         }
-        // 1.2 获得流程定义
+        // 1.2 获取流程定义
         BpmnModel bpmnModel = processDefinitionService.getProcessDefinitionBpmnModel(processInstance.getProcessDefinitionId());
         if (bpmnModel == null) {
             return null;
@@ -305,7 +305,7 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
         if (processDefinitionInfo != null && BpmModelTypeEnum.SIMPLE.getType().equals(processDefinitionInfo.getModelType())) {
             simpleModel = JsonUtils.parseObject(processDefinitionInfo.getSimpleModel(), BpmSimpleModelNodeVO.class);
         }
-        // 1.3 获得流程实例对应的活动实例列表 + 任务列表
+        // 1.3 获取流程实例对应的活动实例列表 + 任务列表
         List<HistoricActivityInstance> activities = bpmTaskService.getActivityListByProcessInstanceId(id);
         List<HistoricTaskInstance> tasks = bpmTaskService.getTaskListByProcessInstanceId(id, true);
 
@@ -668,7 +668,7 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
     }
 
     /**
-     * 获得【已结束】的活动节点们
+     * 获取【已结束】的活动节点们
      * 获取【进行中】的活动节点列表
      *
      * @param startUserId             用户 Id
@@ -876,7 +876,7 @@ public class BpmProcessInstanceServiceImpl implements BpmProcessInstanceService 
     }
 
     /**
-     * 获得【预测（未来）】的活动节点们
+     * 获取【预测（未来）】的活动节点们
      */
     private List<ActivityNode> getSimulateApproveNodeList(Long startUserId, BpmnModel bpmnModel, BpmProcessDefinitionInfoDO processDefinitionInfo,
                                                           Map<String, Object> processVariables, List<HistoricActivityInstance> activities, Set<String> needSimulateTaskDefKeysByReturn) {

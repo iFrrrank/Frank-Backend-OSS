@@ -142,7 +142,7 @@ public class PromotionCombinationActivityController {
     @Operation(summary = "获取拼团活动列表，基于拼团活动 Ids")
     @Parameter(name = "ids", description = "拼团活动 Ids", required = true, example = "[1024, 1025]")
     public CommonResult<List<PromotionCombinationActivityRespVO>> getCombinationActivityListByIds(@RequestParam("ids") List<Long> ids) {
-        // 1. 获得开启的活动列表
+        // 1. 获取开启的活动列表
         List<PromotionCombinationActivityDO> activityList = combinationActivityService.getCombinationActivityListByIds(ids);
         activityList.removeIf(activity -> CommonStatusEnum.isDisable(activity.getStatus()));
         if (CollUtil.isEmpty(activityList)) {
@@ -155,13 +155,13 @@ public class PromotionCombinationActivityController {
     }
 
     /**
-     * 获得拼团活动分页列表
+     * 获取拼团活动分页列表
      *
      * @param pageVO 拼团活动分页请求
      * @return 拼团活动分页列表
      */
     @GetMapping("/page")
-    @Operation(summary = "获得拼团活动分页列表")
+    @Operation(summary = "获取拼团活动分页列表")
     @PreAuthorize("@ss.hasPermission('promotion:combination-activity:query')")
     public CommonResult<PageResult<PromotionCombinationActivityPageItemRespVO>> getCombinationActivityPage(@Valid PromotionCombinationActivityPageReqVO pageVO) {
         // 查询拼团活动

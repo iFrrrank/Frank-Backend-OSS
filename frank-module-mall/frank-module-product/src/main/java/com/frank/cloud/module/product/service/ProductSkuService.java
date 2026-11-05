@@ -82,7 +82,7 @@ public interface ProductSkuService {
     List<ProductSkuDO> getSkuListBySpuId(Long id);
 
     /**
-     * 获得 SPU 对应的 SKU 集合
+     * 获取 SPU 对应的 SKU 集合
      *
      * @param spuIds 商品 SPU Ids
      * @return 商品 SKU 集合

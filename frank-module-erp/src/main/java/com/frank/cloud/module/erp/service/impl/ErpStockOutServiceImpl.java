@@ -31,17 +31,8 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_OUT_APPROVE_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_OUT_DELETE_FAIL_APPROVE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_OUT_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_OUT_NO_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_OUT_PROCESS_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.STOCK_OUT_UPDATE_FAIL_APPROVE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class ErpStockOutServiceImpl implements ErpStockOutService {
@@ -272,7 +263,7 @@ public class ErpStockOutServiceImpl implements ErpStockOutService {
      * @param newList 出库单项列表
      */
     private void updateStockOutItemList(Long id, List<ErpStockOutItemDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpStockOutItemDO> oldList = stockOutItemMapper.selectListByOutId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpStockOutItemDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

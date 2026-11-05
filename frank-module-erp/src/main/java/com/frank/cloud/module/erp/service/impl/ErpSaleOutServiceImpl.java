@@ -35,20 +35,8 @@ import java.util.List;
 import java.util.Map;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.diffList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_APPROVE_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_DELETE_FAIL_APPROVE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_FAIL_RECEIPT_PRICE_EXCEED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_NOT_APPROVE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_NO_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_PROCESS_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_PROCESS_FAIL_EXISTS_RECEIPT;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SALE_OUT_UPDATE_FAIL_APPROVE;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 public class ErpSaleOutServiceImpl implements ErpSaleOutService {
@@ -381,7 +369,7 @@ public class ErpSaleOutServiceImpl implements ErpSaleOutService {
      * @param newList 销售出库项列表
      */
     private void updateSaleOutItemList(Long id, List<ErpSaleOutItemsDO> newList) {
-        // 第一步，对比新老数据，获得添加、修改、删除的列表
+        // 第一步，对比新老数据，获取添加、修改、删除的列表
         List<ErpSaleOutItemsDO> oldList = saleOutItemsMapper.selectListByOutId(id);
         // id 不同，就认为是不同的记录
         List<List<ErpSaleOutItemsDO>> diffList = diffList(oldList, newList, (oldVal, newVal) -> oldVal.getId().equals(newVal.getId()));

@@ -14,9 +14,9 @@ import java.util.Arrays;
 public enum BrokerageRecordBizTypeEnum implements ArrayValuable<Integer> {
 
     /**
-     * 获得推广佣金
+     * 获取推广佣金
      */
-    ORDER(1, "获得推广佣金", "获得推广佣金 {}", true),
+    ORDER(1, "获取推广佣金", "获取推广佣金 {}", true),
 
     /**
      * 提现申请

@@ -75,15 +75,7 @@ import static com.frank.cloud.framework.common.util.collection.MapUtils.findAndT
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.UTC_MS_WITH_XXX_OFFSET_FORMATTER;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.toEpochSecond;
 import static com.frank.cloud.framework.common.util.json.JsonUtils.toJsonString;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_UNIQUE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_ORDER_NOTIFY_CONFIRM_RECEIVE_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_ORDER_UPLOAD_SHIPPING_INFO_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_PHONE_CODE_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_QRCODE_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_SUBSCRIBE_MESSAGE_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_CLIENT_WEIXIN_MINI_APP_SUBSCRIBE_TEMPLATE_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.SOCIAL_USER_AUTH_FAILURE;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 import static java.util.Collections.singletonList;
 
 @Service
@@ -588,7 +580,7 @@ public class SystemSocialClientServiceImpl implements SystemSocialClientService 
      * @return WxMpService 对象
      */
     WxMaService getWxMaService(Integer userType) {
-        // 1. 查询 DB 的配置项，获得对应的 WxMaService 对象
+        // 1. 查询 DB 的配置项，获取对应的 WxMaService 对象
         SystemSocialClientDO client = socialClientMapper.selectBySocialTypeAndUserType(SocialTypeEnum.WECHAT_MINI_PROGRAM.getType(), userType);
         if (client != null && Objects.equals(client.getStatus(), CommonStatusEnum.ENABLE.getStatus())) {
             return wxMaServiceCache.getUnchecked(client.getClientId() + ":" + client.getClientSecret());

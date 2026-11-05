@@ -129,7 +129,7 @@ public class HrmSalarySlipSendRecordServiceImpl implements HrmSalarySlipSendReco
      */
     @Override
     public PageResult<HrmSalaryMonthEmployeeRecordDO> getSalarySlipSendEmployeePage(HrmSalarySlipSendEmployeeReqVO reqVO) {
-        // 1. 获得月度工资表
+        // 1. 获取月度工资表
         if (monthRecordService.getMonthRecord(reqVO.getMonthRecordId()) == null) {
             return PageResult.empty();
         }

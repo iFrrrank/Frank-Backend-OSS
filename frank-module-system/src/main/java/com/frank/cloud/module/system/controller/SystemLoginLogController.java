@@ -42,7 +42,7 @@ public class SystemLoginLogController {
      * @return 登录日志
      */
     @GetMapping("/get")
-    @Operation(summary = "获得登录日志")
+    @Operation(summary = "获取登录日志")
     @PreAuthorize("@ss.hasPermission('system:login-log:query')")
     public CommonResult<SystemLoginLogRespVO> getLoginLog(@RequestParam("id") Long id) {
         SystemLoginLogDO loginLog = loginLogService.getLoginLog(id);

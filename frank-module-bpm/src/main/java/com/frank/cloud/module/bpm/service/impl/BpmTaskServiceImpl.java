@@ -83,42 +83,10 @@ import java.util.Stack;
 import java.util.stream.Stream;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertListByFlatMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.findFirst;
+import static com.frank.cloud.framework.common.util.collection.CollectionUtils.*;
 import static com.frank.cloud.module.bpm.framework.flowable.core.enums.BpmnModelConstants.START_USER_NODE_ID;
-import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.getFlowElementById;
-import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.getNextFlowNodes;
-import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseCandidateStrategy;
-import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseNodeType;
-import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseReasonRequire;
-import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.parseSignEnable;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_APPROVE_USER_SELECT_ASSIGNEES_NOT_CONFIG;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.PROCESS_INSTANCE_START_USER_SELECT_ASSIGNEES_NOT_CONFIG;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_DELEGATE_FAIL_USER_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_DELEGATE_FAIL_USER_REPEAT;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_IS_PENDING;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_OPERATE_FAIL_ASSIGN_NOT_SELF;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_REASON_REQUIRE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_RETURN_FAIL_SOURCE_TARGET_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGNATURE_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_TYPE_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_USER_NOT_EXIST;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_CREATE_USER_REPEAT;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_SIGN_DELETE_NO_PARENT;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TARGET_NODE_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_NOT_EXISTS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_TRANSFER_FAIL_USER_REPEAT;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_NEXT_TASK_NOT_ALLOW;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_NOT_ALLOW;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_PROCESS_NOT_RUNNING;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.TASK_WITHDRAW_FAIL_TASK_NOT_EXISTS;
+import static com.frank.cloud.module.bpm.framework.flowable.core.util.BpmnModelUtils.*;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Slf4j
 @Service
@@ -850,7 +818,7 @@ public class BpmTaskServiceImpl implements BpmTaskService {
         }
         Assert.notNull(cancelUser, "任务中没有所有者和审批人，数据错误");
 
-        // 2.1 获得子任务列表，包括子任务的子任务
+        // 2.1 获取子任务列表，包括子任务的子任务
         List<Task> childTaskList = getAllChildTaskList(task);
         childTaskList.add(task);
         // 2.2 更新子任务为已取消
@@ -969,7 +937,7 @@ public class BpmTaskServiceImpl implements BpmTaskService {
      * @param reqVO         退回流程任务请求
      */
     public void returnTask(Long userId, BpmnModel bpmnModel, Task currentTask, FlowElement targetElement, BpmTaskReturnReqVO reqVO) {
-        // 1. 获得所有需要回撤的任务 taskDefinitionKey，用于稍后的 moveActivityIdsToSingleActivityId 回撤
+        // 1. 获取所有需要回撤的任务 taskDefinitionKey，用于稍后的 moveActivityIdsToSingleActivityId 回撤
         // 1.1 获取所有正常进行的任务节点 Key
         List<Task> taskList = taskService.createTaskQuery().processInstanceId(currentTask.getProcessInstanceId()).list();
         List<String> runTaskKeyList = convertList(taskList, Task::getTaskDefinitionKey);

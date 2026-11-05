@@ -155,7 +155,7 @@ public class HrmSalaryChangeTemplateServiceImpl implements HrmSalaryChangeTempla
         if (CollUtil.isEmpty(options)) {
             throw exception(SALARY_CHANGE_TEMPLATE_OPTION_INVALID);
         }
-        // 1. 获得可用调薪项
+        // 1. 获取可用调薪项
         Map<Integer, HrmSalaryOptionDO> salaryOptionMap = convertMap(salaryOptionService.getSalaryOptionList(true), HrmSalaryOptionDO::getCode);
         // 2. 校验薪资项编码，并保存名称快照
         Set<Integer> optionCodes = new HashSet<>();

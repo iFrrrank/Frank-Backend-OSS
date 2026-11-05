@@ -65,23 +65,7 @@ import java.util.Objects;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static com.frank.cloud.framework.common.util.date.LocalDateTimeUtils.minusTime;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_CANCEL_FAIL_STATUS_NOT_UNPAID;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_DELIVERY_FAIL_DELIVERY_TYPE_NOT_EXPRESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_DELIVERY_FAIL_REFUND_STATUS_NOT_NONE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_DELIVERY_FAIL_STATUS_NOT_UNDELIVERED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_ITEM_UPDATE_AFTER_SALE_STATUS_FAIL;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_NOT_FOUND;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_PICK_UP_FAIL_COMBINATION_NOT_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_PICK_UP_FAIL_NOT_VERIFY_USER;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_PICK_UP_FAIL_STATUS_NOT_UNDELIVERED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_RECEIVE_FAIL_DELIVERY_TYPE_NOT_PICK_UP;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_RECEIVE_FAIL_STATUS_NOT_DELIVERED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_UPDATE_ADDRESS_FAIL_STATUS_NOT_DELIVERED;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_UPDATE_PAID_ORDER_REFUNDED_FAIL_REFUND_NOT_FOUND;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_UPDATE_PAID_ORDER_REFUNDED_FAIL_REFUND_STATUS_NOT_SUCCESS;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_UPDATE_PRICE_FAIL_ALREADY;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_UPDATE_PRICE_FAIL_PAID;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.ORDER_UPDATE_PRICE_FAIL_PRICE_ERROR;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 import static com.frank.cloud.module.constants.MessageTemplateConstants.WXA_ORDER_DELIVERY;
 
 @Service
@@ -334,7 +318,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
     @Transactional(rollbackFor = Exception.class)
     @TradeOrderLog(operateType = TradeOrderOperateTypeEnum.ADMIN_DELIVERY)
     public void deliveryOrder(TradeOrderDeliveryReqVO deliveryReqVO) {
-        // 1.1 校验并获得交易订单（可发货）
+        // 1.1 校验并获取交易订单（可发货）
         TradeOrderDO order = validateOrderDeliverable(deliveryReqVO.getId());
         // 1.2 校验 deliveryType 是否为快递，是快递才可以发货
         if (ObjectUtil.notEqual(order.getDeliveryType(), DeliveryTypeEnum.EXPRESS.getType())) {
@@ -381,7 +365,7 @@ public class TradeOrderUpdateServiceImpl implements TradeOrderUpdateService {
      */
     @Override
     public void updateOrderRemark(TradeOrderRemarkReqVO reqVO) {
-        // 校验并获得交易订单
+        // 校验并获取交易订单
         validateOrderExists(reqVO.getId());
 
         // 更新

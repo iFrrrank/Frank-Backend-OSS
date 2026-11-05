@@ -5,7 +5,7 @@ import com.frank.cloud.module.infra.framework.file.core.enums.FileStorageEnum;
 public interface FileClientFactory {
 
     /**
-     * 获得文件客户端
+     * 获取文件客户端
      *
      * @param configId 配置 Id
      * @return 文件客户端

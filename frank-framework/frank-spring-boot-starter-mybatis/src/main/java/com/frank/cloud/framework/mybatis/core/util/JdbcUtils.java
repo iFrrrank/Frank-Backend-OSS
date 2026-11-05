@@ -44,7 +44,7 @@ public class JdbcUtils {
     }
 
     /**
-     * 通过当前数据库连接获得对应的 DB 类型
+     * 通过当前数据库连接获取对应的 DB 类型
      *
      * @return DB 类型
      */

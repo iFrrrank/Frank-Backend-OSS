@@ -18,7 +18,7 @@ public class FileTypeUtils {
     private static final Tika TIKA = new Tika();
 
     /**
-     * 获得文件的 mineType，对于 doc，jar 等文件会有误差
+     * 获取文件的 mineType，对于 doc，jar 等文件会有误差
      *
      * @param data 文件内容
      * @return mineType 无法识别时会返回 application/octet-stream
@@ -50,7 +50,7 @@ public class FileTypeUtils {
     }
 
     /**
-     * 根据 mineType 获得文件后缀
+     * 根据 mineType 获取文件后缀
      * 注意：如果获取不到，或者发生异常，都返回 null
      *
      * @param mineType 文件类型

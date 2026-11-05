@@ -28,9 +28,7 @@ import java.util.Collection;
 import java.util.List;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_EXIST_SAME_CHANNEL_ERROR;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_IS_DISABLE;
-import static com.frank.cloud.module.constants.ErrorCodeConstants.CHANNEL_NOT_FOUND;
+import static com.frank.cloud.module.constants.ErrorCodeConstants.*;
 
 @Service
 @Slf4j
@@ -129,7 +127,7 @@ public class PayChannelServiceImpl implements PayChannelService {
     }
 
     /**
-     * 根据支付应用 ID 集合，获得支付渠道列表
+     * 根据支付应用 ID 集合，获取支付渠道列表
      *
      * @param appIds 支付应用 Id 集合
      * @return 支付渠道列表
