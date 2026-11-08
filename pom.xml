@@ -23,6 +23,7 @@
         <module>frank-module-member</module>
         <module>frank-gateway</module>
         <module>frank-module-hrm</module>
+        <module>frank-module-fms</module>
     </modules>
 
     <properties>

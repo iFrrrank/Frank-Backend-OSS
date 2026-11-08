@@ -1,6 +1,8 @@
 package com.frank.cloud.framework.common.util.number;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
+import java.util.List;
 import cn.hutool.core.util.ReUtil;
 import cn.hutool.core.util.StrUtil;
 
@@ -11,6 +13,8 @@ import java.util.regex.Pattern;
  * 数字的工具类，补全 {@link NumberUtil} 的功能
  */
 public class NumberUtils {
+
+    public static final BigDecimal ONE_HUNDRED = new BigDecimal("100");
 
     private static final Pattern FIRST_BIG_DECIMAL_PATTERN = Pattern.compile("-?\\d+(?:\\.\\d+)?");
 
@@ -73,5 +77,21 @@ public class NumberUtils {
         }
         String number = ReUtil.getGroup0(FIRST_BIG_DECIMAL_PATTERN, text.replace(",", ""));
         return NumberUtil.toBigDecimal(number);
+    }
+
+    public static BigDecimal zeroIfNull(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
+    }
+
+    public static boolean isAllNumber(List<String> values) {
+        if (CollUtil.isEmpty(values)) {
+            return false;
+        }
+        for (String value : values) {
+            if (!NumberUtil.isNumber(value)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

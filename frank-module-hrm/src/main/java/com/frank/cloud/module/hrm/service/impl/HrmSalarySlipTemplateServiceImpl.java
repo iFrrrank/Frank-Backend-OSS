@@ -36,7 +36,9 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.f
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getMaxValue;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_DATA_ILLEGAL;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.SALARY_SLIP_TEMPLATE_NOT_EXISTS;
-import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.*;
+import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ADJUSTABLE_CATEGORY_MAX_CODE;
+import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ADJUSTABLE_CATEGORY_MIN_CODE;
+import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ROOT_PARENT_CODE;
 
 @Service
 @Validated

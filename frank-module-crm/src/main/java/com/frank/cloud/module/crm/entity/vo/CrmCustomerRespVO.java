@@ -11,7 +11,6 @@ import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
-import static com.frank.cloud.module.constants.DictTypeConstants.*;
 
 @Schema(description = "管理后台 - CRM 客户 Response VO")
 @Data

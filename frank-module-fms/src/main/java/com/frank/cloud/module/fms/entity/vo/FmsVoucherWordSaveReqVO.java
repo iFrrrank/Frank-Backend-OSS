@@ -1,0 +1,33 @@
+package com.frank.cloud.module.fms.entity.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+
+@Schema(description = "管理后台 - FMS 凭证字保存 Request VO")
+@Data
+public class FmsVoucherWordSaveReqVO {
+
+    @Schema(description = "凭证字编号", example = "1024")
+    private Long id;
+
+    @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotNull(message = "账套 Id 不能为空")
+    private Long accountSetId;
+
+    @Schema(description = "凭证字", requiredMode = Schema.RequiredMode.REQUIRED, example = "记")
+    @NotBlank(message = "凭证字不能为空")
+    @Size(max = 255, message = "凭证字长度不能超过 255 个字符")
+    private String name;
+
+    @Schema(description = "打印标题", example = "记账凭证")
+    @Size(max = 255, message = "打印标题长度不能超过 255 个字符")
+    private String printTitle;
+
+    @Schema(description = "是否默认凭证字", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "是否默认凭证字不能为空")
+    private Boolean defaultStatus;
+}

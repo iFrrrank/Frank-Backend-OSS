@@ -17,7 +17,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static com.frank.cloud.module.hrm.entity.HrmRecruitPostDO.*;
+import static com.frank.cloud.module.hrm.entity.HrmRecruitPostDO.AGE_UNLIMITED_VALUE;
+import static com.frank.cloud.module.hrm.entity.HrmRecruitPostDO.SALARY_NEGOTIABLE_UNIT_VALUE;
+import static com.frank.cloud.module.hrm.entity.HrmRecruitPostDO.SALARY_NEGOTIABLE_VALUE;
 
 @Schema(description = "管理后台 - HRM 招聘职位新增/修改 Request VO")
 @Data
