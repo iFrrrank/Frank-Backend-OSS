@@ -104,53 +104,63 @@ public class FmsAccountSetDO extends BaseDO {
      */
     @TableField("office_telephone")
     private String officeTelephone;
+
     /**
      * 手机号码
      */
     @TableField("mobile")
     private String mobile;
+
     /**
      * 传真号码
      */
     @TableField("fax_number")
     private String faxNumber;
+
     /**
      * QQ 号码
      */
     @TableField("qq_number")
     private String qqNumber;
+
     /**
      * 邮箱
      */
     @TableField("email")
     private String email;
+
     /**
      * 其他
      */
     @TableField("other_contact")
     private String otherContact;
+
     /**
      * 详细地址
      */
     @TableField("address")
     private String address;
+
     /**
      * 币种编号
      * 关联 {@link FmsCurrencyDO#getId()}
      */
     @TableField("currency_id")
     private Long currencyId;
+
     /**
      * 启用期间
      */
     @TableField("start_time")
     private LocalDateTime startTime;
+
     /**
      * 会计制度
      * 枚举 {@link FmsAccountingStandardEnum}
      */
     @TableField("standard")
     private Integer standard;
+
     /**
      * 是否已初始化
      */

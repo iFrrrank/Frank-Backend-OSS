@@ -1,7 +1,6 @@
 package com.frank.cloud.module.fms.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.KeySequence;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -17,7 +16,6 @@ import lombok.ToString;
  * FMS 资产负债表配置 DO
  */
 @TableName("fms_balance_sheet_config")
-@KeySequence("fms_balance_sheet_config_seq")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
@@ -31,47 +29,56 @@ public class FmsBalanceSheetConfigDO extends BaseDO {
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
     /**
      * 配置名称
      */
     @TableField("name")
     private String name;
+
     /**
      * 行次
      */
     @TableField("row_no")
     private Integer rowNo;
+
     /**
      * 公式
      */
     @TableField("formula")
     private String formula;
+
     /**
      * 备注
      */
     @TableField("remark")
     private String remark;
+
     /**
      * 是否可编辑
      */
     @TableField("editable")
     private Boolean editable;
+
     /**
      * 显示顺序
      */
     @TableField("sort")
     private Integer sort;
+
     /**
      * 账套 Id
-     * 关联 {@link com.frank.cloud.module.fms.entity.FmsAccountSetDO#getId()}
+     * 关联 {@link FmsAccountSetDO#getId()}
      */
     @TableField("account_set_id")
     private Long accountSetId;
+
     /**
      * 层级
      */
     @TableField("level")
     private Integer level;
+
     /**
      * 行编号
      */

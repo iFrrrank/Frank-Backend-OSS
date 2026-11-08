@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
+import com.frank.cloud.module.enums.FmsAuxiliaryTypeEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -32,18 +33,21 @@ public class FmsAuxiliaryCombinationDO extends BaseDO {
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
     /**
      * 科目 Id
-     * 关联 {@link com.frank.cloud.module.fms.entity.FmsSubjectDO#getId()}
+     * 关联 {@link FmsSubjectDO#getId()}
      */
     @TableField("subject_id")
     private Long subjectId;
+
     /**
      * 账套 Id
-     * 关联 {@link com.frank.cloud.module.fms.entity.FmsAccountSetDO#getId()}
+     * 关联 {@link FmsAccountSetDO#getId()}
      */
     @TableField("account_set_id")
     private Long accountSetId;
+
     /**
      * 辅助核算项目数组
      */
@@ -61,25 +65,24 @@ public class FmsAuxiliaryCombinationDO extends BaseDO {
 
         /**
          * 辅助核算类别
-         * <p>
-         * 枚举 {@link com.frank.cloud.module.enums.FmsAuxiliaryTypeEnum}
+         * 枚举 {@link FmsAuxiliaryTypeEnum}
          */
         private Integer type;
+
         /**
          * 辅助核算类别 Id
-         * <p>
          * 关联 {@link FmsAuxiliaryTypeDO#getId()}
          */
         private Long typeId;
+
         /**
          * 辅助核算项目编号
-         * <p>
          * 关联 {@link FmsAuxiliaryItemDO#getId()}
          */
         private Long itemId;
+
         /**
          * 辅助核算项目名称快照
-         * <p>
          * 关联 {@link FmsAuxiliaryItemDO#getName()}
          */
         private String name;

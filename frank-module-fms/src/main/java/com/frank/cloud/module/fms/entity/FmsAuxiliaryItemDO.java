@@ -30,44 +30,52 @@ public class FmsAuxiliaryItemDO extends BaseDO {
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
     /**
      * 编码
      */
     @TableField("code")
     private String code;
+
     /**
      * 名称
      */
     @TableField("name")
     private String name;
+
     /**
      * 辅助核算类别 Id
-     * 关联 {@link com.frank.cloud.module.fms.entity.FmsAuxiliaryTypeDO#getId()}
+     * 关联 {@link FmsAuxiliaryTypeDO#getId()}
      */
     @TableField("auxiliary_type_id")
     private Long auxiliaryTypeId;
+
     /**
      * 状态
      * 枚举 {@link CommonStatusEnum}
      */
     @TableField("status")
     private Integer status;
+
     /**
      * 账套 Id
-     * 关联 {@link com.frank.cloud.module.fms.entity.FmsAccountSetDO#getId()}
+     * 关联 {@link FmsAccountSetDO#getId()}
      */
     @TableField("account_set_id")
     private Long accountSetId;
+
     /**
      * 备注
      */
     @TableField("remark")
     private String remark;
+
     /**
      * 规格（存货）
      */
     @TableField("specification")
     private String specification;
+
     /**
      * 单位（存货）
      */
