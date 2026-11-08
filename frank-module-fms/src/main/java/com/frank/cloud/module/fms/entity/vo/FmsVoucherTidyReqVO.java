@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.FmsVoucherTidyTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
@@ -12,6 +13,7 @@ import javax.validation.constraints.Pattern;
 
 @Schema(description = "管理后台 - FMS 凭证整理 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsVoucherTidyReqVO {
 
     @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

@@ -5,6 +5,7 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.FmsFinanceIndicatorTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
@@ -12,6 +13,7 @@ import javax.validation.constraints.Size;
 
 @Schema(description = "管理后台 - FMS 财务指标保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsFinanceIndicatorSaveReqVO {
 
     @Schema(description = "指标编号", example = "1024")

@@ -2,9 +2,11 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 @Schema(description = "管理后台 - FMS 科目使用情况 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsSubjectUsageRespVO {
 
     @Schema(description = "下级科目数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")

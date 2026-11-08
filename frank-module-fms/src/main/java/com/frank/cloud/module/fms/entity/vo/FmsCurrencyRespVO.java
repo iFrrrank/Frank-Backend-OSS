@@ -2,12 +2,14 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - FMS 币别 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsCurrencyRespVO {
 
     @Schema(description = "币别 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

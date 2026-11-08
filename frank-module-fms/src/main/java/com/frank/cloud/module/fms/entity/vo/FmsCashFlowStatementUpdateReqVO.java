@@ -2,6 +2,7 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotEmpty;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - FMS 现金流量表修改 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsCashFlowStatementUpdateReqVO {
 
     @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
@@ -36,6 +38,7 @@ public class FmsCashFlowStatementUpdateReqVO {
 
     @Schema(description = "管理后台 - FMS 现金流量表修改项 Request VO")
     @Data
+@Accessors(chain = true)
     public static class Item {
 
         @Schema(description = "报表项目编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

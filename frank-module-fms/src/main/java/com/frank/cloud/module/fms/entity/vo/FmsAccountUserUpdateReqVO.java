@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.FmsAccountUserLevelEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -12,6 +13,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - FMS 账套用户更新 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsAccountUserUpdateReqVO {
 
     @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
@@ -26,6 +28,7 @@ public class FmsAccountUserUpdateReqVO {
 
     @Schema(description = "管理后台 - FMS 账套成员")
     @Data
+@Accessors(chain = true)
     public static class Member {
 
         @Schema(description = "后台用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

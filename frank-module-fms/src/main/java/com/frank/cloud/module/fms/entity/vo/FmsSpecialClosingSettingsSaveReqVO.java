@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.FmsDebitCreditDirectionEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.DecimalMax;
@@ -17,6 +18,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - FMS 专用结转设置保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsSpecialClosingSettingsSaveReqVO {
 
     @Schema(description = "方案编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
@@ -39,6 +41,7 @@ public class FmsSpecialClosingSettingsSaveReqVO {
 
     @Schema(description = "管理后台 - FMS 专用结转科目规则")
     @Data
+@Accessors(chain = true)
     public static class SubjectRule {
 
         @Schema(description = "科目 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

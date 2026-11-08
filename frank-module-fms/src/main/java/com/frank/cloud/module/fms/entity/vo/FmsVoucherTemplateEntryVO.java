@@ -2,6 +2,7 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.DecimalMin;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - FMS 凭证模板分录 VO")
 @Data
+@Accessors(chain = true)
 public class FmsVoucherTemplateEntryVO {
 
     @Schema(description = "摘要内容", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -49,6 +51,7 @@ public class FmsVoucherTemplateEntryVO {
 
     @Schema(description = "管理后台 - FMS 凭证模板分录辅助核算项目")
     @Data
+@Accessors(chain = true)
     public static class AuxiliaryItem {
 
         @Schema(description = "辅助核算类型")

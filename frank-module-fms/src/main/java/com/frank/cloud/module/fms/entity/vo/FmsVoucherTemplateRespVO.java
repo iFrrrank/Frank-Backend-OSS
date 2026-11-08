@@ -2,11 +2,13 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.util.List;
 
 @Schema(description = "管理后台 - FMS 凭证模板 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsVoucherTemplateRespVO {
 
     @Schema(description = "模板 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

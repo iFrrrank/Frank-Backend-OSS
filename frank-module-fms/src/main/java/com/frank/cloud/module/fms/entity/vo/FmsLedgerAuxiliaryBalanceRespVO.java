@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 
 @Schema(description = "管理后台 - FMS 核算项目余额 Response VO")
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class FmsLedgerAuxiliaryBalanceRespVO {
 

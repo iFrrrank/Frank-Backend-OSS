@@ -2,6 +2,7 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.DecimalMin;
@@ -12,6 +13,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - FMS 初始余额保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsInitialBalanceSaveReqVO {
 
     @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
@@ -24,6 +26,7 @@ public class FmsInitialBalanceSaveReqVO {
     private List<Balance> balances;
 
     @Data
+@Accessors(chain = true)
     public static class Balance extends Amounts {
 
         @Schema(description = "科目 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
@@ -36,6 +39,7 @@ public class FmsInitialBalanceSaveReqVO {
     }
 
     @Data
+@Accessors(chain = true)
     public static class AssistBalance extends Amounts {
 
         @Schema(description = "辅助核算项目编号数组", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -44,6 +48,7 @@ public class FmsInitialBalanceSaveReqVO {
     }
 
     @Data
+@Accessors(chain = true)
     public static class Amounts {
 
         @Schema(description = "期初金额", example = "1000.00")

@@ -2,12 +2,14 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Schema(description = "管理后台 - FMS 初始余额 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsInitialBalanceRespVO {
 
     @Schema(description = "初始余额编号", example = "1024")
@@ -78,6 +80,7 @@ public class FmsInitialBalanceRespVO {
 
     @Schema(description = "管理后台 - FMS 初始余额辅助核算配置")
     @Data
+@Accessors(chain = true)
     public static class AuxiliaryConfig {
 
         @Schema(description = "辅助核算类别 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
@@ -92,6 +95,7 @@ public class FmsInitialBalanceRespVO {
 
     @Schema(description = "管理后台 - FMS 初始余额辅助核算余额")
     @Data
+@Accessors(chain = true)
     public static class AssistBalance {
 
         @Schema(description = "辅助核算组合编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
@@ -133,6 +137,7 @@ public class FmsInitialBalanceRespVO {
 
     @Schema(description = "管理后台 - FMS 初始余额辅助核算项目")
     @Data
+@Accessors(chain = true)
     public static class AuxiliaryItem {
 
         @Schema(description = "辅助核算类型", requiredMode = Schema.RequiredMode.REQUIRED)

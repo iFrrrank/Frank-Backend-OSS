@@ -2,12 +2,14 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.util.List;
 import java.util.Map;
 
 @Schema(description = "管理后台 - FMS 辅助核算项目导入结果 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsAuxiliaryItemImportRespVO {
 
     @Schema(description = "总数量", requiredMode = Schema.RequiredMode.REQUIRED)

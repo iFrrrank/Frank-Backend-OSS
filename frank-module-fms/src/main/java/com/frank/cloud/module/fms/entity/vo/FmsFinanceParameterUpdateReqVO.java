@@ -6,6 +6,7 @@ import com.frank.cloud.module.enums.FmsLedgerBalanceModeEnum;
 import com.mzt.logapi.starter.annotation.DiffLogField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -15,6 +16,7 @@ import javax.validation.constraints.Size;
 
 @Schema(description = "管理后台 - FMS 财务参数更新 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsFinanceParameterUpdateReqVO {
 
     @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

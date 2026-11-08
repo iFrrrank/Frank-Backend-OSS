@@ -3,6 +3,7 @@ package com.frank.cloud.module.fms.entity.vo;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
  * FMS 初始余额 Excel VO
  */
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class FmsInitialBalanceExcelVO {
 

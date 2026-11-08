@@ -2,6 +2,7 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -9,6 +10,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - FMS 凭证 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsVoucherRespVO {
 
     @Schema(description = "凭证 Id", requiredMode = Schema.RequiredMode.REQUIRED)
@@ -70,6 +72,7 @@ public class FmsVoucherRespVO {
 
     @Schema(description = "管理后台 - FMS 凭证分录 Response VO")
     @Data
+@Accessors(chain = true)
     public static class Entry {
 
         @Schema(description = "分录编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
@@ -110,6 +113,7 @@ public class FmsVoucherRespVO {
 
         @Schema(description = "管理后台 - FMS 凭证分录辅助核算项目")
         @Data
+@Accessors(chain = true)
         public static class AuxiliaryItem {
 
             @Schema(description = "辅助核算类型", requiredMode = Schema.RequiredMode.REQUIRED)

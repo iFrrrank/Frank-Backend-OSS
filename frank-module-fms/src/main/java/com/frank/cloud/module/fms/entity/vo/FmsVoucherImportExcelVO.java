@@ -1,6 +1,7 @@
 package com.frank.cloud.module.fms.entity.vo;
 
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.Digits;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @Data
+@Accessors(chain = true)
 public class FmsVoucherImportExcelVO {
 
     private Integer rowNumber;

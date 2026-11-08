@@ -4,11 +4,13 @@ import com.frank.cloud.framework.common.enums.CommonStatusEnum;
 import com.frank.cloud.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotNull;
 
 @Schema(description = "管理后台 - FMS 辅助核算项目状态更新 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsAuxiliaryItemStatusReqVO {
 
     @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

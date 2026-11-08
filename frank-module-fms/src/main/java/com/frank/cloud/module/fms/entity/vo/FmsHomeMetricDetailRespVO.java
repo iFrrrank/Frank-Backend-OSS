@@ -2,12 +2,14 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Schema(description = "管理后台 - FMS 首页财务指标明细 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsHomeMetricDetailRespVO {
 
     @Schema(description = "指标标识", requiredMode = Schema.RequiredMode.REQUIRED, example = "income")
@@ -24,6 +26,7 @@ public class FmsHomeMetricDetailRespVO {
 
     @Schema(description = "管理后台 - FMS 首页财务指标趋势 Response VO")
     @Data
+@Accessors(chain = true)
     public static class Trend {
 
         @Schema(description = "会计期间", requiredMode = Schema.RequiredMode.REQUIRED, example = "2026-08")
@@ -35,6 +38,7 @@ public class FmsHomeMetricDetailRespVO {
 
     @Schema(description = "管理后台 - FMS 首页财务指标科目构成 Response VO")
     @Data
+@Accessors(chain = true)
     public static class Structure {
 
         @Schema(description = "科目 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

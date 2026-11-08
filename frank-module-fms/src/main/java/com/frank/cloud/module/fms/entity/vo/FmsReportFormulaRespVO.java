@@ -2,11 +2,13 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 
 @Schema(description = "管理后台 - FMS 报表公式项 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsReportFormulaRespVO {
 
     @Schema(description = "科目 Id", example = "1024")

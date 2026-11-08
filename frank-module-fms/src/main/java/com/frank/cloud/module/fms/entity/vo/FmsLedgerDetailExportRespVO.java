@@ -3,6 +3,7 @@ package com.frank.cloud.module.fms.entity.vo;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,6 +12,7 @@ import java.time.LocalDate;
  * FMS 明细账导出 Response VO
  */
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class FmsLedgerDetailExportRespVO {
 

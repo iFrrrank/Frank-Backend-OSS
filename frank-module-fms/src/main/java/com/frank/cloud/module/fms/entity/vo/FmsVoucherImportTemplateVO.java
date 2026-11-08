@@ -6,6 +6,7 @@ import com.frank.cloud.module.fms.entity.FmsSubjectDO;
 import com.frank.cloud.module.fms.entity.FmsVoucherWordDO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.util.List;
 
@@ -13,6 +14,7 @@ import java.util.List;
  * FMS 凭证导入模板 VO
  */
 @Data
+@Accessors(chain = true)
 @AllArgsConstructor
 public class FmsVoucherImportTemplateVO {
 

@@ -2,12 +2,14 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Schema(description = "管理后台 - FMS 结账方案 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsClosingSchemeRespVO {
 
     @Schema(description = "方案编号", example = "1024")
@@ -69,6 +71,7 @@ public class FmsClosingSchemeRespVO {
 
     @Schema(description = "管理后台 - FMS 结账方案科目规则")
     @Data
+@Accessors(chain = true)
     public static class SubjectRule {
 
         @Schema(description = "科目 Id", example = "1024")

@@ -2,6 +2,7 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
@@ -9,6 +10,7 @@ import javax.validation.constraints.Size;
 
 @Schema(description = "管理后台 - FMS 常用摘要保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsDigestSaveReqVO {
 
     @Schema(description = "常用摘要编号", example = "1024")

@@ -4,6 +4,7 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.FmsClosingVoucherTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -13,6 +14,7 @@ import javax.validation.constraints.Size;
 
 @Schema(description = "管理后台 - FMS 结转损益设置保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsProfitLossSettingsSaveReqVO {
 
     @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

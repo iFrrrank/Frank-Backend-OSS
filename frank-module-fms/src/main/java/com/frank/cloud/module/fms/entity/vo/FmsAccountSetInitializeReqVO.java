@@ -6,6 +6,7 @@ import com.frank.cloud.module.enums.FmsCurrencyPresetEnum;
 import com.frank.cloud.module.enums.FmsLedgerBalanceModeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - FMS 账套初始化 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsAccountSetInitializeReqVO {
 
     @Schema(description = "账套 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

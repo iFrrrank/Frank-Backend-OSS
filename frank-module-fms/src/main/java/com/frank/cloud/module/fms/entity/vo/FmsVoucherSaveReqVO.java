@@ -2,6 +2,7 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
@@ -12,6 +13,7 @@ import java.util.List;
 
 @Schema(description = "管理后台 - FMS 凭证保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsVoucherSaveReqVO {
 
     @Schema(description = "凭证 Id", example = "1024")

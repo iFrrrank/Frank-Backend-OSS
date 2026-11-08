@@ -5,6 +5,7 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.FmsVoucherStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -19,6 +20,7 @@ import static com.frank.cloud.framework.common.util.date.DateUtils.FORMAT_YEAR_M
 
 @Schema(description = "管理后台 - FMS 凭证分页 Request VO")
 @Data
+@Accessors(chain = true)
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class FmsVoucherPageReqVO extends PageParam {

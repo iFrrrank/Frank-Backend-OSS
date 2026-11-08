@@ -2,6 +2,7 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import javax.validation.constraints.DecimalMin;
 import javax.validation.constraints.Digits;
@@ -13,6 +14,7 @@ import java.math.BigDecimal;
 
 @Schema(description = "管理后台 - FMS 币别保存 Request VO")
 @Data
+@Accessors(chain = true)
 public class FmsCurrencySaveReqVO {
 
     @Schema(description = "币别 Id", example = "1024")

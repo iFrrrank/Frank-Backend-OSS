@@ -9,6 +9,7 @@ import com.frank.cloud.framework.excel.core.convert.StringListConvert;
 import com.frank.cloud.module.constants.DictTypeConstants;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,6 +18,7 @@ import static com.frank.cloud.module.constants.DictTypeConstants.BOOLEAN_STRING;
 
 @Schema(description = "管理后台 - FMS 科目 Response VO")
 @Data
+@Accessors(chain = true)
 @ExcelIgnoreUnannotated
 public class FmsSubjectRespVO {
 

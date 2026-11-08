@@ -3,11 +3,13 @@ package com.frank.cloud.module.fms.entity.vo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.util.List;
 
 @Schema(description = "管理后台 - FMS 凭证导入结果 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsVoucherImportRespVO {
 
     @Schema(description = "总分录数", requiredMode = Schema.RequiredMode.REQUIRED)

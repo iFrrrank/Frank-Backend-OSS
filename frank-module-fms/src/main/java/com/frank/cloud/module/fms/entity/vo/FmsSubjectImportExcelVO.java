@@ -4,11 +4,13 @@ import cn.idev.excel.annotation.ExcelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotBlank;
 
 @Data
+@Accessors(chain = true)
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor

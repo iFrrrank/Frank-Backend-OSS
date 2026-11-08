@@ -2,12 +2,14 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Schema(description = "管理后台 - FMS 资产负债表检查 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsBalanceSheetCheckRespVO {
 
     @Schema(description = "报表是否平衡", example = "true")
@@ -30,6 +32,7 @@ public class FmsBalanceSheetCheckRespVO {
 
     @Schema(description = "管理后台 - FMS 未纳入报表公式的科目")
     @Data
+@Accessors(chain = true)
     public static class UnmappedSubject {
 
         @Schema(description = "科目 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

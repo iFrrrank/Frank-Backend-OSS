@@ -3,9 +3,11 @@ package com.frank.cloud.module.fms.entity.vo;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import cn.idev.excel.annotation.ExcelProperty;
 
 @Data
+@Accessors(chain = true)
 public class FmsAuxiliaryItemImportExcelVO {
 
     @ExcelProperty("编码")

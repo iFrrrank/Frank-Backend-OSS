@@ -2,11 +2,13 @@ package com.frank.cloud.module.fms.entity.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;
 
 @Schema(description = "管理后台 - FMS 常用摘要 Response VO")
 @Data
+@Accessors(chain = true)
 public class FmsDigestRespVO {
 
     @Schema(description = "常用摘要编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
