@@ -8,6 +8,7 @@ import com.frank.cloud.framework.mybatis.core.dataobject.BaseDO;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import lombok.experimental.Accessors;
 
 /**
  * FMS 凭证字 DO
@@ -16,6 +17,7 @@ import lombok.ToString;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
+@Accessors(chain = true)
 public class FmsVoucherWordDO extends BaseDO {
 
     /**

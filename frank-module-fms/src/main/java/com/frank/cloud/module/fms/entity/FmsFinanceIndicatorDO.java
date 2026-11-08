@@ -10,6 +10,7 @@ import com.frank.cloud.module.enums.FmsFinanceIndicatorTypeEnum;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import lombok.experimental.Accessors;
 
 /**
  * FMS 首页财务指标 DO
@@ -18,6 +19,7 @@ import lombok.ToString;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
+@Accessors(chain = true)
 public class FmsFinanceIndicatorDO extends BaseDO {
 
     /**
