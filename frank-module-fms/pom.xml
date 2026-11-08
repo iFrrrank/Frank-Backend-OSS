@@ -103,13 +103,20 @@
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
-                <filtering>true</filtering>
                 <includes>
-                    <include>**/*.yml</include>
-                    <include>**/*.yaml</include>
-                    <include>**/*.xml</include>
-                    <include>**/*.json</include>
+                    <include>**/*</include>
                 </includes>
+                <filtering>false</filtering>
+            </resource>
+            <!-- mapperXml 文件默认放在 resources 下，可以自定义配置 mapperXml 的位置，项目打包时会将 java 目录中的 *.xml 文件也进行打包 -->
+            <resource>
+                <directory>src/main/java</directory>
+                <includes>
+                    <!--**代表多级目录-->
+                    <include>**/*.yml</include>
+                    <include>**/*.xml</include>
+                </includes>
+                <filtering>false</filtering>
             </resource>
         </resources>
     </build>
