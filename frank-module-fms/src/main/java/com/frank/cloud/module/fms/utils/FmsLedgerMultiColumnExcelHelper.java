@@ -1,9 +1,9 @@
 package com.frank.cloud.module.fms.utils;
 
 import cn.hutool.core.collection.CollUtil;
+import com.frank.cloud.module.enums.FmsDebitCreditDirectionEnum;
 import com.frank.cloud.module.fms.entity.vo.FmsLedgerDetailRespVO;
 import com.frank.cloud.module.fms.entity.vo.FmsLedgerMultiColumnRespVO;
-import com.frank.cloud.module.enums.FmsDebitCreditDirectionEnum;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -31,15 +31,11 @@ public class FmsLedgerMultiColumnExcelHelper {
         head.add(Arrays.asList("发生额", "贷方"));
         head.add(Arrays.asList("余额", "方向"));
         head.add(Arrays.asList("余额", "金额"));
-        for (FmsLedgerMultiColumnRespVO.Column column : getColumns(result,
-                FmsDebitCreditDirectionEnum.DEBIT.getType())) {
-            head.add(Arrays.asList(FmsDebitCreditDirectionEnum.DEBIT.getName(),
-                    column.getSubjectCode() + "/" + column.getSubjectName()));
+        for (FmsLedgerMultiColumnRespVO.Column column : getColumns(result, FmsDebitCreditDirectionEnum.DEBIT.getType())) {
+            head.add(Arrays.asList(FmsDebitCreditDirectionEnum.DEBIT.getName(), column.getSubjectCode() + "/" + column.getSubjectName()));
         }
-        for (FmsLedgerMultiColumnRespVO.Column column : getColumns(result,
-                FmsDebitCreditDirectionEnum.CREDIT.getType())) {
-            head.add(Arrays.asList(FmsDebitCreditDirectionEnum.CREDIT.getName(),
-                    column.getSubjectCode() + "/" + column.getSubjectName()));
+        for (FmsLedgerMultiColumnRespVO.Column column : getColumns(result, FmsDebitCreditDirectionEnum.CREDIT.getType())) {
+            head.add(Arrays.asList(FmsDebitCreditDirectionEnum.CREDIT.getName(), column.getSubjectCode() + "/" + column.getSubjectName()));
         }
         return head;
     }
@@ -51,15 +47,12 @@ public class FmsLedgerMultiColumnExcelHelper {
      * @return 动态数据
      */
     public static List<List<Object>> buildData(FmsLedgerMultiColumnRespVO result) {
-        List<FmsLedgerMultiColumnRespVO.Column> debitColumns = getColumns(
-                result, FmsDebitCreditDirectionEnum.DEBIT.getType());
-        List<FmsLedgerMultiColumnRespVO.Column> creditColumns = getColumns(
-                result, FmsDebitCreditDirectionEnum.CREDIT.getType());
+        List<FmsLedgerMultiColumnRespVO.Column> debitColumns = getColumns(result, FmsDebitCreditDirectionEnum.DEBIT.getType());
+        List<FmsLedgerMultiColumnRespVO.Column> creditColumns = getColumns(result, FmsDebitCreditDirectionEnum.CREDIT.getType());
         List<List<Object>> data = new ArrayList<>();
         for (FmsLedgerDetailRespVO row : CollUtil.emptyIfNull(result.getRows())) {
             List<Object> values = new ArrayList<>(Arrays.asList(row.getAccountDate(), row.getVoucherNumber(),
-                    row.getDigest(), row.getDebitAmount(), row.getCreditAmount(),
-                    row.getBalanceDirection(), row.getBalance()));
+                    row.getDigest(), row.getDebitAmount(), row.getCreditAmount(), row.getBalanceDirection(), row.getBalance()));
             debitColumns.forEach(column -> values.add(row.getColumnAmounts().get(column.getSubjectId())));
             creditColumns.forEach(column -> values.add(row.getColumnAmounts().get(column.getSubjectId())));
             data.add(values);
@@ -67,9 +60,7 @@ public class FmsLedgerMultiColumnExcelHelper {
         return data;
     }
 
-    private static List<FmsLedgerMultiColumnRespVO.Column> getColumns(
-            FmsLedgerMultiColumnRespVO result, Integer balanceDirection) {
-        return filterList(CollUtil.emptyIfNull(result.getColumns()),
-                column -> balanceDirection.equals(column.getBalanceDirection()));
+    private static List<FmsLedgerMultiColumnRespVO.Column> getColumns(FmsLedgerMultiColumnRespVO result, Integer balanceDirection) {
+        return filterList(CollUtil.emptyIfNull(result.getColumns()), column -> balanceDirection.equals(column.getBalanceDirection()));
     }
 }

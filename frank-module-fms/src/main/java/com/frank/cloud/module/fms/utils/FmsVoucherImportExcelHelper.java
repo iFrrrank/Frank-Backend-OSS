@@ -56,11 +56,8 @@ public final class FmsVoucherImportExcelHelper {
     private static final String DATA_SHEET_NAME = "凭证模板";
     private static final String SUBJECT_SHEET_NAME = "科目数据";
     private static final String AUXILIARY_SHEET_NAME = "辅助核算项目数据";
-    private static final List<String> BASE_HEADERS = Arrays.asList(
-            "日期", "凭证字", "凭证号", "附件数", "摘要", "科目编码", "科目名称", "借方金额", "贷方金额");
-
-    private static final List<String> REQUIRED_HEADERS = Arrays.asList(
-            "日期", "凭证字", "凭证号", "摘要", "科目编码", "借方金额", "贷方金额");
+    private static final List<String> BASE_HEADERS = Arrays.asList("日期", "凭证字", "凭证号", "附件数", "摘要", "科目编码", "科目名称", "借方金额", "贷方金额");
+    private static final List<String> REQUIRED_HEADERS = Arrays.asList("日期", "凭证字", "凭证号", "摘要", "科目编码", "借方金额", "贷方金额");
 
     /**
      * 读取凭证导入文件
@@ -70,8 +67,7 @@ public final class FmsVoucherImportExcelHelper {
      * @param auxiliaryTypes 辅助核算类别数组
      * @return 凭证导入数据数组
      */
-    public static List<FmsVoucherImportExcelVO> read(MultipartFile file,
-                                                     List<FmsAuxiliaryTypeDO> auxiliaryTypes) throws IOException {
+    public static List<FmsVoucherImportExcelVO> read(MultipartFile file, List<FmsAuxiliaryTypeDO> auxiliaryTypes) throws IOException {
         try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
             // 1. 校验模板 sheet 和表头
             Sheet sheet = workbook.getSheet(DATA_SHEET_NAME);
@@ -118,10 +114,8 @@ public final class FmsVoucherImportExcelHelper {
             writeExampleRow(dataSheet, templateData);
             // 2. 增加凭证字下拉选项和填写说明
             addVoucherWordValidation(dataSheet, templateData.getVoucherWords(), headers.indexOf("凭证字"));
-            addComment(dataSheet.getRow(0).getCell(headers.indexOf("数量")),
-                    "选填，科目启用数量核算时可填写");
-            addComment(dataSheet.getRow(0).getCell(headers.indexOf("单价")),
-                    "选填，与数量同时填写时，数量乘单价应等于分录金额");
+            addComment(dataSheet.getRow(0).getCell(headers.indexOf("数量")), "选填，科目启用数量核算时可填写");
+            addComment(dataSheet.getRow(0).getCell(headers.indexOf("单价")), "选填，与数量同时填写时，数量乘单价应等于分录金额");
             // 3. 写入科目和辅助核算基础数据
             writeSubjectSheet(workbook, templateData.getSubjects(), templateData.getAuxiliaryTypes());
             writeAuxiliarySheet(workbook, templateData.getAuxiliaryTypes(), templateData.getAuxiliaryItems());
@@ -153,8 +147,7 @@ public final class FmsVoucherImportExcelHelper {
                 row.createCell(0).setCellValue(String.join("；", errorRow.getErrors()));
                 int columnIndex = 1;
                 for (String header : sourceHeaders) {
-                    row.createCell(columnIndex++).setCellValue(
-                            StrUtil.nullToEmpty(errorRow.getSourceValues().get(header)));
+                    row.createCell(columnIndex++).setCellValue(StrUtil.nullToEmpty(errorRow.getSourceValues().get(header)));
                 }
             }
             setColumnWidths(sheet, headers.size());
@@ -163,8 +156,7 @@ public final class FmsVoucherImportExcelHelper {
         }
     }
 
-    private static FmsVoucherImportExcelVO parseRow(Row row, Map<String, Integer> headerIndexes,
-                                                    Map<String, Long> auxiliaryTypeMap) {
+    private static FmsVoucherImportExcelVO parseRow(Row row, Map<String, Integer> headerIndexes, Map<String, Long> auxiliaryTypeMap) {
         FmsVoucherImportExcelVO result = new FmsVoucherImportExcelVO().setRowNumber(row.getRowNum() + 1);
         headerIndexes.forEach((header, index) -> result.getSourceValues().put(header, getCellText(row, index, null)));
         result.setVoucherTime(getDateTime(row, headerIndexes.get("日期")));
@@ -259,8 +251,7 @@ public final class FmsVoucherImportExcelHelper {
         row.createCell(4).setCellValue("示例摘要，导入前请删除示例行");
     }
 
-    private static void writeSubjectSheet(Workbook workbook, List<FmsSubjectDO> subjects,
-                                          List<FmsAuxiliaryTypeDO> auxiliaryTypes) {
+    private static void writeSubjectSheet(Workbook workbook, List<FmsSubjectDO> subjects, List<FmsAuxiliaryTypeDO> auxiliaryTypes) {
         Sheet sheet = workbook.createSheet(SUBJECT_SHEET_NAME);
         List<String> headers = Arrays.asList("科目编码", "科目名称", "数量核算", "计量单位", "辅助核算");
         writeHeader(workbook, sheet, headers);
@@ -275,16 +266,14 @@ public final class FmsVoucherImportExcelHelper {
             row.createCell(3).setCellValue(StrUtil.nullToEmpty(subject.getQuantityUnit()));
             List<String> auxiliaryNames = new ArrayList<>();
             if (subject.getAuxiliaryTypeIds() != null) {
-                subject.getAuxiliaryTypeIds().forEach(
-                        auxiliaryTypeId -> auxiliaryNames.add(auxiliaryTypeNameMap.get(auxiliaryTypeId)));
+                subject.getAuxiliaryTypeIds().forEach(auxiliaryTypeId -> auxiliaryNames.add(auxiliaryTypeNameMap.get(auxiliaryTypeId)));
             }
             row.createCell(4).setCellValue(String.join("、", auxiliaryNames));
         }
         setColumnWidths(sheet, headers.size());
     }
 
-    private static void writeAuxiliarySheet(Workbook workbook, List<FmsAuxiliaryTypeDO> auxiliaryTypes,
-                                            List<FmsAuxiliaryItemDO> auxiliaryItems) {
+    private static void writeAuxiliarySheet(Workbook workbook, List<FmsAuxiliaryTypeDO> auxiliaryTypes, List<FmsAuxiliaryItemDO> auxiliaryItems) {
         Sheet sheet = workbook.createSheet(AUXILIARY_SHEET_NAME);
         List<String> headers = Arrays.asList("辅助核算类别", "编码", "名称");
         writeHeader(workbook, sheet, headers);
@@ -300,17 +289,15 @@ public final class FmsVoucherImportExcelHelper {
         setColumnWidths(sheet, headers.size());
     }
 
-    private static void addVoucherWordValidation(Sheet sheet, List<FmsVoucherWordDO> voucherWords,
-                                                 int columnIndex) {
+    private static void addVoucherWordValidation(Sheet sheet, List<FmsVoucherWordDO> voucherWords, int columnIndex) {
         if (CollUtil.isEmpty(voucherWords)) {
             return;
         }
         String[] values = voucherWords.stream().map(FmsVoucherWordDO::getName).toArray(String[]::new);
         DataValidationHelper helper = sheet.getDataValidationHelper();
         DataValidationConstraint constraint = helper.createExplicitListConstraint(values);
-        DataValidation validation = helper.createValidation(
-                constraint, new CellRangeAddressList(1,
-                        sheet.getWorkbook().getSpreadsheetVersion().getLastRowIndex(), columnIndex, columnIndex));
+        DataValidation validation = helper.createValidation(constraint, new CellRangeAddressList(1,
+                sheet.getWorkbook().getSpreadsheetVersion().getLastRowIndex(), columnIndex, columnIndex));
         validation.setShowErrorBox(true);
         sheet.addValidationData(validation);
     }

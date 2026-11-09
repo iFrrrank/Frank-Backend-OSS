@@ -63,8 +63,7 @@ public final class FmsInitialBalanceExcelHelper {
                 }
                 return;
             }
-            if (Boolean.FALSE.equals(result.getAuxiliaryAccounting())
-                    || CollUtil.isEmpty(result.getAssistBalances())) {
+            if (Boolean.FALSE.equals(result.getAuxiliaryAccounting()) || CollUtil.isEmpty(result.getAssistBalances())) {
                 rows.add(buildRow(result, null));
                 return;
             }
@@ -76,8 +75,7 @@ public final class FmsInitialBalanceExcelHelper {
     /**
      * 构建单个科目或辅助核算明细对应的 Excel 行
      */
-    private static FmsInitialBalanceExcelVO buildRow(FmsInitialBalanceRespVO result,
-                                                     FmsInitialBalanceRespVO.AssistBalance assist) {
+    private static FmsInitialBalanceExcelVO buildRow(FmsInitialBalanceRespVO result, FmsInitialBalanceRespVO.AssistBalance assist) {
         FmsInitialBalanceExcelVO row = new FmsInitialBalanceExcelVO()
                 .setSubjectCode(result.getSubjectCode()).setSubjectName(result.getSubjectName())
                 .setDirectionName(FmsDebitCreditDirectionEnum.valueOf(result.getBalanceDirection()).getName())
@@ -90,8 +88,7 @@ public final class FmsInitialBalanceExcelHelper {
             Map<Long, String> auxiliaryTypeNameMap = convertMap(result.getAuxiliaryConfigs(),
                     FmsInitialBalanceRespVO.AuxiliaryConfig::getAuxiliaryTypeId,
                     FmsInitialBalanceRespVO.AuxiliaryConfig::getName);
-            row.setAuxiliaryItems(String.join("/", convertList(assist.getAuxiliaries(),
-                    item -> auxiliaryTypeNameMap.get(item.getTypeId()) + ":" + item.getName())));
+            row.setAuxiliaryItems(String.join("/", convertList(assist.getAuxiliaries(), item -> auxiliaryTypeNameMap.get(item.getTypeId()) + ":" + item.getName())));
             copyAmounts(assist, row);
         }
         return row;
@@ -110,8 +107,7 @@ public final class FmsInitialBalanceExcelHelper {
                 .setProfitLossQuantity(zeroIfNull(source.getProfitLossQuantity()));
     }
 
-    private static void copyAmounts(FmsInitialBalanceRespVO.AssistBalance source,
-                                    FmsInitialBalanceExcelVO target) {
+    private static void copyAmounts(FmsInitialBalanceRespVO.AssistBalance source, FmsInitialBalanceExcelVO target) {
         target.setOpeningAmount(zeroIfNull(source.getOpeningAmount()))
                 .setOpeningQuantity(zeroIfNull(source.getOpeningQuantity()))
                 .setYearDebitAmount(zeroIfNull(source.getYearDebitAmount()))
@@ -128,8 +124,7 @@ public final class FmsInitialBalanceExcelHelper {
      * 生成导入模板
      * 模板锁定系统生成列，年初余额列写入公式，并通过 protectSheet 防止误改
      */
-    public static byte[] writeTemplate(List<FmsInitialBalanceExcelVO> rows,
-                                       boolean january) throws IOException {
+    public static byte[] writeTemplate(List<FmsInitialBalanceExcelVO> rows, boolean january) throws IOException {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             // 1. 写入表头，一月启用时只保留期初余额
             Sheet sheet = workbook.createSheet(TEMPLATE_SHEET_NAME);
@@ -210,8 +205,7 @@ public final class FmsInitialBalanceExcelHelper {
     /**
      * 写入“数量/金额”成组表头，第一行合并组名，第二行拆出数量和金额
      */
-    private static void writeGroupHeader(Sheet sheet, Row firstRow, Row secondRow,
-                                         int beginColumn, String title, CellStyle style) {
+    private static void writeGroupHeader(Sheet sheet, Row firstRow, Row secondRow, int beginColumn, String title, CellStyle style) {
         sheet.addMergedRegion(new CellRangeAddress(firstRow.getRowNum(), firstRow.getRowNum(), beginColumn, beginColumn + 1));
         Cell groupCell = firstRow.createCell(beginColumn);
         groupCell.setCellValue(title);
@@ -237,34 +231,23 @@ public final class FmsInitialBalanceExcelHelper {
         writeText(excelRow, 0, data.getSubjectCode(), lockedStyle);
         writeText(excelRow, 1, data.getSubjectName(), lockedStyle);
         writeText(excelRow, 2, data.getDirectionName(), lockedStyle);
-        writeText(excelRow, 3, data.getAuxiliaryItems(),
-                template && Boolean.TRUE.equals(data.getAuxiliaryAccounting()) ? editableStyle : lockedStyle);
-        writeNumber(excelRow, 4, data.getOpeningQuantity(),
-                template && Boolean.TRUE.equals(data.getQuantityAccounting())
-                        ? numberEditableStyle : numberLockedStyle);
+        writeText(excelRow, 3, data.getAuxiliaryItems(), template && Boolean.TRUE.equals(data.getAuxiliaryAccounting()) ? editableStyle : lockedStyle);
+        writeNumber(excelRow, 4, data.getOpeningQuantity(), template && Boolean.TRUE.equals(data.getQuantityAccounting()) ? numberEditableStyle : numberLockedStyle);
         writeNumber(excelRow, 5, data.getOpeningAmount(), template ? amountEditableStyle : amountLockedStyle);
         if (january) {
             return;
         }
-        writeNumber(excelRow, 6, data.getYearDebitQuantity(),
-                template && Boolean.TRUE.equals(data.getQuantityAccounting())
-                        ? numberEditableStyle : numberLockedStyle);
+        writeNumber(excelRow, 6, data.getYearDebitQuantity(), template && Boolean.TRUE.equals(data.getQuantityAccounting()) ? numberEditableStyle : numberLockedStyle);
         writeNumber(excelRow, 7, data.getYearDebitAmount(), template ? amountEditableStyle : amountLockedStyle);
-        writeNumber(excelRow, 8, data.getYearCreditQuantity(),
-                template && Boolean.TRUE.equals(data.getQuantityAccounting())
-                        ? numberEditableStyle : numberLockedStyle);
+        writeNumber(excelRow, 8, data.getYearCreditQuantity(), template && Boolean.TRUE.equals(data.getQuantityAccounting()) ? numberEditableStyle : numberLockedStyle);
         writeNumber(excelRow, 9, data.getYearCreditAmount(), template ? amountEditableStyle : amountLockedStyle);
         if (template) {
             String quantityFormula = "借".equals(data.getDirectionName())
-                    ? "E" + (excelRow.getRowNum() + 1) + "-G" + (excelRow.getRowNum() + 1)
-                    + "+I" + (excelRow.getRowNum() + 1)
-                    : "E" + (excelRow.getRowNum() + 1) + "+G" + (excelRow.getRowNum() + 1)
-                    + "-I" + (excelRow.getRowNum() + 1);
+                    ? "E" + (excelRow.getRowNum() + 1) + "-G" + (excelRow.getRowNum() + 1) + "+I" + (excelRow.getRowNum() + 1)
+                    : "E" + (excelRow.getRowNum() + 1) + "+G" + (excelRow.getRowNum() + 1) + "-I" + (excelRow.getRowNum() + 1);
             String amountFormula = "借".equals(data.getDirectionName())
-                    ? "F" + (excelRow.getRowNum() + 1) + "-H" + (excelRow.getRowNum() + 1)
-                    + "+J" + (excelRow.getRowNum() + 1)
-                    : "F" + (excelRow.getRowNum() + 1) + "+H" + (excelRow.getRowNum() + 1)
-                    + "-J" + (excelRow.getRowNum() + 1);
+                    ? "F" + (excelRow.getRowNum() + 1) + "-H" + (excelRow.getRowNum() + 1) + "+J" + (excelRow.getRowNum() + 1)
+                    : "F" + (excelRow.getRowNum() + 1) + "+H" + (excelRow.getRowNum() + 1) + "-J" + (excelRow.getRowNum() + 1);
             writeFormula(excelRow, 10, quantityFormula, numberLockedStyle);
             writeFormula(excelRow, 11, amountFormula, amountLockedStyle);
         } else {
@@ -272,11 +255,8 @@ public final class FmsInitialBalanceExcelHelper {
             writeNumber(excelRow, 11, data.getYearOpeningAmount(), amountLockedStyle);
         }
         boolean profitLoss = FmsSubjectTypeEnum.PROFIT_LOSS.getType().equals(data.getSubjectType());
-        writeNumber(excelRow, 12, profitLoss ? data.getProfitLossQuantity() : null,
-                template && profitLoss && Boolean.TRUE.equals(data.getQuantityAccounting())
-                        ? numberEditableStyle : numberLockedStyle);
-        writeNumber(excelRow, 13, profitLoss ? data.getProfitLossAmount() : null,
-                template && profitLoss ? amountEditableStyle : amountLockedStyle);
+        writeNumber(excelRow, 12, profitLoss ? data.getProfitLossQuantity() : null, template && profitLoss && Boolean.TRUE.equals(data.getQuantityAccounting()) ? numberEditableStyle : numberLockedStyle);
+        writeNumber(excelRow, 13, profitLoss ? data.getProfitLossAmount() : null, template && profitLoss ? amountEditableStyle : amountLockedStyle);
     }
 
     /**
