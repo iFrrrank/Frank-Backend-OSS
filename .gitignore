@@ -50,3 +50,4 @@ sessionStore/
 
 # Maven ignore
 .flattened-pom.xml
+deploy/.env
