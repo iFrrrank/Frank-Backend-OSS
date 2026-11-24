@@ -49,3 +49,17 @@ VPS 挂 cron 轮询即可）。
 - fms 已合并进 master（frank-module-fms，48092），已纳入全套部署清单，共 13 个服务。
 - Nacos 本地是 3 节点集群，测试环境单节点（数据在 nacos-data 卷里，别删卷）。
 - InstaBox 免费版每连跑约 8 小时会强制暂停一次，保活唤醒后 `restart: unless-stopped` 会自动恢复全栈。
+
+## 密码纪律（重要）
+
+- `.env.example` 永远只放假值， **不要把真实密码填进去提交**：一旦 push，密码就进了远程仓库和 git 历史， GitGuardian
+  的邮件只是事后报警，不等于没泄露；推上去过的真实密码必须按已泄露处理、立即更换。
+- 真实密码只存在于服务器本地的 `deploy/.env`（由 .env.example 复制改值），永不进 git。
+- 后端仓库 .gitignore 目前没有 .env 条目，提交套件时请加一行：`deploy/.env`
+- CI 真正需要的密钥（如前端接口加密密钥）放 GitHub Secrets，不要进代码。
+
+## nginx 配置只维护一份
+
+入口 nginx 的路由配置（deploy/nginx.conf 与前端仓库的 nginx.web.conf 内容相同）最终只保留前端仓库那份： 它和前端 dist 一起打进
+frank-web 镜像、一起更新。后端 deploy/ 里这份是首次手动部署用的， 自动化链路跑通后 compose 的 nginx 服务改为直接用
+frank-web 镜像，deploy/nginx.conf 即可删除。 宿主机入口端口 9091（容器内仍是 80），InstaBox 发布 9091 得到公网链接。
