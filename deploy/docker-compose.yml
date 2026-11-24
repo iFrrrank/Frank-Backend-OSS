@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 # Frank-Backend 测试环境全栈（InstaBox 4C/8G 优化版）
 # 结构与本地一致：nginx 单入口按路径直连各微服务，不走 gateway
 # 用法见同目录 README.md
@@ -24,6 +30,10 @@ x-java-common: &java-common
     SPRING_DATASOURCE_DYNAMIC_DATASOURCE_SLAVE_PASSWORD: *db-pass
     # Redis（他的配置里 Redis 无密码，地址指向容器）
     SPRING_REDIS_HOST: redis
+    # 验证码缓存改本地（应用未注册 RedisTemplate，captcha-plus 的 redis 缓存 Bean 为空会 NPE）
+    AJ_CAPTCHA_CACHE_TYPE: local
+    # 登录验证码总开关：关闭（后端不校验，前端登录页本身也不弹滑块）
+    FRANK_CAPTCHA_ENABLE: "false"
     SPRING_REDIS_PORT: "6379"
   depends_on:
     nacos:
@@ -34,6 +44,7 @@ x-java-common: &java-common
       condition: service_healthy
   restart: unless-stopped
   mem_limit: 416m
+  logging: *default-logging
 
 services:
   mysql:
@@ -53,11 +64,12 @@ services:
       - mysql-data:/var/lib/mysql
       - ./db-init:/docker-entrypoint-initdb.d
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-frank123456}" ]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-frank123456}"]
       interval: 10s
       timeout: 5s
       retries: 12
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 1200m
 
   redis:
@@ -69,11 +81,12 @@ services:
     volumes:
       - redis-data:/data
     healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 6
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 160m
 
   nacos:
@@ -92,17 +105,20 @@ services:
     volumes:
       - nacos-data:/home/nacos/data
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://127.0.0.1:8848/nacos/v1/console/health/readiness" ]
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8848/nacos/v1/console/health/readiness"]
       interval: 10s
       timeout: 5s
       retries: 12
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 900m
 
   system:
     <<: *java-common
     container_name: frank-system
     image: ghcr.io/ifrrrank/frank-system:latest
+    volumes:
+      - ./logs/system:/root/logs
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -113,6 +129,8 @@ services:
     <<: *java-common
     container_name: frank-infra
     image: ghcr.io/ifrrrank/frank-infra:latest
+    volumes:
+      - ./logs/infra:/root/logs
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -123,7 +141,9 @@ services:
     <<: *java-common
     container_name: frank-bpm
     image: ghcr.io/ifrrrank/frank-bpm:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/bpm:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -134,7 +154,9 @@ services:
     <<: *java-common
     container_name: frank-pay
     image: ghcr.io/ifrrrank/frank-pay:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/pay:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -145,7 +167,9 @@ services:
     <<: *java-common
     container_name: frank-member
     image: ghcr.io/ifrrrank/frank-member:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/member:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -156,7 +180,9 @@ services:
     <<: *java-common
     container_name: frank-erp
     image: ghcr.io/ifrrrank/frank-erp:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/erp:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -167,7 +193,9 @@ services:
     <<: *java-common
     container_name: frank-crm
     image: ghcr.io/ifrrrank/frank-crm:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/crm:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -178,6 +206,8 @@ services:
     <<: *java-common
     container_name: frank-hrm
     image: ghcr.io/ifrrrank/frank-hrm:latest
+    volumes:
+      - ./logs/hrm:/root/logs
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -188,7 +218,9 @@ services:
     <<: *java-common
     container_name: frank-product
     image: ghcr.io/ifrrrank/frank-product:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/product:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -199,7 +231,9 @@ services:
     <<: *java-common
     container_name: frank-promotion
     image: ghcr.io/ifrrrank/frank-promotion:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/promotion:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -210,7 +244,9 @@ services:
     <<: *java-common
     container_name: frank-trade
     image: ghcr.io/ifrrrank/frank-trade:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/trade:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -221,7 +257,9 @@ services:
     <<: *java-common
     container_name: frank-statistics
     image: ghcr.io/ifrrrank/frank-statistics:latest
-    profiles: [ "full" ]
+    volumes:
+      - ./logs/statistics:/root/logs
+    profiles: ["full"]
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -232,6 +270,8 @@ services:
     <<: *java-common
     container_name: frank-fms
     image: ghcr.io/ifrrrank/frank-fms:latest
+    volumes:
+      - ./logs/fms:/root/logs
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -242,7 +282,7 @@ services:
     image: nginx:alpine
     container_name: frank-nginx
     ports:
-      - "80:80"
+      - "9091:80"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./frontend-dist:/usr/share/nginx/html:ro
@@ -250,6 +290,7 @@ services:
       - system
       - infra
     restart: unless-stopped
+    logging: *default-logging
     mem_limit: 128m
 
 volumes:

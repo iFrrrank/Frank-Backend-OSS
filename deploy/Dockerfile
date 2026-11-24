@@ -1,6 +1,8 @@
 # 通用服务镜像：所有微服务共用，只差打入的 jar 不同
 # 构建时通过 JAR_FILE 指定模块 target 下的 jar 路径（相对仓库根目录）
 FROM eclipse-temurin:8-jre-alpine
+# 验证码图片生成需要字体与 libgcc（Alpine JRE 默认缺失）
+RUN apk add --no-cache fontconfig ttf-dejavu libgcc
 ARG JAR_FILE
 WORKDIR /app
 COPY ${JAR_FILE} app.jar

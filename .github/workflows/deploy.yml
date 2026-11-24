@@ -4,7 +4,9 @@ name: build-and-deploy
 # 部署在服务器侧完成：服务器运行 deploy/update.sh 拉新镜像并重启（见 deploy/README.md）
 on:
   push:
-    branches: [ master ]
+    branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 env:
@@ -38,6 +40,7 @@ jobs:
           retention-days: 3
 
   images:
+    if: github.event_name != 'pull_request'
     needs: package
     runs-on: ubuntu-latest
     permissions:
@@ -46,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [ system, infra, bpm, pay, member, erp, crm, hrm, fms, product, promotion, trade, statistics ]
+        service: [system, infra, bpm, pay, member, erp, crm, hrm, fms, product, promotion, trade, statistics]
     steps:
       - uses: actions/checkout@v4
 
