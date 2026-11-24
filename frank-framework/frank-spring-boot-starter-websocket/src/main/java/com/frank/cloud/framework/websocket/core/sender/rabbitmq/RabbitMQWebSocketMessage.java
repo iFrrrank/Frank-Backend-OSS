@@ -23,7 +23,7 @@ public class RabbitMQWebSocketMessage implements Serializable {
     private Integer userType;
 
     /**
-     * 用户编号
+     * 用户 Id
      */
     private Long userId;
 

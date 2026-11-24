@@ -87,7 +87,7 @@ public class SystemSmsSendServiceImpl implements SystemSmsSendService {
     @Override
     @DataPermission(enable = false) // 发送短信时，无需考虑数据权限
     public Long sendSingleSmsToAdmin(String mobile, Long userId, String templateCode, Map<String, Object> templateParams) {
-        // 如果 mobile 为空，则加载用户编号对应的手机号
+        // 如果 mobile 为空，则加载用户 Id对应的手机号
         if (StrUtil.isEmpty(mobile)) {
             SystemUserDO user = userService.getUser(userId);
             if (user != null) {

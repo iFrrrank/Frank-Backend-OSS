@@ -34,4 +34,10 @@ public @interface IdCardDesensitize {
      * 替换规则，身份证号码;比如：530321199204074611 脱敏之后为 530321**********11
      */
     String replacer() default "*";
+
+    /**
+     * 是否禁用脱敏
+     * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
+     */
+    String disable() default "";
 }

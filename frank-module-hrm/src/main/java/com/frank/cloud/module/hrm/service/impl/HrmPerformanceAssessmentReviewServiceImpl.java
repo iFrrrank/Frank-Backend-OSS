@@ -59,15 +59,12 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.frank.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.anyMatch;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertList;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertMultiMap;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.filterList;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getFirst;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
-import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
 import static com.frank.cloud.framework.common.util.number.MoneyUtils.PERCENT_100;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_ASSESSMENT_NOT_EXISTS;
 import static com.frank.cloud.module.constants.ErrorCodeConstants.PERFORMANCE_DATA_ILLEGAL;
@@ -144,7 +141,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
     /**
      * 获取当前用户指定类型的绩效任务分页
      *
-     * @param userId 用户编号
+     * @param userId 用户 Id
      * @param reqVO  分页查询
      * @param types  阶段类型集合
      * @return 员工绩效考核阶段分页
@@ -559,7 +556,7 @@ public class HrmPerformanceAssessmentReviewServiceImpl implements HrmPerformance
     /**
      * 提交当前评分阶段，并激活下一评分阶段或完成评分
      *
-     * @param userId       用户编号
+     * @param userId       用户 Id
      * @param assessment   员工绩效考核
      * @param reviewStages 评分阶段列表
      * @param reqVO        评分信息

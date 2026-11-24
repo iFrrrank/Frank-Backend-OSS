@@ -26,7 +26,7 @@ public interface WebSocketSenderApi {
      * 发送消息给指定用户
      *
      * @param userType       用户类型
-     * @param userId         用户编号
+     * @param userId         用户 Id
      * @param messageType    消息类型
      * @param messageContent 消息内容，JSON 格式
      */

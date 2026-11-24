@@ -52,13 +52,13 @@ public class FmsVoucherRespVO {
     @Schema(description = "是否为结账生成凭证", requiredMode = Schema.RequiredMode.REQUIRED)
     private Boolean closingGenerated;
 
-    @Schema(description = "制单人后台用户编号")
+    @Schema(description = "制单人后台用户 Id")
     private Long creatorUserId;
 
     @Schema(description = "制单人名称")
     private String creatorUserName;
 
-    @Schema(description = "审核人后台用户编号")
+    @Schema(description = "审核人后台用户 Id")
     private Long reviewerUserId;
 
     @Schema(description = "审核人名称")

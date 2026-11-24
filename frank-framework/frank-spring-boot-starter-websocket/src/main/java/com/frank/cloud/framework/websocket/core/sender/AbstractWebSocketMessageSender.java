@@ -44,7 +44,7 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
      *
      * @param sessionId      Session 编号
      * @param userType       用户类型
-     * @param userId         用户编号
+     * @param userId         用户 Id
      * @param messageType    消息类型
      * @param messageContent 消息内容
      */

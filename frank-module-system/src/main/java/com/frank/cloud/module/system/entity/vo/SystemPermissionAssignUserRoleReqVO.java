@@ -11,8 +11,8 @@ import java.util.Set;
 @Data
 public class SystemPermissionAssignUserRoleReqVO {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "用户编号不能为空")
+    @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "用户 Id不能为空")
     private Long userId;
 
     @Schema(description = "角色编号列表", example = "1,3,5")

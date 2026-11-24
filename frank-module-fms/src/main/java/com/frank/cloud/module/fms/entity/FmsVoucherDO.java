@@ -95,7 +95,7 @@ public class FmsVoucherDO extends BaseDO {
     private Integer status;
 
     /**
-     * 审核人后台用户编号
+     * 审核人后台用户 Id
      */
     @TableField("reviewer_user_id")
     private Long reviewerUserId;

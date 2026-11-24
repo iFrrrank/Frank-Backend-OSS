@@ -11,7 +11,7 @@ import javax.validation.constraints.NotNull;
 @Data
 public class SystemUserUpdateStatusReqVO {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     @NotNull(message = "角色编号不能为空")
     private Long id;
 

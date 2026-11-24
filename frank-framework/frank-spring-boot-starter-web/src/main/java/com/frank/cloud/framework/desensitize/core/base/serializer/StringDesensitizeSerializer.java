@@ -29,6 +29,8 @@ import java.lang.reflect.Field;
 @SuppressWarnings("rawtypes")
 public class StringDesensitizeSerializer extends StdSerializer<String> implements ContextualSerializer {
 
+    @Getter
+    @Setter
     private DesensitizationHandler desensitizationHandler;
 
     protected StringDesensitizeSerializer() {

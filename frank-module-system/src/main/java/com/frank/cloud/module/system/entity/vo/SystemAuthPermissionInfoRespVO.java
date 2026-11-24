@@ -35,7 +35,7 @@ public class SystemAuthPermissionInfoRespVO {
     @Builder
     public static class SystemUserVO {
 
-        @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+        @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
         private Long id;
 
         @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "frank")

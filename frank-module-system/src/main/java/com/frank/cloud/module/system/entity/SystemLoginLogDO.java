@@ -34,7 +34,7 @@ public class SystemLoginLogDO extends BaseDO {
     private String traceId;
 
     /**
-     * 用户编号
+     * 用户 Id
      */
     @TableField("user_id")
     private Long userId;

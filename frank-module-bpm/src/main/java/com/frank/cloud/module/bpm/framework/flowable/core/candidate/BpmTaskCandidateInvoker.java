@@ -91,7 +91,7 @@ public class BpmTaskCandidateInvoker {
      * 计算任务的候选人
      *
      * @param execution 执行任务
-     * @return 用户编号集合
+     * @return 用户 Id集合
      */
     @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致找不到候选人
     public Set<Long> calculateUsersByTask(DelegateExecution execution) {

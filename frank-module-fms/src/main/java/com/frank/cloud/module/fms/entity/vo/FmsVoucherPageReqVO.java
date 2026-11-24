@@ -5,9 +5,9 @@ import com.frank.cloud.framework.common.validation.InEnum;
 import com.frank.cloud.module.enums.FmsVoucherStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import lombok.experimental.Accessors;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.validation.constraints.NotNull;
@@ -55,7 +55,7 @@ public class FmsVoucherPageReqVO extends PageParam {
     @Schema(description = "最大金额", example = "500")
     private BigDecimal maxAmount;
 
-    @Schema(description = "制单人后台用户编号", example = "1")
+    @Schema(description = "制单人后台用户 Id", example = "1")
     private Long creatorUserId;
 
     @Schema(description = "审核状态", example = "0")

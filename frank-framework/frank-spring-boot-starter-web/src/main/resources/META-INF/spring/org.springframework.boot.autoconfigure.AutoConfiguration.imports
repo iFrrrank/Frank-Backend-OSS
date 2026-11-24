@@ -1,6 +1,8 @@
 com.frank.cloud.framework.apilog.config.FrankApiLogAutoConfiguration
-com.frank.cloud.framework.apilog.config.FrankApiLogRpcAutoConfiguration
 com.frank.cloud.framework.jackson.config.FrankJacksonAutoConfiguration
 com.frank.cloud.framework.swagger.config.FrankSwaggerAutoConfiguration
 com.frank.cloud.framework.web.config.FrankWebAutoConfiguration
+com.frank.cloud.framework.apilog.config.FrankApiLogRpcAutoConfiguration
+com.frank.cloud.framework.xss.config.FrankXssAutoConfiguration
 com.frank.cloud.framework.banner.config.FrankBannerAutoConfiguration
+com.frank.cloud.framework.encrypt.config.FrankApiEncryptAutoConfiguration

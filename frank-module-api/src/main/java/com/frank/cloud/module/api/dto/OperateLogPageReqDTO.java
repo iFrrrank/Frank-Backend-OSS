@@ -18,6 +18,6 @@ public class OperateLogPageReqDTO extends PageParam {
     @Schema(description = "模块数据编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "188")
     private Long bizId;
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
+    @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
     private Long userId;
 }

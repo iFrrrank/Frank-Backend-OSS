@@ -250,7 +250,7 @@ public class BpmSimpleModelNodeVO {
         @InEnum(BpmUserTaskAssignEmptyHandlerTypeEnum.class)
         private Integer type;
 
-        @Schema(description = "指定人员审批的用户编号数组", example = "1")
+        @Schema(description = "指定人员审批的用户 Id数组", example = "1")
         private List<Long> userIds;
     }
 

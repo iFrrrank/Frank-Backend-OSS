@@ -31,8 +31,8 @@ public class FmsAccountUserUpdateReqVO {
 @Accessors(chain = true)
     public static class Member {
 
-        @Schema(description = "后台用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-        @NotNull(message = "成员用户编号不能为空")
+        @Schema(description = "后台用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+        @NotNull(message = "成员用户 Id不能为空")
         private Long userId;
 
         @Schema(description = "成员权限级别", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")

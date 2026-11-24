@@ -40,10 +40,10 @@ public interface WebSocketSessionManager {
     Collection<WebSocketSession> getSessionList(Integer userType);
 
     /**
-     * 获取指定用户编号的 Session 列表
+     * 获取指定用户 Id的 Session 列表
      *
      * @param userType 用户类型
-     * @param userId   用户编号
+     * @param userId   用户 Id
      * @return Session 列表
      */
     Collection<WebSocketSession> getSessionList(Integer userType, Long userId);

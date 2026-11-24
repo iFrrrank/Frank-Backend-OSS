@@ -265,7 +265,7 @@ public class SystemAuthServiceImpl implements SystemAuthService {
      */
     @Override
     public SystemAuthLoginRespVO socialLogin(SystemAuthSocialLoginReqVO reqVO) {
-        // 使用 code 授权码，进行登录。然后，获取到绑定的用户编号
+        // 使用 code 授权码，进行登录。然后，获取到绑定的用户 Id
         SocialUserRespDTO socialUser = socialUserService.getSocialUserByCode(UserTypeEnum.ADMIN.getValue(), reqVO.getType(), reqVO.getCode(), reqVO.getState());
         if (socialUser == null || socialUser.getUserId() == null) {
             throw exception(AUTH_THIRD_LOGIN_NOT_BIND);

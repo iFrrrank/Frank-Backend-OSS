@@ -26,4 +26,6 @@ public interface WebFilterOrderEnum {
     int FLOWABLE_FILTER = -98;
 
     int DEMO_FILTER = Integer.MAX_VALUE;
+
+    int API_ENCRYPT_FILTER = REQUEST_BODY_CACHE_FILTER + 1;
 }

@@ -34,4 +34,10 @@ public @interface ChineseNameDesensitize {
      * 替换规则，中文名;比如：刘子豪脱敏之后为刘**
      */
     String replacer() default "*";
+
+    /**
+     * 是否禁用脱敏
+     * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
+     */
+    String disable() default "";
 }

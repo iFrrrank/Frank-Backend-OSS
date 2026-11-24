@@ -34,4 +34,10 @@ public @interface MobileDesensitize {
      * 替换规则，手机号;比如：13248765917 脱敏之后为 132****5917
      */
     String replacer() default "*";
+
+    /**
+     * 是否禁用脱敏
+     * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
+     */
+    String disable() default "";
 }

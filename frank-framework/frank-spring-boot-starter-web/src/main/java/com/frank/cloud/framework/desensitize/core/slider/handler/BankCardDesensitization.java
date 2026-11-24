@@ -21,4 +21,9 @@ public class BankCardDesensitization extends AbstractSliderDesensitizationHandle
     String getReplacer(BankCardDesensitize annotation) {
         return annotation.replacer();
     }
+
+    @Override
+    public String getDisable(BankCardDesensitize annotation) {
+        return "";
+    }
 }

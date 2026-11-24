@@ -56,7 +56,7 @@ public class WebFrameworkUtils {
      * 注意：该方法仅限于 framework 框架使用！！！
      *
      * @param request 请求
-     * @return 用户编号
+     * @return 用户 Id
      */
     public static Long getLoginUserId(HttpServletRequest request) {
         if (request == null) {

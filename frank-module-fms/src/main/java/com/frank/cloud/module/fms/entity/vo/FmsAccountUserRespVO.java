@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 public class FmsAccountUserRespVO {
 
-    @Schema(description = "后台用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "后台用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long userId;
 
     @Schema(description = "用户昵称", example = "芋道")
