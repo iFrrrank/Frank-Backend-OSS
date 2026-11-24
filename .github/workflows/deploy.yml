@@ -5,6 +5,8 @@ name: build-and-deploy
 on:
   push:
     branches: [ master ]
+  pull_request:
+    branches: [ master ]
   workflow_dispatch:
 
 env:
@@ -38,6 +40,7 @@ jobs:
           retention-days: 3
 
   images:
+    if: github.event_name != 'pull_request'
     needs: package
     runs-on: ubuntu-latest
     permissions:
