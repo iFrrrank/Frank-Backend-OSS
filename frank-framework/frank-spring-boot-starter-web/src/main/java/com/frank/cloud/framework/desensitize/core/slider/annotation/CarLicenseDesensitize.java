@@ -34,4 +34,10 @@ public @interface CarLicenseDesensitize {
      * 替换规则，车牌号;比如：粤A66666 脱敏之后为粤A6***6
      */
     String replacer() default "*";
+
+    /**
+     * 是否禁用脱敏
+     * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
+     */
+    String disable() default "";
 }

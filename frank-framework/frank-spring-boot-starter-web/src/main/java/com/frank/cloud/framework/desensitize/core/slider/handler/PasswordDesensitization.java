@@ -6,7 +6,6 @@ import com.frank.cloud.framework.desensitize.core.slider.annotation.PasswordDese
  * {@link PasswordDesensitize} 的码脱敏处理器
  */
 public class PasswordDesensitization extends AbstractSliderDesensitizationHandler<PasswordDesensitize> {
-
     @Override
     Integer getPrefixKeep(PasswordDesensitize annotation) {
         return annotation.prefixKeep();

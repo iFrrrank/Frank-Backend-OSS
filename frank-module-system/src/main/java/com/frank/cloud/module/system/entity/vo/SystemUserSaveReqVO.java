@@ -22,7 +22,7 @@ import java.util.Set;
 @Data
 public class SystemUserSaveReqVO {
 
-    @Schema(description = "用户编号", example = "1024")
+    @Schema(description = "用户 Id", example = "1024")
     private Long id;
 
     @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank")

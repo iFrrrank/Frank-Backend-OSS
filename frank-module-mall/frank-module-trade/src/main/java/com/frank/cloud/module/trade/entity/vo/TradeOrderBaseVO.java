@@ -27,7 +27,7 @@ public class TradeOrderBaseVO {
     @Schema(description = "订单来源", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer terminal;
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
+    @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
     private Long userId;
 
     @Schema(description = "用户 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "127.0.0.1")

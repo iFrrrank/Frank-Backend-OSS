@@ -6,7 +6,6 @@ import com.frank.cloud.framework.desensitize.core.slider.annotation.IdCardDesens
  * {@link IdCardDesensitize} 的脱敏处理器
  */
 public class IdCardDesensitization extends AbstractSliderDesensitizationHandler<IdCardDesensitize> {
-
     @Override
     Integer getPrefixKeep(IdCardDesensitize annotation) {
         return annotation.prefixKeep();

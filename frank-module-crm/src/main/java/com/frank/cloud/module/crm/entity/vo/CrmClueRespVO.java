@@ -11,7 +11,10 @@ import lombok.ToString;
 
 import java.time.LocalDateTime;
 
-import static com.frank.cloud.module.constants.DictTypeConstants.*;
+import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_INDUSTRY;
+import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_LEVEL;
+import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_SOURCE;
+
 
 @Schema(description = "管理后台 - 线索 Response VO")
 @Data

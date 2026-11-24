@@ -1,0 +1,19 @@
+package com.frank.cloud.module.fms.entity.vo;
+
+import com.frank.cloud.module.fms.entity.vo.FmsBalanceSheetCheckRespVO;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+
+@Schema(description = "管理后台 - FMS 现金流量表检查 Response VO")
+@Data
+@Accessors(chain = true)
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+public class FmsCashFlowCheckRespVO extends FmsBalanceSheetCheckRespVO {
+
+    @Schema(description = "资产负债表是否满足现金流量表取数条件", example = "true")
+    private Boolean balanceSheetReady;
+}

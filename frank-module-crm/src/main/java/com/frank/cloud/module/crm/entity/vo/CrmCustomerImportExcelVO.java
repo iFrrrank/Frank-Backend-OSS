@@ -11,7 +11,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import static com.frank.cloud.module.constants.DictTypeConstants.*;
+import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_INDUSTRY;
+import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_LEVEL;
+import static com.frank.cloud.module.constants.DictTypeConstants.CRM_CUSTOMER_SOURCE;
+
 
 /**
  * 客户 Excel 导入 VO

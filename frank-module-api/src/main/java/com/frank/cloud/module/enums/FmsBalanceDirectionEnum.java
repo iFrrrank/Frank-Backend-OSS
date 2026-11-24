@@ -1,0 +1,25 @@
+package com.frank.cloud.module.enums;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.math.BigDecimal;
+
+@Getter
+@AllArgsConstructor
+public enum FmsBalanceDirectionEnum {
+
+    DEBIT("借"),
+    CREDIT("贷"),
+    FLAT("平");
+
+    /**
+     * 名字
+     */
+    private final String name;
+
+    public static FmsBalanceDirectionEnum valueOf(BigDecimal balance) {
+        return balance.signum() > 0 ? DEBIT : balance.signum() < 0 ? CREDIT : FLAT;
+    }
+
+}

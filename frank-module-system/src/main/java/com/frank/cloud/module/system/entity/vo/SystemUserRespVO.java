@@ -16,8 +16,8 @@ import java.util.Set;
 @ExcelIgnoreUnannotated
 public class SystemUserRespVO {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty("用户编号")
+    @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty("用户 Id")
     private Long id;
 
     @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "Frank")

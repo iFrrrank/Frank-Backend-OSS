@@ -319,7 +319,7 @@ public class SystemUserServiceImpl implements SystemUserService {
      */
     @Override
     public PageResult<SystemUserDO> getUserPage(SystemUserPageReqVO pageReqVO) {
-        // 如果有角色编号，查询该角色对应的用户编号集合
+        // 如果有角色编号，查询该角色对应的用户 Id集合
         Set<Long> userIds = null;
         if (pageReqVO.getRoleId() != null) {
             userIds = permissionService.getUserRoleIdListByRoleId(singleton(pageReqVO.getRoleId()));

@@ -24,7 +24,7 @@ public class RedisWebSocketMessage extends AbstractRedisChannelMessage {
     private Integer userType;
 
     /**
-     * 用户编号
+     * 用户 Id
      */
     private Long userId;
 

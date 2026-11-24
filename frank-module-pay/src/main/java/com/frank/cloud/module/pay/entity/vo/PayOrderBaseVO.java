@@ -79,7 +79,7 @@ public class PayOrderBaseVO {
     @NotNull(message = "退款总金额，单位：分不能为空")
     private Long refundPrice;
 
-    @Schema(description = "渠道用户编号", example = "2048")
+    @Schema(description = "渠道用户 Id", example = "2048")
     private String channelUserId;
 
     @Schema(description = "渠道订单号", example = "4096")

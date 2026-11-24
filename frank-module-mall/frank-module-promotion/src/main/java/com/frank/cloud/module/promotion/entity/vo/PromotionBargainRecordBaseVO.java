@@ -21,7 +21,7 @@ public class PromotionBargainRecordBaseVO {
     private Long activityId;
 
     @Schema(description = "用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "用户 Id不能为空")
     private Long userId;
 
     @Schema(description = "商品 SPU Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")

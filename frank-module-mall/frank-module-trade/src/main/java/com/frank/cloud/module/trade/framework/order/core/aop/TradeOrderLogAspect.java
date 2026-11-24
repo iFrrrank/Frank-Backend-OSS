@@ -29,7 +29,7 @@ public class TradeOrderLogAspect {
 
     /**
      * 用户 Id
-     * 目前的使用场景：支付回调时，需要强制设置下用户编号
+     * 目前的使用场景：支付回调时，需要强制设置下用户 Id
      */
     private static final ThreadLocal<Long> USER_ID = new ThreadLocal<>();
 

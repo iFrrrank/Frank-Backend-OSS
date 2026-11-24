@@ -20,7 +20,7 @@ public interface BrokerageUserMapper extends BaseMapperX<BrokerageUserDO> {
     /**
      * 更新用户冻结佣金（减少）, 更新用户佣金（增加）
      *
-     * @param id        用户编号
+     * @param id        用户 Id
      * @param incrCount 减少冻结佣金（负数）
      * @return 更新条数
      */

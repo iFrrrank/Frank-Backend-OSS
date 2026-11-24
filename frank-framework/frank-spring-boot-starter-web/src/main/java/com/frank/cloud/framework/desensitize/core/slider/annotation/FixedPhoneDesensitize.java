@@ -34,4 +34,10 @@ public @interface FixedPhoneDesensitize {
      * 替换规则，固定电话;比如：01086551122 脱敏之后为 0108*****22
      */
     String replacer() default "*";
+
+    /**
+     * 是否禁用脱敏
+     * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
+     */
+    String disable() default "";
 }

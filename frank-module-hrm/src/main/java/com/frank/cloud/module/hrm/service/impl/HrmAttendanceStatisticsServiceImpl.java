@@ -66,7 +66,9 @@ import static com.frank.cloud.framework.common.util.collection.CollectionUtils.f
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.getSumValue;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.singleton;
 import static com.frank.cloud.framework.common.util.collection.CollectionUtils.sum;
-import static com.frank.cloud.framework.common.util.number.MoneyUtils.*;
+import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceAdd;
+import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceMultiply;
+import static com.frank.cloud.framework.common.util.number.MoneyUtils.priceScale;
 
 @Service
 @Validated

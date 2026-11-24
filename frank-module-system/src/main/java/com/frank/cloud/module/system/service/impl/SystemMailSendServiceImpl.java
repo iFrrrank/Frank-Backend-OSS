@@ -57,7 +57,7 @@ public class SystemMailSendServiceImpl implements SystemMailSendService {
      */
     @Override
     public Long sendSingleMailToAdmin(String mail, Long userId, String templateCode, Map<String, Object> templateParams) {
-        // 如果 mail 为空，则加载用户编号对应的邮箱
+        // 如果 mail 为空，则加载用户 Id对应的邮箱
         if (StrUtil.isEmpty(mail)) {
             SystemUserDO user = userService.getUser(userId);
             if (user != null) {

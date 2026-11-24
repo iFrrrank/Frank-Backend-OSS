@@ -224,7 +224,7 @@ public class BrokerageUserServiceImpl implements BrokerageUserService {
     @Override
     public PageResult<BrokerageUserDO> getBrokerageUserPage(BrokerageUserPageReqVO pageReqVO) {
         List<Long> childIds = getChildUserIdsByLevel(pageReqVO.getBindUserId(), pageReqVO.getLevel());
-        // 有"绑定用户编号"查询条件时，没有查到下级会员，直接返回空
+        // 有"绑定用户 Id"查询条件时，没有查到下级会员，直接返回空
         if (pageReqVO.getBindUserId() != null && CollUtil.isEmpty(childIds)) {
             return PageResult.empty();
         }

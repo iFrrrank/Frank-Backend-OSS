@@ -79,7 +79,9 @@ import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_EMP
 import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_EMPLOYEE_SET_SUCCESS;
 import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_EMPLOYEE_TYPE;
 import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ROOT_PARENT_CODE;
-import static com.frank.cloud.module.hrm.util.HrmExcelUtils.*;
+import static com.frank.cloud.module.hrm.util.HrmExcelUtils.getCell;
+import static com.frank.cloud.module.hrm.util.HrmExcelUtils.parseAmount;
+import static com.frank.cloud.module.hrm.util.HrmExcelUtils.parseDate;
 
 @Service
 @Validated

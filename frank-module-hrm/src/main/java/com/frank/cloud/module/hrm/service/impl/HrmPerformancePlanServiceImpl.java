@@ -378,7 +378,7 @@ public class HrmPerformancePlanServiceImpl implements HrmPerformancePlanService 
     /**
      * 终止绩效计划
      *
-     * @param userId 后台用户编号
+     * @param userId 后台用户 Id
      * @param id     绩效计划 Id
      */
     @Override

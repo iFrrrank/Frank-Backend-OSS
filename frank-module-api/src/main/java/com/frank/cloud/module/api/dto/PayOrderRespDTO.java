@@ -51,7 +51,7 @@ public class PayOrderRespDTO {
     private LocalDateTime successTime;
 
     /**
-     * 渠道用户编号
+     * 渠道用户 Id
      * 例如说，微信 openid、支付宝账号
      */
     private String channelUserId;

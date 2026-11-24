@@ -131,7 +131,7 @@ public class TradeOrderQueryServiceImpl implements TradeOrderQueryService {
      */
     @Override
     public TradeOrderSummaryRespVO getOrderSummary(TradeOrderPageReqVO reqVO) {
-        // 根据用户查询条件构建用户编号列表
+        // 根据用户查询条件构建用户 Id列表
         Set<Long> userIds = buildQueryConditionUserIds(reqVO);
         // 没查询到用户，说明肯定也没他的订单
         if (userIds == null) {

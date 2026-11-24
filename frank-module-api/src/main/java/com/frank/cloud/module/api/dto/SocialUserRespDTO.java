@@ -20,6 +20,6 @@ public class SocialUserRespDTO {
     @Schema(description = "社交用户的头像", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.frank.tech.cn/xxx.png")
     private String avatar;
 
-    @Schema(description = "关联的用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "关联的用户 Id", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long userId;
 }

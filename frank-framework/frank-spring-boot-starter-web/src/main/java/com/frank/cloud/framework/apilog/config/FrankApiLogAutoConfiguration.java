@@ -2,15 +2,10 @@ package com.frank.cloud.framework.apilog.config;
 
 import com.frank.cloud.framework.apilog.core.filter.ApiAccessLogFilter;
 import com.frank.cloud.framework.apilog.core.interceptor.ApiAccessLogInterceptor;
-import com.frank.cloud.framework.apilog.core.service.ApiAccessLogFrameworkService;
-import com.frank.cloud.framework.apilog.core.service.ApiErrorLogFrameworkService;
-import com.frank.cloud.framework.apilog.core.service.impl.ApiAccessLogFrameworkServiceImpl;
-import com.frank.cloud.framework.apilog.core.service.impl.ApiErrorLogFrameworkServiceImpl;
 import com.frank.cloud.framework.common.enums.WebFilterOrderEnum;
 import com.frank.cloud.framework.web.config.FrankWebAutoConfiguration;
 import com.frank.cloud.framework.web.config.WebProperties;
 import com.frank.cloud.module.api.ApiAccessLogApi;
-import com.frank.cloud.module.api.ApiErrorLogApi;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -24,20 +19,10 @@ import javax.servlet.Filter;
 @AutoConfiguration(after = FrankWebAutoConfiguration.class)
 public class FrankApiLogAutoConfiguration implements WebMvcConfigurer {
 
-    private static <T extends Filter> FilterRegistrationBean<T> createFilterBean(T filter) {
+    private static <T extends Filter> FilterRegistrationBean<T> createFilterBean(T filter, Integer order) {
         FilterRegistrationBean<T> bean = new FilterRegistrationBean<>(filter);
-        bean.setOrder(WebFilterOrderEnum.API_ACCESS_LOG_FILTER);
+        bean.setOrder(order);
         return bean;
-    }
-
-    @Bean
-    public ApiAccessLogFrameworkService apiAccessLogFrameworkService(ApiAccessLogApi apiAccessLogApi) {
-        return new ApiAccessLogFrameworkServiceImpl(apiAccessLogApi);
-    }
-
-    @Bean
-    public ApiErrorLogFrameworkService apiErrorLogFrameworkService(ApiErrorLogApi apiErrorLogApi) {
-        return new ApiErrorLogFrameworkServiceImpl(apiErrorLogApi);
     }
 
     /**
@@ -48,16 +33,11 @@ public class FrankApiLogAutoConfiguration implements WebMvcConfigurer {
     // 允许使用 frank.access-log.enable=false 禁用访问日志
     public FilterRegistrationBean<ApiAccessLogFilter> apiAccessLogFilter(WebProperties webProperties,
                                                                          @Value("${spring.application.name}") String applicationName,
-                                                                         ApiAccessLogFrameworkService apiAccessLogFrameworkService) {
-        ApiAccessLogFilter filter = new ApiAccessLogFilter(webProperties, applicationName, apiAccessLogFrameworkService);
-        return createFilterBean(filter);
+                                                                         ApiAccessLogApi apiAccessLogApi) {
+        ApiAccessLogFilter filter = new ApiAccessLogFilter(webProperties, applicationName, apiAccessLogApi);
+        return createFilterBean(filter, WebFilterOrderEnum.API_ACCESS_LOG_FILTER);
     }
 
-    /**
-     * 添加 API 访问日志拦截器
-     *
-     * @param registry 拦截器注册器
-     */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new ApiAccessLogInterceptor());

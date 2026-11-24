@@ -34,7 +34,7 @@ public class WebSocketFrameworkUtils {
     /**
      * 获取当前用户的编号
      *
-     * @return 用户编号
+     * @return 用户 Id
      */
     public static Long getLoginUserId(WebSocketSession session) {
         LoginUser loginUser = getLoginUser(session);
@@ -44,7 +44,7 @@ public class WebSocketFrameworkUtils {
     /**
      * 获取当前用户的类型
      *
-     * @return 用户编号
+     * @return 用户 Id
      */
     public static Integer getLoginUserType(WebSocketSession session) {
         LoginUser loginUser = getLoginUser(session);

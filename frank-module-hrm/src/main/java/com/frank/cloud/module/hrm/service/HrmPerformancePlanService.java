@@ -116,7 +116,7 @@ public interface HrmPerformancePlanService {
     /**
      * 终止绩效计划
      *
-     * @param userId 后台用户编号
+     * @param userId 后台用户 Id
      * @param id     绩效计划 Id
      */
     void terminatePerformancePlan(Long userId, Long id);

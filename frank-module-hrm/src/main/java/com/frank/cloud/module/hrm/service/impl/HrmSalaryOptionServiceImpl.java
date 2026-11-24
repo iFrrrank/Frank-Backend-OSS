@@ -36,7 +36,10 @@ import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_OPT
 import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_OPTION_UPDATE_ENABLED_SUCCESS;
 import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_OPTION_UPDATE_VISIBLE_SUB_TYPE;
 import static com.frank.cloud.module.constants.LogRecordConstants.HRM_SALARY_OPTION_UPDATE_VISIBLE_SUCCESS;
-import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.*;
+import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ADJUSTABLE_CATEGORY_MAX_CODE;
+import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ADJUSTABLE_CATEGORY_MIN_CODE;
+import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.CUSTOM_OPTION_CODE_BASE;
+import static com.frank.cloud.module.hrm.entity.HrmSalaryOptionDO.ROOT_PARENT_CODE;
 
 @Service
 @Validated

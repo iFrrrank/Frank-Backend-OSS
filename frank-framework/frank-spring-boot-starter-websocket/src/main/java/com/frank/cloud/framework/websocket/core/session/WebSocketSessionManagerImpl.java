@@ -27,7 +27,7 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
     /**
      * user 与 WebSocketSession 映射
      * key1：用户类型
-     * key2：用户编号
+     * key2：用户 Id
      */
     private final ConcurrentMap<Integer, ConcurrentMap<Long, CopyOnWriteArrayList<WebSocketSession>>> userSessions
             = new ConcurrentHashMap<>();

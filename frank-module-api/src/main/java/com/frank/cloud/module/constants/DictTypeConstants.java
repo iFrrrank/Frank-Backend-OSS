@@ -146,45 +146,14 @@ public interface DictTypeConstants {
     String COMMENT_TYPE = "bpm_comment_type";
 
     // CRM 字典类型的枚举类
-    /**
-     * CRM 客户所属行业
-     */
-    String CRM_CUSTOMER_INDUSTRY = "crm_customer_industry";
-
-    /**
-     * CRM 客户等级
-     */
-    String CRM_CUSTOMER_LEVEL = "crm_customer_level";
-
-    /**
-     * CRM 客户来源
-     */
-    String CRM_CUSTOMER_SOURCE = "crm_customer_source";
-
-    /**
-     * CRM 审批状态
-     */
-    String CRM_AUDIT_STATUS = "crm_audit_status";
-
-    /**
-     * CRM 产品单位
-     */
-    String CRM_PRODUCT_UNIT = "crm_product_unit";
-
-    /**
-     * CRM 产品状态
-     */
-    String CRM_PRODUCT_STATUS = "crm_product_status";
-
-    /**
-     * CRM 跟进方式
-     */
-    String CRM_FOLLOW_UP_TYPE = "crm_follow_up_type";
-
-    /**
-     * CRM 回款方式
-     */
-    String CRM_RECEIVABLE_RETURN_TYPE = "crm_receivable_return_type";
+    String CRM_CUSTOMER_INDUSTRY = "crm_customer_industry"; // CRM 客户所属行业
+    String CRM_CUSTOMER_LEVEL = "crm_customer_level"; // CRM 客户等级
+    String CRM_CUSTOMER_SOURCE = "crm_customer_source"; // CRM 客户来源
+    String CRM_AUDIT_STATUS = "crm_audit_status"; // CRM 审批状态
+    String CRM_PRODUCT_UNIT = "crm_product_unit"; // CRM 产品单位
+    String CRM_PRODUCT_STATUS = "crm_product_status"; // CRM 产品状态
+    String CRM_FOLLOW_UP_TYPE = "crm_follow_up_type"; // CRM 跟进方式
+    String CRM_RECEIVABLE_RETURN_TYPE = "crm_receivable_return_type"; // CRM 回款方式
 
     // ERP 字典类型的枚举类
     /**
@@ -243,4 +212,23 @@ public interface DictTypeConstants {
     String HRM_PERFORMANCE_SCORE_CALCULATION = "hrm_performance_score_calculation"; // 绩效计分方式
     String HRM_PERFORMANCE_UPPER_LIMIT_TYPE = "hrm_performance_upper_limit_type"; // 绩效上限类型
     String HRM_PERFORMANCE_YES_NO = "hrm_performance_yes_no"; // 绩效是否
+
+    // ========== FMS 财务管理模块 ==========
+    String ACCOUNT_USER_LEVEL = "fms_account_user_level"; // 账套用户权限级别
+    String SUBJECT_CATEGORY = "fms_subject_category"; // 科目类别
+    String SUBJECT_TYPE = "fms_subject_type"; // 科目类型
+    String AUXILIARY_TYPE = "fms_auxiliary_type"; // 辅助核算类别
+    String DEBIT_CREDIT_DIRECTION = "fms_debit_credit_direction"; // 借贷方向
+    String VOUCHER_STATUS = "fms_voucher_status"; // 凭证状态
+    String VOUCHER_TIDY_TYPE = "fms_voucher_tidy_type"; // 凭证整理方式
+    String FINANCE_INDICATOR_TYPE = "fms_finance_indicator_type"; // 财务指标取数报表类型
+    String FORMULA_RULE = "fms_formula_rule"; // 报表公式取数规则
+    String REPORT_TYPE = "fms_report_type"; // 财务报表类型
+    String REPORT_PERIOD_TYPE = "fms_report_period_type"; // 财务报表期间类型
+    String LEDGER_BALANCE_MODE = "fms_ledger_balance_mode"; // 账簿余额方向模式
+    String ACCOUNTING_STANDARD = "fms_accounting_standard"; // 会计制度
+    String CLOSING_TYPE = "fms_closing_type"; // 结账方案类型
+    String CLOSING_TIME_TYPE = "fms_closing_time_type"; // 结账取数期间
+    String CLOSING_VOUCHER_TYPE = "fms_closing_voucher_type"; // 结账凭证类型
+    String CLOSING_TEMPLATE_CATEGORY = "fms_closing_template_category"; // 结账模板分类
 }

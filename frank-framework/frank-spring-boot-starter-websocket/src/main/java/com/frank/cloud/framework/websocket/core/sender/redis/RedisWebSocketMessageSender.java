@@ -39,7 +39,7 @@ public class RedisWebSocketMessageSender extends AbstractWebSocketMessageSender 
      * 通过 Redis 广播消息
      *
      * @param sessionId      Session 编号
-     * @param userId         用户编号
+     * @param userId         用户 Id
      * @param userType       用户类型
      * @param messageType    消息类型
      * @param messageContent 消息内容

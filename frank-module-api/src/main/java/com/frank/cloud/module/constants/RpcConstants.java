@@ -130,4 +130,14 @@ public class RpcConstants {
      * hrm 服务的前缀
      */
     public static final String HRM_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX + "/hrm";
+
+    /**
+     * fms 服务名
+     */
+    public static final String FMS_SERVER_NAME = "fms-server";
+
+    /**
+     * fms 服务的前缀
+     */
+    public static final String FMS_SERVER_PREFIX = RpcConstants.RPC_API_PREFIX + "/fms";
 }

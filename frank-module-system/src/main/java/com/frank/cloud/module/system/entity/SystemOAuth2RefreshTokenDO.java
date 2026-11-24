@@ -25,7 +25,7 @@ public class SystemOAuth2RefreshTokenDO extends BaseDO {
     private Long id;
 
     /**
-     * 用户编号
+     * 用户 Id
      */
     @TableField("user_id")
     private Long userId;

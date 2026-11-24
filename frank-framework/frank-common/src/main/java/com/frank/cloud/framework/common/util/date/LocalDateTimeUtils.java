@@ -33,7 +33,10 @@ import java.util.List;
 import java.util.TimeZone;
 import java.util.stream.Collectors;
 
-import static cn.hutool.core.date.DatePattern.*;
+import static cn.hutool.core.date.DatePattern.NORM_DATE_PATTERN;
+import static cn.hutool.core.date.DatePattern.NORM_MONTH_FORMATTER;
+import static cn.hutool.core.date.DatePattern.UTC_MS_WITH_XXX_OFFSET_PATTERN;
+import static cn.hutool.core.date.DatePattern.createFormatter;
 
 /**
  * 时间工具类，用于 {@link LocalDate}、{@link LocalDateTime}
